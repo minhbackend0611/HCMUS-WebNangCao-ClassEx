@@ -1,0 +1,8 @@
+# Block 02 Local .gitignore
+node_modules/
+dist/
+data/*.db
+data/*.db-journal
+logs/
+*.log
+.env
