@@ -1,0 +1,12 @@
+# Block 03 Local .gitignore
+node_modules/
+dist/
+.tools/
+.DS_Store
+*.log
+logs/
+.env
+.env.*
+*Lưu trữ*
+*Lưu trữ*
+*.zip

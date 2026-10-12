@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Order Lab · REST & gRPC</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <span class="eyebrow">WEB NÂNG CAO / BLOCK 03</span
+        ><span id="mode" class="badge">Đang kết nối…</span>
+      </header>
+      <section class="intro">
+        <h1>Một đơn hàng.<br />Hai boundary.</h1>
+        <p>
+          Browser luôn dùng REST/JSON. Order API giữ hàng qua Inventory bằng giao thức của chế độ
+          đang chạy.
+        </p>
+      </section>
+      <section id="mode-controls" class="card mode-controls" hidden>
+        <div class="mode-title">
+          <span class="eyebrow">DEMO / CHỌN PHIÊN BẢN</span><span class="badge">Live services</span>
+        </div>
+        <form id="mode-form" class="mode-form">
+          <div>
+            <label for="order-mode">Order API · client</label
+            ><select id="order-mode">
+              <option value="rest">REST / JSON</option>
+              <option value="v1">gRPC v1 · client cũ</option>
+              <option value="v2">gRPC v2 · client mới</option>
+            </select>
+          </div>
+          <div>
+            <label for="inventory-mode">Inventory · server</label
+            ><select id="inventory-mode">
+              <option value="rest">REST / JSON</option>
+              <option value="v1">gRPC v1 · proto cũ</option>
+              <option value="v2">gRPC v2 · có available</option>
+            </select>
+          </div>
+          <button id="apply-mode" class="secondary-action" type="submit">Áp dụng chế độ ↗</button>
+        </form>
+        <p id="mode-message" class="note" aria-live="polite">
+          Chuyển chế độ khởi động lại cả hai service: tồn kho A1 = 10, xóa order và log của phiên
+          trước.
+        </p>
+      </section>
+      <div class="flow">
+        <span>Browser <small>REST / JSON</small></span
+        ><b>→</b><span>Order API <small id="transport">—</small></span
+        ><b>→</b
+        ><span>Inventory <small id="inventory-version">Fixture A1 = 10 khi khởi động</small></span>
+      </div>
+      <div class="grid">
+        <section class="card">
+          <span class="eyebrow">01 / ĐẶT HÀNG</span>
+          <h2>Giữ hàng và tạo order</h2>
+          <form id="form">
+            <label for="sku">SKU</label><input id="sku" name="sku" value="A1" required /><label
+              for="quantity"
+              >Số lượng</label
+            ><input
+              id="quantity"
+              name="quantity"
+              type="number"
+              min="1"
+              max="2147483647"
+              step="1"
+              value="2"
+              required
+            />
+            <div class="presets">
+              <button type="button" data-quantity="2">Đặt 2</button
+              ><button type="button" data-quantity="20">Thiếu hàng: 20</button
+              ><button type="button" data-quantity="10">Đặt hết: 10</button>
+            </div>
+            <button id="submit" type="submit">Gửi POST /orders <span>↗</span></button>
+            <button id="reset-stock" class="secondary-action" type="button" hidden>
+              Reset tồn kho A1 về 10
+            </button>
+          </form>
+          <p class="note">
+            Tồn kho thay đổi sau mỗi đơn thành công. Reset đặt lại A1 về 10, không xóa order đã tạo.
+          </p>
+        </section>
+        <section class="card result" aria-live="polite">
+          <span class="eyebrow">02 / RESPONSE THỰC TẾ</span>
+          <div class="result-heading">
+            <h2 id="status">Chưa gửi request</h2>
+            <span id="duration">—</span>
+          </div>
+          <pre id="body">Chọn số lượng rồi gửi đơn hàng.</pre>
+          <p id="request-id" class="note"></p>
+        </section>
+      </div>
+      <section class="card boundary-panel">
+        <div class="logs-heading">
+          <div>
+            <span class="eyebrow">REQUEST / RESPONSE QUA TỪNG SERVICE</span>
+            <h2>6 bước của một đơn hàng</h2>
+          </div>
+          <span id="trace-status" class="badge">Chưa gửi</span>
+        </div>
+        <p id="trace-id" class="note">Gửi đơn hàng để xem request và response tại từng bước.</p>
+        <div id="boundary-trace" class="boundary-grid"></div>
+      </section>
+      <section class="card logs" aria-live="polite">
+        <div class="logs-heading">
+          <div>
+            <span class="eyebrow">03 / NHẬT KÝ THỰC THI</span>
+            <h2>Order API log</h2>
+          </div>
+          <button id="clear-logs" class="log-action" type="button">Xóa màn hình</button>
+        </div>
+        <p class="note">
+          Chỉ hiển thị các trường dùng để đối chiếu bài tập. Payload được đo bằng số byte của
+          serialized message, không gồm HTTP header hay gRPC frame.
+        </p>
+        <div id="logs" class="log-list" aria-label="Nhật ký Order API" aria-live="polite">
+          <p class="empty-log">Gửi một đơn hàng để xem log.</p>
+        </div>
+      </section>
+      <footer>
+        <p id="deadline">Deadline nội bộ: 500 ms · Không retry</p>
+        <p>REST baseline · Client cũ / server mới · Client mới / server cũ</p>
+        <a href="/openapi.json" target="_blank" rel="noopener">Xem contract OpenAPI ↗</a>
+      </footer>
+    </main>
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

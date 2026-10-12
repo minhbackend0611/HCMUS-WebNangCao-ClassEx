@@ -1,0 +1,10 @@
+node_modules/
+.tools/
+generated/
+artifacts/
+evidence/
+Lưu trữ/
+Lưu trữ/
+*.zip
+*.pdf
+package-lock.json
