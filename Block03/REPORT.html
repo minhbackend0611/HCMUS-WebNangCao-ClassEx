@@ -589,6 +589,13 @@
       margin: 16px 0 24px;
     }
 
+    .img-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin: 14px 0 24px;
+    }
+
     .comp-col {
       background: var(--card-bg);
       border: 1px solid var(--line);
@@ -1209,7 +1216,7 @@ npm run build:v2      # Đóng gói artifact v2</code></pre>
 
         <h3>7.3. Lý do chọn sinh code tĩnh</h3>
         <ol>
-          <li><strong>Yêu cầu "client cũ đóng băng":</strong> Bài tập yêu cầu chứng minh client v1 chạy như artifact độc lập, không có mã nguồn, không có <code>.proto</code>, không có <code>node_modules</code>, vẫn gọi được server v2. Sinh code tĩnh kết hợp bundler là phương án chuẩn mực nhất.</li>
+          <li><strong>Đáp ứng yêu cầu 'client cũ không build lại':</strong> Đề bài yêu cầu chứng minh client v1 build từ proto cũ (chưa build lại) vẫn hoàn tất flow với server v2. Để chứng minh điều này một cách tuyệt đối, nhóm đã đóng gói client v1 thành artifact độc lập (chạy được trong môi trường không cần <code>.proto</code>, mã nguồn hay <code>node_modules</code>). Sinh code tĩnh kết hợp bundler là cách tự nhiên và sạch nhất để đóng gói toàn bộ schema/stub vào artifact.</li>
           <li><strong>Type-safety lúc compile:</strong> <code>ts-proto</code> sinh interface TypeScript chặt chẽ, sai kiểu hoặc thiếu trường sẽ bị <code>npm run typecheck</code> chặn ngay lập tức.</li>
           <li><strong>Hiệu năng tối ưu:</strong> Không mất thời gian đọc và parse file <code>.proto</code> mỗi lần khởi động service.</li>
         </ol>
@@ -1267,6 +1274,56 @@ npm run build:v2      # Đóng gói artifact v2</code></pre>
               </tr>
             </tbody>
           </table>
+        </div>
+
+        <h4>Ảnh chụp bằng chứng thực nghiệm các mẫu đo trên UI (5 mẫu mỗi chế độ)</h4>
+
+        <p><strong>1. Chế độ REST (Request payload: 25 bytes, Reply payload: 72 bytes):</strong></p>
+        <div class="img-grid-3">
+          <figure class="img-card">
+            <img src="report_images/REST_1.png" alt="REST Mẫu 1 và 2" loading="lazy" />
+            <figcaption class="img-caption">📷 REST — Mẫu 1 (89.5 ms) và Mẫu 2 (20.8 ms)</figcaption>
+          </figure>
+          <figure class="img-card">
+            <img src="report_images/REST_2.png" alt="REST Mẫu 3 và 4" loading="lazy" />
+            <figcaption class="img-caption">📷 REST — Mẫu 3 (18.2 ms) và Mẫu 4 (8.2 ms)</figcaption>
+          </figure>
+          <figure class="img-card">
+            <img src="report_images/REST_3.png" alt="REST Mẫu 4 và 5" loading="lazy" />
+            <figcaption class="img-caption">📷 REST — Mẫu 5 (11.2 ms)</figcaption>
+          </figure>
+        </div>
+
+        <p><strong>2. Chế độ gRPC v1 (Request payload: 6 bytes, Reply payload: 40 bytes, available: vắng):</strong></p>
+        <div class="img-grid-3">
+          <figure class="img-card">
+            <img src="report_images/V1_1.png" alt="gRPC v1 Mẫu 1 và 2" loading="lazy" />
+            <figcaption class="img-caption">📷 gRPC v1 — Mẫu 1 (91.6 ms) và Mẫu 2 (14.9 ms)</figcaption>
+          </figure>
+          <figure class="img-card">
+            <img src="report_images/V1_2.png" alt="gRPC v1 Mẫu 3 và 4" loading="lazy" />
+            <figcaption class="img-caption">📷 gRPC v1 — Mẫu 3 và 4</figcaption>
+          </figure>
+          <figure class="img-card">
+            <img src="report_images/V1_3.png" alt="gRPC v1 Mẫu 4 và 5" loading="lazy" />
+            <figcaption class="img-caption">📷 gRPC v1 — Mẫu 5 (8.6 ms)</figcaption>
+          </figure>
+        </div>
+
+        <p><strong>3. Chế độ gRPC v2 (Request payload: 6 bytes, Reply payload: 42 bytes, available: có mặt):</strong></p>
+        <div class="img-grid-3">
+          <figure class="img-card">
+            <img src="report_images/V2_1.png" alt="gRPC v2 Mẫu 1 và 2" loading="lazy" />
+            <figcaption class="img-caption">📷 gRPC v2 — Mẫu 1 (87.5 ms, available: 8) và Mẫu 2 (23.8 ms, available: 6)</figcaption>
+          </figure>
+          <figure class="img-card">
+            <img src="report_images/V2_2.png" alt="gRPC v2 Mẫu 3 và 4" loading="lazy" />
+            <figcaption class="img-caption">📷 gRPC v2 — Mẫu 3 (available: 4) và Mẫu 4 (available: 2)</figcaption>
+          </figure>
+          <figure class="img-card">
+            <img src="report_images/V2_3.png" alt="gRPC v2 Mẫu 4 và 5" loading="lazy" />
+            <figcaption class="img-caption">📷 gRPC v2 — Mẫu 5 (15.5 ms, available: 0)</figcaption>
+          </figure>
         </div>
 
         <p><strong>Phân tích kích thước & độ trễ:</strong></p>
@@ -1336,8 +1393,8 @@ npm run build:v2      # Đóng gói artifact v2</code></pre>
                 <td>Đặt 20, tồn kho 10</td>
                 <td style="text-align: center;"><span class="badge badge-409">409 Conflict</span></td>
                 <td><code>{"error":{"code":"INSUFFICIENT_STOCK","message":"Insufficient stock"}}</code></td>
-                <td style="text-align: center;">~21.1 ms</td>
-                <td>Order API: <code>reserved: false</code>. Tồn kho giữ nguyên 10, không tạo đơn.</td>
+                <td style="text-align: center;">~54.1 ms</td>
+                <td>Order API xử lý gRPC nội bộ trong 49.3 ms (<code>reserved: false</code>), trả HTTP 409 sau 54.1 ms. Tồn kho giữ nguyên 10, không tạo đơn.</td>
               </tr>
               <tr>
                 <td><strong>Inventory chậm</strong></td>
@@ -1437,7 +1494,7 @@ npm run build:v2      # Đóng gói artifact v2</code></pre>
         <h3>9.2. Debug và observability</h3>
         <p>REST dễ kiểm tra bằng curl, JSON body và HTTP status. Native gRPC có generated types, nhưng payload nhị phân không đọc trực tiếp như JSON; log ứng dụng ghi operation/status/bytes cùng request ID. <code>grpcurl</code> nếu dùng cần proto (server trong bài không bật reflection).</p>
         <p>Log request ID từ Order xuất hiện ở Inventory qua HTTP header hoặc gRPC metadata. <code>clientVersion</code> và hash artifact quan trọng hơn chỉ nhìn URL: trường hợp client cũ dùng server mới vẫn là gRPC nhưng có schema client khác nhau.</p>
-        <p>Deadline 500ms đo được lỗi HTTP 504 khoảng 508–513ms; server slow ghi <code>cancelled</code>. Khi runner dừng Inventory, Order trả 503 khoảng 9–13ms, không treo. Cả lỗi nghiệp vụ và lỗi kết nối được ánh xạ ở Order, giữ contract ngoài.</p>
+        <p>Deadline 500ms đo được lỗi HTTP 504 khoảng 508–513ms; server slow ghi <code>cancelled</code>. Khi runner dừng Inventory, Order phát hiện mất kết nối và trả HTTP 503 rất nhanh (dao động ~9–20 ms tùy lần chạy; lần chạy nghiệm thu chi tiết ở Mục 8.3 ghi nhận 20.08 ms, lỗi gRPC <code>UNAVAILABLE</code> bắt sau 15.28 ms), không treo socket. Cả lỗi nghiệp vụ và lỗi kết nối được ánh xạ ở Order, giữ contract ngoài.</p>
 
         <h3>9.3. Schema và phát hành riêng</h3>
         <p>Generated v2 biểu diễn <code>available?: number | undefined</code>; encoder kiểm tra <code>!== undefined</code>. Các test wire và thực tế xác nhận 0 khác field vắng. v1 không biết field mới nhưng vẫn hoàn tất flow với server v2. Điều đó chứng minh compatibility cho business flow này, không bảo đảm mọi thay đổi schema đều an toàn.</p>

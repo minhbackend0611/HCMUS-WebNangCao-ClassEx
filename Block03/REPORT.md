@@ -297,7 +297,7 @@ npm run build:v2      # Đóng gói artifact v2
 
 ### 7.3. Lý do chọn sinh code tĩnh
 
-1. **Yêu cầu "client cũ đóng băng":** bài tập yêu cầu chứng minh client v1 chạy như artifact độc lập, không có mã nguồn, không có `.proto`, không có `node_modules`, vẫn gọi được server v2. Sinh code tĩnh kết hợp bundler là cách đơn giản nhất để đạt điều này.
+1. **Đáp ứng yêu cầu 'client cũ không build lại'**: Đề bài yêu cầu chứng minh client v1 build từ proto cũ (chưa build lại) vẫn hoàn tất flow với server v2. Để chứng minh điều này một cách tuyệt đối, nhóm đã đóng gói client v1 thành artifact độc lập (chạy được trong môi trường không cần .proto, mã nguồn hay node_modules). Sinh code tĩnh kết hợp bundler là cách tự nhiên và sạch nhất để đóng gói toàn bộ schema/stub vào artifact."
 2. **Type-safety lúc compile:** `ts-proto` sinh interface TypeScript, nên sai kiểu hoặc thiếu trường bị `npm run typecheck` chặn ngay.
 3. **Hiệu năng:** không phải đọc và parse `.proto` mỗi lần khởi động service.
 
@@ -314,6 +314,32 @@ npm run build:v2      # Đóng gói artifact v2
 | **REST, đủ hàng** | 25 bytes | 72 bytes | 29.58 ms | 8.2 – 89.5 ms | 5 | JSON text trong HTTP body |
 | **gRPC v1, đủ hàng** | 6 bytes | 40 bytes | 30.32 ms | 8.6 – 91.6 ms | 5 | Request nhỏ hơn 76% so với REST |
 | **gRPC v2, đủ hàng** | 6 bytes | 42 bytes | 33.4 ms | 15.5 – 87.5 ms | 5 | Thêm 2 bytes cho tag 3 (`available = 8`) |
+
+#### Ảnh chụp bằng chứng thực nghiệm các mẫu đo (5 mẫu/chế độ)
+
+**1. Chế độ REST (Request: 25 bytes, Response: 72 bytes):**
+
+![REST Mẫu 1 và 2](report_images/REST_1.png)
+
+![REST Mẫu 3 và 4](report_images/REST_2.png)
+
+![REST Mẫu 4 và 5](report_images/REST_3.png)
+
+**2. Chế độ gRPC v1 (Request: 6 bytes, Response: 40 bytes, available vắng):**
+
+![gRPC v1 Mẫu 1 và 2](report_images/V1_1.png)
+
+![gRPC v1 Mẫu 3 và 4](report_images/V1_2.png)
+
+![gRPC v1 Mẫu 4 và 5](report_images/V1_3.png)
+
+**3. Chế độ gRPC v2 (Request: 6 bytes, Response: 42 bytes, available có mặt):**
+
+![gRPC v2 Mẫu 1 và 2](report_images/V2_1.png)
+
+![gRPC v2 Mẫu 3 và 4](report_images/V2_2.png)
+
+![gRPC v2 Mẫu 4 và 5](report_images/V2_3.png)
 
 **Kích thước:**
 
@@ -337,7 +363,7 @@ npm run build:v2      # Đóng gói artifact v2
 
 | Tình huống | Tham số | HTTP status | Response Body (từ `errorBody` trong mã nguồn) | Thời lượng | Log nội bộ & Cơ chế xử lý |
 | :--- | :--- | :---: | :--- | :---: | :--- |
-| **Thiếu hàng** | Đặt 20, tồn kho 10 | **409 Conflict** | `{"error":{"code":"INSUFFICIENT_STOCK","message":"Insufficient stock"}}` | ~21.1 ms | Order API: `reserved: false`. Tồn kho giữ nguyên 10, không tạo đơn. |
+| **Thiếu hàng** | Đặt 20, tồn kho 10 | **409 Conflict** | `{"error":{"code":"INSUFFICIENT_STOCK","message":"Insufficient stock"}}` | ~54.1 ms | Order API: `reserved: false`. Tồn kho giữ nguyên 10, không tạo đơn. |
 | **Inventory chậm** | Delay 1500 ms, deadline 500 ms | **504 Gateway Timeout** | `{"error":{"code":"INVENTORY_TIMEOUT","message":"Inventory timed out"}}` | ~513.2 ms | Order ngắt sau 507.4 ms (`DEADLINE_EXCEEDED`). Inventory nhận abort và hủy commit sau 466.8 ms (`CANCELLED`). |
 | **Inventory tắt** | Kill tiến trình Inventory | **503 Service Unavailable** | `{"error":{"code":"INVENTORY_UNAVAILABLE","message":"Inventory unavailable"}}` | ~20.1 ms | Order bắt lỗi `UNAVAILABLE` sau 15.3 ms, phản hồi HTTP 503 ngay lập tức, không treo socket. |
 
