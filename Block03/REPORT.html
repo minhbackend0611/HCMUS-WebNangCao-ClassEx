@@ -8,8 +8,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('report_theme');
+        var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {}
+    })();
+  </script>
   <style>
-    :root {
+    :root,
+    html[data-theme="light"] {
       --bg: #f8fafc;
       --card-bg: #ffffff;
       --fg: #0f172a;
@@ -40,7 +50,7 @@
     }
 
     @media (prefers-color-scheme: dark) {
-      :root {
+      html:not([data-theme="light"]) {
         --bg: #090d16;
         --card-bg: #111827;
         --fg: #f1f5f9;
@@ -67,6 +77,60 @@
         --badge-blue-text: #bfdbfe;
         --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.3);
       }
+    }
+
+    html[data-theme="dark"] {
+      --bg: #090d16;
+      --card-bg: #111827;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --line: #1f2937;
+      --line-light: #182234;
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --primary-light: #082f49;
+      --teal: #2dd4bf;
+      --teal-light: #134e4a;
+      --code-bg: #030712;
+      --code-fg: #f3f4f6;
+      --inline-code-bg: #1e293b;
+      --inline-code-fg: #38bdf8;
+      --head-bg: #162032;
+      --badge-green: #064e3b;
+      --badge-green-text: #a7f3d0;
+      --badge-amber: #78350f;
+      --badge-amber-text: #fde68a;
+      --badge-red: #7f1d1d;
+      --badge-red-text: #fecaca;
+      --badge-blue: #1e3a8a;
+      --badge-blue-text: #bfdbfe;
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.3);
+    }
+
+    .theme-toggle-btn {
+      width: 100%;
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      background: var(--line-light);
+      color: var(--fg);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .theme-toggle-btn:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
     }
 
     * {
@@ -109,6 +173,41 @@
       border: 1px solid var(--line);
       border-radius: var(--radius);
       box-shadow: var(--shadow-sm);
+    }
+
+    /* Theme Toggle Button */
+    .theme-toggle-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 9px 12px;
+      margin-bottom: 16px;
+      background: var(--head-bg);
+      color: var(--fg);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
+    }
+
+    .theme-toggle-btn:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .theme-toggle-btn:active {
+      transform: scale(0.98);
+    }
+
+    .theme-toggle-btn span#theme-icon {
+      font-size: 1.1rem;
+      line-height: 1;
     }
 
     .sidebar-title {
@@ -573,6 +672,10 @@
   <div class="app-layout">
     <!-- Sticky Navigation Sidebar -->
     <aside class="sidebar">
+      <button id="theme-toggle" class="theme-toggle-btn" type="button" aria-label="Chuyển đổi giao diện Sáng / Tối">
+        <span id="theme-icon">☀️</span>
+        <span id="theme-text">Chế độ Sáng</span>
+      </button>
       <div class="sidebar-title">📑 Mục Lục Báo Cáo</div>
       <nav>
         <ul class="toc-nav">
@@ -1139,8 +1242,8 @@ npm run build:v2      # Đóng gói artifact v2</code></pre>
                 <td><strong>REST, đủ hàng</strong></td>
                 <td style="text-align: center;">25 bytes</td>
                 <td style="text-align: center;">72 bytes</td>
-                <td style="text-align: center;">14.5 ms</td>
-                <td style="text-align: center;">8.6 – 72.4 ms</td>
+                <td style="text-align: center;">29.58 ms</td>
+                <td style="text-align: center;">8.2 – 89.5 ms</td>
                 <td style="text-align: center;">5</td>
                 <td>JSON text thuần trong HTTP body</td>
               </tr>
@@ -1148,8 +1251,8 @@ npm run build:v2      # Đóng gói artifact v2</code></pre>
                 <td><strong>gRPC v1, đủ hàng</strong></td>
                 <td style="text-align: center;">6 bytes</td>
                 <td style="text-align: center;">40 bytes</td>
-                <td style="text-align: center;">12.3 ms</td>
-                <td style="text-align: center;">6.6 – 58.2 ms</td>
+                <td style="text-align: center;">30.32 ms</td>
+                <td style="text-align: center;">8.6 – 91.6 ms</td>
                 <td style="text-align: center;">5</td>
                 <td>Request nhỏ hơn <strong>76%</strong> so với REST</td>
               </tr>
@@ -1157,8 +1260,8 @@ npm run build:v2      # Đóng gói artifact v2</code></pre>
                 <td><strong>gRPC v2, đủ hàng</strong></td>
                 <td style="text-align: center;">6 bytes</td>
                 <td style="text-align: center;">42 bytes</td>
-                <td style="text-align: center;">15.2 ms</td>
-                <td style="text-align: center;">11.6 – 56.7 ms</td>
+                <td style="text-align: center;">33.4 ms</td>
+                <td style="text-align: center;">15.5 – 87.5 ms</td>
                 <td style="text-align: center;">5</td>
                 <td>Thêm 2 bytes cho tag 3 (<code>available = 8</code>). Đủ 5/5 mẫu.</td>
               </tr>
@@ -1169,7 +1272,7 @@ npm run build:v2      # Đóng gói artifact v2</code></pre>
         <p><strong>Phân tích kích thước & độ trễ:</strong></p>
         <ul>
           <li><strong>Kích thước:</strong> Request gRPC nhỏ hơn 76% (6 so với 25 bytes) chủ yếu vì Protobuf dùng tag số thay vì tên chuỗi trường và không có ký tự cú pháp JSON (<code>{}":,</code>). Response đủ hàng chỉ nhỏ hơn 44% (40 so với 72 bytes) vì chuỗi UUID 36 ký tự của <code>reservation_id</code> chiếm phần lớn dung lượng ở cả hai bên.</li>
-          <li><strong>Độ trễ:</strong> Cả ba nhóm đều được đo đạc đầy đủ với <strong>5 mẫu hợp lệ</strong> (đáp ứng đúng tiêu chí tối thiểu 5 lần chạy). Các khoảng giá trị chồng lấn nhau (REST: 8.6 – 72.4 ms; gRPC v1: 6.6 – 58.2 ms; gRPC v2: 11.6 – 56.7 ms). Ở môi trường loopback máy cục bộ, chênh lệch độ trễ nằm trong độ nhiễu của phép đo; sự khác biệt ổn định và vượt trội cốt lõi giữa hai giao thức là <strong>kích thước payload nhị phân gọn hơn rõ rệt (-76%)</strong>.</li>
+          <li><strong>Độ trễ:</strong> Cả ba nhóm đều được đo đạc đầy đủ với <strong>5 mẫu hợp lệ</strong> (đáp ứng đúng tiêu chí tối thiểu 5 lần chạy). Các khoảng giá trị của ba nhóm chồng lấn nhau gần như hoàn toàn, và mỗi nhóm có một giá trị lớn bất thường (89.5, 87.5 và 91.6 ms). Median gRPC v1 và median gRPC v2 cao hơn REST khoảng 1 ms và 4 ms. Vì vậy với số mẫu này <strong>không thể kết luận giao thức nào nhanh hơn</strong>; chênh lệch nằm trong độ nhiễu của phép đo. Sự khác biệt ổn định và vượt trội cốt lõi giữa hai giao thức là <strong>kích thước payload nhị phân gọn hơn rõ rệt (-76%)</strong>.</li>
         </ul>
 
         <h3>8.2. Kiểm thử tương thích (4 tổ hợp)</h3>
@@ -1345,6 +1448,44 @@ npm run build:v2      # Đóng gói artifact v2</code></pre>
       </section>
     </main>
   </div>
+  <script>
+    (function () {
+      const toggleBtn = document.getElementById('theme-toggle');
+      const themeIcon = document.getElementById('theme-icon');
+      const themeText = document.getElementById('theme-text');
+
+      function getPreferredTheme() {
+        const saved = localStorage.getItem('report_theme');
+        if (saved === 'light' || saved === 'dark') return saved;
+        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        try { localStorage.setItem('report_theme', theme); } catch (e) {}
+        if (theme === 'light') {
+          if (themeIcon) themeIcon.textContent = '🌙';
+          if (themeText) themeText.textContent = 'Chế độ Tối';
+          if (toggleBtn) toggleBtn.setAttribute('title', 'Chuyển sang giao diện Tối');
+        } else {
+          if (themeIcon) themeIcon.textContent = '☀️';
+          if (themeText) themeText.textContent = 'Chế độ Sáng';
+          if (toggleBtn) toggleBtn.setAttribute('title', 'Chuyển sang giao diện Sáng');
+        }
+      }
+
+      const initialTheme = getPreferredTheme();
+      applyTheme(initialTheme);
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+          const current = document.documentElement.getAttribute('data-theme') || initialTheme;
+          const next = current === 'dark' ? 'light' : 'dark';
+          applyTheme(next);
+        });
+      }
+    })();
+  </script>
 </body>
 
 </html>
