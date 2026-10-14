@@ -4,333 +4,751 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Báo cáo Block 3: REST và gRPC</title>
+  <title>Báo cáo Bài tập Block 3: REST và gRPC | HCMUS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #fbfbfa;
-      --fg: #1d2327;
-      --muted: #5b6670;
-      --line: #d9dee2;
-      --accent: #0f5c6e;
-      --code: #eef2f4;
-      --head: #e8eff2;
-      --note: #f1f6f8
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --fg: #0f172a;
+      --muted: #475569;
+      --line: #e2e8f0;
+      --line-light: #f1f5f9;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-light: #e0f2fe;
+      --teal: #0d9488;
+      --teal-light: #ccfbf1;
+      --code-bg: #0f172a;
+      --code-fg: #e2e8f0;
+      --inline-code-bg: #f1f5f9;
+      --inline-code-fg: #0f172a;
+      --head-bg: #f8fafc;
+      --badge-green: #ecfdf5;
+      --badge-green-text: #047857;
+      --badge-amber: #fffbeb;
+      --badge-amber-text: #b45309;
+      --badge-red: #fef2f2;
+      --badge-red-text: #b91c1c;
+      --badge-blue: #eff6ff;
+      --badge-blue-text: #1d4ed8;
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.06);
+      --radius: 10px;
     }
 
-    @media (prefers-color-scheme:dark) {
+    @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #14181b;
-        --fg: #e4e8ea;
-        --muted: #9aa5ad;
-        --line: #2d363c;
-        --accent: #6cc3d5;
-        --code: #1d2428;
-        --head: #1f2a30;
-        --note: #192227
+        --bg: #090d16;
+        --card-bg: #111827;
+        --fg: #f1f5f9;
+        --muted: #94a3b8;
+        --line: #1f2937;
+        --line-light: #182234;
+        --primary: #38bdf8;
+        --primary-dark: #0284c7;
+        --primary-light: #082f49;
+        --teal: #2dd4bf;
+        --teal-light: #134e4a;
+        --code-bg: #030712;
+        --code-fg: #f3f4f6;
+        --inline-code-bg: #1e293b;
+        --inline-code-fg: #38bdf8;
+        --head-bg: #162032;
+        --badge-green: #064e3b;
+        --badge-green-text: #a7f3d0;
+        --badge-amber: #78350f;
+        --badge-amber-text: #fde68a;
+        --badge-red: #7f1d1d;
+        --badge-red-text: #fecaca;
+        --badge-blue: #1e3a8a;
+        --badge-blue-text: #bfdbfe;
+        --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.3);
       }
     }
 
     * {
-      box-sizing: border-box
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
     html {
-      -webkit-text-size-adjust: 100%
+      scroll-behavior: smooth;
+      font-size: 15px;
     }
 
     body {
-      margin: 0;
       background: var(--bg);
       color: var(--fg);
-      font: Roboto, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.68;
     }
 
-    main {
-      max-width: 860px;
+    /* Container & Layout */
+    .app-layout {
+      display: flex;
+      max-width: 1320px;
       margin: 0 auto;
-      padding: 48px 20px 80px
+      padding: 32px 24px 80px;
+      gap: 36px;
     }
 
-    h1,
-    h2,
-    h3,
-    h4 {
-      font-family: Roboto, sans-serif;
+    /* Sticky Sidebar Navigation */
+    .sidebar {
+      width: 280px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 28px;
+      max-height: calc(100vh - 56px);
+      overflow-y: auto;
+      padding: 20px;
+      background: var(--card-bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sidebar-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toc-nav {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .toc-nav a {
+      display: block;
+      padding: 7px 11px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      border-radius: 6px;
+      transition: all 0.15s ease;
+      line-height: 1.35;
+    }
+
+    .toc-nav a:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* Main Content */
+    .content-area {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* Hero Banner */
+    .hero {
+      background: var(--card-bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 32px 36px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary) 0%, var(--teal) 100%);
+    }
+
+    .hero h1 {
+      font-size: 2.1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--fg);
+      margin-bottom: 8px;
       line-height: 1.25;
-      letter-spacing: -.01em
     }
 
-    h1 {
-      font-size: 2rem;
-      margin: 0 0 .4em
+    .hero-subtitle {
+      font-size: 1.1rem;
+      color: var(--muted);
+      margin-bottom: 18px;
     }
 
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .meta-pill {
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 4px 12px;
+      border-radius: 20px;
+      background: var(--line-light);
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+
+    .meta-pill strong {
+      color: var(--fg);
+    }
+
+    /* Executive Summary Grid */
+    .exec-summary {
+      background: var(--card-bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      margin-bottom: 32px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .exec-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .stat-card {
+      background: var(--head-bg);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px 16px;
+      transition: transform 0.15s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .stat-num {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+      font-feature-settings: "tnum";
+    }
+
+    .stat-label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--fg);
+      margin-bottom: 3px;
+    }
+
+    .stat-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* Headings */
     h2 {
       font-size: 1.45rem;
-      margin: 2.4em 0 .6em;
-      padding-bottom: .3em;
-      border-bottom: 2px solid var(--accent)
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin: 40px 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--line);
+      color: var(--fg);
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
     h3 {
       font-size: 1.15rem;
-      margin: 1.8em 0 .5em;
-      color: var(--accent)
+      font-weight: 600;
+      margin: 24px 0 12px;
+      color: var(--primary);
     }
 
     h4 {
-      font-size: 1rem;
-      margin: 1.4em 0 .4em
+      font-size: 0.98rem;
+      font-weight: 600;
+      margin: 18px 0 8px;
+      color: var(--fg);
     }
 
-    p,
+    p {
+      margin-bottom: 12px;
+      color: var(--fg);
+    }
+
+    ul, ol {
+      margin: 8px 0 16px 22px;
+    }
+
     li {
-      max-width: 70ch
-    }
-
-    a {
-      color: var(--accent)
+      margin-bottom: 6px;
     }
 
     hr {
       border: 0;
       border-top: 1px solid var(--line);
-      margin: 2em 0
+      margin: 36px 0;
     }
 
+    a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* Code & Pre */
     code {
-      font: .88em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      background: var(--code);
-      padding: .1em .35em;
-      border-radius: 3px
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88em;
+      background: var(--inline-code-bg);
+      color: var(--inline-code-fg);
+      padding: 0.15em 0.4em;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+    }
+
+    .code-box {
+      margin: 14px 0 20px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: var(--code-bg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .code-header {
+      background: rgba(255, 255, 255, 0.05);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 7px 14px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
     pre {
-      background: var(--code);
-      padding: 14px 16px;
-      border-radius: 6px;
+      margin: 0;
+      padding: 14px 18px;
       overflow-x: auto;
-      line-height: 1.45;
-      border: 1px solid var(--line)
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: var(--code-fg);
+      background: transparent;
+      border: none;
     }
 
     pre code {
       background: none;
+      border: none;
       padding: 0;
-      font-size: .82rem;
-      white-space: pre
+      color: inherit;
+      font-size: inherit;
     }
 
-    blockquote {
-      margin: 1.2em 0;
-      padding: .6em 1em;
-      background: var(--note);
-      border-left: 4px solid var(--accent)
+    /* Badges */
+    .badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 12px;
+      letter-spacing: 0.02em;
+      font-family: 'JetBrains Mono', monospace;
+      vertical-align: middle;
     }
 
-    blockquote p {
-      margin: .3em 0
+    .badge-201 {
+      background: var(--badge-green);
+      color: var(--badge-green-text);
+      border: 1px solid currentColor;
     }
 
+    .badge-409 {
+      background: var(--badge-amber);
+      color: var(--badge-amber-text);
+      border: 1px solid currentColor;
+    }
+
+    .badge-504, .badge-503 {
+      background: var(--badge-red);
+      color: var(--badge-red-text);
+      border: 1px solid currentColor;
+    }
+
+    .badge-tech {
+      background: var(--badge-blue);
+      color: var(--badge-blue-text);
+    }
+
+    /* Tables */
     .table-wrap {
       overflow-x: auto;
-      margin: 1.2em 0;
+      margin: 16px 0 24px;
       border: 1px solid var(--line);
-      border-radius: 6px
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      background: var(--card-bg);
     }
 
     table {
       border-collapse: collapse;
       width: 100%;
-      font: .88rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif
+      font-size: 0.88rem;
     }
 
-    th,
-    td {
-      padding: 8px 11px;
+    th, td {
+      padding: 11px 14px;
       border-bottom: 1px solid var(--line);
       vertical-align: top;
-      min-width: 110px
+      text-align: left;
     }
 
     th {
-      background: var(--head);
-      text-align: left
+      background: var(--head-bg);
+      font-weight: 600;
+      color: var(--fg);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
     }
 
     tr:last-child td {
-      border-bottom: 0
+      border-bottom: 0;
     }
 
+    tbody tr:hover {
+      background: rgba(2, 132, 199, 0.03);
+    }
+
+    /* Images & Cards */
+    .img-card {
+      margin: 16px 0 24px;
+      background: var(--card-bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .img-card img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    .img-caption {
+      padding: 9px 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: var(--head-bg);
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Side-by-Side Comparison Container */
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 16px 0 24px;
+    }
+
+    .comp-col {
+      background: var(--card-bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .comp-header {
+      padding: 10px 14px;
+      background: var(--head-bg);
+      border-bottom: 1px solid var(--line);
+      font-weight: 600;
+      font-size: 0.86rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .comp-col img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Callouts / Blockquotes */
+    blockquote {
+      margin: 18px 0;
+      padding: 12px 18px;
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary);
+      border-radius: 0 8px 8px 0;
+      color: var(--fg);
+    }
+
+    blockquote p {
+      margin: 0;
+      font-size: 0.92rem;
+    }
+
+    /* Print styling */
     @media print {
       body {
         background: #fff;
         color: #000;
-        font-size: 11pt
+        font-size: 10pt;
       }
-
-      main {
-        padding: 0
+      .sidebar {
+        display: none;
       }
-
+      .app-layout {
+        padding: 0;
+      }
       .table-wrap {
-        overflow: visible;
-        break-inside: avoid
+        break-inside: avoid;
       }
+      .code-box {
+        break-inside: avoid;
+      }
+    }
 
-      pre {
-        white-space: pre-wrap
+    /* Responsive */
+    @media (max-width: 992px) {
+      .app-layout {
+        flex-direction: column;
+        padding: 16px;
+      }
+      .sidebar {
+        position: static;
+        width: 100%;
+        max-height: none;
+      }
+      .comparison-grid {
+        grid-template-columns: 1fr;
       }
     }
   </style>
 </head>
 
 <body>
-  <main>
-    <h1>Báo cáo bài tập Block 3: REST và gRPC</h1>
-    <p><strong>Giải thích các quyết định thiết kế và kết quả nghiệm thu</strong></p>
-    <ul>
-      <li><strong>Môn học:</strong> Web Nâng Cao</li>
-      <li><strong>Đơn vị:</strong> Đại học Khoa học Tự nhiên - ĐHQG TP.HCM (HCMUS)</li>
-      <li><strong>Thời gian:</strong> Tháng 10/2026</li>
-    </ul>
-    <hr />
-    <h2>1. Snapshot status và body của API ngoài trước và sau</h2>
-    <p>Contract của API ngoài (<code>POST /orders</code>) được bảo đảm giữ nguyên hoàn toàn cả về HTTP status lẫn
-      response body ở cả hai kịch bản nghiệp vụ: <strong>đủ hàng</strong> và <strong>thiếu hàng</strong>.</p>
+  <div class="app-layout">
+    <!-- Sticky Navigation Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-title">📑 Mục Lục Báo Cáo</div>
+      <nav>
+        <ul class="toc-nav">
+          <li><a href="#sec-1">1. Snapshot API Ngoài</a></li>
+          <li><a href="#sec-2">2. Log Nội Bộ REST vs gRPC</a></li>
+          <li><a href="#sec-3">3. Diff Proto v1 ↔ v2 & Codegen</a></li>
+          <li><a href="#sec-4">4. Chứng Minh Client Cũ (Proof)</a></li>
+          <li><a href="#sec-5">5. Xử Lý Field Presence v2 ↔ v1</a></li>
+          <li><a href="#sec-6">6. Chiến Thuật Triển Khai</a></li>
+          <li><a href="#sec-7">7. Sinh Code Tĩnh vs Động</a></li>
+          <li><a href="#sec-8">8. Số Liệu & Nghiệm Thu Lỗi</a></li>
+          <li><a href="#sec-9">9. Developer Experience (DX)</a></li>
+        </ul>
+      </nav>
+    </aside>
 
-    <h3>1.1. Đường đủ hàng (<code>sku: "A1", quantity: 2</code>)</h3>
-    <ul>
-      <li><strong>Trước (REST Baseline):</strong> Trả về HTTP <code>201 Created</code>.</li>
-      <li><strong>Sau (gRPC v2):</strong> Trả về HTTP <code>201 Created</code>.</li>
-    </ul>
-    <p><strong>Response Body chuẩn hóa:</strong></p>
-    <pre><code class="language-json">{
-  &quot;orderId&quot;: &quot;&lt;dynamic-uuid&gt;&quot;,
-  &quot;sku&quot;: &quot;A1&quot;,
-  &quot;quantity&quot;: 2,
-  &quot;status&quot;: &quot;created&quot;
+    <!-- Main Content Area -->
+    <main class="content-area">
+      <!-- Hero Header -->
+      <header class="hero">
+        <h1>Báo Cáo Bài Tập Block 3: REST và gRPC</h1>
+        <div class="hero-subtitle">Giải thích các quyết định thiết kế kiến trúc và tổng hợp kết quả nghiệm thu thực nghiệm</div>
+        <div class="meta-pills">
+          <span class="meta-pill">Môn học: <strong>Web Nâng Cao</strong></span>
+          <span class="meta-pill">Trường: <strong>ĐH Khoa học Tự nhiên - ĐHQG TP.HCM (HCMUS)</strong></span>
+          <span class="meta-pill">Thời gian: <strong>Tháng 10/2026</strong></span>
+          <span class="meta-pill">Công nghệ: <strong>Node.js · TypeScript · gRPC · Protobuf 36.2</strong></span>
+        </div>
+      </header>
+
+      <!-- Executive Summary -->
+      <section class="exec-summary">
+        <div class="exec-title">⚡ Tóm Tắt Kết Quả Nghiệm Thu Cốt Lõi</div>
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-num">-76%</div>
+            <div class="stat-label">Kích thước Request Payload</div>
+            <div class="stat-desc">Giảm từ 25 bytes (REST JSON) xuống còn 6 bytes (gRPC Protobuf varint).</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num">100%</div>
+            <div class="stat-label">Bảo toàn Public Contract</div>
+            <div class="stat-desc">Giữ nguyên vẹn HTTP 201 / 409 và JSON schema ngoài của <code>POST /orders</code>.</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num">SHA-256</div>
+            <div class="stat-label">Đóng băng Client v1</div>
+            <div class="stat-desc">Hash cố định từ ngày 08/10, gọi thành công Server v2 trong môi trường cách ly độc lập.</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num">500 ms</div>
+            <div class="stat-label">Deadline & Hủy 2 chiều</div>
+            <div class="stat-desc">Order API ngắt sau 507 ms (504), Inventory nhận abort sau 466 ms và hủy commit.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 1 -->
+      <section id="sec-1">
+        <h2>1. Snapshot status và body của API ngoài trước và sau</h2>
+        <p>Hợp đồng của API ngoài (<code>POST /orders</code>) được bảo đảm giữ nguyên vẹn 100% cả về HTTP status lẫn response body ở cả hai kịch bản nghiệp vụ: <strong>đủ hàng</strong> và <strong>thiếu hàng</strong>.</p>
+
+        <h3>1.1. Đường đủ hàng (<code class="badge badge-tech">sku: "A1", quantity: 2</code>)</h3>
+        <ul>
+          <li><strong>Trước (REST Baseline):</strong> Trả về <span class="badge badge-201">HTTP 201 Created</span>.</li>
+          <li><strong>Sau (gRPC v2):</strong> Trả về <span class="badge badge-201">HTTP 201 Created</span>.</li>
+        </ul>
+
+        <div class="code-box">
+          <div class="code-header"><span>Response Body chuẩn hóa</span><span>JSON</span></div>
+          <pre><code class="language-json">{
+  "orderId": "&lt;dynamic-uuid&gt;",
+  "sku": "A1",
+  "quantity": 2,
+  "status": "created"
 }</code></pre>
+        </div>
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th style="text-align: center; width: 50%;">Trước (REST Baseline)</th>
-            <th style="text-align: center; width: 50%;">Sau (gRPC v2)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td style="text-align: center;"><img src="report_images/Truoc_Du.png" alt="REST Đủ hàng"
-                style="max-width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line);" /></td>
-            <td style="text-align: center;"><img src="report_images/Sau_Du.png" alt="gRPC Đủ hàng"
-                style="max-width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line);" /></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+        <div class="comparison-grid">
+          <div class="comp-col">
+            <div class="comp-header"><span>Trước: REST Baseline</span><span class="badge badge-201">HTTP 201</span></div>
+            <img src="report_images/Truoc_Du.png" alt="REST Đủ hàng" />
+          </div>
+          <div class="comp-col">
+            <div class="comp-header"><span>Sau: gRPC v2</span><span class="badge badge-201">HTTP 201</span></div>
+            <img src="report_images/Sau_Du.png" alt="gRPC Đủ hàng" />
+          </div>
+        </div>
 
-    <h3>1.2. Đường thiếu hàng (<code>sku: "A1", quantity: 20</code>)</h3>
-    <ul>
-      <li><strong>Trước (REST Baseline):</strong> Trả về HTTP <code>409 Conflict</code>.</li>
-      <li><strong>Sau (gRPC v2):</strong> Trả về HTTP <code>409 Conflict</code>.</li>
-    </ul>
-    <p><strong>Response Body:</strong></p>
-    <pre><code class="language-json">{
-  &quot;error&quot;: {
-    &quot;code&quot;: &quot;INSUFFICIENT_STOCK&quot;,
-    &quot;message&quot;: &quot;Insufficient stock&quot;
+        <h3>1.2. Đường thiếu hàng (<code class="badge badge-tech">sku: "A1", quantity: 20</code>)</h3>
+        <ul>
+          <li><strong>Trước (REST Baseline):</strong> Trả về <span class="badge badge-409">HTTP 409 Conflict</span>.</li>
+          <li><strong>Sau (gRPC v2):</strong> Trả về <span class="badge badge-409">HTTP 409 Conflict</span>.</li>
+        </ul>
+
+        <div class="code-box">
+          <div class="code-header"><span>Response Body</span><span>JSON</span></div>
+          <pre><code class="language-json">{
+  "error": {
+    "code": "INSUFFICIENT_STOCK",
+    "message": "Insufficient stock"
   }
 }</code></pre>
+        </div>
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th style="text-align: center; width: 50%;">Trước (REST Baseline)</th>
-            <th style="text-align: center; width: 50%;">Sau (gRPC v2)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td style="text-align: center;"><img src="report_images/Truoc_Thieu.png" alt="REST Thiếu hàng"
-                style="max-width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line);" /></td>
-            <td style="text-align: center;"><img src="report_images/Sau_Thieu.png" alt="gRPC Thiếu hàng"
-                style="max-width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line);" /></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+        <div class="comparison-grid">
+          <div class="comp-col">
+            <div class="comp-header"><span>Trước: REST Baseline</span><span class="badge badge-409">HTTP 409</span></div>
+            <img src="report_images/Truoc_Thieu.png" alt="REST Thiếu hàng" />
+          </div>
+          <div class="comp-col">
+            <div class="comp-header"><span>Sau: gRPC v2</span><span class="badge badge-409">HTTP 409</span></div>
+            <img src="report_images/Sau_Thieu.png" alt="gRPC Thiếu hàng" />
+          </div>
+        </div>
 
-    <blockquote>
-      <p><strong>Nhận xét:</strong> Browser và bên thứ ba không nhận thấy bất kỳ sự thay đổi nào về URL
-        (<code>/orders</code>), method (<code>POST</code>), mã trạng thái (201 / 409) hay cấu trúc JSON trả về. Mọi
-        trường nội bộ mới (<code>available</code>) hoàn toàn không rò rỉ ra public contract.</p>
-    </blockquote>
+        <blockquote>
+          <p><strong>Nhận xét:</strong> Phía người dùng trình duyệt và đối tác thứ ba hoàn toàn không thấy sự thay đổi nào về Endpoint (<code>/orders</code>), Method (<code>POST</code>), mã HTTP Status (201 / 409) hay cấu trúc JSON trả về. Mọi trường nội bộ mới như <code>available</code> hoàn toàn được bao bọc an toàn trong chặng nội bộ, không bị rò rỉ ra public contract.</p>
+        </blockquote>
+      </section>
 
-    <hr />
+      <hr />
 
-    <h2>2. Log của Order API và Inventory cho thấy lời gọi nội bộ</h2>
-    <p>Giao tiếp nội bộ giữa Order API và Inventory Service được ghi nhận chi tiết qua log hai đầu, minh chứng sự thay
-      đổi từ giao thức văn bản REST/JSON sang giao thức nhị phân gRPC/Protobuf:</p>
+      <!-- Section 2 -->
+      <section id="sec-2">
+        <h2>2. Log của Order API và Inventory cho thấy lời gọi nội bộ</h2>
+        <p>Giao tiếp nội bộ giữa Order API và Inventory Service được ghi nhận chi tiết qua log hai đầu, phản ánh sự chuyển đổi trực tiếp từ giao thức văn bản REST/JSON sang giao thức nhị phân gRPC/Protobuf:</p>
 
-    <h3>2.1. Lời gọi nội bộ REST (Baseline)</h3>
-    <ul>
-      <li><strong>Order API:</strong> Gửi <code>POST /inventory/reservations</code> với body JSON 25 bytes
-        <code>{&quot;sku&quot;:&quot;A1&quot;,&quot;quantity&quot;:2}</code>.</li>
-      <li><strong>Inventory Service:</strong> Nhận JSON 25 bytes, xử lý giữ hàng và trả về JSON 200 (72 bytes:
-        <code>{&quot;reserved&quot;:true,&quot;reservationId&quot;:&quot;...&quot;}</code>).</li>
-      <li><strong>Order API:</strong> Nhận và giải mã JSON 72 bytes.</li>
-    </ul>
-    <p><img src="report_images/Internal_Log_REST.png" alt="Log nội bộ REST"
-        style="max-width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line);" /></p>
+        <h3>2.1. Lời gọi nội bộ REST (Baseline)</h3>
+        <ul>
+          <li><strong>Order API:</strong> Gửi <code>POST /inventory/reservations</code> với body JSON 25 bytes <code>{"sku":"A1","quantity":2}</code>.</li>
+          <li><strong>Inventory Service:</strong> Nhận JSON 25 bytes, xử lý giữ hàng và trả về JSON 200 gồm 72 bytes (<code>{"reserved":true,"reservationId":"..."}</code>).</li>
+          <li><strong>Order API:</strong> Nhận và giải mã JSON 72 bytes.</li>
+        </ul>
+        <div class="img-card">
+          <img src="report_images/Internal_Log_REST.png" alt="Log nội bộ REST" />
+          <div class="img-caption">📸 Bằng chứng thực tế: Log nội bộ chặng REST (Request 25 bytes, Response 72 bytes).</div>
+        </div>
 
-    <h3>2.2. Lời gọi nội bộ gRPC (Sau chuyển đổi)</h3>
-    <ul>
-      <li><strong>Order API:</strong> Tạo stub và gọi RPC <code>Reserve</code> qua gRPC unary. Message serialized nhị
-        phân chỉ <strong>6 bytes</strong> (hex: <code>0a0241311014</code> cho SKU A1, qty 20).</li>
-      <li><strong>Inventory Service:</strong> Nhận payload nhị phân 6 bytes, thực thi service và trả về
-        <code>ReserveReply</code> với status <code>OK</code>. Khi thiếu hàng và có trường mới
-        <code>available = 8</code>, payload phản hồi chỉ mất <strong>2 bytes</strong> (hex: <code>1808</code>, varint
-        tag 3; các trường tag 1 và tag 2 mang giá trị default nên Protobuf tối ưu không ghi byte nào).</li>
-      <li><strong>Order API:</strong> Client gRPC v2 giải mã response, đọc được <code>available: 8</code> qua cơ chế
-        field presence.</li>
-    </ul>
-    <p><img src="report_images/Internal_Log_gRPC.png" alt="Log nội bộ gRPC"
-        style="max-width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line);" /></p>
+        <h3>2.2. Lời gọi nội bộ gRPC (Sau chuyển đổi)</h3>
+        <ul>
+          <li><strong>Order API:</strong> Tạo stub và gọi RPC <code>Reserve</code> qua gRPC unary. Message serialized nhị phân chỉ vỏn vẹn <strong>6 bytes</strong> (hex: <code>0a0241311014</code> cho SKU A1, qty 20).</li>
+          <li><strong>Inventory Service:</strong> Nhận payload nhị phân 6 bytes, thực thi service và phản hồi <code>ReserveReply</code> với status <code>OK</code>. Khi thiếu hàng và có trường mới <code>available = 8</code>, payload phản hồi chỉ tốn <strong>2 bytes</strong> (hex: <code>1808</code> cho varint tag 3; các trường tag 1 và 2 mang giá trị default nên Protobuf tối ưu không ghi byte nào).</li>
+          <li><strong>Order API:</strong> Client gRPC v2 giải mã response, đọc được <code>available: 8</code> thông qua cơ chế field presence.</li>
+        </ul>
+        <div class="img-card">
+          <img src="report_images/Internal_Log_gRPC.png" alt="Log nội bộ gRPC" />
+          <div class="img-caption">📸 Bằng chứng thực tế: Log nội bộ chặng gRPC (Request 6 bytes, Response 2 bytes khi thiếu hàng).</div>
+        </div>
 
-    <blockquote>
-      <p><strong>Nhận xét:</strong> Bằng chứng log trực tiếp chứng minh giao tiếp chặng trong đã chuyển đổi thành công
-        sang gRPC, giảm mạnh kích thước serialized message (6 bytes so với 25 bytes cho request).</p>
-    </blockquote>
+        <blockquote>
+          <p><strong>Nhận xét:</strong> Log nội bộ đối chiếu trực tiếp chứng minh giao tiếp chặng trong đã chuyển đổi thành công sang gRPC, giảm kích thước serialized message từ 25 bytes xuống 6 bytes (-76% kích thước request).</p>
+        </blockquote>
+      </section>
 
-    <hr />
+      <hr />
 
-    <h2>3. Diff proto trước và sau khi thêm field, cùng output sinh code</h2>
+      <!-- Section 3 -->
+      <section id="sec-3">
+        <h2>3. Diff proto trước và sau khi thêm field, cùng output sinh code</h2>
 
-    <h3>3.1. So sánh schema Protobuf (v1 vs v2)</h3>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th style="text-align: center; width: 50%;">Proto v1 ban đầu (<code>proto/v1/inventory.proto</code>)</th>
-            <th style="text-align: center; width: 50%;">Proto v2 tiến hóa (<code>proto/v2/inventory.proto</code>)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td style="text-align: center;"><img src="report_images/Proto_1.png" alt="Proto v1"
-                style="max-width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line);" /></td>
-            <td style="text-align: center;"><img src="report_images/Proto_2.png" alt="Proto v2"
-                style="max-width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line);" /></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+        <h3>3.1. So sánh schema Protobuf (v1 vs v2)</h3>
+        <div class="comparison-grid">
+          <div class="comp-col">
+            <div class="comp-header"><span>Proto v1 ban đầu (proto/v1/inventory.proto)</span></div>
+            <img src="report_images/Proto_1.png" alt="Proto v1" />
+          </div>
+          <div class="comp-col">
+            <div class="comp-header"><span>Proto v2 tiến hóa (proto/v2/inventory.proto)</span></div>
+            <img src="report_images/Proto_2.png" alt="Proto v2" />
+          </div>
+        </div>
 
-    <p><strong>Unified Diff giữa hai phiên bản proto:</strong></p>
-    <pre><code class="language-protobuf">--- proto/v1/inventory.proto
+        <div class="code-box">
+          <div class="code-header"><span>Unified Diff giữa hai phiên bản Proto</span><span>Diff</span></div>
+          <pre><code class="language-protobuf">--- proto/v1/inventory.proto
 +++ proto/v2/inventory.proto
 @@ -10,4 +10,5 @@
  message ReserveReply {
@@ -338,578 +756,595 @@
    string reservation_id = 2;
 +  optional int32 available = 3;
  }</code></pre>
+        </div>
 
-    <ul>
-      <li><strong>Quy tắc tuân thủ:</strong>
-        <ol>
-          <li>Giữ nguyên wire package (<code>inventory</code>), service (<code>Inventory</code>), RPC
-            (<code>Reserve</code>) và message request.</li>
-          <li>Các field cũ <code>reserved</code> (tag 1, bool) và <code>reservation_id</code> (tag 2, string) giữ nguyên
-            tag số, kiểu dữ liệu và ngữ nghĩa.</li>
-          <li>Field mới <code>available</code> sử dụng tag số mới (<code>3</code>) chưa từng được sử dụng.</li>
-          <li>Sử dụng từ khóa <code>optional</code> để kích hoạt <strong>field presence</strong> trong proto3 (tránh
-            nhầm lẫn giữa giá trị mặc định 0 và việc field không được gửi).</li>
-        </ol>
-      </li>
-    </ul>
+        <ul>
+          <li><strong>Quy tắc tương thích ngược đã tuân thủ:</strong>
+            <ol>
+              <li>Giữ nguyên wire package (<code>inventory</code>), service (<code>Inventory</code>), RPC (<code>Reserve</code>) và message request.</li>
+              <li>Các field cũ <code>reserved</code> (tag 1, bool) và <code>reservation_id</code> (tag 2, string) giữ nguyên tag số, kiểu dữ liệu và ngữ nghĩa.</li>
+              <li>Field mới <code>available</code> sử dụng tag số mới (<code>3</code>) chưa từng dùng trước đây.</li>
+              <li>Sử dụng từ khóa <code>optional</code> để kích hoạt <strong>field presence</strong> trong proto3 (tránh nhầm lẫn giữa giá trị mặc định 0 và việc field không được gửi).</li>
+            </ol>
+          </li>
+        </ul>
 
-    <h3>3.2. Output của bước sinh code (Codegen Output)</h3>
-    <p>Nhóm sử dụng script <code>scripts/generate.ts</code> thực thi compiler chính thức:</p>
-    <ul>
-      <li><strong>Lệnh sinh code v1:</strong>
-        <pre><code class="language-sh">npm run generate:v1
-# Thực thi: protoc --plugin=protoc-gen-ts_proto ... --ts_proto_out=generated/v1 --proto_path=proto/v1 inventory.proto</code></pre>
-      </li>
-      <li><strong>Lệnh sinh code v2:</strong>
-        <pre><code class="language-sh">npm run generate:v2
+        <h3>3.2. Output của bước sinh code (Codegen Output)</h3>
+        <p>Nhóm sử dụng script <code>scripts/generate.ts</code> thực thi compiler chính thức:</p>
+        <div class="code-box">
+          <div class="code-header"><span>Lệnh sinh code TypeScript</span><span>Bash</span></div>
+          <pre><code class="language-sh"># Sinh code v1
+npm run generate:v1
+# Thực thi: protoc --plugin=protoc-gen-ts_proto ... --ts_proto_out=generated/v1 --proto_path=proto/v1 inventory.proto
+
+# Sinh code v2
+npm run generate:v2
 # Thực thi: protoc --plugin=protoc-gen-ts_proto ... --ts_proto_out=generated/v2 --proto_path=proto/v2 inventory.proto</code></pre>
-      </li>
-    </ul>
+        </div>
 
-    <p><strong>Metadata ghi nhận từ <code>evidence/codegen/</code>:</strong></p>
-    <pre><code class="language-json">{
-  &quot;compiler&quot;: &quot;libprotoc 36.2&quot;,
-  &quot;plugin&quot;: &quot;ts-proto&quot;,
-  &quot;options&quot;: &quot;outputServices=grpc-js,env=node,esModuleInterop=true&quot;,
-  &quot;exitCode&quot;: 0,
-  &quot;stdout&quot;: &quot;&quot;,
-  &quot;stderr&quot;: &quot;&quot;
+        <div class="code-box">
+          <div class="code-header"><span>Metadata ghi nhận từ compiler (evidence/codegen/)</span><span>JSON</span></div>
+          <pre><code class="language-json">{
+  "compiler": "libprotoc 36.2",
+  "plugin": "ts-proto",
+  "options": "outputServices=grpc-js,env=node,esModuleInterop=true",
+  "exitCode": 0,
+  "stdout": "",
+  "stderr": ""
 }</code></pre>
-    <p>Code TypeScript sinh ra trong <code>generated/v1/inventory.ts</code> và <code>generated/v2/inventory.ts</code>
-      hoàn toàn không có lỗi, hỗ trợ đầy đủ type-checking và stubs gRPC unary.</p>
+        </div>
+        <p>Code TypeScript sinh ra trong <code>generated/v1/inventory.ts</code> và <code>generated/v2/inventory.ts</code> hoàn toàn không phát sinh lỗi lint/type, hỗ trợ đầy đủ type-checking và stubs gRPC unary.</p>
+      </section>
 
-    <hr />
+      <hr />
 
-    <h2>4. Chứng minh client cũ tương thích với server mới (Old-client proof)</h2>
+      <!-- Section 4 -->
+      <section id="sec-4">
+        <h2>4. Chứng minh client cũ tương thích với server mới (Old-client proof)</h2>
 
-    <h3>4.1. Kết quả chạy thực tế trên giao diện UI</h3>
-    <p><img src="report_images/Old_Client_New_Server.png" alt="Old Client gọi New Server"
-        style="max-width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line);" /></p>
-    <ul>
-      <li>Khi khởi chạy hệ thống ở chế độ <strong>Order API (gRPC v1 - client cũ)</strong> kết nối sang <strong>Inventory Service (gRPC v2 - server mới có <code>available</code>)</strong>:
-        <pre><code class="language-sh">npm run demo -- --mode=grpc-v1 --server=v2</code></pre>
-      </li>
-      <li>Thao tác gửi đặt 2 sản phẩm SKU <code>A1</code>. Kết quả nhận về HTTP <code>201 Created</code> hoàn toàn thành công (<code>orderId: 3353e5e1-137a-4a7b-81eb-ebc497355280</code>, thời gian 220.8 ms). Hệ thống tạo đơn bình thường, giao tiếp gRPC không hề bị gián đoạn hay phát sinh lỗi tương thích schema.</li>
-    </ul>
+        <h3>4.1. Kết quả chạy thực tế trên giao diện UI</h3>
+        <div class="img-card">
+          <img src="report_images/Old_Client_New_Server.png" alt="Old Client gọi New Server" />
+          <div class="img-caption">📸 Bằng chứng thực tế: Order API (gRPC v1 - client cũ) kết nối thành công sang Inventory (gRPC v2 - server mới), tạo đơn 201 Created bình thường.</div>
+        </div>
 
-    <h3>4.2. Cơ chế Protocol Buffers (Bỏ qua Unknown Fields)</h3>
-    <ul>
-      <li>Wire format của Protobuf mã hóa dữ liệu thành chuỗi các cặp nhị phân <code>(tag, wire type, value)</code>.</li>
-      <li>Server v2 mã hóa trường mới <code>available = 8</code> thành tag số 3, wire type 0 (varint), giá trị 8 (tức 2 byte hex <code>18 08</code>).</li>
-      <li>Client v1 chỉ biết tag 1 (<code>reserved</code>) và tag 2 (<code>reservation_id</code>), nên coi tag 3 là <strong>unknown field</strong>.</li>
-      <li>Parser của Protobuf tự động bỏ qua unknown field mà không ném ngoại lệ hay dừng luồng xử lý. Client v1 vẫn giải mã đầy đủ <code>reserved = true</code> và <code>reservation_id</code> (kích thước payload nhận được là 40 bytes) và tạo đơn thành công.</li>
-    </ul>
+        <ul>
+          <li>Khi khởi chạy hệ thống ở chế độ <strong>Order API (gRPC v1 - client cũ)</strong> kết nối sang <strong>Inventory Service (gRPC v2 - server mới có <code>available</code>)</strong>:
+            <div class="code-box">
+              <div class="code-header"><span>Lệnh thực thi</span><span>Bash</span></div>
+              <pre><code class="language-sh">npm run demo -- --mode=grpc-v1 --server=v2</code></pre>
+            </div>
+          </li>
+          <li>Gửi thao tác đặt 2 sản phẩm SKU <code>A1</code>: Kết quả nhận về <span class="badge badge-201">HTTP 201 Created</span> thành công (<code>orderId: 3353e5e1-137a-4a7b-81eb-ebc497355280</code>, latency 220.8 ms). Hệ thống tạo đơn bình thường, giao tiếp gRPC không hề bị gián đoạn hay phát sinh lỗi tương thích schema.</li>
+        </ul>
 
-    <h3>4.3. Mã băm SHA-256 đóng băng Client v1</h3>
-    <p>Để bảo đảm tính khách quan và chứng minh client v1 không bị chỉnh sửa hay build lại để thích ứng với server v2:</p>
-    <ul>
-      <li>Artifact Client v1 được <code>esbuild</code> đóng gói thành file CommonJS độc lập: <a href="artifacts/v1/order.cjs"><code>artifacts/v1/order.cjs</code></a>.</li>
-      <li>Mã băm SHA-256 cố định được niêm phong trong <a href="artifacts/v1/manifest.json"><code>artifacts/v1/manifest.json</code></a> từ ngày <strong>08/10/2026</strong> (trước khi proto v2 được tạo ngày 12/10/2026):
-        <pre><code class="language-text">8591f10e4554a116e1bf8eb36826c566dc30ef5a05e6c1a59905a0a77a5196fd</code></pre>
-      </li>
-      <li>Kiểm tra bằng lệnh hệ thống <code>Get-FileHash artifacts/v1/order.cjs</code> (PowerShell) hay <code>sha256sum</code> (Linux) đều cho ra kết quả trùng khớp 100%, xác nhận artifact được giữ nguyên vẹn tuyệt đối.</li>
-    </ul>
+        <h3>4.2. Cơ chế Protocol Buffers (Bỏ qua Unknown Fields)</h3>
+        <ul>
+          <li>Wire format của Protobuf mã hóa dữ liệu thành chuỗi các cặp nhị phân <code>(tag, wire type, value)</code>.</li>
+          <li>Server v2 mã hóa trường mới <code>available = 8</code> thành tag số 3, wire type 0 (varint), giá trị 8 (tức 2 byte hex <code>18 08</code>).</li>
+          <li>Client v1 chỉ biết tag 1 (<code>reserved</code>) và tag 2 (<code>reservation_id</code>), nên coi tag 3 là <strong>unknown field</strong>.</li>
+          <li>Parser của Protobuf tự động bỏ qua unknown field mà không ném ngoại lệ hay dừng luồng xử lý. Trên đường truyền mạng, Client v1 thực sự nhận toàn bộ gói tin <strong>42 bytes</strong> từ Server v2; parser giải mã đầy đủ <code>reserved = true</code> và <code>reservation_id</code>. Con số <strong>40 bytes</strong> ghi nhận trong log client là kích thước sau khi re-encode lại các trường mà client v1 nhận biết được (<code>encodeReply(protoV1, reply)</code>), xác nhận 2 bytes của tag 3 đã được bỏ qua an toàn và tạo đơn thành công.</li>
+        </ul>
 
-    <h3>4.4. Kiểm thử độc lập trong môi trường cách ly (Isolated Execution)</h3>
-    <p>Trong test tự động cô lập (<code>tests/acceptance.test.ts</code>), file <code>order.cjs</code> được copy sang một thư mục tạm độc lập (<code>isolated-v1</code>), hoàn toàn <strong>không có mã nguồn TypeScript</strong>, <strong>không có file <code>.proto</code></strong>, <strong>không có thư mục <code>node_modules</code></strong>.</p>
-    <p>Bằng chứng ghi nhận tại <code>evidence/tests-2026-10-14T10-49-00.139Z/isolated-client-proof.json</code>:</p>
-    <pre><code class="language-json">{
-  &quot;timestamp&quot;: &quot;2026-10-14T10:49:18.927Z&quot;,
-  &quot;isolatedDirectoryContents&quot;: [&quot;order.cjs&quot;],
-  &quot;sha256&quot;: &quot;8591f10e4554a116e1bf8eb36826c566dc30ef5a05e6c1a59905a0a77a5196fd&quot;,
-  &quot;sourceAvailable&quot;: false,
-  &quot;protoAvailable&quot;: false,
-  &quot;nodeModulesAvailable&quot;: false,
-  &quot;serverVersion&quot;: &quot;v2&quot;,
-  &quot;reply&quot;: {
-    &quot;status&quot;: 201,
-    &quot;body&quot;: {
-      &quot;orderId&quot;: &quot;96964241-2af2-4929-9199-8c5a54029b4d&quot;,
-      &quot;sku&quot;: &quot;A1&quot;,
-      &quot;quantity&quot;: 2,
-      &quot;status&quot;: &quot;created&quot;
+        <h3>4.3. Mã băm SHA-256 đóng băng Client v1</h3>
+        <p>Để bảo đảm tính khách quan tuyệt đối, chứng minh client v1 không bị chỉnh sửa hay build lại để thích ứng với server v2:</p>
+        <ul>
+          <li>Artifact Client v1 được <code>esbuild</code> đóng gói thành file CommonJS độc lập: <a href="artifacts/v1/order.cjs"><code>artifacts/v1/order.cjs</code></a>.</li>
+          <li>Mã băm SHA-256 cố định được niêm phong trong <a href="artifacts/v1/manifest.json"><code>artifacts/v1/manifest.json</code></a> từ ngày <strong>08/10/2026</strong> (trước khi proto v2 được tạo ngày 12/10/2026):
+            <div class="code-box">
+              <div class="code-header"><span>Mã băm SHA-256 niêm phong</span><span>Hash</span></div>
+              <pre><code class="language-text">8591f10e4554a116e1bf8eb36826c566dc30ef5a05e6c1a59905a0a77a5196fd</code></pre>
+            </div>
+          </li>
+          <li>Kiểm tra bằng lệnh hệ thống <code>Get-FileHash artifacts/v1/order.cjs</code> (PowerShell) hay <code>sha256sum</code> (Linux) đều cho ra kết quả trùng khớp 100%, xác nhận artifact được giữ nguyên vẹn tuyệt đối.</li>
+        </ul>
+
+        <h3>4.4. Kiểm thử độc lập trong môi trường cách ly (Isolated Execution)</h3>
+        <p>Trong test tự động cô lập (<code>tests/acceptance.test.ts</code>), file <code>order.cjs</code> được copy sang một thư mục tạm độc lập (<code>isolated-v1</code>), hoàn toàn <strong>không có mã nguồn TypeScript</strong>, <strong>không có file <code>.proto</code></strong>, <strong>không có thư mục <code>node_modules</code></strong>.</p>
+        
+        <div class="code-box">
+          <div class="code-header"><span>Bằng chứng ghi nhận (evidence/.../isolated-client-proof.json)</span><span>JSON</span></div>
+          <pre><code class="language-json">{
+  "timestamp": "2026-10-14T10:49:18.927Z",
+  "isolatedDirectoryContents": ["order.cjs"],
+  "sha256": "8591f10e4554a116e1bf8eb36826c566dc30ef5a05e6c1a59905a0a77a5196fd",
+  "sourceAvailable": false,
+  "protoAvailable": false,
+  "nodeModulesAvailable": false,
+  "serverVersion": "v2",
+  "reply": {
+    "status": 201,
+    "body": {
+      "orderId": "96964241-2af2-4929-9199-8c5a54029b4d",
+      "sku": "A1",
+      "quantity": 2,
+      "status": "created"
     }
   }
 }</code></pre>
+        </div>
 
-    <h3>4.5. Đối chiếu Log nội bộ hai đầu (Log Correlation)</h3>
-    <p>Trích xuất log correlated qua cùng một <code>requestId</code> giữa Client v1 và Server v2 (<code>evidence/tests-2026-10-14T10-49-00.139Z/isolated-v1/</code>):</p>
-    <pre><code class="language-json">// Order API (Client v1) log
-{&quot;timestamp&quot;:&quot;2026-10-14T10:49:18.918Z&quot;,&quot;service&quot;:&quot;order&quot;,&quot;requestId&quot;:&quot;3d42a5ea-6381-4ba2-8044-85ce91448a11&quot;,&quot;event&quot;:&quot;inventory-call&quot;,&quot;operation&quot;:&quot;Reserve&quot;,&quot;transport&quot;:&quot;grpc&quot;,&quot;clientVersion&quot;:&quot;v1&quot;,&quot;clientArtifactSha256&quot;:&quot;8591f10e4554a116e1bf8eb36826c566dc30ef5a05e6c1a59905a0a77a5196fd&quot;,&quot;status&quot;:&quot;OK&quot;,&quot;reserved&quot;:true,&quot;availablePresent&quot;:false,&quot;available&quot;:&quot;unknown&quot;,&quot;response&quot;:{&quot;bytes&quot;:40},&quot;durationMs&quot;:51.9}
+        <h3>4.5. Đối chiếu Log nội bộ hai đầu (Log Correlation)</h3>
+        <p>Trích xuất log correlated qua cùng một <code>requestId</code> giữa Client v1 và Server v2 (<code>evidence/tests-2026-10-14T10-49-00.139Z/isolated-v1/</code>):</p>
+        
+        <div class="code-box">
+          <div class="code-header"><span>Log đối chiếu hai đầu qua requestId</span><span>JSON Lines</span></div>
+          <pre><code class="language-json">// Order API (Client v1) log
+{"timestamp":"2026-10-14T10:49:18.918Z","service":"order","requestId":"3d42a5ea-6381-4ba2-8044-85ce91448a11","event":"inventory-call","operation":"Reserve","transport":"grpc","clientVersion":"v1","clientArtifactSha256":"8591f10e4554a116e1bf8eb36826c566dc30ef5a05e6c1a59905a0a77a5196fd","status":"OK","reserved":true,"availablePresent":false,"available":"unknown","response":{"bytes":40},"durationMs":51.9}
 
 // Inventory Service (Server v2) log
-{&quot;timestamp&quot;:&quot;2026-10-14T10:49:18.911Z&quot;,&quot;service&quot;:&quot;inventory&quot;,&quot;requestId&quot;:&quot;3d42a5ea-6381-4ba2-8044-85ce91448a11&quot;,&quot;transport&quot;:&quot;grpc&quot;,&quot;operation&quot;:&quot;Reserve&quot;,&quot;serverVersion&quot;:&quot;v2&quot;,&quot;clientVersion&quot;:&quot;v1&quot;,&quot;clientArtifactSha256&quot;:&quot;8591f10e4554a116e1bf8eb36826c566dc30ef5a05e6c1a59905a0a77a5196fd&quot;,&quot;status&quot;:&quot;OK&quot;,&quot;result&quot;:&quot;reserved&quot;,&quot;available&quot;:8,&quot;response&quot;:{&quot;bytes&quot;:42},&quot;durationMs&quot;:13.9}</code></pre>
-    <ul>
-      <li>Phía Client v1: ghi nhận <code>clientVersion: "v1"</code>, mã hash khớp manifest, nhận payload 40 bytes (đã bỏ qua tag 3), đặt hàng 201 thành công.</li>
-      <li>Phía Server v2: ghi nhận <code>serverVersion: "v2"</code>, nhận diện đúng client kết nối là <code>clientVersion: "v1"</code>, gửi payload 42 bytes (có tag 3 mang <code>available: 8</code>).</li>
-    </ul>
+{"timestamp":"2026-10-14T10:49:18.911Z","service":"inventory","requestId":"3d42a5ea-6381-4ba2-8044-85ce91448a11","transport":"grpc","operation":"Reserve","serverVersion":"v2","clientVersion":"v1","clientArtifactSha256":"8591f10e4554a116e1bf8eb36826c566dc30ef5a05e6c1a59905a0a77a5196fd","status":"OK","result":"reserved","available":8,"response":{"bytes":42},"durationMs":13.9}</code></pre>
+        </div>
+        <ul>
+          <li><strong>Phía Client v1:</strong> Nhận toàn bộ thông điệp 42 bytes qua mạng, parser bỏ qua trường lạ tag 3 (<code>available = 8</code>). Log client ghi nhận <code>"response": {"bytes": 40}</code> vì hàm đo lường <code>src/order.ts</code> re-encode lại đối tượng đã giải mã theo schema v1 (chỉ gồm <code>reserved</code> và <code>reservation_id</code>), xác thực client v1 xử lý đúng đắn và đặt hàng HTTP 201 thành công.</li>
+          <li><strong>Phía Server v2:</strong> Ghi nhận <code>serverVersion: "v2"</code>, nhận diện đúng client kết nối là <code>clientVersion: "v1"</code>, gửi payload 42 bytes (gồm cả tag 3 mang <code>available: 8</code>).</li>
+        </ul>
+      </section>
 
-    <hr />
+      <hr />
 
-    <h2>5. Xử lý trường không đọc được khi client v2 gọi server v1 (Field presence)</h2>
-    <h3>5.1. Cách nhóm đã triển khai</h3>
-    <p>Nhóm dùng <strong>field presence</strong> của Protobuf (từ khóa <code>optional</code> trong proto3, hỗ trợ chính
-      thức từ protoc 3.15) và kiểm tra <code>undefined</code> trong TypeScript.</p>
-    <pre><code class="language-protobuf">// proto/v2/inventory.proto
-syntax = &quot;proto3&quot;;
+      <!-- Section 5 -->
+      <section id="sec-5">
+        <h2>5. Xử lý trường không đọc được khi client v2 gọi server v1 (Field presence)</h2>
+
+        <h3>5.1. Cách nhóm đã triển khai</h3>
+        <p>Nhóm dùng <strong>field presence</strong> của Protobuf (từ khóa <code>optional</code> trong proto3, hỗ trợ chính thức từ protoc 3.15) và kiểm tra <code>undefined</code> trong TypeScript.</p>
+        
+        <div class="code-box">
+          <div class="code-header"><span>proto/v2/inventory.proto</span><span>Protobuf</span></div>
+          <pre><code class="language-protobuf">syntax = "proto3";
 package inventory;
 
 message ReserveReply {
   bool reserved = 1;
   string reservation_id = 2;
   optional int32 available = 3; // optional bật field presence
-}
-</code></pre>
-    <pre><code class="language-typescript">// src/order.ts (Client v2)
-const reply = await inventoryClient.reserve({ sku, quantity });
+}</code></pre>
+        </div>
+
+        <div class="code-box">
+          <div class="code-header"><span>src/order.ts (Client v2)</span><span>TypeScript</span></div>
+          <pre><code class="language-typescript">const reply = await inventoryClient.reserve({ sku, quantity });
 const availablePresent = reply.available !== undefined;
 const available = availablePresent ? reply.available : 'unknown';
 
-log({
+log('order', {
   event: 'inventory-call',
   availablePresent,
-  available, // số nguyên (kể cả 0) hoặc chuỗi &quot;unknown&quot;
-});
-</code></pre>
-    <h4>Cơ chế hoạt động: Client v2 ↔ Server v1 (server cũ không gửi tag 3)</h4>
-    <ul>
-      <li>Server v1 chỉ gửi tag 1 và tag 2.</li>
-      <li>Nhờ <code>optional</code>, trường <code>available</code> có kiểu <code>number | undefined</code> trong code
-        sinh ra, và parser để nó là <code>undefined</code>.</li>
-      <li>Client v2 phân biệt được 3 trạng thái:
+  available, // số nguyên (kể cả 0) hoặc chuỗi "unknown"
+});</code></pre>
+        </div>
+
+        <h4>Cơ chế hoạt động: Client v2 ↔ Server v1 (server cũ không gửi tag 3)</h4>
+        <ul>
+          <li>Server v1 chỉ gửi tag 1 và tag 2.</li>
+          <li>Nhờ từ khóa <code>optional</code>, trường <code>available</code> có kiểu <code>number | undefined</code> trong code sinh ra, và parser để nó là <code>undefined</code>.</li>
+          <li>Client v2 phân biệt rõ ràng 3 trạng thái nghiệp vụ:
+            <ol>
+              <li><code>available = 8</code>: Còn đúng 8 sản phẩm trong kho.</li>
+              <li><code>available = 0</code>: Kho thực sự đã hết hàng.</li>
+              <li><code>available = "unknown"</code> (<code>availablePresent: false</code>): Server v1 không có tính năng báo tồn kho.</li>
+            </ol>
+          </li>
+        </ul>
+
+        <h3>5.2. Các phương án thay thế</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Phương án</th>
+                <th>Cách thực hiện</th>
+                <th>Ưu điểm</th>
+                <th>Nhược điểm / rủi ro</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Của nhóm: <code>optional int32</code></strong></td>
+                <td>Dùng từ khóa <code>optional</code> của proto3.</td>
+                <td>Chuẩn từ protoc 3.15, không cần message phụ, phân biệt rõ <code>0</code> và vắng mặt. Giá trị <code>0</code> vẫn được ghi (2 bytes).</td>
+                <td>Cần <code>protoc &gt;= 3.15</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>Alt 1: Wrapper type (<code>Int32Value</code>)</strong></td>
+                <td><code>google.protobuf.Int32Value available = 3;</code></td>
+                <td>Có presence trên protoc cũ hơn 3.15.</td>
+                <td>Thêm sub-message nên payload lớn hơn (4 bytes so với 2 bytes khi giá trị khác 0) và phải import thêm.</td>
+              </tr>
+              <tr>
+                <td><strong>Alt 2: Sentinel value</strong></td>
+                <td><code>int32 available = 3;</code> và quy ước <code>-1</code> là "vắng".</td>
+                <td>Đơn giản, không cần cấu hình thêm.</td>
+                <td>Anti-pattern: dễ sinh bug nếu tầng nghiệp vụ quên kiểm tra, không áp dụng được với kiểu không dấu như <code>uint32</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>Alt 3: Không dùng <code>optional</code></strong></td>
+                <td><code>int32 available = 3;</code> thông thường.</td>
+                <td>Không cần từ khóa phụ.</td>
+                <td>Sai ngữ nghĩa: khi server v1 không gửi, client đọc ra <code>0</code> và hiểu nhầm là "hết hàng".</td>
+              </tr>
+              <tr>
+                <td><strong>Alt 4: Tách RPC mới (<code>ReserveV2</code>)</strong></td>
+                <td>Thêm <code>rpc ReserveV2(...) returns (ReserveReplyV2);</code></td>
+                <td>Tách hẳn contract cũ và mới.</td>
+                <td>Trùng lặp code ở cả client và server, tăng chi phí bảo trì, đi ngược nguyên tắc tiến hóa schema tương thích.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>5.3. Lý do chọn</h3>
+        <p><code>optional int32 available = 3</code> giải quyết triệt để vấn đề lẫn lộn giữa "vắng mặt" và "giá trị mặc định 0", không cần message phụ, giữ code gọn và type-safe, và là chuẩn khuyến nghị trong hệ sinh thái gRPC hiện đại.</p>
+      </section>
+
+      <hr />
+
+      <!-- Section 6 -->
+      <section id="sec-6">
+        <h2>6. Chiến thuật triển khai gRPC giữa các service</h2>
+
+        <h3>6.1. Chiến thuật nhóm chọn: hai ranh giới tách biệt (Order API là edge service)</h3>
+        <ul>
+          <li><strong>Ranh giới công khai (Public):</strong> Giữ REST/JSON (<code>POST /orders</code>, cổng 8080) cho browser và client bên ngoài.</li>
+          <li><strong>Ranh giới nội bộ (Internal):</strong> Chuyển đổi từ REST (<code>POST /inventory/reservations</code>, cổng 9090) sang unary gRPC (<code>Inventory/Reserve</code>, cổng 9090).</li>
+        </ul>
+
+        <h3>6.2. Các chiến thuật thay thế</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Chiến thuật</th>
+                <th>Mô tả</th>
+                <th>Ưu điểm</th>
+                <th>Nhược điểm / rào cản</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Của nhóm: REST ngoài, gRPC trong</strong></td>
+                <td>Browser gọi REST vào Order API, Order API gọi gRPC sang Inventory.</td>
+                <td>Giữ contract ngoài ổn định, kiểm soát lỗi và deadline tại một chỗ, không cần proxy phụ trợ.</td>
+                <td>Order API phải tự ánh xạ lỗi giữa HTTP status và gRPC status.</td>
+              </tr>
+              <tr>
+                <td><strong>Alt 1: gRPC-Web / ConnectRPC cho browser</strong></td>
+                <td>Browser gọi thẳng backend bằng gRPC-Web hoặc Connect.</td>
+                <td>Một công nghệ xuyên suốt từ frontend đến backend.</td>
+                <td>gRPC-Web thường cần proxy (Envoy). ConnectRPC cần thư viện client riêng, khó thử nhanh bằng <code>curl</code> hơn REST thuần.</td>
+              </tr>
+              <tr>
+                <td><strong>Alt 2: Transcoding (grpc-gateway / Envoy)</strong></td>
+                <td>Chỉ viết service gRPC, proxy tự dịch REST sang RPC.</td>
+                <td>Không phải viết controller REST thủ công.</td>
+                <td>Thêm hạ tầng proxy phức tạp; khó chèn logic tổng hợp hoặc xử lý lỗi nghiệp vụ đặc thù ở tầng giữa.</td>
+              </tr>
+              <tr>
+                <td><strong>Alt 3: Service mesh (Istio / Linkerd)</strong></td>
+                <td>Sidecar proxy quản lý lưu lượng giữa các service.</td>
+                <td>Có sẵn mTLS, retry, metrics, tracing mà không sửa code.</td>
+                <td>Nặng, bắt buộc chạy Kubernetes. Mesh <strong>không</strong> tự chuyển REST/JSON sang gRPC/Protobuf.</td>
+              </tr>
+              <tr>
+                <td><strong>Alt 4: Server hai giao thức</strong></td>
+                <td>Inventory mở cả cổng REST (9090) và cổng gRPC (9091).</td>
+                <td>Tương thích ngược khi chuyển đổi dần.</td>
+                <td>Hai bộ router/controller cần duy trì song song và kiểm thử, tăng gấp đôi bề mặt tấn công.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>6.3. Lý do chọn</h3>
         <ol>
-          <li><code>available = 8</code>: còn 8 sản phẩm trong kho.</li>
-          <li><code>available = 0</code>: kho thực sự hết hàng.</li>
-          <li><code>available = "unknown"</code> (<code>availablePresent: false</code>): server v1 không có tính năng báo tồn kho.</li>
+          <li><strong>Tách trách nhiệm rõ ràng:</strong> Consumer bên ngoài cần REST/JSON phổ biến, dễ gọi từ web/mobile. Giao tiếp nội bộ nhóm tự kiểm soát nên dùng gRPC để có serialization gọn nhẹ và deadline rõ ràng.</li>
+          <li><strong>Che giấu hạ tầng:</strong> Đổi giao thức nội bộ không làm thay đổi contract với bên ngoài (browser không chịu bất kỳ breaking change nào).</li>
         </ol>
-      </li>
-    </ul>
-    <h3>5.2. Các phương án thay thế</h3>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th style="text-align: left;">Phương án</th>
-            <th style="text-align: left;">Cách thực hiện</th>
-            <th style="text-align: left;">Ưu điểm</th>
-            <th style="text-align: left;">Nhược điểm / rủi ro</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td style="text-align: left;"><strong>Của nhóm: <code>optional int32</code></strong></td>
-            <td style="text-align: left;">Dùng từ khóa <code>optional</code> của proto3.</td>
-            <td style="text-align: left;">Chuẩn từ protoc 3.15, không cần message phụ, phân biệt rõ <code>0</code> và
-              vắng mặt. Giá trị <code>0</code> vẫn được ghi (2 bytes).</td>
-            <td style="text-align: left;">Cần <code>protoc &gt;= 3.15</code>.</td>
-          </tr>
-          <tr>
-            <td style="text-align: left;"><strong>Alt 1: Wrapper type (<code>Int32Value</code>)</strong></td>
-            <td style="text-align: left;"><code>google.protobuf.Int32Value available = 3;</code></td>
-            <td style="text-align: left;">Có presence trên protoc cũ hơn 3.15.</td>
-            <td style="text-align: left;">Thêm sub-message nên payload lớn hơn (4 bytes so với 2 bytes khi giá trị khác
-              0) và phải import thêm. Một số generator (như <code>ts-proto</code>) tự unwrap thành
-              <code>number | undefined</code>, nên phần truy cập code không phải lúc nào cũng phức tạp hơn.
-            </td>
-          </tr>
-          <tr>
-            <td style="text-align: left;"><strong>Alt 2: Sentinel value</strong></td>
-            <td style="text-align: left;"><code>int32 available = 3;</code> và quy ước <code>-1</code> là "vắng".</td>
-            <td style="text-align: left;">Đơn giản, không cần cấu hình thêm.</td>
-            <td style="text-align: left;">Anti-pattern: dễ sinh bug nếu tầng nghiệp vụ quên kiểm tra, không áp dụng được
-              với kiểu không dấu như <code>uint32</code>.</td>
-          </tr>
-          <tr>
-            <td style="text-align: left;"><strong>Alt 3: Không dùng <code>optional</code></strong></td>
-            <td style="text-align: left;"><code>int32 available = 3;</code> thông thường.</td>
-            <td style="text-align: left;">Không cần từ khóa phụ.</td>
-            <td style="text-align: left;">Sai ngữ nghĩa: khi server v1 không gửi, client đọc ra <code>0</code> và hiểu
-              nhầm là "hết hàng".</td>
-          </tr>
-          <tr>
-            <td style="text-align: left;"><strong>Alt 4: Tách RPC mới (<code>ReserveV2</code>)</strong></td>
-            <td style="text-align: left;">Thêm <code>rpc ReserveV2(...) returns (ReserveReplyV2);</code></td>
-            <td style="text-align: left;">Tách hẳn contract cũ và mới.</td>
-            <td style="text-align: left;">Trùng lặp code ở cả client và server, tăng chi phí bảo trì, đi ngược nguyên
-              tắc tiến hóa schema tương thích.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <h3>5.3. Lý do chọn</h3>
-    <p><code>optional int32 available = 3</code> giải quyết đúng vấn đề lẫn lộn giữa "vắng mặt" và "giá trị mặc định",
-      không cần message phụ, giữ code gọn và type-safe, và là cách chuẩn trong hệ sinh thái gRPC hiện nay.</p>
-    <hr />
+      </section>
 
-    <h2>6. Chiến thuật triển khai gRPC giữa các service</h2>
-    <h3>6.1. Chiến thuật nhóm chọn: hai ranh giới tách biệt (Order API là edge service)</h3>
-    <ul>
-      <li><strong>Ranh giới công khai:</strong> giữ REST/JSON (<code>POST /orders</code>, cổng 8080).</li>
-      <li><strong>Ranh giới nội bộ:</strong> đổi từ REST (<code>POST /inventory/reservations</code>, cổng 9090) sang
-        unary gRPC (<code>Inventory/Reserve</code>, cổng 9090).</li>
-    </ul>
-    <h3>6.2. Các chiến thuật thay thế</h3>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th style="text-align: left;">Chiến thuật</th>
-            <th style="text-align: left;">Mô tả</th>
-            <th style="text-align: left;">Ưu điểm</th>
-            <th style="text-align: left;">Nhược điểm / rào cản</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td style="text-align: left;"><strong>Của nhóm: REST ngoài, gRPC trong</strong></td>
-            <td style="text-align: left;">Browser gọi REST vào Order API, Order API gọi gRPC sang Inventory.</td>
-            <td style="text-align: left;">Giữ contract ngoài ổn định, kiểm soát lỗi và deadline tại một chỗ, không cần
-              proxy bổ sung.</td>
-            <td style="text-align: left;">Order API phải tự ánh xạ lỗi giữa HTTP status và gRPC status.</td>
-          </tr>
-          <tr>
-            <td style="text-align: left;"><strong>Alt 1: gRPC-Web / ConnectRPC cho browser</strong></td>
-            <td style="text-align: left;">Browser gọi thẳng backend bằng gRPC-Web hoặc Connect.</td>
-            <td style="text-align: left;">Một công nghệ xuyên suốt từ frontend đến backend.</td>
-            <td style="text-align: left;">gRPC-Web thường cần proxy (như Envoy) và chỉ hỗ trợ unary và server-streaming.
-              ConnectRPC không bắt buộc Envoy nhưng vẫn cần thư viện client riêng, và đối tác khó thử nhanh bằng
-              <code>curl</code> hơn REST thuần.
-            </td>
-          </tr>
-          <tr>
-            <td style="text-align: left;"><strong>Alt 2: Transcoding (grpc-gateway / Envoy gRPC-JSON
-                transcoder)</strong></td>
-            <td style="text-align: left;">Chỉ viết service gRPC, proxy tự dịch REST sang RPC.</td>
-            <td style="text-align: left;">Không phải viết controller REST thủ công.</td>
-            <td style="text-align: left;">Thêm hạ tầng proxy; khó chèn logic tổng hợp hoặc xử lý lỗi nghiệp vụ ở tầng
-              giữa.</td>
-          </tr>
-          <tr>
-            <td style="text-align: left;"><strong>Alt 3: Service mesh (Istio / Linkerd)</strong></td>
-            <td style="text-align: left;">Sidecar proxy quản lý lưu lượng giữa các service.</td>
-            <td style="text-align: left;">Có sẵn mTLS, retry, metrics, tracing mà không sửa code.</td>
-            <td style="text-align: left;">Nặng, cần Kubernetes. Mesh <strong>không</strong> tự chuyển REST/JSON sang
-              gRPC/Protobuf, nên không thay được việc đổi giao thức.</td>
-          </tr>
-          <tr>
-            <td style="text-align: left;"><strong>Alt 4: Server hai giao thức</strong></td>
-            <td style="text-align: left;">Inventory mở cả cổng REST (9090) và cổng gRPC (9091).</td>
-            <td style="text-align: left;">Tương thích ngược khi chuyển dần.</td>
-            <td style="text-align: left;">Hai bộ router/controller cần duy trì và kiểm thử, bề mặt tấn công lớn hơn.
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <h3>6.3. Lý do chọn</h3>
-    <ol>
-      <li><strong>Tách trách nhiệm:</strong> consumer bên ngoài cần REST/JSON phổ biến, dễ gọi. Giao tiếp nội bộ nhóm tự
-        kiểm soát nên dùng gRPC để có serialization gọn và deadline rõ ràng.</li>
-      <li><strong>Che giấu hạ tầng:</strong> đổi giao thức nội bộ không làm thay đổi contract với bên ngoài (browser
-        không bị breaking change).</li>
-    </ol>
-    <hr />
+      <hr />
 
-    <h2>7. Triển khai gRPC bằng sinh code</h2>
-    <h3>7.1. Cách nhóm chọn: sinh code tĩnh</h3>
-    <ul>
-      <li>Dùng <code>libprotoc 36.2</code> kết hợp plugin <code>ts-proto</code>.</li>
-      <li>Code TypeScript được sinh ra trong <code>generated/v1/</code> và <code>generated/v2/</code>.</li>
-      <li><code>esbuild</code> đóng gói code, stubs và dependencies thành một artifact CommonJS (<a
-          href="artifacts/v1/order.cjs"><code>artifacts/v1/order.cjs</code></a>), kèm mã băm SHA-256 cố định trước khi
-        triển khai v2: <code>8591f10e4554a116e1bf8eb36826c566dc30ef5a05e6c1a59905a0a77a5196fd</code> (lưu tại <code>artifacts/v1/manifest.json</code>), đảm bảo không suy chuyển trước và sau khi build v2.</li>
-    </ul>
-    <pre><code class="language-sh">npm run generate:v1   # Sinh code TypeScript từ proto/v1
+      <!-- Section 7 -->
+      <section id="sec-7">
+        <h2>7. Triển khai gRPC bằng sinh code</h2>
+
+        <h3>7.1. Cách nhóm chọn: sinh code tĩnh (Static Codegen)</h3>
+        <ul>
+          <li>Dùng <code>libprotoc 36.2</code> kết hợp plugin <code>ts-proto</code>.</li>
+          <li>Code TypeScript được sinh ra trong <code>generated/v1/</code> và <code>generated/v2/</code>.</li>
+          <li><code>esbuild</code> đóng gói code, stubs và dependencies thành một artifact CommonJS (<a href="artifacts/v1/order.cjs"><code>artifacts/v1/order.cjs</code></a>), kèm mã băm SHA-256 cố định trước khi triển khai v2: <code>8591f10e4554a116e1bf8eb36826c566dc30ef5a05e6c1a59905a0a77a5196fd</code> (lưu tại <code>artifacts/v1/manifest.json</code>).</li>
+        </ul>
+
+        <div class="code-box">
+          <div class="code-header"><span>Quy trình build và đóng băng artifact</span><span>Bash</span></div>
+          <pre><code class="language-sh">npm run generate:v1   # Sinh code TypeScript từ proto/v1
 npm run build:v1      # Đóng gói và đóng băng artifact v1 bằng esbuild
 npm run generate:v2   # Sinh code TypeScript từ proto/v2
-npm run build:v2      # Đóng gói artifact v2
-</code></pre>
-    <h3>7.2. Các phương án thay thế</h3>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th style="text-align: left;">Phương pháp</th>
-            <th style="text-align: left;">Cơ chế</th>
-            <th style="text-align: left;">Ưu điểm</th>
-            <th style="text-align: left;">Nhược điểm / hạn chế</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td style="text-align: left;"><strong>Của nhóm: static codegen (<code>protoc</code> +
-                <code>ts-proto</code>)</strong></td>
-            <td style="text-align: left;">Sinh <code>.ts</code> trước khi build.</td>
-            <td style="text-align: left;">Type-safe, bắt lỗi lúc compile. Chi phí khởi động không đáng kể. Artifact chạy
-              độc lập, không cần file <code>.proto</code>.</td>
-            <td style="text-align: left;">Cần cài <code>protoc</code> và plugin trong chuỗi build.</td>
-          </tr>
-          <tr>
-            <td style="text-align: left;"><strong>Alt 1: Dynamic loading (<code>@grpc/proto-loader</code>)</strong></td>
-            <td style="text-align: left;">Parse <code>.proto</code> lúc chạy: <code>protoLoader.loadSync(...)</code>.
-            </td>
-            <td style="text-align: left;">Không cần bước build <code>protoc</code>, sửa proto là có hiệu lực ngay.</td>
-            <td style="text-align: left;">Mặc định kết quả là object tổng quát (kiểu <code>any</code>), dễ sai tên
-              trường. Có thể sinh type bằng <code>proto-loader-gen-types</code>, nhưng vẫn thêm một bước build. Tốn thời
-              gian parse lúc khởi động. Muốn đóng băng artifact phải nhúng <code>.proto</code> hoặc descriptor JSON vào
-              bundle, phức tạp hơn nhiều so với codegen.</td>
-          </tr>
-          <tr>
-            <td style="text-align: left;"><strong>Alt 2: Server reflection</strong></td>
-            <td style="text-align: left;">Client lấy service descriptor từ server qua mạng.</td>
-            <td style="text-align: left;">Client không cần giữ <code>.proto</code> trong repo.</td>
-            <td style="text-align: left;">Phụ thuộc mạng và server bật reflection (lộ cấu trúc API nếu bật ở
-              production), khởi động chậm hơn, không có type-safety lúc compile.</td>
-          </tr>
-          <tr>
-            <td style="text-align: left;"><strong>Alt 3: Code-first (decorator)</strong></td>
-            <td style="text-align: left;">Định nghĩa class bằng decorator, framework sinh metadata.</td>
-            <td style="text-align: left;">Không phải học cú pháp <code>.proto</code> trong một số framework.</td>
-            <td style="text-align: left;">Phụ thuộc framework. Lưu ý: NestJS gRPC vẫn dùng file <code>.proto</code> làm
-              nguồn schema, nên đây không phải ví dụ code-first thực sự. Cách tiếp cận code-first khó chia sẻ schema với
-              ngôn ngữ khác (Go, Java, C#), mất lợi thế lớn của gRPC.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <h3>7.3. Lý do chọn sinh code tĩnh</h3>
-    <ol>
-      <li><strong>Yêu cầu "client cũ đóng băng":</strong> bài tập yêu cầu chứng minh client v1 chạy như artifact độc lập,
-        không có mã nguồn, không có <code>.proto</code>, không có <code>node_modules</code>, vẫn gọi được server v2.
-        Sinh code tĩnh kết hợp bundler là cách đơn giản nhất để đạt điều này.</li>
-      <li><strong>Type-safety lúc compile:</strong> <code>ts-proto</code> sinh interface TypeScript, nên sai kiểu hoặc
-        thiếu trường bị <code>npm run typecheck</code> chặn ngay.</li>
-      <li><strong>Hiệu năng:</strong> không phải đọc và parse <code>.proto</code> mỗi lần khởi động service.</li>
-    </ol>
-    <hr />
+npm run build:v2      # Đóng gói artifact v2</code></pre>
+        </div>
 
-    <h2>8. Số liệu và bằng chứng nghiệm thu</h2>
-    <h3>8.1. Kích thước payload và độ trễ</h3>
-    <p><strong>Đại lượng đo kích thước:</strong> số byte payload ứng dụng trước khi đóng gói tầng truyền vận
-      (<strong>application payload bytes before transport framing</strong>), tính cho cả hai bên. Cụ thể: REST là số
-      byte UTF-8 của JSON body, gRPC là số byte buffer nhị phân do <code>encode()</code> của Protobuf trả về. Các thành
-      phần như HTTP headers, framing HTTP/2 (frame headers, flags, stream identifier) và TCP/IP overhead đều không được
-      tính vào con số này.</p>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th style="text-align: left;">Giao thức / tình huống</th>
-            <th style="text-align: center;">Request</th>
-            <th style="text-align: center;">Response</th>
-            <th style="text-align: center;">Latency median</th>
-            <th style="text-align: center;">Latency min–max</th>
-            <th style="text-align: center;">Số mẫu</th>
-            <th style="text-align: left;">Nhận xét</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td style="text-align: left;"><strong>REST, đủ hàng</strong></td>
-            <td style="text-align: center;">25 bytes</td>
-            <td style="text-align: center;">72 bytes</td>
-            <td style="text-align: center;">14.5 ms</td>
-            <td style="text-align: center;">8.6 – 72.4 ms</td>
-            <td style="text-align: center;">5</td>
-            <td style="text-align: left;">JSON text trong HTTP body</td>
-          </tr>
-          <tr>
-            <td style="text-align: left;"><strong>gRPC v1, đủ hàng</strong></td>
-            <td style="text-align: center;">6 bytes</td>
-            <td style="text-align: center;">40 bytes</td>
-            <td style="text-align: center;">12.3 ms</td>
-            <td style="text-align: center;">6.6 – 58.2 ms</td>
-            <td style="text-align: center;">5</td>
-            <td style="text-align: left;">Request nhỏ hơn 76% so với REST</td>
-          </tr>
-          <tr>
-            <td style="text-align: left;"><strong>gRPC v2, đủ hàng</strong></td>
-            <td style="text-align: center;">6 bytes</td>
-            <td style="text-align: center;">42 bytes</td>
-            <td style="text-align: center;">15.2 ms</td>
-            <td style="text-align: center;">11.6 – 56.7 ms</td>
-            <td style="text-align: center;">5</td>
-            <td style="text-align: left;">Thêm 2 bytes cho tag 3 (<code>available = 8</code>). Đủ 5/5 mẫu.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <p><strong>Kích thước:</strong></p>
-    <ul>
-      <li>Request gRPC nhỏ hơn 76% (6 so với 25 bytes) chủ yếu vì Protobuf dùng tag số thay tên trường và không có ký tự
-        cú pháp JSON (<code>{}":,</code>). Mã hóa varint chỉ góp phần nhỏ.</li>
-      <li>Response đủ hàng chỉ nhỏ hơn khoảng 44% (40 so với 72 bytes), vì <code>reservation_id</code> là chuỗi UUID 36
-        ký tự và chiếm phần lớn payload ở cả hai giao thức.</li>
-    </ul>
-    <p><strong>Độ trễ:</strong> cả ba nhóm đều được đo đạc đầy đủ với <strong>5 mẫu hợp lệ</strong> (đáp ứng đúng tiêu chí tối thiểu 5 lần chạy của đề bài). Các khoảng giá trị của ba nhóm chồng lấn nhau (REST: 8.6 – 72.4 ms; gRPC v1: 6.6 – 58.2 ms; gRPC v2: 11.6 – 56.7 ms, hoặc ở đợt đo đối chứng <code>demo-1791923960631</code> với 5 lượt đặt liên tiếp là 11.0 – 95.4 ms / median 21.1 ms). Ở mỗi nhóm, lượt chạy đầu tiên luôn chịu chi phí kết nối hoặc TCP handshake / JIT ban đầu (~56 – 72 ms), sau đó các lượt gọi tiếp theo ổn định trong khoảng 10 – 20 ms. Do môi trường thử nghiệm loopback cục bộ, <strong>chênh lệch độ trễ giữa hai giao thức nằm trong độ nhiễu của phép đo</strong>; sự khác biệt ổn định và vượt trội cốt lõi giữa hai giao thức là kích thước payload nhị phân gọn hơn rõ rệt (request giảm 76%).</p>
+        <h3>7.2. Các phương án thay thế</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Phương pháp</th>
+                <th>Cơ chế</th>
+                <th>Ưu điểm</th>
+                <th>Nhược điểm / hạn chế</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Của nhóm: static codegen (<code>protoc</code> + <code>ts-proto</code>)</strong></td>
+                <td>Sinh <code>.ts</code> trước khi build.</td>
+                <td>Type-safe, bắt lỗi lúc compile. Chi phí khởi động không đáng kể. Artifact chạy độc lập không cần <code>.proto</code>.</td>
+                <td>Cần cài <code>protoc</code> và plugin trong chuỗi build pipeline.</td>
+              </tr>
+              <tr>
+                <td><strong>Alt 1: Dynamic loading (<code>@grpc/proto-loader</code>)</strong></td>
+                <td>Parse <code>.proto</code> lúc runtime: <code>protoLoader.loadSync(...)</code>.</td>
+                <td>Không cần bước build <code>protoc</code>, sửa proto là có hiệu lực ngay.</td>
+                <td>Mặc định kiểu <code>any</code>, dễ sai tên trường. Tốn thời gian parse lúc khởi động. Khó đóng băng artifact vì phải nhúng kèm file <code>.proto</code> vào bundle.</td>
+              </tr>
+              <tr>
+                <td><strong>Alt 2: Server reflection</strong></td>
+                <td>Client lấy service descriptor từ server qua mạng.</td>
+                <td>Client không cần giữ file <code>.proto</code> trong repo.</td>
+                <td>Phụ thuộc mạng và server phải bật reflection (lộ cấu trúc API nếu bật ở production), khởi động chậm, không có type-safety lúc compile.</td>
+              </tr>
+              <tr>
+                <td><strong>Alt 3: Code-first (decorator)</strong></td>
+                <td>Định nghĩa class bằng decorator, framework sinh metadata.</td>
+                <td>Không phải học cú pháp <code>.proto</code> trong một số framework.</td>
+                <td>Phụ thuộc framework. Khó chia sẻ schema sang ngôn ngữ khác (Go, Java, C#), mất đi lợi thế ngôn ngữ trung lập cốt lõi của gRPC.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-    <h3>8.2. Kiểm thử tương thích (4 tổ hợp)</h3>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th style="text-align: center;">Order API (client)</th>
-            <th style="text-align: center;">Inventory (server)</th>
-            <th style="text-align: left;">Lệnh</th>
-            <th style="text-align: left;">Kết quả quan sát</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td style="text-align: center;"><strong>v1</strong></td>
-            <td style="text-align: center;"><strong>v1</strong></td>
-            <td style="text-align: left;"><code>npm run demo -- --mode=grpc-v1 --server=v1</code></td>
-            <td style="text-align: left;">Baseline chạy đúng: đủ hàng trả 201, thiếu hàng trả 409.</td>
-          </tr>
-          <tr>
-            <td style="text-align: center;"><strong>v1</strong> (cũ)</td>
-            <td style="text-align: center;"><strong>v2</strong> (mới)</td>
-            <td style="text-align: left;"><code>npm run demo -- --mode=grpc-v1 --server=v2</code></td>
-            <td style="text-align: left;">Client giữ nguyên hash SHA-256 (<code>8591f10e4554a116e1bf8eb36826c566dc30ef5a05e6c1a59905a0a77a5196fd</code>) vẫn đặt hàng thành công (HTTP 201). Parser bỏ qua
-              tag 3 (nhận 42 bytes, đọc đủ tag 1 & 2). <em>Chi tiết bằng chứng cô lập, UI và log đối chiếu xem tại Mục 4.</em></td>
-          </tr>
-          <tr>
-            <td style="text-align: center;"><strong>v2</strong> (mới)</td>
-            <td style="text-align: center;"><strong>v2</strong> (mới)</td>
-            <td style="text-align: left;"><code>npm run demo -- --mode=grpc-v2 --server=v2</code></td>
-            <td style="text-align: left;">Client đọc được <code>available: 8</code> hoặc <code>available: 0</code> (<code>availablePresent: true</code>).</td>
-          </tr>
-          <tr>
-            <td style="text-align: center;"><strong>v2</strong> (mới)</td>
-            <td style="text-align: center;"><strong>v1</strong> (cũ)</td>
-            <td style="text-align: left;"><code>npm run demo -- --mode=grpc-v2 --server=v1</code></td>
-            <td style="text-align: left;">Client ghi <code>availablePresent: false</code>,
-              <code>available: "unknown"</code> và vẫn tạo đơn bình thường (HTTP 201).
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+        <h3>7.3. Lý do chọn sinh code tĩnh</h3>
+        <ol>
+          <li><strong>Yêu cầu "client cũ đóng băng":</strong> Bài tập yêu cầu chứng minh client v1 chạy như artifact độc lập, không có mã nguồn, không có <code>.proto</code>, không có <code>node_modules</code>, vẫn gọi được server v2. Sinh code tĩnh kết hợp bundler là phương án chuẩn mực nhất.</li>
+          <li><strong>Type-safety lúc compile:</strong> <code>ts-proto</code> sinh interface TypeScript chặt chẽ, sai kiểu hoặc thiếu trường sẽ bị <code>npm run typecheck</code> chặn ngay lập tức.</li>
+          <li><strong>Hiệu năng tối ưu:</strong> Không mất thời gian đọc và parse file <code>.proto</code> mỗi lần khởi động service.</li>
+        </ol>
+      </section>
 
-    <hr />
+      <hr />
 
-    <h3>8.3. Xử lý sự cố</h3>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th style="text-align: left;">Tình huống</th>
-            <th style="text-align: left;">Tham số</th>
-            <th style="text-align: center;">HTTP status</th>
-            <th style="text-align: left;">Response Body (từ <code>errorBody</code> trong mã nguồn)</th>
-            <th style="text-align: center;">Thời lượng</th>
-            <th style="text-align: left;">Log nội bộ &amp; Cơ chế xử lý</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td style="text-align: left;"><strong>Thiếu hàng</strong></td>
-            <td style="text-align: left;">Đặt 20, tồn kho 10</td>
-            <td style="text-align: center;"><strong>409 Conflict</strong></td>
-            <td style="text-align: left;"><code>{"error":{"code":"INSUFFICIENT_STOCK","message":"Insufficient stock"}}</code></td>
-            <td style="text-align: center;">~21.1 ms</td>
-            <td style="text-align: left;">Order API: <code>reserved: false</code>. Tồn kho giữ nguyên 10, không tạo đơn.</td>
-          </tr>
-          <tr>
-            <td style="text-align: left;"><strong>Inventory chậm</strong></td>
-            <td style="text-align: left;">Delay 1500 ms, deadline 500 ms</td>
-            <td style="text-align: center;"><strong>504 Gateway Timeout</strong></td>
-            <td style="text-align: left;"><code>{"error":{"code":"INVENTORY_TIMEOUT","message":"Inventory timed out"}}</code></td>
-            <td style="text-align: center;">~513.2 ms</td>
-            <td style="text-align: left;">Order kết thúc sau 507.4 ms (<code>DEADLINE_EXCEEDED</code>). Inventory nhận abort và hủy
-              commit sau 466.8 ms (<code>CANCELLED</code>).</td>
-          </tr>
-          <tr>
-            <td style="text-align: left;"><strong>Inventory tắt</strong></td>
-            <td style="text-align: left;">Kill tiến trình Inventory</td>
-            <td style="text-align: center;"><strong>503 Service Unavailable</strong></td>
-            <td style="text-align: left;"><code>{"error":{"code":"INVENTORY_UNAVAILABLE","message":"Inventory unavailable"}}</code></td>
-            <td style="text-align: center;">~20.1 ms</td>
-            <td style="text-align: left;">Order bắt lỗi <code>UNAVAILABLE</code> sau 15.3 ms, phản hồi HTTP 503 ngay lập tức, không treo kết nối.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+      <!-- Section 8 -->
+      <section id="sec-8">
+        <h2>8. Số liệu và bằng chứng nghiệm thu</h2>
 
-    <h4>Chi tiết External Response Body và Correlated Log thực nghiệm</h4>
-    <p><strong>1. Thiếu hàng (HTTP 409 Conflict):</strong></p>
-    <pre><code class="language-json">{
-  &quot;error&quot;: {
-    &quot;code&quot;: &quot;INSUFFICIENT_STOCK&quot;,
-    &quot;message&quot;: &quot;Insufficient stock&quot;
+        <h3>8.1. Kích thước payload và độ trễ</h3>
+        <p><strong>Đại lượng đo kích thước:</strong> Số byte payload ứng dụng trước khi đóng gói tầng truyền vận (<strong>application payload bytes before transport framing</strong>), áp dụng công bằng cho cả hai bên. Cụ thể: REST là số byte UTF-8 của JSON body, gRPC là số byte buffer nhị phân do <code>encode()</code> của Protobuf trả về. Các thành phần như HTTP headers, framing HTTP/2 (frame headers, flags, stream identifier) và TCP/IP overhead đều không tính vào con số này.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Giao thức / tình huống</th>
+                <th style="text-align: center;">Request</th>
+                <th style="text-align: center;">Response</th>
+                <th style="text-align: center;">Latency median</th>
+                <th style="text-align: center;">Latency min–max</th>
+                <th style="text-align: center;">Số mẫu</th>
+                <th>Nhận xét</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>REST, đủ hàng</strong></td>
+                <td style="text-align: center;">25 bytes</td>
+                <td style="text-align: center;">72 bytes</td>
+                <td style="text-align: center;">14.5 ms</td>
+                <td style="text-align: center;">8.6 – 72.4 ms</td>
+                <td style="text-align: center;">5</td>
+                <td>JSON text thuần trong HTTP body</td>
+              </tr>
+              <tr>
+                <td><strong>gRPC v1, đủ hàng</strong></td>
+                <td style="text-align: center;">6 bytes</td>
+                <td style="text-align: center;">40 bytes</td>
+                <td style="text-align: center;">12.3 ms</td>
+                <td style="text-align: center;">6.6 – 58.2 ms</td>
+                <td style="text-align: center;">5</td>
+                <td>Request nhỏ hơn <strong>76%</strong> so với REST</td>
+              </tr>
+              <tr>
+                <td><strong>gRPC v2, đủ hàng</strong></td>
+                <td style="text-align: center;">6 bytes</td>
+                <td style="text-align: center;">42 bytes</td>
+                <td style="text-align: center;">15.2 ms</td>
+                <td style="text-align: center;">11.6 – 56.7 ms</td>
+                <td style="text-align: center;">5</td>
+                <td>Thêm 2 bytes cho tag 3 (<code>available = 8</code>). Đủ 5/5 mẫu.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p><strong>Phân tích kích thước & độ trễ:</strong></p>
+        <ul>
+          <li><strong>Kích thước:</strong> Request gRPC nhỏ hơn 76% (6 so với 25 bytes) chủ yếu vì Protobuf dùng tag số thay vì tên chuỗi trường và không có ký tự cú pháp JSON (<code>{}":,</code>). Response đủ hàng chỉ nhỏ hơn 44% (40 so với 72 bytes) vì chuỗi UUID 36 ký tự của <code>reservation_id</code> chiếm phần lớn dung lượng ở cả hai bên.</li>
+          <li><strong>Độ trễ:</strong> Cả ba nhóm đều được đo đạc đầy đủ với <strong>5 mẫu hợp lệ</strong> (đáp ứng đúng tiêu chí tối thiểu 5 lần chạy). Các khoảng giá trị chồng lấn nhau (REST: 8.6 – 72.4 ms; gRPC v1: 6.6 – 58.2 ms; gRPC v2: 11.6 – 56.7 ms). Ở môi trường loopback máy cục bộ, chênh lệch độ trễ nằm trong độ nhiễu của phép đo; sự khác biệt ổn định và vượt trội cốt lõi giữa hai giao thức là <strong>kích thước payload nhị phân gọn hơn rõ rệt (-76%)</strong>.</li>
+        </ul>
+
+        <h3>8.2. Kiểm thử tương thích (4 tổ hợp)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="text-align: center;">Order API (client)</th>
+                <th style="text-align: center;">Inventory (server)</th>
+                <th>Lệnh chạy</th>
+                <th>Kết quả quan sát</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="text-align: center;"><strong>v1</strong></td>
+                <td style="text-align: center;"><strong>v1</strong></td>
+                <td><code>npm run demo -- --mode=grpc-v1 --server=v1</code></td>
+                <td>Baseline chạy đúng: đủ hàng trả <span class="badge badge-201">201</span>, thiếu hàng trả <span class="badge badge-409">409</span>.</td>
+              </tr>
+              <tr>
+                <td style="text-align: center;"><strong>v1</strong> (cũ)</td>
+                <td style="text-align: center;"><strong>v2</strong> (mới)</td>
+                <td><code>npm run demo -- --mode=grpc-v1 --server=v2</code></td>
+                <td>Client giữ nguyên SHA-256 (<code>8591f10e...</code>) vẫn đặt hàng thành công (<span class="badge badge-201">201</span>). Client nhận 42 bytes qua mạng; parser bỏ qua tag 3 và re-encode các trường đã biết thành 40 bytes (đọc đủ tag 1 & 2). <em>Chi tiết xem tại Mục 4.</em></td>
+              </tr>
+              <tr>
+                <td style="text-align: center;"><strong>v2</strong> (mới)</td>
+                <td style="text-align: center;"><strong>v2</strong> (mới)</td>
+                <td><code>npm run demo -- --mode=grpc-v2 --server=v2</code></td>
+                <td>Client đọc được đầy đủ <code>available: 8</code> hoặc <code>available: 0</code> (<code>availablePresent: true</code>).</td>
+              </tr>
+              <tr>
+                <td style="text-align: center;"><strong>v2</strong> (mới)</td>
+                <td style="text-align: center;"><strong>v1</strong> (cũ)</td>
+                <td><code>npm run demo -- --mode=grpc-v2 --server=v1</code></td>
+                <td>Client ghi <code>availablePresent: false</code>, <code>available: "unknown"</code> và vẫn tạo đơn bình thường (<span class="badge badge-201">201</span>).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <hr />
+
+        <h3>8.3. Xử lý sự cố</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tình huống</th>
+                <th>Tham số thử nghiệm</th>
+                <th style="text-align: center;">HTTP Status</th>
+                <th>Response Body (từ <code>errorBody</code> trong mã nguồn)</th>
+                <th style="text-align: center;">Thời lượng</th>
+                <th>Log nội bộ &amp; Cơ chế xử lý</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Thiếu hàng</strong></td>
+                <td>Đặt 20, tồn kho 10</td>
+                <td style="text-align: center;"><span class="badge badge-409">409 Conflict</span></td>
+                <td><code>{"error":{"code":"INSUFFICIENT_STOCK","message":"Insufficient stock"}}</code></td>
+                <td style="text-align: center;">~21.1 ms</td>
+                <td>Order API: <code>reserved: false</code>. Tồn kho giữ nguyên 10, không tạo đơn.</td>
+              </tr>
+              <tr>
+                <td><strong>Inventory chậm</strong></td>
+                <td>Delay 1500 ms, deadline 500 ms</td>
+                <td style="text-align: center;"><span class="badge badge-504">504 Gateway Timeout</span></td>
+                <td><code>{"error":{"code":"INVENTORY_TIMEOUT","message":"Inventory timed out"}}</code></td>
+                <td style="text-align: center;">~513.2 ms</td>
+                <td>Order ngắt sau 507.4 ms (<code>DEADLINE_EXCEEDED</code>). Inventory nhận abort và hủy commit sau 466.8 ms (<code>CANCELLED</code>).</td>
+              </tr>
+              <tr>
+                <td><strong>Inventory tắt</strong></td>
+                <td>Kill tiến trình Inventory</td>
+                <td style="text-align: center;"><span class="badge badge-503">503 Service Unavailable</span></td>
+                <td><code>{"error":{"code":"INVENTORY_UNAVAILABLE","message":"Inventory unavailable"}}</code></td>
+                <td style="text-align: center;">~20.1 ms</td>
+                <td>Order bắt lỗi <code>UNAVAILABLE</code> sau 15.3 ms, phản hồi HTTP 503 ngay lập tức, không treo socket.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Chi tiết External Response Body và Correlated Log thực nghiệm</h4>
+
+        <p><strong>1. Thiếu hàng (<span class="badge badge-409">HTTP 409 Conflict</span>):</strong></p>
+        <div class="code-box">
+          <div class="code-header"><span>External Response Body</span><span>JSON</span></div>
+          <pre><code class="language-json">{
+  "error": {
+    "code": "INSUFFICIENT_STOCK",
+    "message": "Insufficient stock"
   }
 }</code></pre>
+        </div>
+        <div class="code-box">
+          <div class="code-header"><span>Correlated Log thực nghiệm (evidence/tests-2026-10-14T10-49-00.139Z/6-grpc-v2)</span><span>JSON Lines</span></div>
+          <pre><code class="language-json">// Order API log (6-grpc-v2)
+{"sequence":2,"timestamp":"2026-10-14T10:49:04.637Z","service":"order","requestId":"9f140a77-444e-4052-ac06-0d0c73258a95","event":"inventory-call","operation":"Reserve","transport":"grpc","clientVersion":"v2","status":"OK","reserved":false,"available":10,"durationMs":49.34}
+{"sequence":3,"timestamp":"2026-10-14T10:49:04.639Z","service":"order","requestId":"9f140a77-444e-4052-ac06-0d0c73258a95","operation":"CreateOrder","event":"http-response","status":409,"code":"INSUFFICIENT_STOCK","durationMs":54.06}
 
-    <p><strong>2. Inventory chậm (HTTP 504 Gateway Timeout):</strong></p>
-    <pre><code class="language-json">{
-  &quot;error&quot;: {
-    &quot;code&quot;: &quot;INVENTORY_TIMEOUT&quot;,
-    &quot;message&quot;: &quot;Inventory timed out&quot;
+// Inventory Service log (6-grpc-v2)
+{"sequence":3,"timestamp":"2026-10-14T10:49:04.629Z","service":"inventory","requestId":"9f140a77-444e-4052-ac06-0d0c73258a95","transport":"grpc","operation":"Reserve","serverVersion":"v2","status":"OK","result":"insufficient","available":10,"durationMs":7.31}</code></pre>
+        </div>
+
+        <p><strong>2. Inventory chậm (<span class="badge badge-504">HTTP 504 Gateway Timeout</span>):</strong></p>
+        <div class="code-box">
+          <div class="code-header"><span>External Response Body</span><span>JSON</span></div>
+          <pre><code class="language-json">{
+  "error": {
+    "code": "INVENTORY_TIMEOUT",
+    "message": "Inventory timed out"
   }
 }</code></pre>
-    <pre><code class="language-json">// Order API log (21-grpc-v2)
-{&quot;sequence&quot;:2,&quot;timestamp&quot;:&quot;2026-10-14T10:49:16.185Z&quot;,&quot;service&quot;:&quot;order&quot;,&quot;requestId&quot;:&quot;a16004f0-b5c8-426a-bb57-4eedab7a7868&quot;,&quot;event&quot;:&quot;inventory-call&quot;,&quot;operation&quot;:&quot;Reserve&quot;,&quot;transport&quot;:&quot;grpc&quot;,&quot;clientVersion&quot;:&quot;v2&quot;,&quot;deadlineMs&quot;:500,&quot;status&quot;:&quot;DEADLINE_EXCEEDED&quot;,&quot;durationMs&quot;:507.37}
-{&quot;sequence&quot;:3,&quot;timestamp&quot;:&quot;2026-10-14T10:49:16.186Z&quot;,&quot;service&quot;:&quot;order&quot;,&quot;requestId&quot;:&quot;a16004f0-b5c8-426a-bb57-4eedab7a7868&quot;,&quot;operation&quot;:&quot;CreateOrder&quot;,&quot;event&quot;:&quot;http-response&quot;,&quot;status&quot;:504,&quot;code&quot;:&quot;INVENTORY_TIMEOUT&quot;,&quot;durationMs&quot;:513.20}
+        </div>
+        <div class="code-box">
+          <div class="code-header"><span>Correlated Log thực nghiệm (evidence/tests-2026-10-14T10-49-00.139Z/21-grpc-v2)</span><span>JSON Lines</span></div>
+          <pre><code class="language-json">// Order API log (21-grpc-v2)
+{"sequence":2,"timestamp":"2026-10-14T10:49:16.185Z","service":"order","requestId":"a16004f0-b5c8-426a-bb57-4eedab7a7868","event":"inventory-call","operation":"Reserve","transport":"grpc","clientVersion":"v2","deadlineMs":500,"status":"DEADLINE_EXCEEDED","durationMs":507.37}
+{"sequence":3,"timestamp":"2026-10-14T10:49:16.186Z","service":"order","requestId":"a16004f0-b5c8-426a-bb57-4eedab7a7868","operation":"CreateOrder","event":"http-response","status":504,"code":"INVENTORY_TIMEOUT","durationMs":513.20}
 
 // Inventory Service log (21-grpc-v2)
-{&quot;sequence&quot;:3,&quot;timestamp&quot;:&quot;2026-10-14T10:49:16.194Z&quot;,&quot;service&quot;:&quot;inventory&quot;,&quot;requestId&quot;:&quot;a16004f0-b5c8-426a-bb57-4eedab7a7868&quot;,&quot;transport&quot;:&quot;grpc&quot;,&quot;operation&quot;:&quot;Reserve&quot;,&quot;serverVersion&quot;:&quot;v2&quot;,&quot;status&quot;:&quot;CANCELLED&quot;,&quot;result&quot;:&quot;cancelled&quot;,&quot;durationMs&quot;:466.78}</code></pre>
+{"sequence":3,"timestamp":"2026-10-14T10:49:16.194Z","service":"inventory","requestId":"a16004f0-b5c8-426a-bb57-4eedab7a7868","transport":"grpc","operation":"Reserve","serverVersion":"v2","status":"CANCELLED","result":"cancelled","durationMs":466.78}</code></pre>
+        </div>
 
-    <p><strong>3. Inventory tắt (HTTP 503 Service Unavailable):</strong></p>
-    <pre><code class="language-json">{
-  &quot;error&quot;: {
-    &quot;code&quot;: &quot;INVENTORY_UNAVAILABLE&quot;,
-    &quot;message&quot;: &quot;Inventory unavailable&quot;
+        <p><strong>3. Inventory tắt (<span class="badge badge-503">HTTP 503 Service Unavailable</span>):</strong></p>
+        <div class="code-box">
+          <div class="code-header"><span>External Response Body</span><span>JSON</span></div>
+          <pre><code class="language-json">{
+  "error": {
+    "code": "INVENTORY_UNAVAILABLE",
+    "message": "Inventory unavailable"
   }
 }</code></pre>
-    <pre><code class="language-json">// Order API log (22-grpc-v2)
-{&quot;sequence&quot;:2,&quot;timestamp&quot;:&quot;2026-10-14T10:49:16.880Z&quot;,&quot;service&quot;:&quot;order&quot;,&quot;requestId&quot;:&quot;6b104058-3362-42d6-8011-6f73146b27c7&quot;,&quot;event&quot;:&quot;inventory-call&quot;,&quot;operation&quot;:&quot;Reserve&quot;,&quot;transport&quot;:&quot;grpc&quot;,&quot;clientVersion&quot;:&quot;v2&quot;,&quot;deadlineMs&quot;:500,&quot;status&quot;:&quot;UNAVAILABLE&quot;,&quot;durationMs&quot;:15.28}
-{&quot;sequence&quot;:3,&quot;timestamp&quot;:&quot;2026-10-14T10:49:16.881Z&quot;,&quot;service&quot;:&quot;order&quot;,&quot;requestId&quot;:&quot;6b104058-3362-42d6-8011-6f73146b27c7&quot;,&quot;operation&quot;:&quot;CreateOrder&quot;,&quot;event&quot;:&quot;http-response&quot;,&quot;status&quot;:503,&quot;code&quot;:&quot;INVENTORY_UNAVAILABLE&quot;,&quot;durationMs&quot;:20.08}</code></pre>
+        </div>
+        <div class="code-box">
+          <div class="code-header"><span>Correlated Log thực nghiệm (evidence/tests-2026-10-14T10-49-00.139Z/22-grpc-v2)</span><span>JSON Lines</span></div>
+          <pre><code class="language-json">// Order API log (22-grpc-v2)
+{"sequence":2,"timestamp":"2026-10-14T10:49:16.880Z","service":"order","requestId":"6b104058-3362-42d6-8011-6f73146b27c7","event":"inventory-call","operation":"Reserve","transport":"grpc","clientVersion":"v2","deadlineMs":500,"status":"UNAVAILABLE","durationMs":15.28}
+{"sequence":3,"timestamp":"2026-10-14T10:49:16.881Z","service":"order","requestId":"6b104058-3362-42d6-8011-6f73146b27c7","operation":"CreateOrder","event":"http-response","status":503,"code":"INVENTORY_UNAVAILABLE","durationMs":20.08}</code></pre>
+        </div>
+      </section>
 
-    <hr />
+      <hr />
 
-    <h2>9. Developer experience — quan sát từ lần triển khai thực tế</h2>
-    <h3>9.1. Codegen và build</h3>
-    <ul>
-      <li>Ban đầu cài <code>grpc-tools</code> và gọi compiler qua <code>grpc_tools_node_protoc</code>. Codegen thất bại với
-        <code>spawn Unknown system error -86</code>; kiểm tra binary bằng <code>file</code> cho thấy x86_64 trên máy
-        darwin/arm64. Output thất bại được giữ trong <code>evidence/codegen/failed-grpc-tools-arm64.json</code>.</li>
-      <li>Chuyển sang compiler ARM64 của <a href="https://github.com/protocolbuffers/protobuf/releases/tag/v36.2">Protocol
-          Buffers v36.2</a>. <code>ts-proto</code> sinh TypeScript stubs và encode/decode thành công; output gồm
-        command/version/exit code trong <code>evidence/codegen/v1.json</code> và <code>v2.json</code>.</li>
-      <li>npm 11 trên máy yêu cầu approve install scripts cho esbuild/protobufjs. Package ghi allowScripts; dependency
-        được khóa. grpc-tools đã bỏ sau khi thay compiler.</li>
-      <li>Typecheck đầu tiên phát hiện <code>TS2322</code> ở <code>scripts/demo.ts</code>: server version lấy từ CLI là
-        <code>string | undefined</code>, không khớp <code>'v1' | 'v2' | undefined</code>. Sau validation giá trị CLI, thu
-        hẹp type truyền vào launcher; typecheck sau đó đạt. Không cần thay đổi/built lại artifact client cũ.</li>
-      <li><code>tsx</code> CLI gặp sandbox <code>listen EPERM</code> khi tạo IPC pipe; các npm scripts dùng <code>node
-          --import tsx</code>, tránh IPC của CLI. Chạy tests/service vẫn cần quyền mở cổng loopback của môi trường.</li>
-    </ul>
+      <!-- Section 9 -->
+      <section id="sec-9">
+        <h2>9. Developer experience — quan sát từ lần triển khai thực tế</h2>
 
-    <h3>9.2. Debug và observability</h3>
-    <p>REST dễ kiểm tra bằng curl, JSON body và HTTP status. Native gRPC có generated types, nhưng payload nhị phân không
-      đọc trực tiếp như JSON; log ứng dụng ghi operation/status/bytes cùng request ID. <code>grpcurl</code> nếu dùng cần
-      proto (server trong bài không bật reflection).</p>
-    <p>Log request ID từ Order xuất hiện ở Inventory qua HTTP header hoặc gRPC metadata. <code>clientVersion</code> và
-      hash artifact quan trọng hơn chỉ nhìn URL: trường hợp client cũ dùng server mới vẫn là gRPC nhưng có schema client
-      khác nhau.</p>
-    <p>Deadline 500ms đo được lỗi HTTP 504 khoảng 508–513ms; server slow ghi <code>cancelled</code>. Khi runner dừng
-      Inventory, Order trả 503 khoảng 9–13ms, không treo. Cả lỗi nghiệp vụ và lỗi kết nối được ánh xạ ở Order, giữ
-      contract ngoài.</p>
+        <h3>9.1. Codegen và build</h3>
+        <ul>
+          <li>Ban đầu cài <code>grpc-tools</code> và gọi compiler qua <code>grpc_tools_node_protoc</code>. Codegen thất bại với <code>spawn Unknown system error -86</code>; kiểm tra binary bằng <code>file</code> cho thấy x86_64 trên máy darwin/arm64. Output thất bại được lưu tại <code>evidence/codegen/failed-grpc-tools-arm64.json</code>.</li>
+          <li>Chuyển sang compiler ARM64 của <a href="https://github.com/protocolbuffers/protobuf/releases/tag/v36.2">Protocol Buffers v36.2</a>. <code>ts-proto</code> sinh TypeScript stubs và encode/decode thành công; output gồm command/version/exit code trong <code>evidence/codegen/v1.json</code> và <code>v2.json</code>.</li>
+          <li>npm 11 trên máy yêu cầu approve install scripts cho esbuild/protobufjs. Package ghi allowScripts; dependency được khóa. grpc-tools đã bỏ sau khi thay compiler.</li>
+          <li>Typecheck đầu tiên phát hiện <code>TS2322</code> ở <code>scripts/demo.ts</code>: server version lấy từ CLI là <code>string | undefined</code>, không khớp <code>'v1' | 'v2' | undefined</code>. Sau validation giá trị CLI, thu hẹp type truyền vào launcher; typecheck sau đó đạt. Không cần thay đổi/built lại artifact client cũ.</li>
+          <li><code>tsx</code> CLI gặp sandbox <code>listen EPERM</code> khi tạo IPC pipe; các npm scripts dùng <code>node --import tsx</code>, tránh IPC của CLI. Chạy tests/service vẫn cần quyền mở cổng loopback của môi trường.</li>
+        </ul>
 
-    <h3>9.3. Schema và phát hành riêng</h3>
-    <p>Generated v2 biểu diễn <code>available?: number | undefined</code>; encoder kiểm tra <code>!== undefined</code>. Các
-      test wire và thực tế xác nhận 0 khác field vắng. v1 không biết field mới nhưng vẫn hoàn tất flow với server v2.
-      Điều đó chứng minh compatibility cho business flow này, không bảo đảm mọi thay đổi schema đều an toàn.</p>
-    <p>Hai thư mục generated giữ cùng package/RPC wire. esbuild đóng gói client v1 với generated code/dependencies rồi
-      lưu manifest SHA-256 trước khi tạo proto v2. Build script không ghi đè v1. Test chạy artifact một mình trong thư mục
-      tạm không source/proto/node_modules; server v2 chạy process khác.</p>
+        <h3>9.2. Debug và observability</h3>
+        <p>REST dễ kiểm tra bằng curl, JSON body và HTTP status. Native gRPC có generated types, nhưng payload nhị phân không đọc trực tiếp như JSON; log ứng dụng ghi operation/status/bytes cùng request ID. <code>grpcurl</code> nếu dùng cần proto (server trong bài không bật reflection).</p>
+        <p>Log request ID từ Order xuất hiện ở Inventory qua HTTP header hoặc gRPC metadata. <code>clientVersion</code> và hash artifact quan trọng hơn chỉ nhìn URL: trường hợp client cũ dùng server mới vẫn là gRPC nhưng có schema client khác nhau.</p>
+        <p>Deadline 500ms đo được lỗi HTTP 504 khoảng 508–513ms; server slow ghi <code>cancelled</code>. Khi runner dừng Inventory, Order trả 503 khoảng 9–13ms, không treo. Cả lỗi nghiệp vụ và lỗi kết nối được ánh xạ ở Order, giữ contract ngoài.</p>
 
-    <h3>9.4. Trade-off</h3>
-    <p>Có thêm compiler/plugin, generated files và artifact/version tracking so với REST thuần. Cần quản lý lịch phát hành
-      riêng và presence semantics. REST public phù hợp browser; gRPC nội bộ cung cấp contract sinh code và deadline rõ
-      ràng. Các mẫu đo local không đại diện tải lớn; bytes message không bao gồm transport overhead. Chưa xử lý
-      retry/idempotency, persistence hoặc reservation recovery khi Order chết.</p>
-  </main>
+        <h3>9.3. Schema và phát hành riêng</h3>
+        <p>Generated v2 biểu diễn <code>available?: number | undefined</code>; encoder kiểm tra <code>!== undefined</code>. Các test wire và thực tế xác nhận 0 khác field vắng. v1 không biết field mới nhưng vẫn hoàn tất flow với server v2. Điều đó chứng minh compatibility cho business flow này, không bảo đảm mọi thay đổi schema đều an toàn.</p>
+        <p>Hai thư mục generated giữ cùng package/RPC wire. esbuild đóng gói client v1 với generated code/dependencies rồi lưu manifest SHA-256 trước khi tạo proto v2. Build script không ghi đè v1. Test chạy artifact một mình trong thư mục tạm không source/proto/node_modules; server v2 chạy process khác.</p>
+
+        <h3>9.4. Trade-off</h3>
+        <p>Có thêm compiler/plugin, generated files và artifact/version tracking so với REST thuần. Cần quản lý lịch phát hành riêng và presence semantics. REST public phù hợp browser; gRPC nội bộ cung cấp contract sinh code và deadline rõ ràng. Các mẫu đo local không đại diện tải lớn; bytes message không bao gồm transport overhead. Chưa xử lý retry/idempotency, persistence hoặc reservation recovery khi Order chết.</p>
+      </section>
+    </main>
+  </div>
 </body>
 
 </html>

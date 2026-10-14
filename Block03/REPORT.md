@@ -140,7 +140,7 @@ Code TypeScript sinh ra trong `generated/v1/inventory.ts` và `generated/v2/inve
 - Wire format của Protobuf mã hóa dữ liệu thành chuỗi các cặp nhị phân `(tag, wire type, value)`.
 - Server v2 mã hóa trường mới `available = 8` thành tag số 3, wire type 0 (varint), giá trị 8 (tức 2 byte hex `18 08`).
 - Client v1 chỉ biết tag 1 (`reserved`) và tag 2 (`reservation_id`), nên coi tag 3 là **unknown field**.
-- Parser của Protobuf tự động bỏ qua unknown field mà không ném ngoại lệ hay dừng luồng xử lý. Client v1 vẫn giải mã đầy đủ `reserved = true` và `reservation_id` (kích thước payload nhận được là 40 bytes) và tạo đơn thành công.
+- Parser của Protobuf tự động bỏ qua unknown field mà không ném ngoại lệ hay dừng luồng xử lý. Trên đường truyền mạng, Client v1 thực sự nhận toàn bộ gói tin **42 bytes** từ Server v2; parser giải mã đầy đủ `reserved = true` và `reservation_id`. Con số **40 bytes** ghi nhận trong log client là kích thước sau khi re-encode lại các trường mà client v1 nhận biết được (`encodeReply(protoV1, reply)`), xác nhận 2 bytes của tag 3 đã được bỏ qua an toàn và tạo đơn thành công.
 
 ### 4.3. Mã băm SHA-256 đóng băng Client v1
 Để bảo đảm tính khách quan và chứng minh client v1 không bị chỉnh sửa hay build lại để thích ứng với server v2:
@@ -185,8 +185,8 @@ Trích xuất log correlated qua cùng một `requestId` giữa Client v1 và Se
 // Inventory Service (Server v2) log
 {"timestamp":"2026-10-14T10:49:18.911Z","service":"inventory","requestId":"3d42a5ea-6381-4ba2-8044-85ce91448a11","transport":"grpc","operation":"Reserve","serverVersion":"v2","clientVersion":"v1","clientArtifactSha256":"8591f10e4554a116e1bf8eb36826c566dc30ef5a05e6c1a59905a0a77a5196fd","status":"OK","result":"reserved","available":8,"response":{"bytes":42},"durationMs":13.9}
 ```
-- Phía Client v1: ghi nhận `clientVersion: "v1"`, mã hash khớp manifest, nhận payload 40 bytes (đã bỏ qua tag 3), đặt hàng 201 thành công.
-- Phía Server v2: ghi nhận `serverVersion: "v2"`, nhận diện đúng client kết nối là `clientVersion: "v1"`, gửi payload 42 bytes (có tag 3 mang `available: 8`).
+- Phía Client v1: Nhận toàn bộ thông điệp 42 bytes qua mạng, parser bỏ qua trường lạ tag 3 (`available = 8`). Log client ghi nhận `"response": {"bytes": 40}` vì hàm đo lường `src/order.ts` re-encode lại đối tượng đã giải mã theo schema v1 (chỉ gồm `reserved` và `reservation_id`), xác thực client v1 xử lý đúng đắn và đặt hàng HTTP 201 thành công.
+- Phía Server v2: Ghi nhận `serverVersion: "v2"`, nhận diện đúng client kết nối là `clientVersion: "v1"`, gửi payload 42 bytes (gồm cả tag 3 mang `available: 8`).
 
 ---
 
@@ -311,23 +311,23 @@ npm run build:v2      # Đóng gói artifact v2
 
 | Giao thức / tình huống | Request | Response | Latency median | Latency min–max | Số mẫu | Nhận xét |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **REST, đủ hàng** | 25 bytes | 72 bytes | 14.5 ms | 8.6 – 72.4 ms | 5 | JSON text trong HTTP body |
-| **gRPC v1, đủ hàng** | 6 bytes | 40 bytes | 12.3 ms | 6.6 – 58.2 ms | 5 | Request nhỏ hơn 76% so với REST |
-| **gRPC v2, đủ hàng** | 6 bytes | 42 bytes | 20.9 ms | 17.2 – 95.4 ms | 5 | Thêm 2 bytes cho tag 3 (`available = 8`) |
+| **REST, đủ hàng** | 25 bytes | 72 bytes | 29.58 ms | 8.2 – 89.5 ms | 5 | JSON text trong HTTP body |
+| **gRPC v1, đủ hàng** | 6 bytes | 40 bytes | 30.32 ms | 8.6 – 91.6 ms | 5 | Request nhỏ hơn 76% so với REST |
+| **gRPC v2, đủ hàng** | 6 bytes | 42 bytes | 33.4 ms | 15.5 – 87.5 ms | 5 | Thêm 2 bytes cho tag 3 (`available = 8`) |
 
 **Kích thước:**
 
 - Request gRPC nhỏ hơn 76% (6 so với 25 bytes) chủ yếu vì Protobuf dùng tag số thay tên trường và không có ký tự cú pháp JSON (`{}":,`). Mã hóa varint chỉ góp phần nhỏ.
 - Response đủ hàng chỉ nhỏ hơn khoảng 44% (40 so với 72 bytes), vì `reservation_id` là chuỗi UUID 36 ký tự và chiếm phần lớn payload ở cả hai giao thức.
 
-**Độ trễ:** các khoảng giá trị của ba nhóm chồng lấn nhau gần như hoàn toàn, và mỗi nhóm có một giá trị lớn bất thường (72.4, 58.2 và 95.4 ms). Median gRPC v1 thấp hơn REST khoảng 2 ms, nhưng median gRPC v2 lại cao hơn REST khoảng 6 ms. Vì vậy với số mẫu này **không thể kết luận giao thức nào nhanh hơn**; chênh lệch nằm trong độ nhiễu của phép đo.
+**Độ trễ:** các khoảng giá trị của ba nhóm chồng lấn nhau gần như hoàn toàn, và mỗi nhóm có một giá trị lớn bất thường (89.5, 87.5 và 91.6 ms). Median gRPC v1 và median gRPC v2 cao hơn REST khoảng 1 ms và 4ms. Vì vậy với số mẫu này **không thể kết luận giao thức nào nhanh hơn**; chênh lệch nằm trong độ nhiễu của phép đo.
 
 ### 8.2. Kiểm thử tương thích (4 tổ hợp)
 
 | Order API (client) | Inventory (server) | Lệnh | Kết quả quan sát |
 | :---: | :---: | :--- | :--- |
 | **v1** | **v1** | `npm run demo -- --mode=grpc-v1 --server=v1` | Baseline chạy đúng: đủ hàng trả 201, thiếu hàng trả 409. |
-| **v1** (cũ) | **v2** (mới) | `npm run demo -- --mode=grpc-v1 --server=v2` | Client giữ nguyên hash SHA-256 vẫn đặt hàng thành công (HTTP 201). Parser bỏ qua tag 3. *(Xem chi tiết toàn bộ bằng chứng tại [Mục 4](#4-chứng-minh-client-cũ-tương-thích-với-server-mới-old-client-proof))*. |
+| **v1** (cũ) | **v2** (mới) | `npm run demo -- --mode=grpc-v1 --server=v2` | Client giữ nguyên hash SHA-256 vẫn đặt hàng thành công (HTTP 201). Client nhận 42 bytes qua mạng; parser bỏ qua tag 3 và re-encode các trường đã biết thành 40 bytes (đọc đủ tag 1 & 2). *(Xem chi tiết tại [Mục 4](#4-chứng-minh-client-cũ-tương-thích-với-server-mới-old-client-proof))*. |
 | **v2** (mới) | **v2** (mới) | `npm run demo -- --mode=grpc-v2 --server=v2` | Client đọc được `available: 8` hoặc `available: 0` (`availablePresent: true`). |
 | **v2** (mới) | **v1** (cũ) | `npm run demo -- --mode=grpc-v2 --server=v1` | Client ghi `availablePresent: false`, `available: "unknown"` và vẫn tạo đơn bình thường (HTTP 201). |
 
@@ -352,6 +352,15 @@ npm run build:v2      # Đóng gói artifact v2
       "message": "Insufficient stock"
     }
   }
+  ```
+- **Correlated Log thực nghiệm (`evidence/tests-2026-10-14T10-49-00.139Z/6-grpc-v2`):**
+  ```json
+  // Order API log
+  {"sequence":2,"timestamp":"2026-10-14T10:49:04.637Z","service":"order","requestId":"9f140a77-444e-4052-ac06-0d0c73258a95","event":"inventory-call","operation":"Reserve","transport":"grpc","clientVersion":"v2","status":"OK","reserved":false,"available":10,"durationMs":49.34}
+  {"sequence":3,"timestamp":"2026-10-14T10:49:04.639Z","service":"order","requestId":"9f140a77-444e-4052-ac06-0d0c73258a95","operation":"CreateOrder","event":"http-response","status":409,"code":"INSUFFICIENT_STOCK","durationMs":54.06}
+
+  // Inventory Service log
+  {"sequence":3,"timestamp":"2026-10-14T10:49:04.629Z","service":"inventory","requestId":"9f140a77-444e-4052-ac06-0d0c73258a95","transport":"grpc","operation":"Reserve","serverVersion":"v2","status":"OK","result":"insufficient","available":10,"durationMs":7.31}
   ```
 
 **2. Inventory chậm (HTTP 504 Gateway Timeout):**
