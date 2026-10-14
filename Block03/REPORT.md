@@ -1,0 +1,283 @@
+# Báo cáo bài tập Block 3: REST và gRPC
+
+**Giải thích các quyết định thiết kế và kết quả nghiệm thu**
+
+- **Môn học:** Web Nâng Cao
+- **Đơn vị:** Đại học Khoa học Tự nhiên - ĐHQG TP.HCM (HCMUS)
+- **Thời gian:** Tháng 10/2026
+
+---
+
+## 1. Snapshot status và body của API ngoài trước và sau
+
+Contract của API ngoài (`POST /orders`) được bảo đảm giữ nguyên hoàn toàn cả về HTTP status lẫn response body ở cả hai kịch bản nghiệp vụ: **đủ hàng** và **thiếu hàng**.
+
+### 1.1. Đường đủ hàng (`sku: "A1", quantity: 2`)
+- **Trước (REST Baseline):** Trả về HTTP `201 Created`.
+- **Sau (gRPC v2):** Trả về HTTP `201 Created`.
+- **Response Body chuẩn hóa:**
+```json
+{
+  "orderId": "<dynamic-uuid>",
+  "sku": "A1",
+  "quantity": 2,
+  "status": "created"
+}
+```
+
+| Trước (REST Baseline) | Sau (gRPC v2) |
+| :---: | :---: |
+| ![REST Đủ hàng](report_images/Truoc_Du.png) | ![gRPC Đủ hàng](report_images/Sau_Du.png) |
+
+### 1.2. Đường thiếu hàng (`sku: "A1", quantity: 20`)
+- **Trước (REST Baseline):** Trả về HTTP `409 Conflict`.
+- **Sau (gRPC v2):** Trả về HTTP `409 Conflict`.
+- **Response Body:**
+```json
+{
+  "error": {
+    "code": "INSUFFICIENT_STOCK",
+    "message": "Insufficient stock"
+  }
+}
+```
+
+| Trước (REST Baseline) | Sau (gRPC v2) |
+| :---: | :---: |
+| ![REST Thiếu hàng](report_images/Truoc_Thieu.png) | ![gRPC Thiếu hàng](report_images/Sau_Thieu.png) |
+
+> **Nhận xét:** Browser và bên thứ ba không nhận thấy bất kỳ sự thay đổi nào về URL (`/orders`), method (`POST`), mã trạng thái (201 / 409) hay cấu trúc JSON trả về. Mọi trường nội bộ mới (`available`) hoàn toàn không rò rỉ ra public contract.
+
+---
+
+## 2. Log của Order API và Inventory cho thấy lời gọi nội bộ
+
+Giao tiếp nội bộ giữa Order API và Inventory Service được ghi nhận chi tiết qua log hai đầu, minh chứng sự thay đổi từ giao thức văn bản REST/JSON sang giao thức nhị phân gRPC/Protobuf:
+
+### 2.1. Lời gọi nội bộ REST (Baseline)
+- **Order API:** Gửi `POST /inventory/reservations` với body JSON 25 bytes `{"sku":"A1","quantity":2}`.
+- **Inventory Service:** Nhận JSON 25 bytes, xử lý giữ hàng và trả về JSON 200 (72 bytes: `{"reserved":true,"reservationId":"..."}`).
+- **Order API:** Nhận và giải mã JSON 72 bytes.
+
+![Log nội bộ REST](report_images/Internal_Log_REST.png)
+
+### 2.2. Lời gọi nội bộ gRPC (Sau chuyển đổi)
+- **Order API:** Tạo stub và gọi RPC `Reserve` qua gRPC unary. Message serialized nhị phân chỉ **6 bytes** (hex: `0a0241311014` cho SKU A1, qty 20).
+- **Inventory Service:** Nhận payload nhị phân 6 bytes, thực thi service và trả về `ReserveReply` với status `OK`. Khi thiếu hàng và có trường mới `available = 8`, payload phản hồi chỉ mất **2 bytes** (hex: `1808`, varint tag 3; các trường tag 1 và tag 2 mang giá trị default nên Protobuf tối ưu không ghi byte nào).
+- **Order API:** Client gRPC v2 giải mã response, đọc được `available: 8` qua cơ chế field presence.
+
+![Log nội bộ gRPC](report_images/Internal_Log_gRPC.png)
+
+> **Nhận xét:** Bằng chứng log trực tiếp chứng minh giao tiếp chặng trong đã chuyển đổi thành công sang gRPC, giảm mạnh kích thước serialized message (6 bytes so với 25 bytes cho request).
+
+---
+
+## 3. Diff proto trước và sau khi thêm field, cùng output sinh code
+
+### 3.1. So sánh schema Protobuf (v1 vs v2)
+
+| Proto v1 ban đầu (`proto/v1/inventory.proto`) | Proto v2 tiến hóa (`proto/v2/inventory.proto`) |
+| :---: | :---: |
+| ![Proto v1](report_images/Proto_1.png) | ![Proto v2](report_images/Proto_2.png) |
+
+**Unified Diff giữa hai phiên bản proto:**
+```protobuf
+--- proto/v1/inventory.proto
++++ proto/v2/inventory.proto
+@@ -10,4 +10,5 @@
+ message ReserveReply {
+   bool reserved = 1;
+   string reservation_id = 2;
++  optional int32 available = 3;
+ }
+```
+
+- **Quy tắc tuân thủ:**
+  1. Giữ nguyên wire package (`inventory`), service (`Inventory`), RPC (`Reserve`) và message request.
+  2. Các field cũ `reserved` (tag 1, bool) và `reservation_id` (tag 2, string) giữ nguyên tag số, kiểu dữ liệu và ngữ nghĩa.
+  3. Field mới `available` sử dụng tag số mới (`3`) chưa từng được sử dụng.
+  4. Sử dụng từ khóa `optional` để kích hoạt **field presence** trong proto3 (tránh nhầm lẫn giữa giá trị mặc định 0 và việc field không được gửi).
+
+### 3.2. Output của bước sinh code (Codegen Output)
+
+Nhóm sử dụng script `scripts/generate.ts` thực thi compiler chính thức:
+- **Lệnh sinh code v1:**
+  ```sh
+  npm run generate:v1
+  # Thực thi: protoc --plugin=protoc-gen-ts_proto ... --ts_proto_out=generated/v1 --proto_path=proto/v1 inventory.proto
+  ```
+- **Lệnh sinh code v2:**
+  ```sh
+  npm run generate:v2
+  # Thực thi: protoc --plugin=protoc-gen-ts_proto ... --ts_proto_out=generated/v2 --proto_path=proto/v2 inventory.proto
+  ```
+
+**Metadata ghi nhận từ `evidence/codegen/`:**
+```json
+{
+  "compiler": "libprotoc 36.2",
+  "plugin": "ts-proto",
+  "options": "outputServices=grpc-js,env=node,esModuleInterop=true",
+  "exitCode": 0,
+  "stdout": "",
+  "stderr": ""
+}
+```
+Code TypeScript sinh ra trong `generated/v1/inventory.ts` và `generated/v2/inventory.ts` hoàn toàn không có lỗi, hỗ trợ đầy đủ type-checking và stubs gRPC unary.
+
+## 4. Xử lý trường không đọc được khi client và server khác phiên bản
+
+### 4.1. Cách nhóm đã triển khai
+
+Nhóm dùng **field presence** của Protobuf (từ khóa `optional` trong proto3, hỗ trợ chính thức từ protoc 3.15) và kiểm tra `undefined` trong TypeScript.
+
+```protobuf
+// proto/v2/inventory.proto
+syntax = "proto3";
+package inventory;
+
+message ReserveReply {
+  bool reserved = 1;
+  string reservation_id = 2;
+  optional int32 available = 3; // optional bật field presence
+}
+```
+
+```typescript
+// src/order.ts (Client v2)
+const reply = await inventoryClient.reserve({ sku, quantity });
+const availablePresent = reply.available !== undefined;
+const available = availablePresent ? reply.available : 'unknown';
+
+log({
+  event: 'inventory-call',
+  availablePresent,
+  available, // số nguyên (kể cả 0) hoặc chuỗi "unknown"
+});
+```
+
+#### Cơ chế hoạt động
+
+**Chiều 1: Client v1 ↔ Server v2** (server mới gửi tag 3 về client cũ)
+
+- Wire format của Protobuf là chuỗi các cặp `(tag, wire type, value)`.
+- Server v2 mã hóa `available = 8` thành tag 3, wire type 0 (varint), giá trị 8, tức hai byte hex `18 08`.
+- Client v1 chỉ biết tag 1 và tag 2, nên coi tag 3 là **unknown field**.
+- Parser của Protobuf bỏ qua unknown field mà không ném lỗi. Client v1 vẫn đọc đủ `reserved` và `reservation_id` và tạo đơn thành công (HTTP 201).
+
+**Chiều 2: Client v2 ↔ Server v1** (server cũ không gửi tag 3)
+
+- Server v1 chỉ gửi tag 1 và tag 2.
+- Nhờ `optional`, trường `available` có kiểu `number | undefined` trong code sinh ra, và parser để nó là `undefined`.
+- Client v2 phân biệt được 3 trạng thái:
+  1. `available = 8`: còn 8 sản phẩm trong kho.
+  2. `available = 0`: kho thực sự hết hàng.
+  3. `available = "unknown"` (`availablePresent: false`): server v1 không có tính năng báo tồn kho.
+
+### 4.2. Các phương án thay thế
+
+| Phương án | Cách thực hiện | Ưu điểm | Nhược điểm / rủi ro |
+| :--- | :--- | :--- | :--- |
+| **Của nhóm: `optional int32`** | Dùng từ khóa `optional` của proto3. | Chuẩn từ protoc 3.15, không cần message phụ, phân biệt rõ `0` và vắng mặt. Giá trị `0` vẫn được ghi (2 bytes). | Cần `protoc >= 3.15`. |
+| **Alt 1: Wrapper type (`Int32Value`)** | `google.protobuf.Int32Value available = 3;` | Có presence trên protoc cũ hơn 3.15. | Thêm sub-message nên payload lớn hơn (4 bytes so với 2 bytes khi giá trị khác 0) và phải import thêm. Một số generator (như `ts-proto`) tự unwrap thành `number \| undefined`, nên phần truy cập code không phải lúc nào cũng phức tạp hơn. |
+| **Alt 2: Sentinel value** | `int32 available = 3;` và quy ước `-1` là "vắng". | Đơn giản, không cần cấu hình thêm. | Anti-pattern: dễ sinh bug nếu tầng nghiệp vụ quên kiểm tra, không áp dụng được với kiểu không dấu như `uint32`. |
+| **Alt 3: Không dùng `optional`** | `int32 available = 3;` thông thường. | Không cần từ khóa phụ. | Sai ngữ nghĩa: khi server v1 không gửi, client đọc ra `0` và hiểu nhầm là "hết hàng". |
+| **Alt 4: Tách RPC mới (`ReserveV2`)** | Thêm `rpc ReserveV2(...) returns (ReserveReplyV2);` | Tách hẳn contract cũ và mới. | Trùng lặp code ở cả client và server, tăng chi phí bảo trì, đi ngược nguyên tắc tiến hóa schema tương thích. |
+
+### 4.3. Lý do chọn
+
+`optional int32 available = 3` giải quyết đúng vấn đề lẫn lộn giữa "vắng mặt" và "giá trị mặc định", không cần message phụ, giữ code gọn và type-safe, và là cách chuẩn trong hệ sinh thái gRPC hiện nay.
+
+---
+
+## 5. Chiến thuật triển khai gRPC giữa các service
+
+### 5.1. Chiến thuật nhóm chọn: hai ranh giới tách biệt (Order API là edge service)
+
+- **Ranh giới công khai:** giữ REST/JSON (`POST /orders`, cổng 8080).
+- **Ranh giới nội bộ:** đổi từ REST (`POST /inventory/reservations`, cổng 9090) sang unary gRPC (`Inventory/Reserve`, cổng 9090).
+
+### 5.2. Các chiến thuật thay thế
+
+| Chiến thuật | Mô tả | Ưu điểm | Nhược điểm / rào cản |
+| :--- | :--- | :--- | :--- |
+| **Của nhóm: REST ngoài, gRPC trong** | Browser gọi REST vào Order API, Order API gọi gRPC sang Inventory. | Giữ contract ngoài ổn định, kiểm soát lỗi và deadline tại một chỗ, không cần proxy bổ sung. | Order API phải tự ánh xạ lỗi giữa HTTP status và gRPC status. |
+| **Alt 1: gRPC-Web / ConnectRPC cho browser** | Browser gọi thẳng backend bằng gRPC-Web hoặc Connect. | Một công nghệ xuyên suốt từ frontend đến backend. | gRPC-Web thường cần proxy (như Envoy) và chỉ hỗ trợ unary và server-streaming. ConnectRPC không bắt buộc Envoy nhưng vẫn cần thư viện client riêng, và đối tác khó thử nhanh bằng `curl` hơn REST thuần. |
+| **Alt 2: Transcoding (grpc-gateway / Envoy gRPC-JSON transcoder)** | Chỉ viết service gRPC, proxy tự dịch REST sang RPC. | Không phải viết controller REST thủ công. | Thêm hạ tầng proxy; khó chèn logic tổng hợp hoặc xử lý lỗi nghiệp vụ ở tầng giữa. |
+| **Alt 3: Service mesh (Istio / Linkerd)** | Sidecar proxy quản lý lưu lượng giữa các service. | Có sẵn mTLS, retry, metrics, tracing mà không sửa code. | Nặng, cần Kubernetes. Mesh **không** tự chuyển REST/JSON sang gRPC/Protobuf, nên không thay được việc đổi giao thức. |
+| **Alt 4: Server hai giao thức** | Inventory mở cả cổng REST (9090) và cổng gRPC (9091). | Tương thích ngược khi chuyển dần. | Hai bộ router/controller cần duy trì và kiểm thử, bề mặt tấn công lớn hơn. |
+
+### 5.3. Lý do chọn
+
+1. **Tách trách nhiệm:** consumer bên ngoài cần REST/JSON phổ biến, dễ gọi. Giao tiếp nội bộ nhóm tự kiểm soát nên dùng gRPC để có serialization gọn và deadline rõ ràng.
+2. **Che giấu hạ tầng:** đổi giao thức nội bộ không làm thay đổi contract với bên ngoài (browser không bị breaking change).
+
+---
+
+## 6. Triển khai gRPC bằng sinh code
+
+### 6.1. Cách nhóm chọn: sinh code tĩnh
+
+- Dùng `libprotoc 36.2` kết hợp plugin `ts-proto`.
+- Code TypeScript được sinh ra trong `generated/v1/` và `generated/v2/`.
+- `esbuild` đóng gói code, stubs và dependencies thành một artifact CommonJS ([`artifacts/v1/order.cjs`](artifacts/v1/order.cjs)), kèm mã băm SHA-256 cố định trước khi triển khai v2.
+
+```sh
+npm run generate:v1   # Sinh code TypeScript từ proto/v1
+npm run build:v1      # Đóng gói và đóng băng artifact v1 bằng esbuild
+npm run generate:v2   # Sinh code TypeScript từ proto/v2
+npm run build:v2      # Đóng gói artifact v2
+```
+
+### 6.2. Các phương án thay thế
+
+| Phương pháp | Cơ chế | Ưu điểm | Nhược điểm / hạn chế |
+| :--- | :--- | :--- | :--- |
+| **Của nhóm: static codegen (`protoc` + `ts-proto`)** | Sinh `.ts` trước khi build. | Type-safe, bắt lỗi lúc compile. Chi phí khởi động không đáng kể. Artifact chạy độc lập, không cần file `.proto`. | Cần cài `protoc` và plugin trong chuỗi build. |
+| **Alt 1: Dynamic loading (`@grpc/proto-loader`)** | Parse `.proto` lúc chạy: `protoLoader.loadSync(...)`. | Không cần bước build `protoc`, sửa proto là có hiệu lực ngay. | Mặc định kết quả là object tổng quát (kiểu `any`), dễ sai tên trường. Có thể sinh type bằng `proto-loader-gen-types`, nhưng vẫn thêm một bước build. Tốn thời gian parse lúc khởi động. Muốn đóng băng artifact phải nhúng `.proto` hoặc descriptor JSON vào bundle, phức tạp hơn nhiều so với codegen. |
+| **Alt 2: Server reflection** | Client lấy service descriptor từ server qua mạng. | Client không cần giữ `.proto` trong repo. | Phụ thuộc mạng và server bật reflection (lộ cấu trúc API nếu bật ở production), khởi động chậm hơn, không có type-safety lúc compile. |
+| **Alt 3: Code-first (decorator)** | Định nghĩa class bằng decorator, framework sinh metadata. | Không phải học cú pháp `.proto` trong một số framework. | Phụ thuộc framework. Lưu ý: NestJS gRPC vẫn dùng file `.proto` làm nguồn schema, nên đây không phải ví dụ code-first thực sự. Cách tiếp cận code-first khó chia sẻ schema với ngôn ngữ khác (Go, Java, C#), mất lợi thế lớn của gRPC. |
+
+### 6.3. Lý do chọn sinh code tĩnh
+
+1. **Yêu cầu "client cũ đóng băng":** bài tập yêu cầu chứng minh client v1 chạy như artifact độc lập, không có mã nguồn, không có `.proto`, không có `node_modules`, vẫn gọi được server v2. Sinh code tĩnh kết hợp bundler là cách đơn giản nhất để đạt điều này.
+2. **Type-safety lúc compile:** `ts-proto` sinh interface TypeScript, nên sai kiểu hoặc thiếu trường bị `npm run typecheck` chặn ngay.
+3. **Hiệu năng:** không phải đọc và parse `.proto` mỗi lần khởi động service.
+
+---
+
+## 7. Số liệu và bằng chứng nghiệm thu
+
+### 7.1. Kích thước payload và độ trễ
+
+**Đại lượng đo kích thước:** số byte của message đã serialize, tính cho cả hai bên. REST là số byte UTF-8 của JSON body, gRPC là số byte buffer do `encode()` của Protobuf trả về. Header HTTP, framing HTTP/2 và TCP không được tính.
+
+| Giao thức / tình huống | Request | Response | Latency median | Latency min–max | Số mẫu | Nhận xét |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **REST, đủ hàng** | 25 bytes | 72 bytes | 14.5 ms | 8.6 – 72.4 ms | 5 | JSON text trong HTTP body |
+| **gRPC v1, đủ hàng** | 6 bytes | 40 bytes | 12.3 ms | 6.6 – 58.2 ms | 5 | Request nhỏ hơn 76% so với REST |
+| **gRPC v2, đủ hàng** | 6 bytes | 42 bytes | 20.9 ms | 17.2 – 95.4 ms | 4 | Thêm 2 bytes cho tag 3 (`available = 8`) |
+
+**Kích thước:**
+
+- Request gRPC nhỏ hơn 76% (6 so với 25 bytes) chủ yếu vì Protobuf dùng tag số thay tên trường và không có ký tự cú pháp JSON (`{}":,`). Mã hóa varint chỉ góp phần nhỏ.
+- Response đủ hàng chỉ nhỏ hơn khoảng 44% (40 so với 72 bytes), vì `reservation_id` là chuỗi UUID 36 ký tự và chiếm phần lớn payload ở cả hai giao thức.
+
+**Độ trễ:** các khoảng giá trị của ba nhóm chồng lấn nhau gần như hoàn toàn, và mỗi nhóm có một giá trị lớn bất thường (72.4, 58.2 và 95.4 ms). Median gRPC v1 thấp hơn REST khoảng 2 ms, nhưng median gRPC v2 lại cao hơn REST khoảng 6 ms. Vì vậy với số mẫu này **không thể kết luận giao thức nào nhanh hơn**; chênh lệch nằm trong độ nhiễu của phép đo. Nhóm gRPC v2 chỉ có 4 mẫu, ít hơn ngưỡng 5 lần mà đề bài đề xuất. Sự khác biệt rõ ràng và ổn định giữa hai giao thức là kích thước payload, không phải độ trễ.
+
+### 7.2. Kiểm thử tương thích (4 tổ hợp)
+
+| Order API (client) | Inventory (server) | Lệnh | Kết quả quan sát |
+| :---: | :---: | :--- | :--- |
+| **v1** | **v1** | `npm run demo -- --mode=grpc-v1 --server=v1` | Baseline chạy đúng: đủ hàng trả 201, thiếu hàng trả 409. |
+| **v1** (cũ) | **v2** (mới) | `npm run demo -- --mode=grpc-v1 --server=v2` | Client giữ nguyên hash SHA-256 vẫn đặt hàng thành công (201). Parser bỏ qua tag 3. |
+| **v2** (mới) | **v2** (mới) | `npm run demo -- --mode=grpc-v2 --server=v2` | Client đọc được `available: 8` hoặc `available: 0`. |
+| **v2** (mới) | **v1** (cũ) | `npm run demo -- --mode=grpc-v2 --server=v1` | Client ghi `availablePresent: false`, `available: "unknown"` và vẫn tạo đơn bình thường. |
+
+### 7.3. Xử lý sự cố
+
+| Tình huống | Tham số | HTTP status | Mã lỗi trả ra | Log nội bộ |
+| :--- | :--- | :---: | :---: | :--- |
+| **Thiếu hàng** | Đặt 20, tồn kho 10 | **409 Conflict** | `INSUFFICIENT_STOCK` | Order API: `reserved: false`. Tồn kho giữ nguyên 10. |
+| **Inventory chậm** | Delay 1500 ms, deadline 500 ms | **504 Gateway Timeout** | `INVENTORY_TIMEOUT` | Order kết thúc sau ~508 ms (`DEADLINE_EXCEEDED`). Inventory hủy commit (`CANCELLED`). |
+| **Inventory tắt** | Kill tiến trình Inventory | **503 Service Unavailable** | `INVENTORY_UNAVAILABLE` | Order trả lỗi sau ~12 ms (`UNAVAILABLE`), không treo kết nối. |

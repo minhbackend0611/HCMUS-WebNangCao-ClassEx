@@ -1,0 +1,1 @@
+{"sequence":1,"timestamp":"2026-10-14T10:49:17.401Z","service":"order","event":"ready","clientVersion":"v2","transport":"grpc","clientArtifactSha256":"42a1a15f70881234c101e42702b41274ed5274e90c7b9f6e5eccf18a0cf4bc42","port":18080}
