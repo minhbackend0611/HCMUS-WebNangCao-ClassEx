@@ -1,0 +1,150 @@
+{
+  "capturedAt": "2026-10-15T14:10:04.698Z",
+  "gitBase": "d8d1d37ad2587326d9d819dae2cd6567a115519d",
+  "workingTreeContainsUncommittedChanges": true,
+  "sourceDigest": "1c0d3a165078df92ba22c01416de3dbaf5d7b2ac03c01900c04421636422fede",
+  "assignment": "Bài tập Block 4_ Xác thực server-to-server và JWT.html",
+  "assignmentHash": "135bc2590cf158d252c6a964bc35085ca208a0efbf45adaf67c0da04d1b13af5",
+  "files": [
+    {
+      "path": ".env.example",
+      "bytes": 243,
+      "sha256": "e0768e3b6563edc9a43f0938fdc23b77dd9fcedff2a9f3ebda0c1f223db7426f"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 97,
+      "sha256": "34c971f1acde3b39d2db2f8912cf91663f62716e98f0158c0025b453368a7eaa"
+    },
+    {
+      "path": "PLAN-ARCHIVE.md",
+      "bytes": 4320,
+      "sha256": "d68dbab77b52d11553d600e0592a9e8c1bd622a6d7e96f2836d6a0dbef7a7c22"
+    },
+    {
+      "path": "PLAN.md",
+      "bytes": 10952,
+      "sha256": "81254fa3b9ccc3760857761641cea51042f5fa8c47de30f4bdeedd9eafeebf48"
+    },
+    {
+      "path": "client/app.js",
+      "bytes": 64926,
+      "sha256": "75faedcf4d16da063dfc6468ac8f1dda30703adf6fb00e1687c61cabc42f02cf"
+    },
+    {
+      "path": "client/index.html",
+      "bytes": 22164,
+      "sha256": "2a92469c3b75acdcebf56f75a402a265d9da833e10bc95d4aabd2779e9e652e9"
+    },
+    {
+      "path": "client/style.css",
+      "bytes": 22137,
+      "sha256": "90fc541f00acc60cd3c17b7aa4bce6eaa35af36e25ef772efaa9c944e77552ee"
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 55301,
+      "sha256": "4ba59163dc88e7ecaa19bb28696bd48ff9b6bbc65824cb2d3cb6d45d5fc15334"
+    },
+    {
+      "path": "package.json",
+      "bytes": 4026,
+      "sha256": "f3d8401ec5a14ed3f764f4db50eb01c503709903e548e5683ffb1cdf980bd953"
+    },
+    {
+      "path": "scripts/capture-evidence.ts",
+      "bytes": 9658,
+      "sha256": "a450e07871640c0c97d61e3dd177913ccdff7608d939068fc4fa9532916dc92d"
+    },
+    {
+      "path": "scripts/check-secrets.ts",
+      "bytes": 1276,
+      "sha256": "613ffb83d2b45cb4c119d8506f3b6c55e49fd22a3dc64f48c34640f2a85f14bb"
+    },
+    {
+      "path": "scripts/cli.ts",
+      "bytes": 1886,
+      "sha256": "0401f96bd0f2a7ceed8730b42781d080dc32e0aed321ac0f91e3da3cb9f3a087"
+    },
+    {
+      "path": "scripts/lab.ts",
+      "bytes": 4754,
+      "sha256": "554517301f852b8fae9576ceb7ee19b37cb07e44b9d7ff271a602f894ea90969"
+    },
+    {
+      "path": "scripts/live-demo.ts",
+      "bytes": 15862,
+      "sha256": "1c0f54d35ef7af7dc61493da750532970fe6c9d2f28b286ba4feb0d5faef04f6"
+    },
+    {
+      "path": "scripts/report.ts",
+      "bytes": 5476,
+      "sha256": "6dbfd01210a7e9355651fc54f9363776d68c25402a3d6c582c8dca200bc25e1a"
+    },
+    {
+      "path": "scripts/runtime.ts",
+      "bytes": 7532,
+      "sha256": "7422771997b0423e1085359aa0a08b3e299ceb65dc91ee788b3f6cf3f2fcc76a"
+    },
+    {
+      "path": "scripts/scenario-descriptions.ts",
+      "bytes": 7974,
+      "sha256": "40ade3db57e406653545c61409a023aa1aeb37bb91b55e4026b6f14ebaacc88d"
+    },
+    {
+      "path": "scripts/scenarios.ts",
+      "bytes": 22686,
+      "sha256": "f7515970d8b9d297e9ad1f85547eca24e38aeaa0645cc46011b992dea06f5673"
+    },
+    {
+      "path": "scripts/signature-example.ts",
+      "bytes": 2340,
+      "sha256": "e61539589c2441f665ec8d0ff4c25d98a2ef4bc96095cf78c09b421fd881eb7d"
+    },
+    {
+      "path": "scripts/submission-evidence.ts",
+      "bytes": 4647,
+      "sha256": "902dc84a28494dec1e2cd5690fd7fe4fdd0da888f5a99ec05db00790616e62d7"
+    },
+    {
+      "path": "scripts/ui-test.ts",
+      "bytes": 20377,
+      "sha256": "521f3bbe4b7a70b6a8144e4527531b7e4d0e153204e8e6d8e22b596b282ae7f6"
+    },
+    {
+      "path": "src/auth.ts",
+      "bytes": 8815,
+      "sha256": "46f2361c40ac52ac83db627c13de25cb19864337dae92a8319f90adf2e8c0292"
+    },
+    {
+      "path": "src/common.ts",
+      "bytes": 4687,
+      "sha256": "1cf25b1ebff0ed1a8c4f03c6b5e08504adc69842a344065b373b26efe75882f6"
+    },
+    {
+      "path": "src/inventory.ts",
+      "bytes": 7276,
+      "sha256": "5055b32e0ab153e759fd048c532a89b437e361906c807ce6c1e016a3fd5d4525"
+    },
+    {
+      "path": "src/order.ts",
+      "bytes": 6338,
+      "sha256": "e69e6239c242376522afc48c4754c0793674c60f86a5229ff693305c8705644c"
+    },
+    {
+      "path": "src/signing.ts",
+      "bytes": 4369,
+      "sha256": "a8bafb574e961086a6fc747229b46c8e20b447f949ff3db79050940807c041e8"
+    },
+    {
+      "path": "tests/acceptance.test.ts",
+      "bytes": 1920,
+      "sha256": "6fc9df7694d426356294a417a1d09ef8511339a1ee91e35affa9135f703fa235"
+    },
+    {
+      "path": "tsconfig.json",
+      "bytes": 300,
+      "sha256": "a54c6bff47e3cdfdd4002ab953d19fff1046382e92731dbd12cb9506ae787de2"
+    }
+  ]
+}

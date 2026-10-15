@@ -16,31 +16,17 @@
       <section class="hero compact-hero">
         <div>
           <p class="eyebrow">SERVER TO SERVER · JWT · TOKEN ROTATION</p>
-          <h1>Thao tác thật.<br />Bằng chứng thật.</h1>
+          <h1>Gửi request.<br />Thấy cách xác thực.</h1>
           <p class="intro">
-            Gửi một request, quan sát services xử lý và đối chiếu dữ liệu SQLite ngay trên cùng một
-            màn hình.
+            Chọn một nội dung để demo. Theo dõi request, bước kiểm tra của server và dữ liệu trước /
+            sau.
           </p>
         </div>
         <aside class="mode-panel">
-          <label for="mode">MỐC THỰC HÀNH</label>
-          <div class="mode-row">
-            <select id="mode">
-              <option value="baseline">01 · Baseline — chưa bảo vệ</option>
-              <option value="hmac">02 · Chữ ký HMAC</option>
-              <option value="jwt">03 · Login + access JWT</option>
-              <option value="refresh" selected>04 · Refresh + logout</option>
-              <option value="asymmetric">05 · Ed25519 + xoay khóa</option></select
-            ><button id="apply-mode" class="secondary">Chuyển mốc</button>
-          </div>
-          <p>
-            Chuyển mốc tạo database mới. Các nút trong Demo tương tác dùng chính database đang hiển
-            thị bên dưới.
-          </p>
+          <p class="eyebrow">TÌNH TRẠNG DEMO</p>
           <div class="reset-toolbar">
-            <button id="reset-database" class="reset-button" type="button">
-              ↺ Reset database demo</button
-            ><span>Tồn kho 10 · xóa đơn/giữ hàng/nonce và phiên đăng nhập · giữ mốc đang chạy</span>
+            <button id="reset-database" class="reset-button">↺ Reset database demo</button
+            ><span>Tồn kho 10 · xóa đơn, giữ hàng, nonce và phiên đăng nhập</span>
           </div>
           <div class="stats">
             <div><strong id="stock">—</strong><span>TỒN KHO A1</span></div>
@@ -58,23 +44,39 @@
       </section>
       <nav class="page-tabs" role="tablist" aria-label="Chế độ xem">
         <button id="tab-demo" role="tab" aria-selected="true" aria-controls="demo-panel">
-          01 · Demo tương tác <small>Database hiện hành</small></button
+          01 · Demo tương tác<small>Database hiện hành</small></button
         ><button id="tab-checks" role="tab" aria-selected="false" aria-controls="checks-panel">
-          02 · Kiểm chứng cách ly <small>35 scenario tự động</small>
+          02 · Kiểm chứng cách ly<small>36 scenario tự động</small>
         </button>
       </nav>
-      <div id="notice" role="status" aria-live="polite">
-        Chọn một thao tác để bắt đầu. Kết quả quan sát lấy từ HTTP, log server và SQLite.
-      </div>
+      <div id="notice" role="status" aria-live="polite">Chọn thao tác để gửi request thật.</div>
       <section id="demo-panel" role="tabpanel" aria-labelledby="tab-demo">
-        <section class="boundary">
+        <nav id="demo-sections" class="demo-sections" aria-label="Nội dung demo">
+          <button data-section="baseline">01 · Baseline</button
+          ><button data-section="signature">02 · Chữ ký</button
+          ><button data-section="jwt">03 · JWT</button
+          ><button data-section="refresh">04 · Refresh / Logout</button
+          ><button data-section="rotation">05 · Xoay khóa</button>
+        </nav>
+        <section class="section-intro">
+          <div>
+            <p class="eyebrow" id="section-kicker"></p>
+            <h2 id="section-title"></h2>
+            <p id="section-purpose" class="muted"></p>
+          </div>
+          <div id="mode-guidance">
+            <p id="mode-requirement" class="muted"></p>
+            <button id="section-mode" class="secondary" hidden></button>
+          </div>
+        </section>
+        <section class="boundary" aria-label="Hai chặng xác thực">
           <div>
             <span class="step">01</span><strong>Browser</strong><small>Danh tính người dùng</small>
           </div>
           <div class="connector"><span id="client-credential">Bearer access JWT</span><i>→</i></div>
           <div>
             <span class="step">02</span><strong>Order API</strong
-            ><small>Kiểm JWT · gọi Inventory</small>
+            ><small>Kiểm JWT · ký request nội bộ</small>
           </div>
           <div class="connector"><span id="service-credential">HMAC-SHA256</span><i>→</i></div>
           <div>
@@ -82,15 +84,48 @@
             ><small>Kiểm chữ ký · nonce · giữ hàng</small>
           </div>
         </section>
+        <section class="panel rotation-explainer" data-in="rotation" hidden>
+          <p class="eyebrow">AI GIỮ KHÓA NÀO?</p>
+          <h2>Hai cặp khóa của Order: K1 và K2</h2>
+          <p class="muted">
+            Trong chặng server-to-server, <strong>Order API là bên gọi (client)</strong>,
+            <strong>Inventory là bên nhận (server)</strong>. Browser chỉ dùng JWT, không giữ khóa ký
+            nội bộ. Khóa ký JWT là bộ khóa riêng, không phải K1/K2.
+          </p>
+          <div class="key-roles">
+            <article>
+              <h3>Order API · ký request</h3>
+              <p>
+                Giữ <strong>private K1</strong> và <strong>private K2</strong>. Mỗi request dùng một
+                private key đang được chọn để tạo chữ ký.
+              </p>
+            </article>
+            <div class="key-direction">
+              request + chữ ký + kid →<small>Không gửi private key</small>
+            </div>
+            <article>
+              <h3>Inventory · kiểm chữ ký</h3>
+              <p>
+                Dùng <strong>public K1</strong> hoặc <strong>public K2 của Order</strong>, chọn theo
+                kid. Public key chỉ kiểm chữ ký, không dùng để ký.
+              </p>
+            </article>
+          </div>
+          <div id="key-pairs"></div>
+          <p class="note">
+            K1 = private K1 + public K1 tương ứng. K2 = private K2 + public K2 tương ứng. Xoay khóa
+            là chuyển từ cặp K1 sang cặp K2; không phải đổi private thành public.
+          </p>
+        </section>
         <div class="workspace live-workspace">
           <div class="actions">
             <fieldset id="user-actions">
-              <section class="panel">
+              <section class="panel" id="login-panel" data-in="jwt refresh rotation">
                 <div class="section-heading">
-                  <span class="eyebrow">01 / NGƯỜI DÙNG</span
-                  ><span id="session-state" class="pill">Chưa đăng nhập</span>
+                  <p class="eyebrow">DANH TÍNH NGƯỜI DÙNG</p>
+                  <span id="session-state" class="pill">Chưa đăng nhập</span>
                 </div>
-                <h2>Đăng nhập & phiên</h2>
+                <h2>Đăng nhập</h2>
                 <form id="login-form">
                   <label for="username">Tên đăng nhập</label
                   ><input id="username" autocomplete="username" value="student" required /><label
@@ -102,32 +137,16 @@
                     autocomplete="current-password"
                     value="Block04-demo-123!"
                     required
-                  /><button id="login" type="submit" data-requires="jwt">
+                  /><button type="submit" id="login" data-requires="jwt">
                     Đăng nhập bằng input
                   </button>
                 </form>
                 <div class="quick-grid">
-                  <button
-                    type="button"
-                    class="secondary"
-                    data-action="login-correct"
-                    data-requires="jwt"
-                  >
-                    Đúng tài khoản → gửi
-                  </button>
-                  <button
-                    type="button"
-                    class="secondary"
-                    data-action="login-wrong"
-                    data-requires="jwt"
-                  >
+                  <button data-action="login-correct" data-requires="jwt">
+                    Đúng tài khoản → gửi</button
+                  ><button data-action="login-wrong" data-requires="jwt" data-in="jwt">
                     Sai mật khẩu → gửi</button
-                  ><button
-                    type="button"
-                    class="secondary"
-                    data-action="login-unknown"
-                    data-requires="jwt"
-                  >
+                  ><button data-action="login-unknown" data-requires="jwt" data-in="jwt">
                     User không tồn tại → gửi
                   </button>
                 </div>
@@ -136,43 +155,26 @@
                   ><strong id="countdown">—</strong>
                 </div>
                 <p id="expiry" class="muted">Access JWT mặc định sống 120 giây.</p>
-                <div class="button-row">
-                  <button id="refresh" type="button" class="secondary" data-requires="refresh">
-                    Refresh token</button
-                  ><button id="logout" type="button" class="ghost" data-requires="refresh">
-                    Đăng xuất
-                  </button>
-                </div>
-                <label class="checkbox"
-                  ><input type="checkbox" id="auto-refresh" data-requires="refresh" />Tự refresh một
-                  lần khi access JWT bị 401</label
-                >
-                <details>
-                  <summary>JWT đang giữ trong browser</summary>
+                <section data-in="jwt refresh rotation">
+                  <h3>JWT đang giữ trong browser</h3>
                   <p class="muted">
-                    Chỉ decode để quan sát, chưa phải kết quả xác minh. Xem log Order để biết JWT có
-                    được chấp nhận.
+                    Decode để quan sát; chưa xác minh. Kết quả Order kiểm token nằm ở cột bằng
+                    chứng.
                   </p>
                   <div id="jwt-info"></div>
-                </details>
-                <div class="ttl-setting">
+                </section>
+                <div class="ttl-setting" data-in="jwt">
                   <label for="ttl">TTL của token sẽ cấp tiếp theo</label
                   ><select id="ttl">
-                    <option value="120">120 giây · cấu hình đề bài</option>
-                    <option value="5">5 giây · demo hết hạn nhanh</option>
+                    <option value="120">120 giây · đề bài</option>
+                    <option value="5">5 giây · thử hết hạn</option>
                     <option value="15">15 giây</option></select
-                  ><button type="button" id="apply-ttl" class="secondary" data-requires="jwt">
-                    Áp dụng TTL
-                  </button>
+                  ><button id="apply-ttl" class="secondary" data-requires="jwt">Áp dụng TTL</button>
                 </div>
-                <p class="note">
-                  Access token chỉ ở bộ nhớ. Refresh trong cookie HttpOnly; database chỉ lưu hash.
-                  Logout không vô hiệu access JWT offline trước exp.
-                </p>
               </section>
-              <section class="panel">
-                <p class="eyebrow">02 / ĐẶT HÀNG</p>
-                <h2>Chọn tình huống, gửi ngay</h2>
+              <section class="panel" id="order-panel" data-in="baseline jwt refresh rotation">
+                <p class="eyebrow">GỌI ORDER API</p>
+                <h2>Đặt hàng</h2>
                 <form id="order-form">
                   <div class="fields">
                     <div><label for="sku">SKU</label><input id="sku" value="A1" required /></div>
@@ -181,154 +183,198 @@
                       ><input id="quantity" type="number" step="any" value="2" required />
                     </div>
                   </div>
-                  <button id="submit-order" type="submit">Gửi input hiện tại <span>→</span></button>
+                  <button id="submit-order" type="submit">Gửi input hiện tại →</button>
                 </form>
-                <div class="quick-grid order-presets">
-                  <button type="button" data-quantity="2">Đặt A1 · gửi 2</button
-                  ><button type="button" data-quantity="20">Vượt tồn kho · gửi 20</button
-                  ><button type="button" data-quantity="0">Không hợp lệ · gửi 0</button
-                  ><button type="button" data-quantity="-1">Số âm · gửi -1</button
-                  ><button type="button" data-quantity="1.5">Số lẻ · gửi 1.5</button
-                  ><button type="button" data-action="sku-unknown">SKU không tồn tại → gửi</button>
+                <div class="quick-grid">
+                  <button data-quantity="2">Đặt A1 · gửi 2</button
+                  ><button data-quantity="20" data-in="baseline jwt">Vượt tồn kho · gửi 20</button
+                  ><button id="baseline-direct" data-live="unsigned" data-in="baseline">
+                    Gọi thẳng Inventory không chữ ký
+                  </button>
                 </div>
+                <details data-in="baseline jwt">
+                  <summary>Thử thêm · input không hợp lệ</summary>
+                  <div class="quick-grid">
+                    <button data-quantity="0">Gửi 0</button
+                    ><button data-quantity="-1">Gửi -1</button
+                    ><button data-quantity="1.5">Gửi 1.5</button
+                    ><button data-action="sku-unknown">SKU không tồn tại</button>
+                  </div>
+                </details>
                 <div id="order-result" class="inline-result">Chưa gửi request.</div>
               </section>
-              <section class="panel">
-                <p class="eyebrow">03 / ACCESS JWT</p>
-                <h2>Gửi credential khác nhau</h2>
+              <section class="panel" id="signature-actions" data-in="signature">
+                <p class="eyebrow">GỌI THẲNG INVENTORY</p>
+                <h2>Thử chữ ký request</h2>
+                <p class="muted">
+                  Công cụ lab gửi thật vào Inventory. Request hợp lệ giữ 2 sản phẩm A1, không tạo
+                  order.
+                </p>
                 <div class="quick-grid">
-                  <button type="button" data-action="jwt-missing" data-requires="jwt">
-                    Không gửi JWT</button
-                  ><button type="button" data-action="jwt-bad" data-requires="jwt">
-                    JWT sai chữ ký</button
-                  ><button type="button" data-action="jwt-none" data-requires="jwt">
-                    JWT alg=none</button
-                  ><button type="button" data-action="jwt-expired" data-requires="jwt">
-                    Gửi JWT đã hết hạn</button
-                  ><button type="button" data-action="old-access" data-requires="refresh">
-                    JWT cũ sau logout</button
-                  ><button type="button" data-action="refresh-reuse" data-requires="refresh">
-                    Dùng lại refresh A cũ
+                  <button data-live="signed">Chữ ký hợp lệ</button
+                  ><button data-live="unsigned">Không chữ ký</button
+                  ><button data-live="tamper">Sửa body sau ký · 2 → 3</button
+                  ><button data-live="replay">Gửi rồi replay</button
+                  ><button data-live="stale">Timestamp quá cũ</button
+                  ><button data-live="wrong-key">Ký bằng khóa sai</button>
+                </div>
+                <details class="advanced">
+                  <summary>Thử thêm · các biến thể chữ ký</summary>
+                  <div class="quick-grid">
+                    <button data-live="future">Timestamp tương lai</button
+                    ><button data-live="unknown-kid">kid lạ</button
+                    ><button data-live="bad-signature">Chữ ký ngẫu nhiên</button
+                    ><button data-live="wrong-method">Ký PUT, gửi POST</button
+                    ><button data-live="wrong-path">Ký sai path</button
+                    ><button data-live="concurrent">Replay đồng thời</button>
+                  </div>
+                </details>
+                <p id="key-ownership" class="note"></p>
+              </section>
+              <section class="panel" id="jwt-actions" data-in="jwt">
+                <p class="eyebrow">GỌI ORDER VỚI TOKEN KHÁC NHAU</p>
+                <h2>Kiểm tra access JWT</h2>
+                <div class="quick-grid">
+                  <button data-action="jwt-valid" data-requires="jwt">JWT hợp lệ</button
+                  ><button data-action="jwt-missing" data-requires="jwt">Không gửi JWT</button
+                  ><button data-action="jwt-bad" data-requires="jwt">JWT sai chữ ký</button
+                  ><button data-action="jwt-none" data-requires="jwt">JWT alg=none</button
+                  ><button data-action="jwt-expired" data-requires="jwt">Gửi JWT đã hết hạn</button>
+                </div>
+                <p class="note">
+                  Thử hết hạn: TTL 5 giây → áp dụng → đăng nhập → đợi 0s → gửi token cũ. Mục này
+                  không tự refresh.
+                </p>
+                <details>
+                  <summary>Thử thêm · issuer / audience</summary>
+                  <p class="muted">
+                    Hai ca dùng token ký hợp lệ nhưng sai iss/aud nằm trong tab Kiểm chứng cách ly.
+                  </p>
+                  <button id="open-jwt-checks" class="secondary">Mở kiểm chứng JWT</button>
+                </details>
+              </section>
+              <section class="panel" id="refresh-actions" data-in="refresh">
+                <p class="eyebrow">ROTATION & THU HỒI</p>
+                <h2>Refresh / Logout</h2>
+                <div class="quick-grid">
+                  <button id="refresh" data-requires="refresh">Refresh token hiện tại</button
+                  ><button data-action="refresh-reuse" data-requires="refresh">
+                    Dùng lại Refresh A</button
+                  ><button id="logout" data-requires="refresh">Đăng xuất</button
+                  ><button data-live="refresh-after-logout" data-requires="refresh">
+                    Thử refresh token trước logout</button
+                  ><button data-action="old-access" data-requires="refresh">
+                    Gửi access cũ sau logout
                   </button>
                 </div>
                 <p class="note">
-                  Demo hết hạn: chọn TTL 5 giây → đăng nhập lại → đợi 0s → gửi JWT đã hết hạn. Nút
-                  reuse A dùng bản A được giữ ở server lab sau khi bạn đã bấm Refresh.
+                  Access ở bộ nhớ; refresh trong cookie HttpOnly; SQLite chỉ lưu hash. Token cũ dùng
+                  cho phép thử nằm ở server lab.
+                </p>
+                <details>
+                  <summary>Thử thêm · tự refresh khi 401</summary>
+                  <label class="checkbox"
+                    ><input type="checkbox" id="auto-refresh" data-requires="refresh" />Tự refresh
+                    một lần khi access JWT bị 401</label
+                  >
+                  <p class="muted">
+                    Gửi order khi access đã hết hạn. Bằng chứng tách riêng lần lỗi, refresh và lần
+                    gửi lại.
+                  </p>
+                </details>
+              </section>
+              <section class="panel" id="rotation-actions" data-in="rotation">
+                <p class="eyebrow">ĐỔI KHÓA KHÔNG GIÁN ĐOẠN</p>
+                <h2>Chuyển từ cặp K1 sang K2</h2>
+                <div id="key-state" class="key-state"></div>
+                <ol class="rotation-instructions">
+                  <li>Thử ký K2 trước: Inventory chưa tin public K2 nên trả401.</li>
+                  <li>Thêm public K2: Inventory chấp nhận cả K1 và K2.</li>
+                  <li>Chuyển Order sang private K2 để ký các request tiếp theo.</li>
+                  <li>Ngừng tin public K1: chỉ K2 còn được nhận.</li>
+                </ol>
+                <div class="key-steps">
+                  <button data-live="key-add" data-requires="asymmetric">
+                    1. Inventory thêm public K2 của Order
+                  </button>
+                  <button data-live="key-sign" data-requires="asymmetric">
+                    2. Order chuyển sang ký bằng private K2
+                  </button>
+                  <button data-live="key-remove" data-requires="asymmetric">
+                    3. Inventory ngừng tin public K1
+                  </button>
+                </div>
+                <p id="key-guidance" class="note"></p>
+                <h3>Gửi request để kiểm tra K1 / K2</h3>
+                <div class="quick-grid">
+                  <button data-live="old-key" data-requires="asymmetric">
+                    Thử ký bằng private K1</button
+                  ><button data-live="key2" data-requires="asymmetric">
+                    Thử ký bằng private K2
+                  </button>
+                </div>
+                <p id="key-expectation" class="muted"></p>
+                <p class="note">
+                  Hai nút thử dùng khóa lab tương ứng để gọi thẳng Inventory, mỗi lần giữ 1 sản phẩm
+                  A1 nếu đủ hàng; không tạo order, không đổi private key Order đang chọn. Muốn kiểm
+                  tra luồng Order thực sự, gửi đơn ở trên.
+                </p>
+                <p class="muted">
+                  Ba bước cấu hình dùng IPC có ACK. Nút thử và đặt hàng gửi HTTP thật. Public K1 bị
+                  gỡ khỏi danh sách tin cậy, không xóa private K1 ở Order.
                 </p>
               </section>
-              <details class="panel advanced">
-                <summary>04 / Gọi thẳng Inventory & xoay khóa</summary>
-                <p class="muted">
-                  Gọi thật vào Inventory hiện hành. Request hợp lệ sẽ trừ kho và tạo reservation,
-                  không tạo order.
-                </p>
-                <div class="quick-grid">
-                  <button type="button" data-live="unsigned">Không chữ ký</button
-                  ><button type="button" data-live="signed">Chữ ký hợp lệ</button
-                  ><button type="button" data-live="tamper">Sửa body sau ký</button
-                  ><button type="button" data-live="replay">Gửi rồi replay</button
-                  ><button type="button" data-live="concurrent">Replay đồng thời</button
-                  ><button type="button" data-live="bad-signature">Chữ ký ngẫu nhiên</button
-                  ><button type="button" data-live="stale">Timestamp quá cũ</button
-                  ><button type="button" data-live="future">Timestamp tương lai</button
-                  ><button type="button" data-live="unknown-kid">kid lạ</button
-                  ><button type="button" data-live="wrong-key">Khóa sai</button
-                  ><button type="button" data-live="wrong-method">Ký sai method</button
-                  ><button type="button" data-live="wrong-path">Ký sai path</button>
-                </div>
-                <h3>Xoay khóa từng bước</h3>
-                <div class="key-steps">
-                  <button type="button" data-live="key-add" data-requires="asymmetric">
-                    1. Thêm public K2</button
-                  ><button type="button" data-live="key-sign" data-requires="asymmetric">
-                    2. Order ký K2</button
-                  ><button type="button" data-live="key-remove" data-requires="asymmetric">
-                    3. Gỡ trust K1</button
-                  ><button type="button" data-live="old-key" data-requires="asymmetric">
-                    Thử request K1 mới
-                  </button>
-                </div>
-                <p class="note">
-                  Giữa các bước, gửi order để kiểm tra dịch vụ vẫn hoạt động. Xem signer và trust
-                  set trong bảng database/keys. Các ca restart, dịch vụ dừng và traffic xoay khóa tự
-                  động nằm ở tab Kiểm chứng cách ly.
-                </p>
-              </details>
             </fieldset>
           </div>
           <section class="panel evidence-panel">
             <div class="section-heading">
-              <p class="eyebrow">QUAN SÁT TỪ PROXY · SERVICES · SQLITE</p>
-              <button id="live-trace" class="ghost">Xem lời gọi mới nhất</button>
+              <p class="eyebrow">BẰNG CHỨNG CỦA THAO TÁC ĐANG CHỌN</p>
+              <button id="live-trace" class="ghost">Mới nhất</button>
             </div>
-            <h2 id="trace-title">Lần chạy thực tế</h2>
-            <label for="call-history">Lịch sử request trên database hiện hành</label
+            <h2 id="trace-title">Chưa có thao tác</h2>
+            <label for="call-history">Lịch sử trong mục này</label
             ><select id="call-history">
               <option value="">Chưa có request</option>
             </select>
+            <div id="group-calls" class="group-calls"></div>
             <div id="live-status" class="live-status">Chưa có request để quan sát.</div>
-            <p id="trace-request" class="muted">
-              Mỗi request có ID nối browser, Order và Inventory.
-            </p>
             <div id="flow-evidence" class="flow-evidence"></div>
-            <div class="wire-grid">
-              <section>
-                <h3>Đã gửi gì?</h3>
-                <div id="sent-request" class="data-view"></div>
-                <div id="request-jwt-observed"></div>
-                <details>
-                  <summary>Headers gửi đi (credential đã che)</summary>
-                  <div id="sent-headers"></div>
-                </details>
-              </section>
-              <section>
-                <h3>Nhận lại gì?</h3>
-                <div id="received-response" class="data-view"></div>
-                <div id="issued-jwt-observed"></div>
-                <details>
-                  <summary>Response headers</summary>
-                  <div id="response-headers"></div>
-                </details>
-              </section>
-            </div>
-            <section id="signing-proof" class="signature-proof" hidden></section>
-            <section class="call-database">
-              <h3>SQLite trước / sau lời gọi này</h3>
-              <div id="live-snapshot"></div>
+            <section>
+              <h3>1. Đã gửi gì?</h3>
+              <div id="sent-request" class="data-view"></div>
+              <div id="request-jwt-observed"></div>
             </section>
-            <h3>Services thực sự đã xử lý thế nào?</h3>
-            <p class="muted">
-              Các dòng dưới là event do server phát; không tự thêm bước xác thực chưa chạy.
-            </p>
-            <div id="trace" class="trace-list"></div>
-            <details>
-              <summary>Chuỗi chuẩn hóa / raw body cần đối chiếu</summary>
+            <section id="signing-proof" class="signature-proof" hidden></section>
+            <section id="canonical-section" hidden>
+              <h3>Chuỗi chuẩn hóa thực sự được ký</h3>
+              <p class="muted">
+                Mỗi trường một dòng, nối bằng ký tự xuống dòng; không thêm dòng trống cuối.
+              </p>
               <pre id="canonical">Chưa có lời gọi nội bộ.</pre>
-            </details>
-            <details>
-              <summary>Log gốc đã che credential</summary>
-              <pre id="events">Chưa có log.</pre>
-            </details>
-            <details>
-              <summary>Request / response gốc đã che credential</summary>
-              <pre id="wire-json">Chưa có dữ liệu.</pre>
-            </details>
+              <div id="canonical-labels" class="canonical-labels"></div>
+              <details id="received-canonical" hidden>
+                <summary>Chuỗi Inventory dựng lại từ request nhận được</summary>
+                <pre id="canonical-received"></pre>
+              </details>
+            </section>
+            <section>
+              <h3>2. Server kiểm gì?</h3>
+              <div id="verification-steps"></div>
+              <div id="trace" class="trace-list"></div>
+            </section>
+            <section>
+              <h3>3. Nhận kết quả gì?</h3>
+              <div id="received-response" class="data-view"></div>
+              <div id="issued-jwt-observed"></div>
+              <p id="internal-reason" class="muted"></p>
+            </section>
+            <section class="call-database">
+              <h3>4. Dữ liệu trước / sau request này</h3>
+              <div id="live-snapshot"></div>
+              <div id="context-evidence"></div>
+            </section>
           </section>
         </div>
-        <section class="panel database-panel">
-          <div class="section-heading">
-            <div>
-              <p class="eyebrow">ĐỌC TRỰC TIẾP TỪ SQLITE CỦA HAI SERVICES</p>
-              <h2>Database & cấu hình hiện hành</h2>
-            </div>
-            <span id="database-label" class="pill">—</span>
-          </div>
-          <p class="muted">
-            Các bảng phản ánh lần đọc hiện tại, còn snapshot phía trên gắn với request đã chọn. Chỉ
-            hiển thị hash label, không có token hay private key.
-          </p>
-          <div id="db-evidence"></div>
-        </section>
       </section>
       <section id="checks-panel" role="tabpanel" aria-labelledby="tab-checks" hidden>
         <section class="panel scenarios">
@@ -358,7 +404,8 @@
                   <th>Request</th>
                   <th>Thử điều gì?</th>
                   <th>Credential</th>
-                  <th>HTTP</th>
+                  <th>HTTP thực tế</th>
+                  <th>Kỳ vọng</th>
                 </tr>
               </thead>
               <tbody id="scenario-rows"></tbody>
@@ -367,19 +414,11 @@
           <details>
             <summary>Snapshot và kết quả assertions</summary>
             <div id="scenario-detail" class="snapshot-report">Chưa có dữ liệu.</div>
-            <details>
-              <summary>Dữ liệu JSON để đối chiếu</summary>
-              <pre id="scenario-json">Chưa có dữ liệu.</pre>
-            </details>
           </details>
         </section>
         <section class="panel isolated-logs">
           <h2 id="scenario-log-title">Log services của scenario cách ly</h2>
           <div id="scenario-events"></div>
-          <details>
-            <summary>Log gốc đã che credential</summary>
-            <pre id="scenario-raw-events">Chưa có dữ liệu.</pre>
-          </details>
         </section>
       </section>
       <footer>

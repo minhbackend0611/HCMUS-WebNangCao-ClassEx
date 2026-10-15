@@ -22,10 +22,68 @@ const esc = (x: unknown) =>
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
-export async function saveReport(results: any[]) {
-  const dir = resolve(root, 'evidence', new Date().toISOString().replaceAll(':', '-'));
+export async function saveReport(results: any[], directory?: string) {
+  const dir = directory ?? resolve(root, 'evidence', new Date().toISOString().replaceAll(':', '-'));
   await mkdir(dir, { recursive: true });
-  const data = redact(results);
+  const data = redact(results).map((result: any) => ({
+    ...result,
+    requests: result.requests.map((request: any) => ({
+      ...request,
+      logReasons: result.events
+        .filter((event: any) => event.requestId === request.requestId && event.reason)
+        .map((event: any) => ({
+          service: event.service,
+          reason: event.reason,
+          timestamp: event.timestamp,
+        })),
+      nonceResult: result.events.find(
+        (event: any) => event.requestId === request.requestId && event.event === 'nonce-checked',
+      )?.result,
+    })),
+  }));
+  await mkdir(resolve(dir, 'cases'), { recursive: true });
+  for (const result of data) {
+    await writeFile(resolve(dir, 'cases', result.name + '.json'), JSON.stringify(result, null, 2));
+    await writeFile(
+      resolve(dir, 'cases', result.name + '.ndjson'),
+      result.events.map((event: any) => JSON.stringify(event)).join('\n') + '\n',
+    );
+  }
+  const csv = (value: unknown) => '"' + String(value ?? '').replaceAll('"', '""') + '"';
+  const rows = [
+    [
+      'scenario',
+      'step',
+      'method',
+      'path',
+      'input_masked',
+      'credential_label',
+      'status',
+      'expected_status',
+      'reason_in_server_log',
+      'actual_jwt_exp',
+      'request_id',
+    ],
+    ...data.flatMap((result: any) =>
+      result.requests.map((q: any) => [
+        result.name,
+        q.step,
+        q.method,
+        q.path,
+        JSON.stringify(q.input),
+        q.credential,
+        q.status,
+        q.expectedStatuses?.join('|'),
+        q.logReasons.map((r: any) => r.service + ':' + r.reason).join(' | '),
+        q.jwt?.exp ?? q.issuedJwt?.exp ?? 'not applicable / no JWT',
+        q.requestId,
+      ]),
+    ),
+  ];
+  await writeFile(
+    resolve(dir, 'requests.csv'),
+    '\uFEFF' + rows.map((row) => row.map(csv).join(',')).join('\n') + '\n',
+  );
   await writeFile(resolve(dir, 'results.json'), JSON.stringify(data, null, 2));
   await writeFile(
     resolve(dir, 'events.ndjson'),

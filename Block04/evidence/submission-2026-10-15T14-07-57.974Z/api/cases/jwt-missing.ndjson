@@ -1,0 +1,5 @@
+{"timestamp":"2026-10-15T14:08:40.222Z","service":"inventory","event":"ready","mode":"jwt","sequence":1}
+{"timestamp":"2026-10-15T14:08:41.859Z","service":"order","event":"ready","mode":"jwt","sequence":2}
+{"timestamp":"2026-10-15T14:08:41.880Z","service":"order","event":"http-in","requestId":"9ab919f9-2d8e-463c-a157-6005ad569556","method":"POST","path":"/orders","headers":{"content-type":"application/json"},"body":{"sku":"A1","quantity":2},"sequence":3}
+{"timestamp":"2026-10-15T14:08:41.880Z","service":"order","event":"auth-rejected","requestId":"9ab919f9-2d8e-463c-a157-6005ad569556","status":401,"reason":"missing_or_malformed_token","sequence":4}
+{"timestamp":"2026-10-15T14:08:41.883Z","service":"order","event":"http-out","requestId":"9ab919f9-2d8e-463c-a157-6005ad569556","method":"POST","path":"/orders","status":401,"durationMs":4,"body":{"error":{"code":"UNAUTHENTICATED","message":"Authentication required"}},"headers":{"content-type":"application/json; charset=utf-8","x-request-id":"9ab919f9-2d8e-463c-a157-6005ad569556"},"sequence":5}

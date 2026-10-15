@@ -1,0 +1,737 @@
+{
+  "name": "business-success",
+  "mode": "refresh",
+  "passed": true,
+  "startedAt": "2026-10-15T14:08:03.453Z",
+  "completedAt": "2026-10-15T14:08:06.669Z",
+  "exp": 1792073406,
+  "configuration": {
+    "accessTtlSeconds": 120,
+    "timestampWindowSeconds": 60,
+    "nonceRetentionSeconds": 180,
+    "refreshTtlSeconds": 604800,
+    "hasJwt": true,
+    "hasRefresh": true
+  },
+  "requests": [
+    {
+      "step": 1,
+      "purpose": "Đăng nhập hợp lệ để lấy token, chuẩn bị cho các bước kiểm tra tiếp theo.",
+      "target": "Order",
+      "method": "POST",
+      "path": "/login",
+      "credential": "demo credentials",
+      "requestHeaders": {
+        "content-type": "application/json"
+      },
+      "expectedStatuses": [
+        200
+      ],
+      "concurrent": false,
+      "before": {
+        "stock": 10,
+        "reservations": 0,
+        "recentReservations": [],
+        "nonces": 0,
+        "trustedKids": [
+          "hmac-1"
+        ],
+        "recentNonces": [],
+        "credentialStorage": {
+          "algorithm": "hmac-sha256",
+          "keyType": "shared secret",
+          "hasPrivateKeyEnv": false,
+          "source": "environment"
+        },
+        "orders": 0,
+        "recentOrders": [],
+        "users": [
+          {
+            "id": "user-student",
+            "username": "student",
+            "passwordStorage": "bcrypt / cost 12"
+          }
+        ],
+        "refreshTokens": [],
+        "signingKid": "hmac-1",
+        "accessTtl": 120
+      },
+      "sentAt": "2026-10-15T14:08:05.890Z",
+      "input": {
+        "username": "student",
+        "password": "[đã che]"
+      },
+      "responseBody": {
+        "accessToken": "[đã che]",
+        "tokenType": "Bearer",
+        "expiresAt": 1792073406,
+        "expiresIn": 120
+      },
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8",
+        "x-request-id": "79bcddb6-eeb8-484b-9673-6ab1bf03b356",
+        "set-cookie": "refresh_token=[đã che]; Max-Age=604800; Path=/; Expires=Thu, 22 Oct 2026 14:08:06 GMT; HttpOnly; SameSite=Strict"
+      },
+      "issuedJwt": {
+        "label": "access A",
+        "source": "Decoded for evidence only; authentication is verified by the API",
+        "algorithm": "EdDSA",
+        "kid": "jwt-1",
+        "sub": "user-student",
+        "iss": "block04-order",
+        "aud": "block04-browser",
+        "iat": 1792073286,
+        "exp": 1792073406,
+        "jti": "264f35dd-77fb-4e61-9ff3-3bb72a8fa4e2"
+      },
+      "status": 200,
+      "requestId": "79bcddb6-eeb8-484b-9673-6ab1bf03b356",
+      "receivedAt": "2026-10-15T14:08:06.483Z",
+      "after": {
+        "stock": 10,
+        "reservations": 0,
+        "recentReservations": [],
+        "nonces": 0,
+        "trustedKids": [
+          "hmac-1"
+        ],
+        "recentNonces": [],
+        "credentialStorage": {
+          "algorithm": "hmac-sha256",
+          "keyType": "shared secret",
+          "hasPrivateKeyEnv": false,
+          "source": "environment"
+        },
+        "orders": 0,
+        "recentOrders": [],
+        "users": [
+          {
+            "id": "user-student",
+            "username": "student",
+            "passwordStorage": "bcrypt / cost 12"
+          }
+        ],
+        "refreshTokens": [
+          {
+            "label": "refresh-6e4276b7",
+            "hashStorage": "SHA-256 · 64 hex",
+            "family": "family-f6122e48",
+            "expiresAt": 1792678086,
+            "revokedAt": null,
+            "replacedBy": null,
+            "status": "active"
+          }
+        ],
+        "signingKid": "hmac-1",
+        "accessTtl": 120
+      },
+      "logReasons": []
+    },
+    {
+      "step": 2,
+      "purpose": "Đặt A1 số lượng 2 bằng JWT hợp lệ; tạo một reservation và một order.",
+      "target": "Order",
+      "method": "POST",
+      "path": "/orders",
+      "credential": "access A",
+      "requestHeaders": {
+        "content-type": "application/json",
+        "authorization": "[có gửi · đã che]"
+      },
+      "jwt": {
+        "label": "access A",
+        "source": "Decoded for evidence only; authentication is verified by the API",
+        "algorithm": "EdDSA",
+        "kid": "jwt-1",
+        "sub": "user-student",
+        "iss": "block04-order",
+        "aud": "block04-browser",
+        "iat": 1792073286,
+        "exp": 1792073406,
+        "jti": "264f35dd-77fb-4e61-9ff3-3bb72a8fa4e2"
+      },
+      "expectedStatuses": [
+        201
+      ],
+      "concurrent": false,
+      "before": {
+        "stock": 10,
+        "reservations": 0,
+        "recentReservations": [],
+        "nonces": 0,
+        "trustedKids": [
+          "hmac-1"
+        ],
+        "recentNonces": [],
+        "credentialStorage": {
+          "algorithm": "hmac-sha256",
+          "keyType": "shared secret",
+          "hasPrivateKeyEnv": false,
+          "source": "environment"
+        },
+        "orders": 0,
+        "recentOrders": [],
+        "users": [
+          {
+            "id": "user-student",
+            "username": "student",
+            "passwordStorage": "bcrypt / cost 12"
+          }
+        ],
+        "refreshTokens": [
+          {
+            "label": "refresh-6e4276b7",
+            "hashStorage": "SHA-256 · 64 hex",
+            "family": "family-f6122e48",
+            "expiresAt": 1792678086,
+            "revokedAt": null,
+            "replacedBy": null,
+            "status": "active"
+          }
+        ],
+        "signingKid": "hmac-1",
+        "accessTtl": 120
+      },
+      "sentAt": "2026-10-15T14:08:06.489Z",
+      "input": {
+        "sku": "A1",
+        "quantity": 2
+      },
+      "responseBody": {
+        "orderId": "3ad58b5e-459c-4a3b-b9a2-91d029f1489a",
+        "sku": "A1",
+        "quantity": 2,
+        "status": "created"
+      },
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8",
+        "x-request-id": "fd93dfd7-c71e-4f8d-a857-ab3bb0de5115"
+      },
+      "status": 201,
+      "requestId": "fd93dfd7-c71e-4f8d-a857-ab3bb0de5115",
+      "receivedAt": "2026-10-15T14:08:06.645Z",
+      "after": {
+        "stock": 8,
+        "reservations": 1,
+        "recentReservations": [
+          {
+            "id": "25acd64c-9d6d-40d2-9017-b228244f7d72",
+            "sku": "A1",
+            "quantity": 2,
+            "createdAt": 1792073286
+          }
+        ],
+        "nonces": 1,
+        "trustedKids": [
+          "hmac-1"
+        ],
+        "recentNonces": [
+          {
+            "nonceLabel": "gAOo_GuNMG…",
+            "expiresAt": 1792073466
+          }
+        ],
+        "credentialStorage": {
+          "algorithm": "hmac-sha256",
+          "keyType": "shared secret",
+          "hasPrivateKeyEnv": false,
+          "source": "environment"
+        },
+        "orders": 1,
+        "recentOrders": [
+          {
+            "id": "3ad58b5e-459c-4a3b-b9a2-91d029f1489a",
+            "sku": "A1",
+            "quantity": 2,
+            "userId": "user-student",
+            "createdAt": 1792073286
+          }
+        ],
+        "users": [
+          {
+            "id": "user-student",
+            "username": "student",
+            "passwordStorage": "bcrypt / cost 12"
+          }
+        ],
+        "refreshTokens": [
+          {
+            "label": "refresh-6e4276b7",
+            "hashStorage": "SHA-256 · 64 hex",
+            "family": "family-f6122e48",
+            "expiresAt": 1792678086,
+            "revokedAt": null,
+            "replacedBy": null,
+            "status": "active"
+          }
+        ],
+        "signingKid": "hmac-1",
+        "accessTtl": 120
+      },
+      "logReasons": [
+        {
+          "service": "inventory",
+          "reason": "reserved",
+          "timestamp": "2026-10-15T14:08:06.620Z"
+        }
+      ],
+      "nonceResult": "stored"
+    }
+  ],
+  "assertions": [
+    {
+      "kind": "equal",
+      "label": "Đối chiếu giá trị thực tế với kỳ vọng",
+      "passed": true,
+      "actual": 200,
+      "expected": 200
+    },
+    {
+      "kind": "equal",
+      "label": "Đối chiếu giá trị thực tế với kỳ vọng",
+      "passed": true,
+      "actual": 201,
+      "expected": 201
+    },
+    {
+      "kind": "equal",
+      "label": "Đối chiếu giá trị thực tế với kỳ vọng",
+      "passed": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "kind": "equal",
+      "label": "Đối chiếu giá trị thực tế với kỳ vọng",
+      "passed": true,
+      "actual": 1,
+      "expected": 1
+    }
+  ],
+  "before": {
+    "stock": 10,
+    "reservations": 0,
+    "recentReservations": [],
+    "nonces": 0,
+    "trustedKids": [
+      "hmac-1"
+    ],
+    "recentNonces": [],
+    "credentialStorage": {
+      "algorithm": "hmac-sha256",
+      "keyType": "shared secret",
+      "hasPrivateKeyEnv": false,
+      "source": "environment"
+    },
+    "orders": 0,
+    "recentOrders": [],
+    "users": [
+      {
+        "id": "user-student",
+        "username": "student",
+        "passwordStorage": "bcrypt / cost 12"
+      }
+    ],
+    "refreshTokens": [],
+    "signingKid": "hmac-1",
+    "accessTtl": 120
+  },
+  "after": {
+    "stock": 8,
+    "reservations": 1,
+    "recentReservations": [
+      {
+        "id": "25acd64c-9d6d-40d2-9017-b228244f7d72",
+        "sku": "A1",
+        "quantity": 2,
+        "createdAt": 1792073286
+      }
+    ],
+    "nonces": 1,
+    "trustedKids": [
+      "hmac-1"
+    ],
+    "recentNonces": [
+      {
+        "nonceLabel": "gAOo_GuNMG…",
+        "expiresAt": 1792073466
+      }
+    ],
+    "credentialStorage": {
+      "algorithm": "hmac-sha256",
+      "keyType": "shared secret",
+      "hasPrivateKeyEnv": false,
+      "source": "environment"
+    },
+    "orders": 1,
+    "recentOrders": [
+      {
+        "id": "3ad58b5e-459c-4a3b-b9a2-91d029f1489a",
+        "sku": "A1",
+        "quantity": 2,
+        "userId": "user-student",
+        "createdAt": 1792073286
+      }
+    ],
+    "users": [
+      {
+        "id": "user-student",
+        "username": "student",
+        "passwordStorage": "bcrypt / cost 12"
+      }
+    ],
+    "refreshTokens": [
+      {
+        "label": "refresh-6e4276b7",
+        "hashStorage": "SHA-256 · 64 hex",
+        "family": "family-f6122e48",
+        "expiresAt": 1792678086,
+        "revokedAt": null,
+        "replacedBy": null,
+        "status": "active"
+      }
+    ],
+    "signingKid": "hmac-1",
+    "accessTtl": 120
+  },
+  "snapshotContext": {
+    "before": "Trước khi gửi lời gọi #1; services đã khởi động, chưa có request kiểm chứng.",
+    "after": "Sau lời gọi #2 và các bước điều phối của toàn kịch bản (nếu có).",
+    "scope": "Kho A1, số reservation và số order của cặp services cách ly; không bao gồm trạng thái token."
+  },
+  "events": [
+    {
+      "timestamp": "2026-10-15T14:08:04.112Z",
+      "service": "inventory",
+      "event": "ready",
+      "mode": "refresh",
+      "sequence": 1
+    },
+    {
+      "timestamp": "2026-10-15T14:08:05.884Z",
+      "service": "order",
+      "event": "ready",
+      "mode": "refresh",
+      "sequence": 2
+    },
+    {
+      "timestamp": "2026-10-15T14:08:05.911Z",
+      "service": "order",
+      "event": "http-in",
+      "requestId": "79bcddb6-eeb8-484b-9673-6ab1bf03b356",
+      "method": "POST",
+      "path": "/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "username": "student",
+        "password": "[đã che]"
+      },
+      "sequence": 3
+    },
+    {
+      "timestamp": "2026-10-15T14:08:06.436Z",
+      "service": "order",
+      "event": "password-checked",
+      "requestId": "79bcddb6-eeb8-484b-9673-6ab1bf03b356",
+      "algorithm": "bcrypt",
+      "cost": 12,
+      "usedDummyHash": false,
+      "matched": true,
+      "sequence": 4
+    },
+    {
+      "timestamp": "2026-10-15T14:08:06.446Z",
+      "service": "order",
+      "event": "refresh-issued",
+      "requestId": "79bcddb6-eeb8-484b-9673-6ab1bf03b356",
+      "tokenLabel": "refresh-6e4276b7",
+      "family": "family-f6122e48",
+      "storage": "SHA-256 hash only",
+      "expiresAt": 1792678086,
+      "sequence": 5
+    },
+    {
+      "timestamp": "2026-10-15T14:08:06.451Z",
+      "service": "order",
+      "event": "login",
+      "requestId": "79bcddb6-eeb8-484b-9673-6ab1bf03b356",
+      "status": 200,
+      "subject": "user-student",
+      "exp": 1792073406,
+      "sequence": 6
+    },
+    {
+      "timestamp": "2026-10-15T14:08:06.460Z",
+      "service": "order",
+      "event": "http-out",
+      "requestId": "79bcddb6-eeb8-484b-9673-6ab1bf03b356",
+      "method": "POST",
+      "path": "/login",
+      "status": 200,
+      "durationMs": 549,
+      "body": {
+        "accessToken": "[đã che]",
+        "tokenType": "Bearer",
+        "expiresAt": 1792073406,
+        "expiresIn": 120
+      },
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-request-id": "79bcddb6-eeb8-484b-9673-6ab1bf03b356",
+        "set-cookie": "refresh_token=[đã che]; Max-Age=604800; Path=/; Expires=Thu, 22 Oct 2026 14:08:06 GMT; HttpOnly; SameSite=Strict"
+      },
+      "sequence": 7
+    },
+    {
+      "timestamp": "2026-10-15T14:08:06.503Z",
+      "service": "order",
+      "event": "http-in",
+      "requestId": "fd93dfd7-c71e-4f8d-a857-ab3bb0de5115",
+      "method": "POST",
+      "path": "/orders",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "[có gửi · đã che]"
+      },
+      "body": {
+        "sku": "A1",
+        "quantity": 2
+      },
+      "sequence": 8
+    },
+    {
+      "timestamp": "2026-10-15T14:08:06.506Z",
+      "service": "order",
+      "event": "jwt-accepted",
+      "validation": {
+        "signature": "valid",
+        "algorithm": "EdDSA",
+        "allowedAlgorithms": [
+          "EdDSA"
+        ],
+        "issuer": "block04-order",
+        "expectedIssuer": "block04-order",
+        "audience": "block04-browser",
+        "expectedAudience": "block04-browser",
+        "subject": "user-student",
+        "expiresAt": 1792073406,
+        "verifiedAt": 1792073286,
+        "offline": true
+      },
+      "requestId": "fd93dfd7-c71e-4f8d-a857-ab3bb0de5115",
+      "exp": 1792073406,
+      "sequence": 9
+    },
+    {
+      "timestamp": "2026-10-15T14:08:06.511Z",
+      "service": "order",
+      "requestId": "fd93dfd7-c71e-4f8d-a857-ab3bb0de5115",
+      "event": "inventory-send",
+      "method": "POST",
+      "path": "/inventory/reservations",
+      "body": {
+        "sku": "A1",
+        "quantity": 2
+      },
+      "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "kid": "hmac-1",
+      "algorithm": "hmac-sha256",
+      "nonce": "gAOo_GuNMGh9W0Tdw1lyizfPq6uolKcCf9J_X4-oc0k",
+      "signedTimestamp": "1792073286",
+      "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792073286\ngAOo_GuNMGh9W0Tdw1lyizfPq6uolKcCf9J_X4-oc0k\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "headers": {
+        "content-type": "application/json",
+        "x-request-id": "fd93dfd7-c71e-4f8d-a857-ab3bb0de5115",
+        "x-service-algorithm": "hmac-sha256",
+        "x-service-kid": "hmac-1",
+        "x-service-timestamp": "1792073286",
+        "x-service-nonce": "gAOo_GuNMGh9W0Tdw1lyizfPq6uolKcCf9J_X4-oc0k",
+        "x-service-signature": "[có gửi · đã che]"
+      },
+      "sequence": 10
+    },
+    {
+      "timestamp": "2026-10-15T14:08:06.613Z",
+      "service": "inventory",
+      "event": "http-in",
+      "requestId": "fd93dfd7-c71e-4f8d-a857-ab3bb0de5115",
+      "method": "POST",
+      "path": "/inventory/reservations",
+      "headers": {
+        "content-type": "application/json",
+        "x-request-id": "fd93dfd7-c71e-4f8d-a857-ab3bb0de5115",
+        "x-service-algorithm": "hmac-sha256",
+        "x-service-kid": "hmac-1",
+        "x-service-timestamp": "1792073286",
+        "x-service-nonce": "gAOo_GuNMGh9W0Tdw1lyizfPq6uolKcCf9J_X4-oc0k",
+        "x-service-signature": "[có gửi · đã che]"
+      },
+      "body": {
+        "sku": "A1",
+        "quantity": 2
+      },
+      "sequence": 11
+    },
+    {
+      "timestamp": "2026-10-15T14:08:06.615Z",
+      "service": "inventory",
+      "event": "signature-checked",
+      "requestId": "fd93dfd7-c71e-4f8d-a857-ab3bb0de5115",
+      "algorithm": "hmac-sha256",
+      "kid": "hmac-1",
+      "trustedKids": [
+        "hmac-1"
+      ],
+      "verifierTime": 1792073286,
+      "steps": [
+        {
+          "step": "envelope",
+          "result": "valid"
+        },
+        {
+          "step": "algorithm",
+          "result": "valid"
+        },
+        {
+          "step": "kid",
+          "result": "valid"
+        },
+        {
+          "step": "timestamp",
+          "result": "valid"
+        },
+        {
+          "step": "nonce-format",
+          "result": "valid"
+        },
+        {
+          "step": "signature",
+          "result": "valid"
+        }
+      ],
+      "signedTimestamp": 1792073286,
+      "clockSkewSeconds": 0,
+      "windowSeconds": 60,
+      "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "signature": "valid",
+      "result": "valid",
+      "comparison": "timingSafeEqual",
+      "sequence": 12
+    },
+    {
+      "timestamp": "2026-10-15T14:08:06.620Z",
+      "service": "inventory",
+      "event": "nonce-checked",
+      "requestId": "fd93dfd7-c71e-4f8d-a857-ab3bb0de5115",
+      "nonce": "gAOo_GuNMGh9W0Tdw1lyizfPq6uolKcCf9J_X4-oc0k",
+      "result": "stored",
+      "retentionSeconds": 180,
+      "expiresAt": 1792073466,
+      "sequence": 13
+    },
+    {
+      "timestamp": "2026-10-15T14:08:06.620Z",
+      "service": "inventory",
+      "requestId": "fd93dfd7-c71e-4f8d-a857-ab3bb0de5115",
+      "event": "reservation",
+      "method": "POST",
+      "path": "/inventory/reservations",
+      "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "kid": "hmac-1",
+      "algorithm": "hmac-sha256",
+      "nonce": "gAOo_GuNMGh9W0Tdw1lyizfPq6uolKcCf9J_X4-oc0k",
+      "signedTimestamp": "1792073286",
+      "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792073286\ngAOo_GuNMGh9W0Tdw1lyizfPq6uolKcCf9J_X4-oc0k\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "before": {
+        "stock": 10,
+        "reservations": 0,
+        "nonces": 0
+      },
+      "status": 200,
+      "reason": "reserved",
+      "after": {
+        "stock": 8,
+        "reservations": 1,
+        "nonces": 1
+      },
+      "sequence": 14
+    },
+    {
+      "timestamp": "2026-10-15T14:08:06.631Z",
+      "service": "inventory",
+      "event": "http-out",
+      "requestId": "fd93dfd7-c71e-4f8d-a857-ab3bb0de5115",
+      "method": "POST",
+      "path": "/inventory/reservations",
+      "status": 200,
+      "durationMs": 19,
+      "body": {
+        "reserved": true,
+        "reservationId": "25acd64c-9d6d-40d2-9017-b228244f7d72",
+        "available": 8
+      },
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-request-id": "fd93dfd7-c71e-4f8d-a857-ab3bb0de5115"
+      },
+      "sequence": 15
+    },
+    {
+      "timestamp": "2026-10-15T14:08:06.639Z",
+      "service": "order",
+      "requestId": "fd93dfd7-c71e-4f8d-a857-ab3bb0de5115",
+      "event": "inventory-call",
+      "method": "POST",
+      "path": "/inventory/reservations",
+      "body": {
+        "sku": "A1",
+        "quantity": 2
+      },
+      "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "kid": "hmac-1",
+      "algorithm": "hmac-sha256",
+      "nonce": "gAOo_GuNMGh9W0Tdw1lyizfPq6uolKcCf9J_X4-oc0k",
+      "signedTimestamp": "1792073286",
+      "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792073286\ngAOo_GuNMGh9W0Tdw1lyizfPq6uolKcCf9J_X4-oc0k\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "status": 200,
+      "result": {
+        "reserved": true,
+        "reservationId": "25acd64c-9d6d-40d2-9017-b228244f7d72",
+        "available": 8
+      },
+      "sequence": 16
+    },
+    {
+      "timestamp": "2026-10-15T14:08:06.641Z",
+      "service": "order",
+      "event": "order-response",
+      "requestId": "fd93dfd7-c71e-4f8d-a857-ab3bb0de5115",
+      "status": 201,
+      "orderId": "3ad58b5e-459c-4a3b-b9a2-91d029f1489a",
+      "sequence": 17
+    },
+    {
+      "timestamp": "2026-10-15T14:08:06.643Z",
+      "service": "order",
+      "event": "http-out",
+      "requestId": "fd93dfd7-c71e-4f8d-a857-ab3bb0de5115",
+      "method": "POST",
+      "path": "/orders",
+      "status": 201,
+      "durationMs": 140,
+      "body": {
+        "orderId": "3ad58b5e-459c-4a3b-b9a2-91d029f1489a",
+        "sku": "A1",
+        "quantity": 2,
+        "status": "created"
+      },
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-request-id": "fd93dfd7-c71e-4f8d-a857-ab3bb0de5115"
+      },
+      "sequence": 18
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+{"timestamp":"2026-10-15T14:09:28.366Z","service":"inventory","event":"ready","mode":"refresh","sequence":1}
+{"timestamp":"2026-10-15T14:09:29.706Z","service":"order","event":"ready","mode":"refresh","sequence":2}

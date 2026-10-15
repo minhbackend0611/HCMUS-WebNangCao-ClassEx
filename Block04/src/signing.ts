@@ -77,35 +77,49 @@ export function readEnvelope(get: (k: string) => string | undefined): Envelope {
     ]),
   ) as Envelope;
 }
+export type VerificationStep = { step: string; result: 'valid' | 'invalid' };
 export function verifyRequest(
   s: SigningState,
   e: Envelope,
   body: Buffer,
   method = 'POST',
   path = reservationPath,
+  steps: VerificationStep[] = [],
+  verifierTime = now(),
 ): string | null {
-  if (Object.values(e).some((v) => !v)) return 'missing_signature';
-  if (e.algorithm !== s.algorithm) return 'algorithm_rejected';
-  if (!s.trusted.includes(e.kid)) return 'unknown_kid';
-  if (!/^\d{1,12}$/.test(e.timestamp) || Math.abs(now() - Number(e.timestamp)) > 60)
-    return 'timestamp_outside_window';
-  if (!/^[A-Za-z0-9_-]{43}$/.test(e.nonce)) return 'invalid_nonce';
-  if (!/^[A-Za-z0-9_-]+$/.test(e.signature)) return 'bad_signature';
+  const check = (step: string, ok: boolean, reason: string) => {
+    steps.push({ step, result: ok ? 'valid' : 'invalid' });
+    return ok ? null : reason;
+  };
+  let failure = check('envelope', Object.values(e).every(Boolean), 'missing_signature');
+  if (failure) return failure;
+  failure = check('algorithm', e.algorithm === s.algorithm, 'algorithm_rejected');
+  if (failure) return failure;
+  failure = check('kid', s.trusted.includes(e.kid), 'unknown_kid');
+  if (failure) return failure;
+  failure = check(
+    'timestamp',
+    /^\d{1,12}$/.test(e.timestamp) && Math.abs(verifierTime - Number(e.timestamp)) <= 60,
+    'timestamp_outside_window',
+  );
+  if (failure) return failure;
+  failure = check('nonce-format', /^[A-Za-z0-9_-]{43}$/.test(e.nonce), 'invalid_nonce');
+  if (failure) return failure;
+  if (!/^[A-Za-z0-9_-]+$/.test(e.signature)) return check('signature', false, 'bad_signature');
   const sig = Buffer.from(e.signature, 'base64url'),
     bytes = Buffer.from(canonical(e, body, method, path));
   try {
-    if (s.algorithm === 'hmac-sha256') {
-      const expected = createHmac('sha256', Buffer.from(s.secret!, 'base64url'))
-        .update(bytes)
-        .digest();
-      return sig.length === expected.length && timingSafeEqual(sig, expected)
-        ? null
-        : 'bad_signature';
-    }
-    return sig.length === 64 && verify(null, bytes, s.publicKeys![e.kid], sig)
-      ? null
-      : 'bad_signature';
+    const valid =
+      s.algorithm === 'hmac-sha256'
+        ? (() => {
+            const expected = createHmac('sha256', Buffer.from(s.secret!, 'base64url'))
+              .update(bytes)
+              .digest();
+            return sig.length === expected.length && timingSafeEqual(sig, expected);
+          })()
+        : sig.length === 64 && verify(null, bytes, s.publicKeys![e.kid], sig);
+    return check('signature', valid, 'bad_signature');
   } catch {
-    return 'bad_signature';
+    return check('signature', false, 'bad_signature');
   }
 }

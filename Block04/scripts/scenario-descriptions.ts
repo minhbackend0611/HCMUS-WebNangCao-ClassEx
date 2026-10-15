@@ -93,3 +93,37 @@ export function requestPurpose(name: string, c: Context): string {
     ? 'Gọi từ Origin khác; phải bị chặn 403.'
     : 'Thực hiện lời gọi kiểm chứng.';
 }
+
+// Expectations describe the existing integration cases; assertions remain the source of verdicts.
+export function requestExpectation(
+  name: string,
+  path: string,
+  occurrence: number,
+  body: any,
+): number[] {
+  if (name === 'origin-rejected') return [403];
+  if (name === 'jwt-login-only' && ['/refresh', '/logout'].includes(path)) return [404];
+  if (path === '/login') return [name === 'login-invalid' ? 401 : 200];
+  if (path === '/logout') return [204];
+  if (path === '/refresh') {
+    if (['refresh-expired', 'refresh-logout', 'logout-access-valid'].includes(name)) return [401];
+    if (name === 'refresh-concurrent') return occurrence <= 2 ? [200, 401] : [401];
+    return [occurrence === 1 ? 200 : 401];
+  }
+  if (path === '/inventory/reservations') {
+    if (['baseline-direct', 'inventory-ed25519'].includes(name)) return [200];
+    if (name === 'inventory-concurrent-replay') return [200, 401];
+    if (['inventory-replay', 'inventory-persistence'].includes(name))
+      return [occurrence === 1 ? 200 : 401];
+    return [401];
+  }
+  if (path === '/orders') {
+    if (name === 'jwt-login-only') return [201];
+    if (name.startsWith('jwt-')) return [401];
+    if (name === 'inventory-unavailable') return [503];
+    if (name === 'inventory-timeout') return [504];
+    if (body?.quantity === 20 || body?.sku === 'NOT-IN-STOCK') return [409];
+    return [201];
+  }
+  return [];
+}

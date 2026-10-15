@@ -1,0 +1,544 @@
+{
+  "auditedAt": "2026-10-15T14:23:36.037Z",
+  "scope": "Submission artifacts and evidence consistency; no browser regression test rerun",
+  "allPassed": true,
+  "checks": [
+    {
+      "name": "API scenarios recorded",
+      "passed": true,
+      "details": {
+        "passed": 36,
+        "total": 36
+      }
+    },
+    {
+      "name": "Executed assertions recorded",
+      "passed": true,
+      "details": {
+        "total": 136
+      }
+    },
+    {
+      "name": "Every request contains actual response, expected status and snapshots",
+      "passed": true
+    },
+    {
+      "name": "Every401 has correlated internal reason",
+      "passed": true
+    },
+    {
+      "name": "JWT expiry is from submitted token",
+      "passed": true
+    },
+    {
+      "name": "Same Inventory request before/after auth",
+      "passed": true
+    },
+    {
+      "name": "Same Order request before/after auth",
+      "passed": true
+    },
+    {
+      "name": "JWT-only mode demonstrates no refresh",
+      "passed": true
+    },
+    {
+      "name": "Asymmetric verifier only receives public keys",
+      "passed": true
+    },
+    {
+      "name": "Canonical examples are complete and verified",
+      "passed": true
+    },
+    {
+      "name": "User UI evidence has28main situations and57actualPNG",
+      "passed": true
+    },
+    {
+      "name": "PNG 01-baseline-order-detail.png",
+      "passed": true,
+      "details": {
+        "width": 928,
+        "height": 1351
+      }
+    },
+    {
+      "name": "PNG 01-baseline-order.png",
+      "passed": true,
+      "details": {
+        "width": 1500,
+        "height": 2273
+      }
+    },
+    {
+      "name": "PNG 02-baseline-insufficient-detail.png",
+      "passed": true,
+      "details": {
+        "width": 928,
+        "height": 1322
+      }
+    },
+    {
+      "name": "PNG 02-baseline-insufficient.png",
+      "passed": true,
+      "details": {
+        "width": 1500,
+        "height": 2245
+      }
+    },
+    {
+      "name": "PNG 03-baseline-direct-detail.png",
+      "passed": true,
+      "details": {
+        "width": 928,
+        "height": 999
+      }
+    },
+    {
+      "name": "PNG 03-baseline-direct.png",
+      "passed": true,
+      "details": {
+        "width": 1500,
+        "height": 1921
+      }
+    },
+    {
+      "name": "PNG 04-hmac-unsigned-detail.png",
+      "passed": true,
+      "details": {
+        "width": 928,
+        "height": 1430
+      }
+    },
+    {
+      "name": "PNG 04-hmac-unsigned.png",
+      "passed": true,
+      "details": {
+        "width": 1500,
+        "height": 2353
+      }
+    },
+    {
+      "name": "PNG 05-hmac-valid-detail.png",
+      "passed": true,
+      "details": {
+        "width": 928,
+        "height": 2216
+      }
+    },
+    {
+      "name": "PNG 05-hmac-valid.png",
+      "passed": true,
+      "details": {
+        "width": 1500,
+        "height": 3139
+      }
+    },
+    {
+      "name": "PNG 06-hmac-tamper-detail.png",
+      "passed": true,
+      "details": {
+        "width": 928,
+        "height": 2198
+      }
+    },
+    {
+      "name": "PNG 06-hmac-tamper.png",
+      "passed": true,
+      "details": {
+        "width": 1500,
+        "height": 3120
+      }
+    },
+    {
+      "name": "PNG 07-hmac-replay-detail.png",
+      "passed": true,
+      "details": {
+        "width": 928,
+        "height": 2505
+      }
+    },
+    {
+      "name": "PNG 07-hmac-replay.png",
+      "passed": true,
+      "details": {
+        "width": 1500,
+        "height": 3428
+      }
+    },
+    {
+      "name": "PNG 08-hmac-timestamp-detail.png",
+      "passed": true,
+      "details": {
+        "width": 928,
+        "height": 2174
+      }
+    },
+    {
+      "name": "PNG 08-hmac-timestamp.png",
+      "passed": true,
+      "details": {
+        "width": 1500,
+        "height": 3096
+      }
+    },
+    {
+      "name": "PNG 09-hmac-wrong-key-detail.png",
+      "passed": true,
+      "details": {
+        "width": 928,
+        "height": 2198
+      }
+    },
+    {
+      "name": "PNG 09-hmac-wrong-key.png",
+      "passed": true,
+      "details": {
+        "width": 1500,
+        "height": 3120
+      }
+    },
+    {
+      "name": "PNG 10-login-wrong-detail.png",
+      "passed": true,
+      "details": {
+        "width": 928,
+        "height": 986
+      }
+    },
+    {
+      "name": "PNG 10-login-wrong.png",
+      "passed": true,
+      "details": {
+        "width": 1500,
+        "height": 2570
+      }
+    },
+    {
+      "name": "PNG 11-login-unknown-detail.png",
+      "passed": true,
+      "details": {
+        "width": 928,
+        "height": 986
+      }
+    },
+    {
+      "name": "PNG 11-login-unknown.png",
+      "passed": true,
+      "details": {
+        "width": 1500,
+        "height": 2570
+      }
+    },
+    {
+      "name": "PNG 12-login-claims-detail.png",
+      "passed": true,
+      "details": {
+        "width": 928,
+        "height": 1089
+      }
+    },
+    {
+      "name": "PNG 12-login-claims.png",
+      "passed": true,
+      "details": {
+        "width": 1500,
+        "height": 2893
+      }
+    },
+    {
+      "name": "PNG 13-jwt-valid-detail.png",
+      "passed": true,
+      "details": {
+        "width": 928,
+        "height": 1732
+      }
+    },
+    {
+      "name": "PNG 13-jwt-valid.png",
+      "passed": true,
+      "details": {
+        "width": 1500,
+        "height": 2893
+      }
+    },
+    {
+      "name": "PNG 14-jwt-missing-detail.png",
+      "passed": true,
+      "details": {
+        "width": 928,
+        "height": 1105
+      }
+    },
+    {
+      "name": "PNG 14-jwt-missing.png",
+      "passed": true,
+      "details": {
+        "width": 1500,
+        "height": 2893
+      }
+    },
+    {
+      "name": "PNG 15-jwt-bad-signature-detail.png",
+      "passed": true,
+      "details": {
+        "width": 928,
+        "height": 1189
+      }
+    },
+    {
+      "name": "PNG 15-jwt-bad-signature.png",
+      "passed": true,
+      "details": {
+        "width": 1500,
+        "height": 2893
+      }
+    },
+    {
+      "name": "PNG 16-jwt-none-detail.png",
+      "passed": true,
+      "details": {
+        "width": 928,
+        "height": 1189
+      }
+    },
+    {
+      "name": "PNG 16-jwt-none.png",
+      "passed": true,
+      "details": {
+        "width": 1500,
+        "height": 2893
+      }
+    },
+    {
+      "name": "PNG 17-jwt-expired-detail.png",
+      "passed": true,
+      "details": {
+        "width": 928,
+        "height": 1214
+      }
+    },
+    {
+      "name": "PNG 17-jwt-expired.png",
+      "passed": true,
+      "details": {
+        "width": 1500,
+        "height": 2893
+      }
+    },
+    {
+      "name": "PNG 18-refresh-rotation-detail.png",
+      "passed": true,
+      "details": {
+        "width": 928,
+        "height": 1211
+      }
+    },
+    {
+      "name": "PNG 18-refresh-rotation.png",
+      "passed": true,
+      "details": {
+        "width": 1500,
+        "height": 2754
+      }
+    },
+    {
+      "name": "PNG 19-refresh-reuse-detail.png",
+      "passed": true,
+      "details": {
+        "width": 928,
+        "height": 1159
+      }
+    },
+    {
+      "name": "PNG 19-refresh-reuse.png",
+      "passed": true,
+      "details": {
+        "width": 1500,
+        "height": 2754
+      }
+    },
+    {
+      "name": "PNG 20-refresh-b-rejected-detail.png",
+      "passed": true,
+      "details": {
+        "width": 928,
+        "height": 1159
+      }
+    },
+    {
+      "name": "PNG 20-refresh-b-rejected.png",
+      "passed": true,
+      "details": {
+        "width": 1500,
+        "height": 2431
+      }
+    },
+    {
+      "name": "PNG 21-logout-detail.png",
+      "passed": true,
+      "details": {
+        "width": 928,
+        "height": 1111
+      }
+    },
+    {
+      "name": "PNG 21-logout.png",
+      "passed": true,
+      "details": {
+        "width": 1500,
+        "height": 2431
+      }
+    },
+    {
+      "name": "PNG 22-refresh-after-logout-detail.png",
+      "passed": true,
+      "details": {
+        "width": 928,
+        "height": 1064
+      }
+    },
+    {
+      "name": "PNG 22-refresh-after-logout.png",
+      "passed": true,
+      "details": {
+        "width": 1500,
+        "height": 2431
+      }
+    },
+    {
+      "name": "PNG 23-access-after-logout-detail.png",
+      "passed": true,
+      "details": {
+        "width": 928,
+        "height": 1910
+      }
+    },
+    {
+      "name": "PNG 23-access-after-logout.png",
+      "passed": true,
+      "details": {
+        "width": 1500,
+        "height": 2833
+      }
+    },
+    {
+      "name": "PNG 24-k2-before-trust-detail.png",
+      "passed": true,
+      "details": {
+        "width": 928,
+        "height": 2408
+      }
+    },
+    {
+      "name": "PNG 24-k2-before-trust.png",
+      "passed": true,
+      "details": {
+        "width": 1500,
+        "height": 3893
+      }
+    },
+    {
+      "name": "PNG 25-k2-after-public-detail.png",
+      "passed": true,
+      "details": {
+        "width": 928,
+        "height": 2626
+      }
+    },
+    {
+      "name": "PNG 25-k2-after-public.png",
+      "passed": true,
+      "details": {
+        "width": 1500,
+        "height": 4110
+      }
+    },
+    {
+      "name": "PNG 26-order-signs-k2-detail.png",
+      "passed": true,
+      "details": {
+        "width": 928,
+        "height": 3437
+      }
+    },
+    {
+      "name": "PNG 26-order-signs-k2.png",
+      "passed": true,
+      "details": {
+        "width": 1500,
+        "height": 4921
+      }
+    },
+    {
+      "name": "PNG 27-k1-retired-detail.png",
+      "passed": true,
+      "details": {
+        "width": 928,
+        "height": 2758
+      }
+    },
+    {
+      "name": "PNG 27-k1-retired.png",
+      "passed": true,
+      "details": {
+        "width": 1500,
+        "height": 4242
+      }
+    },
+    {
+      "name": "PNG 28-k2-still-valid-detail.png",
+      "passed": true,
+      "details": {
+        "width": 928,
+        "height": 2844
+      }
+    },
+    {
+      "name": "PNG 28-k2-still-valid.png",
+      "passed": true,
+      "details": {
+        "width": 1500,
+        "height": 4329
+      }
+    },
+    {
+      "name": "PNG key-pairs-overlap.png",
+      "passed": true,
+      "details": {
+        "width": 1300,
+        "height": 539
+      }
+    },
+    {
+      "name": "Captured source hashes match current implementation",
+      "passed": true,
+      "details": {
+        "mismatches": []
+      }
+    },
+    {
+      "name": "Archived PLAN equals original committed content",
+      "passed": true
+    },
+    {
+      "name": "Local document and picture links exist",
+      "passed": true,
+      "details": {
+        "broken": []
+      }
+    },
+    {
+      "name": "Presentation renders16slides with working popup",
+      "passed": true
+    },
+    {
+      "name": "Every scenario has a dedicated npm script",
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "PLAN chronology not independently proven by separate git commit",
+    "Group oral defense must be completed by the team"
+  ]
+}

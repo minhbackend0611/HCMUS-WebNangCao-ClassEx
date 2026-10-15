@@ -12,6 +12,10 @@ let access = '',
   selectedCall = '',
   followLatest = true,
   scenarioView = null;
+let activeSection = null,
+  actionGroup = null;
+const sectionHistory = new Map();
+const aliases = { Access: new Map(), Refresh: new Map(), Nonce: new Map(), Family: new Map() };
 const labels = {
   'baseline-direct': 'Baseline · gọi thẳng Inventory không ký',
   'business-success': 'Nghiệp vụ · đủ hàng',
@@ -32,6 +36,7 @@ const labels = {
   'inventory-persistence': 'Inventory · nonce tồn tại sau restart',
   'inventory-timeout': 'Nghiệp vụ · timeout không trừ kho',
   'login-invalid': 'Login · sai password / user không tồn tại',
+  'jwt-login-only': 'JWT · login và access token, chưa có refresh',
   'jwt-missing': 'JWT · thiếu token',
   'jwt-bad-signature': 'JWT · sai chữ ký',
   'jwt-none': 'JWT · alg=none',
@@ -53,7 +58,23 @@ for (const [value, text] of Object.entries(labels)) {
   const option = document.createElement('option');
   option.value = value;
   option.textContent = text;
-  $('scenario').append(option);
+  const group =
+    value.startsWith('jwt-') || value.startsWith('login-')
+      ? 'JWT và login'
+      : value.startsWith('refresh-') || value.startsWith('logout-')
+        ? 'Refresh / Logout'
+        : value.startsWith('key-')
+          ? 'Xoay khóa'
+          : value.startsWith('inventory-')
+            ? 'Chữ ký / vận hành'
+            : 'Baseline / nghiệp vụ';
+  let optgroup = [...$('scenario').children].find((e) => e.label === group);
+  if (!optgroup) {
+    optgroup = document.createElement('optgroup');
+    optgroup.label = group;
+    $('scenario').append(optgroup);
+  }
+  optgroup.append(option);
 }
 
 function notice(text, error = false) {
@@ -71,10 +92,12 @@ function clearSession() {
 function decodeToken(token) {
   try {
     const parts = token.split('.');
-    return {
-      header: JSON.parse(atob(parts[0].replace(/-/g, '+').replace(/_/g, '/'))),
-      claims: JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/'))),
+    const decode = (part) => {
+      const base64 = part.replace(/-/g, '+').replace(/_/g, '/');
+      const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+      return JSON.parse(new TextDecoder().decode(bytes));
     };
+    return { header: decode(parts[0]), claims: decode(parts[1]) };
   } catch {
     return null;
   }
@@ -94,21 +117,35 @@ function setToken(data) {
 }
 function renderToken() {
   const parsed = decodeToken(access);
-  renderData(
-    parsed
-      ? {
-          algorithm: parsed.header.alg,
-          kid: parsed.header.kid,
-          sub: parsed.claims.sub,
-          iss: parsed.claims.iss,
-          aud: parsed.claims.aud,
-          exp: parsed.claims.exp,
-        }
-      : null,
-    $('jwt-info'),
-  );
+  const area = $('jwt-info');
+  area.replaceChildren();
+  if (!parsed) {
+    renderData(null, area);
+    return;
+  }
+  for (const [title, id, data] of [
+    ['Header · thông tin ký token', 'jwt-header', parsed.header],
+    ['Payload · toàn bộ claims', 'jwt-claims', parsed.claims],
+  ]) {
+    const section = document.createElement('section');
+    const heading = document.createElement('h3');
+    heading.textContent = title;
+    const fields = document.createElement('div');
+    fields.id = id;
+    renderData(data, fields);
+    section.append(heading, fields);
+    area.append(section);
+  }
 }
 const fieldNames = {
+  alg: 'Thuật toán (alg)',
+  typ: 'Loại token (typ)',
+  jti: 'Mã định danh token (jti)',
+  nbf: 'Có hiệu lực từ (nbf)',
+  iat: 'Cấp lúc (iat)',
+  kidSigned: 'kid trong chuỗi được ký',
+  methodSigned: 'Method lúc ký',
+  pathSigned: 'Path lúc ký',
   bodyAtSigning: 'Body lúc tạo chữ ký',
   bodyActuallySent: 'Body thực sự gửi',
   signedHash: 'Hash của body lúc ký',
@@ -125,7 +162,7 @@ const fieldNames = {
   durationMs: 'Thời gian (ms)',
   keyType: 'Loại khóa',
   hasPrivateKeyEnv: 'Inventory có private key trong env',
-  source: 'Nguồn cấu hình',
+  source: 'Nguồn dữ liệu',
   signer: 'Khóa Order đang ký',
   nonceCount: 'Số nonce trong DB',
   accessTtl: 'TTL access token (giây)',
@@ -142,7 +179,7 @@ const fieldNames = {
   tokenType: 'Kiểu token',
   expiresAt: 'Hết hạn',
   expiresIn: 'Thời hạn (giây)',
-  exp: 'Hết hạn JWT',
+  exp: 'Hết hạn JWT (exp)',
   sub: 'Người dùng (sub)',
   iss: 'Bên phát (iss)',
   aud: 'Đối tượng nhận (aud)',
@@ -164,7 +201,7 @@ const fieldNames = {
   newTokenLabel: 'Token mới',
   oldRevoked: 'Đã thu hồi token cũ',
   familyRevoked: 'Đã thu hồi family',
-  tokenLabel: 'Nhãn refresh',
+  tokenLabel: 'Nhãn token',
   storage: 'Lưu trong DB',
   verifierTime: 'Đồng hồ Inventory',
   signedTimestamp: 'Timestamp trong chữ ký',
@@ -196,6 +233,9 @@ function human(value, key) {
   if (
     [
       'exp',
+      'iat',
+      'nbf',
+      'signedTimestamp',
       'expiresAt',
       'verifiedAt',
       'checkedAt',
@@ -232,6 +272,13 @@ function renderData(value, container) {
     const p = document.createElement('p');
     p.className = 'muted';
     p.textContent = 'Không có dữ liệu ở bước này.';
+    container.append(p);
+    return;
+  }
+  if (typeof value === 'object' && !Object.keys(value).length) {
+    const p = document.createElement('p');
+    p.className = 'muted';
+    p.textContent = 'Body rỗng ({})';
     container.append(p);
     return;
   }
@@ -356,177 +403,175 @@ function renderEvents(events, container) {
     container.append(card);
   }
 }
-function renderDatabase(state) {
-  const area = $('db-evidence');
-  area.replaceChildren();
-  const snapshot = state.snapshot;
-  $('database-label').textContent = 'run ' + state.databaseLabel;
-  const overview = document.createElement('div');
-  overview.className = 'db-config';
-  renderData(
-    {
-      signer: snapshot.signingKid || 'Chưa ký',
-      trustedKids: snapshot.trustedKids,
-      nonceCount: snapshot.nonces,
-      accessTtl: snapshot.accessTtl,
-      keyMaterial: snapshot.credentialStorage?.keyType,
-      privateKeyAtInventory: snapshot.credentialStorage?.hasPrivateKeyEnv,
-    },
-    overview,
-  );
-  area.append(overview);
-  area.append(
-    simpleTable('Order API · bảng orders', snapshot.recentOrders, [
-      ['id', 'Order ID'],
-      ['sku', 'SKU'],
-      ['quantity', 'Số lượng'],
-      ['userId', 'Người đặt'],
-      ['createdAt', 'Tạo lúc'],
-    ]),
-    simpleTable('Inventory · bảng reservations', snapshot.recentReservations, [
-      ['id', 'Reservation ID'],
-      ['sku', 'SKU'],
-      ['quantity', 'Số lượng'],
-      ['createdAt', 'Tạo lúc'],
-    ]),
-    simpleTable('Order API · refresh_tokens (chỉ nhãn hash)', snapshot.refreshTokens, [
-      ['label', 'Hash label'],
-      ['hashStorage', 'Dữ liệu lưu trong DB'],
-      ['family', 'Family'],
-      ['status', 'Trạng thái'],
-      ['replacedBy', 'Thay bằng'],
-      ['revokedAt', 'Thu hồi lúc'],
-      ['expiresAt', 'Hết hạn'],
-    ]),
-    simpleTable('Inventory · nonce đã ghi', snapshot.recentNonces, [
-      ['nonceLabel', 'Nonce'],
-      ['expiresAt', 'Giữ đến'],
-    ]),
-    simpleTable('Order API · user store', snapshot.users, [
-      ['id', 'User ID'],
-      ['username', 'Username'],
-      ['passwordStorage', 'Mật khẩu lưu dạng'],
-    ]),
-  );
-}
 function renderLive(state) {
-  const calls = state.calls || [];
+  seedAliases(state);
+  const calls = (state.calls || []).filter((c) => callSection(c) === activeSection);
   const history = $('call-history');
-  const oldValue = selectedCall;
   if (followLatest || !calls.some((c) => c.id === selectedCall))
     selectedCall = calls.at(-1)?.id || '';
   history.replaceChildren();
   if (!calls.length) {
-    const option = document.createElement('option');
-    option.textContent = 'Chưa có request';
-    history.append(option);
+    const o = document.createElement('option');
+    o.textContent = 'Chưa có request trong mục này';
+    history.append(o);
   }
   for (const c of [...calls].reverse()) {
-    const option = document.createElement('option');
-    option.value = c.id;
-    option.textContent =
-      (c.status ? (c.method === 'IPC' ? 'IPC · đã nhận ACK' : 'HTTP ' + c.status) : 'Đang gửi') +
+    const o = document.createElement('option');
+    o.value = c.id;
+    o.textContent =
+      (c.method === 'IPC'
+        ? 'IPC'
+        : c.status
+          ? 'HTTP ' + c.status
+          : c.transportError
+            ? 'Lỗi kết nối'
+            : 'Đang gửi') +
       ' · ' +
       c.purpose;
-    history.append(option);
+    history.append(o);
   }
   history.value = selectedCall;
   const call = calls.find((c) => c.id === selectedCall);
   if (!call) {
-    $('live-status').textContent = 'Chưa có request để quan sát.';
-    $('trace').replaceChildren();
+    emptyEvidence();
     return;
   }
-  $('live-status').textContent =
-    (call.status
-      ? call.method === 'IPC'
-        ? 'IPC · đã nhận ACK'
-        : 'HTTP ' + call.status
-      : 'Đang xử lý') +
-    ' · ' +
-    call.method +
-    ' ' +
-    call.path +
-    ' · ' +
-    (call.durationMs ?? '…') +
-    ' ms';
-  $('live-status').className = 'live-status ' + (call.status >= 400 ? 'bad' : 'good');
+  sectionHistory.set(activeSection, { selectedCall, followLatest });
+  const subset = state.events.filter((e) => e.requestId === call.id);
+  const group = calls.filter((c) => c.actionGroup && c.actionGroup === call.actionGroup);
+  $('group-calls').replaceChildren();
+  if (group.length > 1) {
+    const label = document.createElement('p');
+    label.className = 'muted';
+    label.textContent = 'Cùng một thao tác · chọn từng lời gọi:';
+    $('group-calls').append(label);
+    group.forEach((c, i) => {
+      const button = document.createElement('button');
+      button.className = 'secondary';
+      button.textContent =
+        '#' + (i + 1) + ' · ' + c.path + ' · ' + (c.status ?? 'Không có response');
+      button.setAttribute('aria-pressed', String(c.id === call.id));
+      button.onclick = () => {
+        selectedCall = c.id;
+        followLatest = false;
+        renderLive(state);
+      };
+      $('group-calls').append(button);
+    });
+  }
   $('trace-title').textContent = call.purpose;
-  $('trace-request').textContent =
-    'Request ID: ' + call.id + ' · ' + (call.source || 'Cấu hình service qua IPC');
+  $('live-status').textContent =
+    call.method === 'IPC'
+      ? 'Điều khiển service qua IPC · ' + (call.status === 200 ? 'đã nhận ACK' : 'chưa xác nhận')
+      : call.status
+        ? 'HTTP ' + call.status + ' · ' + call.method + ' ' + call.path
+        : call.transportError || 'Đang xử lý';
+  $('live-status').className =
+    'live-status ' +
+    (call.transportError || call.status >= 400 ? 'bad' : call.status ? 'good' : '');
   renderData(call.request, $('sent-request'));
   renderData(call.response, $('received-response'));
-  renderData(call.jwtObserved, $('request-jwt-observed'));
-  renderData(call.issuedJwtObserved, $('issued-jwt-observed'));
-  renderData(call.headers, $('sent-headers'));
-  renderData(call.responseHeaders, $('response-headers'));
-  const subset = state.events.filter((e) => e.requestId === call.id);
-  const stages = $('flow-evidence');
-  stages.replaceChildren();
-  for (const [name, observed] of [
-    ['Order API', subset.some((e) => e.service === 'order')],
-    ['Inventory', subset.some((e) => e.service === 'inventory')],
-  ]) {
-    const badge = document.createElement('span');
-    badge.className = observed ? 'observed' : 'not-observed';
-    badge.textContent =
-      name + ': ' + (observed ? 'có log xử lý' : 'không có lời gọi được ghi nhận');
-    stages.append(badge);
-  }
-  const proof = $('signing-proof');
-  proof.replaceChildren();
-  proof.hidden = !call.signing;
-  if (call.signing) {
-    const h = document.createElement('h3');
-    h.textContent = 'Đối chiếu dữ liệu đã ký với dữ liệu Inventory nhận';
-    proof.append(h);
-    const data = document.createElement('div');
-    const received = subset.find(
-      (e) => e.event === 'signature-checked' || e.event === 'reservation',
-    );
-    const signedHash = call.signing.canonicalSigned?.split('\n').at(-1);
+  $('request-jwt-observed').replaceChildren();
+  $('issued-jwt-observed').replaceChildren();
+  if (['jwt', 'refresh'].includes(activeSection) && call.jwtObserved)
     renderData(
       {
-        algorithm: call.signing.algorithm,
-        kid: call.signing.kid,
-        bodyAtSigning: call.signing.bodySigned,
-        bodyActuallySent: call.request,
-        signedHash,
-        inventoryHash: received?.bodyHash,
-        hashesMatch: received?.bodyHash ? received.bodyHash === signedHash : undefined,
+        tokenLabel: alias('Access', call.jwtObserved.tokenLabel),
+        algorithm: call.jwtObserved.algorithm,
+        source: 'Header decode tại proxy · chưa xác minh',
       },
-      data,
+      $('request-jwt-observed'),
     );
-    proof.append(data);
+  if (['jwt', 'refresh'].includes(activeSection) && call.issuedJwtObserved)
+    renderData(
+      {
+        tokenLabel: alias('Access', call.issuedJwtObserved.tokenLabel),
+        source: 'Access JWT mới được cấp; chưa dùng để gọi Order',
+      },
+      $('issued-jwt-observed'),
+    );
+  const stages = $('flow-evidence');
+  stages.replaceChildren();
+  const origin = document.createElement('span');
+  origin.textContent =
+    call.method === 'IPC'
+      ? 'Lab → điều khiển cấu hình'
+      : call.target === 'Inventory'
+        ? 'Công cụ lab → Inventory (bỏ qua Order)'
+        : 'Browser → Order (qua proxy lab)';
+  stages.append(origin);
+  for (const [name, service] of [
+    ['Order API', 'order'],
+    ['Inventory', 'inventory'],
+  ]) {
+    const observed = subset.some((e) => e.service === service);
+    const badge = document.createElement('span');
+    badge.className = observed ? 'observed' : 'not-observed';
+    badge.textContent = name + ': ' + (observed ? 'có log xử lý' : 'không ghi nhận lời gọi');
+    stages.append(badge);
   }
-
-  const snap = $('live-snapshot');
-  snap.replaceChildren(
-    humanSnapshotTable([
-      ['Trước khi gửi request đang chọn', call.before],
-      ['Sau khi nhận response của request này', call.after],
-    ]),
+  renderSigning(call, subset);
+  renderVerification(call, subset);
+  const highlights = subset.filter(
+    (e) => !['http-in', 'http-out', 'signature-checked', 'nonce-checked'].includes(e.event),
   );
-  const note = document.createElement('p');
-  note.className = 'snapshot-delta';
-  note.textContent =
-    snapshotDelta(call.before, call.after) +
-    (call.concurrent
-      ? ' Request đồng thời: snapshot có thể bao gồm tác động của lời gọi khác.'
-      : '');
-  snap.append(note);
-  renderEvents(subset, $('trace'));
-  const signed = subset.find((e) => e.canonical) || call.signing;
-  $('canonical').textContent =
-    signed?.canonical || signed?.canonicalSigned || 'Request này không có chuỗi ký nội bộ.';
-  $('events').textContent = JSON.stringify(subset, null, 2);
-  $('wire-json').textContent = JSON.stringify(call, null, 2);
+  renderHighlights(highlights, $('trace'));
+  const rejection = subset.find(
+    (e) => e.event === 'auth-rejected' || (e.event === 'reservation' && e.status === 401),
+  );
+  $('internal-reason').textContent = rejection
+    ? 'Log nội bộ: ' + human(rejection.reason) + '. Response bên gọi chỉ trả lỗi xác thực chung.'
+    : call.transportError
+      ? 'Không nhận được HTTP response từ service; không suy ra xác thực thành công hay thất bại.'
+      : '';
+  const snap = $('live-snapshot');
+  snap.replaceChildren();
+  if (
+    ['baseline', 'signature', 'jwt', 'rotation'].includes(activeSection) &&
+    call.path !== '/login' &&
+    call.method !== 'IPC'
+  ) {
+    snap.append(
+      humanSnapshotTable([
+        ['Trước khi gửi request đang chọn', call.before],
+        ['Sau khi nhận response của request này', call.after],
+      ]),
+    );
+    const note = document.createElement('p');
+    note.className = 'snapshot-delta';
+    note.textContent =
+      snapshotDelta(call.before, call.after) +
+      (call.concurrent
+        ? ' Có request đồng thời; snapshot từng lời gọi có thể gồm tác động của lời gọi khác.'
+        : '');
+    snap.append(note);
+  }
+  if (group.length > 1) {
+    const heading = document.createElement('h3');
+    heading.textContent = 'Snapshot đầu / cuối nhóm thao tác (' + group.length + ' lời gọi)';
+    snap.append(heading);
+    const first = group[0],
+      last = group.at(-1);
+    snap.append(
+      humanSnapshotTable([
+        ['Trước lời gọi đầu của nhóm', first.before],
+        ['Sau lời gọi cuối của nhóm', last.after],
+      ]),
+    );
+    const p = document.createElement('p');
+    p.className = 'snapshot-delta';
+    p.textContent = snapshotDelta(first.before, last.after);
+    snap.append(p);
+  }
+  renderContext(call, subset, calls);
 }
 async function api(url, body, extra = {}) {
   const headers = {
     'content-type': 'application/json',
     'x-request-id': crypto.randomUUID(),
     'x-demo-purpose': encodeURIComponent(extra.purpose || url),
+    'x-demo-section': activeSection || 'jwt',
+    'x-demo-group': actionGroup || crypto.randomUUID(),
     ...extra.headers,
   };
   const token = Object.prototype.hasOwnProperty.call(extra, 'token') ? extra.token : access;
@@ -544,8 +589,6 @@ function clearLiveEvidence() {
   for (const id of [
     'sent-request',
     'received-response',
-    'sent-headers',
-    'response-headers',
     'request-jwt-observed',
     'issued-jwt-observed',
     'flow-evidence',
@@ -556,10 +599,8 @@ function clearLiveEvidence() {
   $('signing-proof').replaceChildren();
   $('signing-proof').hidden = true;
   $('canonical').textContent = 'Chưa có lời gọi nội bộ.';
-  $('events').textContent = 'Chưa có log.';
-  $('wire-json').textContent = 'Chưa có dữ liệu.';
+  emptyEvidence();
   $('trace-title').textContent = 'Lần chạy thực tế';
-  $('trace-request').textContent = 'Database đã làm mới. Gửi một request để bắt đầu lượt demo mới.';
   $('order-result').textContent = 'Chưa gửi request.';
   $('sku').value = 'A1';
   $('quantity').value = '2';
@@ -578,11 +619,13 @@ async function poll(force = false) {
       savedAccess = '';
       savedExpires = 0;
       tokenNumber = 0;
+      sectionHistory.clear();
+      for (const map of Object.values(aliases)) map.clear();
       clearLiveEvidence();
       selectedCall = '';
       followLatest = true;
     }
-    if (currentGeneration !== state.generation) $('mode').value = state.mode;
+    $('demo-panel').dataset.mode = state.mode;
     currentGeneration = state.generation;
     currentMode = state.mode;
     lastState = state;
@@ -604,7 +647,17 @@ async function poll(force = false) {
             : state.mode !== 'asymmetric';
     $('username').disabled = !state.hasJwt;
     $('password').disabled = !state.hasJwt;
-    renderDatabase(state);
+    if (!activeSection)
+      selectSection(
+        {
+          baseline: 'baseline',
+          hmac: 'signature',
+          jwt: 'jwt',
+          refresh: 'refresh',
+          asymmetric: 'rotation',
+        }[state.mode],
+      );
+    updateSection(state);
     renderLive(state);
   } catch {
     notice('Không đọc được services.', true);
@@ -615,6 +668,8 @@ async function poll(force = false) {
 async function perform(fn) {
   if (busy) return;
   busy = true;
+  actionGroup = crypto.randomUUID();
+  setNavigationBusy(true);
   notice('Đang gửi thao tác tới services hiện hành…');
   $('user-actions').disabled = true;
   $('reset-database').disabled = true;
@@ -625,6 +680,8 @@ async function perform(fn) {
   } finally {
     followLatest = true;
     busy = false;
+    actionGroup = null;
+    setNavigationBusy(false);
     $('user-actions').disabled = false;
     $('reset-database').disabled = false;
     await poll(true);
@@ -648,7 +705,13 @@ async function submitOrder(
   $('sku').value = input.sku;
   $('quantity').value = input.quantity;
   let r = await api('/orders', input, { token, purpose });
-  if (allowRefresh && r.status === 401 && $('auto-refresh').checked && token === access) {
+  if (
+    allowRefresh &&
+    activeSection === 'refresh' &&
+    r.status === 401 &&
+    $('auto-refresh').checked &&
+    token === access
+  ) {
     const refreshed = await refresh();
     if (refreshed)
       r = await api('/orders', input, { purpose: 'Gửi lại order sau khi refresh access JWT' });
@@ -676,12 +739,18 @@ async function refresh() {
   return false;
 }
 async function liveAction(action) {
-  const r = await api('/lab/live', { action, sku: 'A1', quantity: 2 }, { purpose: action });
+  const r = await api(
+    '/lab/live',
+    { action, sku: 'A1', quantity: ['key2', 'old-key'].includes(action) ? 1 : 2 },
+    { purpose: action },
+  );
   if (r.status !== 200)
     throw new Error(
       r.data.error?.code === 'LOGIN_THEN_REFRESH_FIRST'
         ? 'Cần đăng nhập rồi bấm Refresh một lần trước khi dùng lại A.'
-        : r.data.error?.code || 'Không thực hiện được thao tác',
+        : r.data.error?.code === 'LOGOUT_FIRST'
+          ? 'Cần đăng nhập rồi logout trước khi thử token đã thu hồi.'
+          : r.data.error?.code || 'Không thực hiện được thao tác',
     );
   notice(
     'Đã thực hiện trên services/database hiện hành. Xem status thực tế trong lịch sử request.',
@@ -733,6 +802,8 @@ for (const button of document.querySelectorAll('[data-action]'))
         return login('unknown-user', 'wrong-password', 'Login user không tồn tại');
       if (action === 'sku-unknown')
         return submitOrder({ sku: 'UNKNOWN-SKU', quantity: 2 }, access, 'Đặt SKU không tồn tại');
+      if (action === 'jwt-valid')
+        return submitOrder({ sku: 'A1', quantity: 2 }, access, 'Gọi Order bằng JWT hợp lệ', false);
       if (action === 'refresh-reuse') return liveAction('refresh-reuse');
       if (action === 'old-access') {
         if (!savedAccess) throw new Error('Đăng nhập trước để giữ một access JWT.');
@@ -776,16 +847,14 @@ $('apply-ttl').addEventListener('click', () =>
     notice('TTL đã đổi cho token phát tiếp theo. Bấm Đúng tài khoản để nhận token mới.');
   }),
 );
-$('apply-mode').addEventListener('click', () =>
-  perform(async () => {
-    const r = await api('/lab/mode', { mode: $('mode').value });
-    if (r.status !== 200) throw new Error('Không đổi được mốc.');
-    $('reset-result').hidden = true;
-    clearSession();
-    savedAccess = '';
-    notice('Đã đổi mốc, khởi tạo database và phiên demo mới.');
-  }),
-);
+async function switchMode(mode) {
+  const r = await api('/lab/mode', { mode });
+  if (r.status !== 200) throw new Error('Không đổi được chế độ.');
+  $('reset-result').hidden = true;
+  clearSession();
+  savedAccess = '';
+  notice('Đã đổi chế độ, khởi tạo database và phiên demo mới.');
+}
 $('reset-database').addEventListener('click', () =>
   perform(async () => {
     const r = await api('/lab/reset', {}, { purpose: 'Khởi tạo lại database để demo manual' });
@@ -908,6 +977,32 @@ function renderScenarioSnapshots(data) {
     data.snapshotContext?.scope ||
     'Dữ liệu của cặp services cách ly; không phải tồn kho ở đầu trang.';
   area.append(scope);
+  if (data.assertions?.length)
+    area.append(
+      simpleTable(
+        'Assertions thực sự đã chạy',
+        data.assertions.map((a, i) => ({
+          step: i + 1,
+          label: a.label,
+          result: a.passed ? 'PASS' : 'FAIL',
+          actual:
+            a.actual === undefined ? 'Không hiển thị dữ liệu chi tiết' : JSON.stringify(a.actual),
+          expected:
+            a.expected === undefined
+              ? a.kind === 'ok'
+                ? 'true'
+                : 'Đối chiếu cấu trúc đầy đủ'
+              : JSON.stringify(a.expected),
+        })),
+        [
+          ['step', '#'],
+          ['label', 'Điều kiện'],
+          ['actual', 'Thực tế'],
+          ['expected', 'Kỳ vọng'],
+          ['result', 'Kết quả'],
+        ],
+      ),
+    );
   const title = document.createElement('h3');
   title.textContent = 'Đầu và cuối toàn kịch bản';
   area.append(title);
@@ -989,6 +1084,8 @@ $('run-scenario').addEventListener('click', async () => {
   busy = true;
   $('reset-database').disabled = true;
   $('run-scenario').disabled = true;
+  setNavigationBusy(true);
+  $('user-actions').disabled = true;
   $('scenario-summary').textContent = 'Đang chạy request thật và kiểm tra assertions…';
   $('scenario-summary').className = '';
   try {
@@ -1003,20 +1100,6 @@ $('run-scenario').addEventListener('click', async () => {
       (data.failure ? ' · ' + data.failure : '');
     $('scenario-summary').className = data.passed ? 'pass' : 'fail';
     renderScenarioSnapshots(data);
-    $('scenario-json').textContent = JSON.stringify(
-      {
-        before: data.before,
-        snapshotContext: data.snapshotContext,
-        requests: data.requests,
-        checkpoints: data.checkpoints,
-        after: data.after,
-        exp: data.exp,
-        passed: data.passed,
-        failure: data.failure,
-      },
-      null,
-      2,
-    );
     const rows = $('scenario-rows');
     rows.replaceChildren();
     for (const q of data.requests) {
@@ -1028,6 +1111,7 @@ $('run-scenario').addEventListener('click', async () => {
         q.purpose,
         q.credential,
         q.status ?? '—',
+        q.expectedStatuses?.join(' hoặc ') || 'Xem assertion của scenario',
       ]) {
         const td = document.createElement('td');
         td.textContent = v;
@@ -1036,14 +1120,10 @@ $('run-scenario').addEventListener('click', async () => {
       rows.append(tr);
     }
     $('scenario-log-title').textContent = 'Log services · ' + data.name;
-    const chosen = data.events
-      .filter(
-        (e) =>
-          e.event === 'reservation' || e.event === 'order-response' || e.event === 'auth-rejected',
-      )
-      .at(-1);
-    renderEvents(data.events, $('scenario-events'));
-    $('scenario-raw-events').textContent = JSON.stringify(data.events, null, 2);
+    renderEvents(
+      data.events.filter((e) => !['http-in', 'http-out'].includes(e.event)),
+      $('scenario-events'),
+    );
   } catch {
     $('scenario-summary').textContent = 'Không chạy được kịch bản. Kiểm tra services.';
     $('scenario-summary').className = 'fail';
@@ -1051,7 +1131,622 @@ $('run-scenario').addEventListener('click', async () => {
     busy = false;
     $('run-scenario').disabled = false;
     $('reset-database').disabled = false;
+    $('user-actions').disabled = false;
+    setNavigationBusy(false);
+    await poll(true);
   }
+});
+
+const sectionConfig = {
+  baseline: {
+    title: 'Baseline · chưa có xác thực',
+    purpose: 'Đặt hàng qua Order và thử gọi thẳng Inventory để thấy rủi ro khi chưa bảo vệ.',
+    modes: ['baseline'],
+    target: 'baseline',
+  },
+  signature: {
+    title: 'Chữ ký · xác thực Order Service',
+    purpose: 'Chứng minh request bị sửa, phát lại hoặc ký sai không thể tạo thêm reservation.',
+    modes: ['hmac', 'jwt', 'refresh', 'asymmetric'],
+    target: 'hmac',
+  },
+  jwt: {
+    title: 'JWT · xác thực người dùng',
+    purpose: 'Đăng nhập, quan sát token và kiểm tra Order có chấp nhận credential hay không.',
+    modes: ['jwt', 'refresh', 'asymmetric'],
+    target: 'jwt',
+  },
+  refresh: {
+    title: 'Refresh / Logout · rotation và thu hồi',
+    purpose: 'Theo dõi token A → B, reuse thu hồi cả family và giới hạn logout của JWT offline.',
+    modes: ['refresh', 'asymmetric'],
+    target: 'refresh',
+  },
+  rotation: {
+    title: 'Xoay khóa · K1 → K2',
+    purpose: 'Thêm khóa tin cậy trước khi đổi khóa ký, rồi kiểm tra request K1 sau khi gỡ.',
+    modes: ['asymmetric'],
+    target: 'asymmetric',
+  },
+};
+function alias(kind, value) {
+  if (!value) return '—';
+  const map = aliases[kind];
+  if (!map.has(value))
+    map.set(
+      value,
+      kind +
+        ' ' +
+        (kind === 'Nonce' || kind === 'Family'
+          ? map.size + 1
+          : String.fromCharCode(65 + (map.size % 26))),
+    );
+  return map.get(value);
+}
+function seedAliases(state) {
+  for (const c of state.calls || []) {
+    if (c.jwtObserved?.tokenLabel) alias('Access', c.jwtObserved.tokenLabel);
+    if (c.issuedJwtObserved?.tokenLabel) alias('Access', c.issuedJwtObserved.tokenLabel);
+    for (const row of [...(c.before?.refreshTokens || [])].reverse()) {
+      alias('Refresh', row.label);
+      alias('Family', row.family);
+    }
+    for (const row of [...(c.after?.refreshTokens || [])].reverse()) {
+      alias('Refresh', row.label);
+      alias('Family', row.family);
+    }
+  }
+  for (const e of state.events || []) if (e.nonce) alias('Nonce', e.nonce);
+}
+function callSection(c) {
+  return (
+    c.demoSection ||
+    (c.target === 'Control' || c.path === 'old-key'
+      ? 'rotation'
+      : c.target === 'Inventory'
+        ? 'signature'
+        : ['/refresh', '/logout'].includes(c.path)
+          ? 'refresh'
+          : 'jwt')
+  );
+}
+function selectSection(section) {
+  if (busy || !sectionConfig[section]) return;
+  if (activeSection) sectionHistory.set(activeSection, { selectedCall, followLatest });
+  activeSection = section;
+  const saved = sectionHistory.get(section);
+  selectedCall = saved?.selectedCall || '';
+  followLatest = saved?.followLatest ?? true;
+  for (const button of document.querySelectorAll('[data-section]'))
+    button.setAttribute('aria-pressed', String(button.dataset.section === section));
+  for (const element of document.querySelectorAll('[data-in]'))
+    element.hidden = !element.dataset.in.split(' ').includes(section);
+  $('section-kicker').textContent = 'DEMO / ' + section.toUpperCase();
+  $('section-title').textContent = sectionConfig[section].title;
+  $('section-purpose').textContent = sectionConfig[section].purpose;
+  if (lastState) {
+    updateSection(lastState);
+    renderLive(lastState);
+  }
+}
+function updateSection(state) {
+  const config = sectionConfig[activeSection];
+  if (!config) return;
+  const compatible = config.modes.includes(state.mode);
+  $('mode-requirement').textContent = compatible
+    ? 'Đang chạy chế độ ' +
+      state.mode +
+      (state.mode !== config.target
+        ? '. Có thể giữ chế độ này hoặc chuyển sang ' +
+          config.target +
+          ' để demo riêng (tạo database mới).'
+        : '.')
+    : 'Mục này cần chế độ ' +
+      config.target +
+      '. Chuyển chế độ sẽ tạo database mới và xóa phiên demo.';
+  $('section-mode').hidden = state.mode === config.target;
+  $('section-mode').textContent = 'Chuyển sang ' + config.target + ' · database mới';
+  for (const panel of document.querySelectorAll('#user-actions > [data-in]'))
+    panel.classList.toggle('mode-incompatible', !compatible);
+  // Gate action buttons explicitly; viewing another section never changes services.
+  for (const element of document.querySelectorAll(
+    '#user-actions button, #user-actions input, #user-actions select',
+  )) {
+    if (!compatible) element.disabled = true;
+    else if (!element.dataset.requires) element.disabled = false;
+  }
+  $('key-ownership').textContent =
+    state.mode === 'asymmetric'
+      ? 'Ed25519: Order giữ private key; Inventory chỉ giữ public key. Không gửi private key trong request.'
+      : 'HMAC: Order và Inventory cùng giữ shared secret. Secret dùng để ký / kiểm, không gửi kèm request.';
+  renderKeyState(state);
+  if (activeSection === 'rotation' && compatible) {
+    const trusted = state.snapshot.trustedKids || [],
+      signer = state.snapshot.signingKid;
+    const rules = {
+      'key-add': [trusted.includes('s2s-k2'), 'K2 đã có trong trust set'],
+      'key-sign': [
+        !trusted.includes('s2s-k2') || signer === 's2s-k2',
+        !trusted.includes('s2s-k2') ? 'Cần thêm public K2 trước' : 'Order đã ký K2',
+      ],
+      'key-remove': [
+        signer !== 's2s-k2' || !trusted.includes('s2s-k1'),
+        signer !== 's2s-k2' ? 'Cần chuyển Order sang K2 trước' : 'K1 đã được gỡ',
+      ],
+    };
+    for (const [action, [disabled, reason]] of Object.entries(rules)) {
+      const button = document.querySelector('[data-live="' + action + '"]');
+      button.disabled = disabled;
+      button.title = disabled ? reason : '';
+    }
+    $('key-guidance').textContent =
+      signer !== 's2s-k2'
+        ? trusted.includes('s2s-k2')
+          ? 'Public K2 đã được tin. Thử ký private K2 sẽ được kiểm bằng public K2; sau đó chuyển Order sang private K2.'
+          : 'Thử ký bằng private K2 trước để thấy401; sau đó thêm public K2 tại Inventory.'
+        : trusted.includes('s2s-k1')
+          ? 'Order đang ký bằng private K2; Inventory vẫn tin public K1 và K2. Gửi order kiểm tra rồi ngừng tin public K1.'
+          : 'Đã hoàn tất: private K1 vẫn ký được, nhưng Inventory không còn tin public K1 nên từ chối. Thử private K2 để xác nhận vẫn được nhận.';
+  }
+}
+function renderKeyState(state) {
+  const asymmetric = state.mode === 'asymmetric',
+    trusted = state.snapshot.trustedKids || [],
+    signer = state.snapshot.signingKid;
+  $('key-state').replaceChildren();
+  for (const [title, text] of [
+    [
+      'Order ký bằng private key',
+      asymmetric ? signer.replace('s2s-', '').toUpperCase() : 'Chưa chạy Ed25519',
+    ],
+    [
+      'Inventory tin public key của Order',
+      asymmetric
+        ? trusted.map((k) => k.replace('s2s-', '').toUpperCase()).join(' + ') || 'Không có'
+        : 'Chưa chạy Ed25519',
+    ],
+  ]) {
+    const card = document.createElement('article');
+    const label = document.createElement('span');
+    label.textContent = title;
+    const value = document.createElement('strong');
+    value.textContent = text;
+    card.append(label, value);
+    $('key-state').append(card);
+  }
+  const pairs = ['s2s-k1', 's2s-k2'].map((k) => ({
+    pair: k.replace('s2s-', '').toUpperCase() + ' · kid = ' + k,
+    privateKey: 'Private ' + k.replace('s2s-', '').toUpperCase() + ' · Order giữ',
+    signer: asymmetric
+      ? signer === k
+        ? 'Đang dùng để ký'
+        : 'Chưa dùng / không còn được chọn'
+      : 'Chưa áp dụng',
+    publicKey:
+      'Public ' + k.replace('s2s-', '').toUpperCase() + ' · bản sao tại Inventory khi được thêm',
+    trusted: asymmetric
+      ? trusted.includes(k)
+        ? 'Đang được tin để kiểm chữ ký'
+        : 'Không được tin'
+      : 'Chưa áp dụng',
+  }));
+  $('key-pairs').replaceChildren(
+    simpleTable('Từng cặp khóa và trạng thái hiện hành', pairs, [
+      ['pair', 'Cặp khóa'],
+      ['privateKey', 'Private key thuộc Order'],
+      ['signer', 'Order đang chọn'],
+      ['publicKey', 'Public key tương ứng'],
+      ['trusted', 'Inventory có tin không?'],
+    ]),
+  );
+  $('key-expectation').textContent = asymmetric
+    ? 'Dự kiến theo danh sách tin cậy: K1 ' +
+      (trusted.includes('s2s-k1') ? 'được nhận' : 'bị từ chối') +
+      '; K2 ' +
+      (trusted.includes('s2s-k2') ? 'được nhận' : 'bị từ chối') +
+      '. Bấm nút để xem HTTP và kết quả kiểm thật.'
+    : 'Chuyển sang Ed25519 để thử hai cặp khóa.';
+}
+function setNavigationBusy(value) {
+  for (const button of document.querySelectorAll(
+    '[data-section], #section-mode, #tab-demo, #tab-checks, #run-scenario',
+  ))
+    button.disabled = value;
+}
+function emptyEvidence() {
+  $('trace-title').textContent = 'Chưa có thao tác trong mục này';
+  $('live-status').textContent = 'Chọn một tình huống bên trái để bắt đầu.';
+  $('live-status').className = 'live-status';
+  for (const id of [
+    'group-calls',
+    'sent-request',
+    'received-response',
+    'request-jwt-observed',
+    'issued-jwt-observed',
+    'flow-evidence',
+    'verification-steps',
+    'trace',
+    'live-snapshot',
+    'context-evidence',
+    'canonical-labels',
+  ])
+    $(id).replaceChildren();
+  $('signing-proof').hidden = true;
+  $('canonical-section').hidden = true;
+  $('internal-reason').textContent = '';
+}
+function renderSigning(call, events) {
+  const send = events.find((e) => e.event === 'inventory-send');
+  const signing =
+    call.signing ||
+    (send?.canonical
+      ? {
+          canonicalSigned: send.canonical,
+          bodySigned: send.body,
+          methodSigned: send.method,
+          pathSigned: send.path,
+          nonce: send.nonce,
+          timestamp: send.signedTimestamp,
+          algorithm: send.algorithm,
+          kid: send.kid,
+        }
+      : null);
+  const show = ['signature', 'rotation'].includes(activeSection) && !!signing;
+  $('signing-proof').hidden = !show;
+  $('canonical-section').hidden = !show;
+  if (!show) {
+    $('signing-proof').replaceChildren();
+    if (activeSection === 'signature') {
+      $('canonical-section').hidden = false;
+      $('canonical').textContent = 'Không có chuỗi được bên gọi ký cho request này.';
+      $('canonical-labels').textContent = '';
+      $('received-canonical').hidden = true;
+    }
+    return;
+  }
+  const received = events.find((e) => e.event === 'signature-checked');
+  const wire = events.find((e) => e.event === 'http-in' && e.service === 'inventory');
+  const proof = {
+    algorithm: signing.algorithm,
+    kid: signing.kid,
+    method: wire?.method || call.method,
+    path: wire?.path || call.path,
+    signedTimestamp: Number(signing.timestamp),
+    nonce: alias('Nonce', signing.nonce),
+  };
+  const kidSigned = signing.canonicalSigned?.split('\n')[2];
+  if (kidSigned !== signing.kid) proof.kidSigned = kidSigned;
+  if (signing.methodSigned !== proof.method) proof.methodSigned = signing.methodSigned;
+  if (signing.pathSigned !== proof.path) proof.pathSigned = signing.pathSigned;
+  if (received) {
+    proof.verifierTime = received.verifierTime;
+    proof.clockSkewSeconds = received.clockSkewSeconds;
+    proof.windowSeconds = received.windowSeconds;
+  }
+  const area = $('signing-proof');
+  area.replaceChildren();
+  const heading = document.createElement('h3');
+  heading.textContent = 'Dữ liệu được ký và request nhận tại Inventory';
+  area.append(heading);
+  renderData(proof, area.appendChild(document.createElement('div')));
+  const bodyGrid = document.createElement('div');
+  bodyGrid.className = 'body-comparison';
+  for (const [title, body] of [
+    ['Body lúc ký', signing.bodySigned],
+    ['Body Inventory nhận', wire?.body],
+  ]) {
+    const card = document.createElement('section');
+    const h = document.createElement('h3');
+    h.textContent = title;
+    card.append(h);
+    renderData(body, card.appendChild(document.createElement('div')));
+    bodyGrid.append(card);
+  }
+  area.append(bodyGrid);
+  const signedHash = signing.canonicalSigned?.split('\n').at(-1);
+  const hashDetails = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent =
+    'Đối chiếu SHA-256(body): ' +
+    (received?.bodyHash
+      ? signedHash === received.bodyHash
+        ? 'khớp'
+        : 'khác nhau'
+      : 'chưa có hash từ verifier');
+  hashDetails.append(summary);
+  renderData(
+    { signedHash, inventoryHash: received?.bodyHash },
+    hashDetails.appendChild(document.createElement('div')),
+  );
+  area.append(hashDetails);
+  const mismatch = wire
+    ? JSON.stringify(signing.bodySigned) !== JSON.stringify(wire.body) ||
+      signing.methodSigned !== proof.method ||
+      signing.pathSigned !== proof.path
+    : false;
+  $('signing-proof').classList.toggle('mismatch', mismatch);
+  $('canonical').textContent = signing.canonicalSigned;
+  const names = [
+    'Phiên bản',
+    'Thuật toán',
+    'kid',
+    'HTTP method',
+    'Path',
+    'Timestamp',
+    'Nonce',
+    'SHA-256(raw body)',
+  ];
+  $('canonical-labels').textContent = names.map((name, i) => i + 1 + '. ' + name).join(' · ');
+  const receiver = events.find((e) => e.service === 'inventory' && e.canonical);
+  $('received-canonical').hidden = !receiver;
+  $('canonical-received').textContent = receiver?.canonical || '';
+}
+function stepCard(container, title, result, detail) {
+  const row = document.createElement('article');
+  row.className = 'verification-step ' + result;
+  const heading = document.createElement('strong');
+  heading.textContent = title;
+  const status = document.createElement('span');
+  status.textContent = {
+    valid: 'Đạt',
+    invalid: 'Bị từ chối',
+    not_checked: 'Chưa thực hiện',
+    unknown: 'Chưa có bằng chứng',
+    na: 'Không áp dụng',
+  }[result];
+  const text = document.createElement('p');
+  text.textContent = detail || '';
+  row.append(heading, status, text);
+  container.append(row);
+}
+function renderVerification(call, events) {
+  const area = $('verification-steps');
+  area.replaceChildren();
+  if (call.method === 'IPC') {
+    stepCard(
+      area,
+      'Điều khiển cấu hình qua IPC',
+      events.some((e) =>
+        ['trust-updated', 'signer-updated', 'access-ttl-updated'].includes(e.event),
+      ) && call.status === 200
+        ? 'valid'
+        : 'unknown',
+      'ACK và event từ service; không phải request nghiệp vụ HTTP.',
+    );
+    return;
+  }
+  if (
+    activeSection === 'signature' ||
+    (activeSection === 'rotation' && events.some((e) => e.service === 'inventory'))
+  ) {
+    const checked = events.find((e) => e.event === 'signature-checked'),
+      nonce = events.find((e) => e.event === 'nonce-checked');
+    const names = {
+      envelope: 'Có đủ thông tin chữ ký',
+      algorithm: 'Thuật toán được cho phép',
+      kid: 'kid được tin cậy',
+      timestamp: 'Timestamp trong ±60 giây',
+      'nonce-format': 'Định dạng nonce',
+      signature: 'Chữ ký trên đúng request',
+      'nonce-replay': 'Nonce chưa được dùng',
+    };
+    const verifiedSteps = checked?.steps || [];
+    for (const [key, title] of Object.entries(names)) {
+      const observed = verifiedSteps.find((s) => s.step === key);
+      const result =
+        key === 'nonce-replay'
+          ? nonce
+            ? nonce.result === 'stored'
+              ? 'valid'
+              : 'invalid'
+            : checked?.result === 'valid'
+              ? 'unknown'
+              : checked
+                ? 'not_checked'
+                : 'unknown'
+          : observed?.result || (checked ? 'not_checked' : 'unknown');
+      const detail =
+        key === 'timestamp' && checked?.signedTimestamp
+          ? 'Độ lệch ' + checked.clockSkewSeconds + ' giây; cửa sổ ±60 giây.'
+          : key === 'nonce-replay' && nonce
+            ? alias('Nonce', nonce.nonce) +
+              ' · ' +
+              human(nonce.result) +
+              (nonce.retentionSeconds ? ' · giữ ' + nonce.retentionSeconds + ' giây' : '')
+            : key === 'signature' && observed
+              ? checked.comparison
+              : '';
+      stepCard(area, title, result, detail);
+    }
+  }
+  if (['jwt', 'refresh', 'rotation'].includes(activeSection) && call.path === '/orders') {
+    const accepted = events.find((e) => e.event === 'jwt-accepted'),
+      rejected = events.find((e) => e.event === 'auth-rejected');
+    if (accepted) {
+      stepCard(
+        area,
+        'Order xác minh access JWT',
+        'valid',
+        'Thư viện jose đã kiểm tra thành công trước khi dùng danh tính.',
+      );
+      renderData(accepted.validation, area.appendChild(document.createElement('div')));
+    } else if (rejected)
+      stepCard(
+        area,
+        'Order xác minh access JWT',
+        'invalid',
+        rejected.reason +
+          (rejected.failedClaim ? ' · claim ' + rejected.failedClaim : '') +
+          '. Không khẳng định các điều kiện khác đã đạt.',
+      );
+    else
+      stepCard(
+        area,
+        'Order xác minh access JWT',
+        'unknown',
+        'Chưa có kết quả xác minh từ service.',
+      );
+  }
+  if (activeSection === 'baseline')
+    stepCard(
+      area,
+      'Xác thực tại Baseline',
+      'na',
+      'Chế độ chưa bảo vệ; quan sát đường gọi và tác động dữ liệu.',
+    );
+}
+function renderHighlights(events, container) {
+  container.replaceChildren();
+  const fields = {
+    'password-checked': ['algorithm', 'matched'],
+    'refresh-issued': ['storage'],
+    login: ['subject', 'exp'],
+    'inventory-send': ['method', 'path'],
+    'inventory-call': ['status'],
+    'order-response': ['status', 'reason'],
+    refresh: ['oldRevoked', 'exp'],
+    logout: ['familyRevoked', 'accessPolicy'],
+    'auth-rejected': ['reason', 'failedClaim'],
+  };
+  for (const e of events) {
+    if (!fields[e.event]) continue;
+    if (activeSection === 'signature' && e.service === 'order') continue;
+    const card = document.createElement('article');
+    card.className = 'event-card';
+    const h = document.createElement('strong');
+    h.textContent = eventTitles[e.event] || e.event;
+    card.append(h);
+    renderData(
+      Object.fromEntries(fields[e.event].filter((k) => e[k] !== undefined).map((k) => [k, e[k]])),
+      card.appendChild(document.createElement('div')),
+    );
+    container.append(card);
+  }
+}
+function renderContext(call, events, calls) {
+  const area = $('context-evidence');
+  area.replaceChildren();
+  if (activeSection === 'refresh') {
+    const familyEvent = events.find((e) => e.family);
+    const family = familyEvent?.family || call.after?.refreshTokens?.[0]?.family;
+    const rows = (call.after?.refreshTokens || []).filter((r) => r.family === family);
+    if (!rows.length) {
+      const p = document.createElement('p');
+      p.className = 'muted';
+      p.textContent = 'Chưa có dữ liệu family liên quan trong snapshot của request này.';
+      area.append(p);
+      return;
+    }
+    const revokedFamily =
+      events.some((e) => e.familyRevoked) ||
+      rows.some((r) => r.status === 'revoked' && !r.replacedBy);
+    const data = [...rows].reverse().map((r) => ({
+      token: alias('Refresh', r.label),
+      family: alias('Family', r.family),
+      beforeStatus: (call.before?.refreshTokens || []).some((old) => old.label === r.label)
+        ? human((call.before?.refreshTokens || []).find((old) => old.label === r.label).status)
+        : 'Chưa ghi nhận',
+      status:
+        r.status === 'revoked'
+          ? r.replacedBy
+            ? 'Đã thay thế' + (revokedFamily ? ' · family bị thu hồi' : '')
+            : 'Bị thu hồi'
+          : r.status === 'expired'
+            ? 'Hết hạn'
+            : 'Đang dùng',
+      replacedBy: r.replacedBy ? alias('Refresh', r.replacedBy) : '—',
+      expiresAt: r.expiresAt,
+      revokedAt: r.revokedAt,
+    }));
+    const flow = document.createElement('p');
+    flow.className = 'rotation-flow';
+    flow.textContent = data.map((r) => r.token).join(' → ') + ' · ' + alias('Family', family);
+    area.append(flow);
+    area.append(
+      simpleTable('Refresh family · snapshot sau request đang chọn', data, [
+        ['token', 'Token'],
+        ['family', 'Family'],
+        ['beforeStatus', 'Trước request'],
+        ['status', 'Sau request'],
+        ['replacedBy', 'Thay bằng'],
+        ['expiresAt', 'Hết hạn'],
+        ['revokedAt', 'Thu hồi lúc'],
+      ]),
+    );
+    if (events.some((e) => e.event === 'logout'))
+      stepCard(
+        area,
+        'Policy sau logout',
+        'na',
+        'Refresh family đã thu hồi; access JWT kiểm offline vẫn có thể được nhận tới exp. Bấm gửi access cũ để kiểm chứng.',
+      );
+    if (call.path === '/orders')
+      area.append(
+        humanSnapshotTable([
+          ['Trước lời gọi Order', call.before],
+          ['Sau lời gọi Order', call.after],
+        ]),
+      );
+  }
+  if (activeSection === 'rotation') {
+    const checked = events.find((e) => e.event === 'signature-checked');
+    if (checked) {
+      const key = checked.kid?.replace('s2s-', '').toUpperCase() || 'không rõ';
+      stepCard(
+        area,
+        'Private ' + key + ' → chữ ký → public ' + key,
+        checked.result === 'valid'
+          ? 'valid'
+          : checked.signature === 'invalid'
+            ? 'invalid'
+            : 'not_checked',
+        checked.result === 'unknown_kid'
+          ? 'Inventory chưa tin public ' +
+              key +
+              ' của Order, nên từ chối theo kid trước khi kiểm chữ ký. Chuỗi chuẩn hóa đúng không đủ để được nhận.'
+          : checked.result === 'valid'
+            ? 'Inventory đã dùng public ' +
+              key +
+              ' tương ứng để xác minh chữ ký tạo bằng private ' +
+              key +
+              '. HTTP/giữ hàng vẫn theo response thực tế phía trên.'
+            : 'Xem bước verifier đã dừng phía trên. Private key không được gửi trong request.',
+      );
+    }
+    area.append(
+      simpleTable(
+        'Các bước và request gần đây trong phiên xoay khóa',
+        calls.map((c) => ({
+          action: c.purpose,
+          result:
+            c.method === 'IPC'
+              ? c.status === 200
+                ? 'IPC · ACK'
+                : 'Chưa xác nhận'
+              : c.status
+                ? 'HTTP ' + c.status
+                : 'Không có response',
+          signer: c.after?.signingKid,
+          trusted: (c.after?.trustedKids || []).join(', '),
+        })),
+        [
+          ['action', 'Thao tác'],
+          ['result', 'Kết quả'],
+          ['signer', 'Private key Order chọn'],
+          ['trusted', 'Public key Inventory tin'],
+        ],
+      ),
+    );
+  }
+}
+for (const button of document.querySelectorAll('[data-section]'))
+  button.addEventListener('click', () => selectSection(button.dataset.section));
+$('section-mode').addEventListener('click', () =>
+  perform(() => switchMode(sectionConfig[activeSection].target)),
+);
+$('open-jwt-checks').addEventListener('click', () => {
+  $('scenario').value = 'jwt-issuer';
+  changeTab('checks');
 });
 
 setInterval(() => {

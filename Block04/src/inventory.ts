@@ -20,6 +20,7 @@ import {
   readEnvelope,
   canonical,
   reservationPath,
+  type VerificationStep,
 } from './signing.js';
 const database = db(requireEnv('DATABASE_FILE'));
 database.exec(
@@ -93,16 +94,19 @@ app.all(reservationPath, async (req, res) => {
     return;
   }
   if (state) {
-    const reason = verifyRequest(state, envelope, body, req.method, req.path);
+    const steps: VerificationStep[] = [];
+    const verifierTime = now();
+    const reason = verifyRequest(state, envelope, body, req.method, req.path, steps, verifierTime);
     event('inventory', {
       event: 'signature-checked',
       requestId: request,
       algorithm: state.algorithm,
       kid: envelope.kid,
       trustedKids: state.trusted,
-      verifierTime: now(),
+      verifierTime,
+      steps,
       signedTimestamp: Number(envelope.timestamp) || null,
-      clockSkewSeconds: envelope.timestamp ? now() - Number(envelope.timestamp) : null,
+      clockSkewSeconds: envelope.timestamp ? verifierTime - Number(envelope.timestamp) : null,
       windowSeconds: 60,
       bodyHash: sha(body),
       signature:

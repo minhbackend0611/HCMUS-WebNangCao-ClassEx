@@ -1,0 +1,2225 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Block04 · Báo cáo trình bày</title>
+    <style>
+      :root {
+        font-family: 'Segoe UI', Arial, sans-serif;
+        color: #18323e;
+        background: #edf2f2;
+        color-scheme: light;
+        --ink: #18323e;
+        --teal: #176e66;
+        --muted: #607680;
+        --line: #d9e4e2;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+      }
+      button,
+      a {
+        touch-action: manipulation;
+      }
+      button {
+        font:
+          600 13px 'Segoe UI',
+          sans-serif;
+        cursor: pointer;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px 15px;
+        color: var(--ink);
+        background: #fff;
+      }
+      button:hover {
+        background: #eaf3ef;
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      a {
+        color: var(--teal);
+        text-underline-offset: 3px;
+      }
+      button:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #53a895;
+        outline-offset: 3px;
+      }
+      .topbar {
+        height: 60px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 26px;
+        background: #fff;
+        border-bottom: 1px solid var(--line);
+        gap: 12px;
+      }
+      .brand {
+        font-size: 14px;
+        font-weight: 800;
+        letter-spacing: 1.4px;
+      }
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .top-actions > a {
+        font-size: 12px;
+        margin-right: 8px;
+      }
+      main {
+        flex: 1;
+        min-height: 0;
+        padding: 18px 26px;
+        display: flex;
+        justify-content: center;
+      }
+      .slide {
+        width: 100%;
+        max-width: 1440px;
+        min-height: 0;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 28px 36px;
+        box-shadow: 0 8px 30px #18323e08;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .slide[hidden] {
+        display: none !important;
+      }
+      .slide-head {
+        flex-shrink: 0;
+      }
+      .eyebrow {
+        color: var(--teal);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1.8px;
+        font-weight: 800;
+        margin: 0 0 10px;
+      }
+      h1 {
+        font-size: clamp(26px, 3vw, 42px);
+        line-height: 1.16;
+        letter-spacing: -1.1px;
+        margin: 0 0 10px;
+        max-width: 1220px;
+      }
+      .lead {
+        font-size: 16px;
+        color: var(--muted);
+        line-height: 1.55;
+        margin: 0;
+      }
+      .slide-body {
+        min-height: 0;
+        overflow: auto;
+        padding: 0 3px 6px;
+        flex: 1;
+      }
+      .grid {
+        display: grid;
+        gap: 16px;
+        margin: 16px 0;
+      }
+      .two {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .four {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .card {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #f8fbfa;
+        padding: 18px 22px;
+        min-width: 0;
+      }
+      .card h3 {
+        font-size: 19px;
+        line-height: 1.4;
+        margin: 0 0 10px;
+      }
+      .card p,
+      .card li {
+        font-size: 16px;
+        line-height: 1.7;
+        margin: 8px 0;
+      }
+      .card ul {
+        padding-left: 20px;
+        margin-bottom: 0;
+      }
+      .compact .card {
+        padding: 12px 18px;
+      }
+      .compact .card h3 {
+        font-size: 16px;
+        margin-bottom: 4px;
+      }
+      .compact .card p {
+        font-size: 14px;
+      }
+      .muted {
+        color: var(--muted);
+        line-height: 1.75;
+      }
+      .footnote {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.7;
+        margin: 15px 0 0;
+      }
+      .small {
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+      }
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 45px;
+        align-items: center;
+        height: auto;
+        min-height: 370px;
+      }
+      .big-statement {
+        font-size: clamp(36px, 4.5vw, 66px);
+        line-height: 1.12;
+        letter-spacing: -2px;
+        font-weight: 700;
+        margin: 0 0 20px;
+      }
+      .hero-metrics {
+        display: grid;
+        gap: 15px;
+      }
+      .metric {
+        background: #edf6f1;
+      }
+      .metric h3 {
+        font-size: 30px;
+        color: var(--teal);
+        margin-bottom: 6px;
+      }
+      .metric p {
+        font-size: 14px;
+        margin: 0;
+      }
+      .link-button {
+        display: inline-block;
+        padding: 12px 18px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: #fff;
+        text-decoration: none;
+        font-size: 14px;
+      }
+      .flow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        background: #f6faf8;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 25px 20px;
+        margin: 12px 0 22px;
+      }
+      .node {
+        border: 1px solid #c1d7cf;
+        background: #fff;
+        border-radius: 10px;
+        padding: 20px;
+        flex: 1;
+        min-width: 0;
+      }
+      .node strong {
+        display: block;
+        font-size: 19px;
+        line-height: 1.5;
+      }
+      .node span {
+        display: block;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.7;
+        margin-top: 8px;
+      }
+      .arrow {
+        font-size: 13px;
+        color: var(--teal);
+        text-align: center;
+        line-height: 1.8;
+      }
+      .arrow span {
+        display: block;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .danger {
+        background: #fff6ef;
+        border-color: #e5c4b2;
+      }
+      .alert {
+        padding: 15px 20px;
+        border-left: 4px solid var(--teal);
+        background: #edf6f0;
+        border-radius: 8px;
+        font-size: 15px;
+        line-height: 1.65;
+        margin: 16px 0;
+      }
+      .code-card {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #f5f9f8;
+        padding: 20px;
+        min-width: 0;
+      }
+      .code-card h3 {
+        font-size: 17px;
+        margin-top: 0;
+      }
+      .code-card p {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      pre {
+        font:
+          14px/1.9 Consolas,
+          monospace;
+        white-space: pre;
+        overflow: auto;
+        margin: 0;
+        color: #1e4f4a;
+      }
+      code {
+        font-family: Consolas, monospace;
+        overflow-wrap: anywhere;
+      }
+      .formula {
+        padding: 12px 0;
+        font:
+          16px/1.8 Consolas,
+          monospace;
+        color: var(--teal);
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin: 16px 0;
+      }
+      .pill {
+        background: #eef5f1;
+        border: 1px solid #d6e6df;
+        border-radius: 30px;
+        padding: 8px 12px;
+        font-size: 12px;
+        color: var(--teal);
+        font-weight: 600;
+      }
+      figure {
+        margin: 0;
+        min-width: 0;
+      }
+      .shot {
+        position: relative;
+        display: block;
+        width: 100%;
+        height: 255px;
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        overflow: hidden;
+        background: #f6faf9;
+      }
+      .shot img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top;
+        display: block;
+      }
+      .zoom-label {
+        position: absolute;
+        right: 8px;
+        bottom: 8px;
+        font-size: 11px;
+        padding: 6px 10px;
+        border-radius: 7px;
+        background: #fffffff2;
+        box-shadow: 0 2px 10px #18323e20;
+      }
+      .shot:hover img {
+        filter: brightness(0.97);
+      }
+      figcaption {
+        font-size: 13px;
+        line-height: 1.6;
+        color: var(--muted);
+        margin-top: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .http {
+        font:
+          11px/1.7 Consolas,
+          monospace;
+        white-space: nowrap;
+        padding: 2px 8px;
+        border-radius: 5px;
+        background: #e8f4ed;
+        color: #24684c;
+      }
+      .http.deny {
+        background: #fff0e8;
+        color: #a64c2c;
+      }
+      .short .shot {
+        height: 220px;
+      }
+      .compact-shots .shot {
+        height: 290px;
+      }
+      .compact-shots figcaption {
+        display: block;
+        font-size: 12px;
+      }
+      .compact-shots .http {
+        display: inline-block;
+        margin-top: 7px;
+      }
+      .table-fit {
+        overflow: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: left;
+        border-bottom: 1px solid var(--line);
+        padding: 11px 13px;
+        vertical-align: top;
+        line-height: 1.5;
+      }
+      th {
+        background: #f1f7f4;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .table-fit table {
+        font-size: 12px;
+      }
+      .table-fit th,
+      .table-fit td {
+        padding: 6px 11px;
+      }
+      .gallery {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 22px 16px;
+      }
+      .gallery .shot {
+        height: 190px;
+      }
+      .gallery figcaption {
+        display: block;
+        font-size: 12px;
+      }
+      .demo-list {
+        padding-left: 28px;
+        margin: 12px 0 28px;
+      }
+      .demo-list li {
+        font-size: 18px;
+        line-height: 1.85;
+        margin: 12px 0;
+      }
+      .links {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .links a {
+        display: inline-block;
+        padding: 10px 14px;
+        background: #eef6f1;
+        border-radius: 8px;
+        font-size: 14px;
+      }
+      footer {
+        height: 54px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 26px;
+        background: #fff;
+        border-top: 1px solid var(--line);
+        gap: 12px;
+      }
+      .footer-label {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .slide-controls {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      #counter {
+        font:
+          13px Consolas,
+          monospace;
+        min-width: 65px;
+        text-align: center;
+      }
+      #progress {
+        height: 3px;
+        background: #d5e8df;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        transition: width 0.15s;
+      }
+      dialog {
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        padding: 0;
+        color: var(--ink);
+        background: #fff;
+        box-shadow: 0 20px 90px #18323e35;
+      }
+      dialog::backdrop {
+        background: #2c404966;
+      }
+      #image-dialog {
+        width: min(1320px, 96vw);
+        height: 94vh;
+        max-height: 94vh;
+      }
+      dialog header {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        align-items: center;
+        padding: 14px 20px;
+        border-bottom: 1px solid var(--line);
+        font-size: 14px;
+      }
+      dialog nav {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+        padding: 10px 20px;
+        background: #f6faf8;
+      }
+      dialog nav a {
+        font-size: 12px;
+        margin-left: auto;
+      }
+      .zoom-scroll {
+        height: calc(100% - 118px);
+        overflow: auto;
+        padding: 18px;
+        background: #edf2f2;
+        text-align: center;
+      }
+      #zoom-img {
+        display: block;
+        width: min(100%, 1000px);
+        height: auto;
+        margin: auto;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+      #toc-dialog {
+        width: min(700px, 92vw);
+        max-height: 86vh;
+      }
+      #toc-list {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        padding: 20px;
+        overflow: auto;
+      }
+      #toc-list button {
+        text-align: left;
+        line-height: 1.6;
+      }
+      .active-toc {
+        border-color: var(--teal);
+        background: #eef8f1;
+      }
+      @media (max-width: 900px) {
+        main {
+          padding: 10px;
+        }
+        .slide {
+          padding: 20px;
+        }
+        .four,
+        .gallery {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .hero-grid {
+          gap: 20px;
+        }
+        .flow {
+          gap: 8px;
+          padding: 16px;
+        }
+        .node {
+          padding: 12px;
+        }
+        .node strong {
+          font-size: 16px;
+        }
+        .node span {
+          font-size: 12px;
+        }
+        .arrow {
+          font-size: 11px;
+        }
+        .topbar,
+        footer {
+          padding: 0 12px;
+        }
+        .top-actions > a,
+        .footer-label {
+          display: none;
+        }
+        .shot {
+          height: 220px;
+        }
+        .card p,
+        .card li {
+          font-size: 14px;
+        }
+      }
+      @media (max-width: 620px) {
+        .two,
+        .hero-grid {
+          grid-template-columns: 1fr;
+        }
+        .flow {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .arrow {
+          transform: none;
+        }
+        .storage .arrow {
+          padding: 3px;
+        }
+        .big-statement {
+          font-size: 42px;
+        }
+        .brand {
+          font-size: 11px;
+        }
+        .topbar {
+          height: 54px;
+        }
+        .top-actions button {
+          padding: 8px;
+        }
+        .slide {
+          border-radius: 10px;
+        }
+        h1 {
+          font-size: 28px;
+        }
+        .lead {
+          font-size: 14px;
+        }
+        .gallery,
+        .four {
+          grid-template-columns: 1fr 1fr;
+        }
+        .compact-shots .shot {
+          height: 220px;
+        }
+        .demo-list li {
+          font-size: 16px;
+        }
+        #toc-list {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media print {
+        body {
+          display: block;
+          height: auto;
+          background: #fff;
+        }
+        .topbar,
+        footer,
+        #progress,
+        dialog {
+          display: none !important;
+        }
+        main {
+          display: block;
+          padding: 0;
+        }
+        .slide,
+        .slide[hidden] {
+          display: block !important;
+          break-after: page;
+          page-break-after: always;
+          border: 0;
+          box-shadow: none;
+          min-height: 90vh;
+          padding: 20px;
+        }
+        .slide-body {
+          overflow: visible;
+        }
+        .gallery {
+          grid-template-columns: repeat(4, 1fr);
+        }
+        .shot {
+          height: 180px;
+        }
+      }
+      .three {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .decision {
+        margin-bottom: 14px;
+        padding: 15px 18px;
+      }
+      .decision h3 {
+        font-size: 18px;
+      }
+      .decision p {
+        font-size: 14px;
+        line-height: 1.65;
+      }
+      .gallery-link {
+        display: inline-block;
+        margin-top: 10px;
+        background: #edf6f1;
+        color: var(--teal);
+      }
+      @media (max-width: 900px) {
+        .three {
+          grid-template-columns: 1fr;
+        }
+        .decision p {
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">B04 / XÁC THỰC API</div>
+      <div class="top-actions">
+        <a href="REPORT.md" target="_blank">Báo cáo đầy đủ ↗</a
+        ><button id="toc-open">Mục lục · O</button
+        ><button id="fullscreen">Toàn màn hình · F</button>
+      </div>
+    </header>
+    <main>
+      <section class="slide cover" id="slide-1" aria-label="Slide 1: Xác thực đúng bên gọi.">
+        <div class="slide-head">
+          <p class="eyebrow">Problem · Solution · Demo · Evidence · Trade-off</p>
+          <h1>Xác thực đúng bên gọi.</h1>
+          <p class="lead">Block04 · Order API &amp; Inventory Service</p>
+        </div>
+        <div class="slide-body">
+          <div class="hero-grid">
+            <div>
+              <p class="big-statement">
+                Hai chặng gọi.<br />Hai credential.<br />Một luồng đặt hàng.
+              </p>
+              <p class="muted">JWT đại diện người dùng; chữ ký request đại diện Order Service.</p>
+              <a class="link-button" href="REPORT.md" target="_blank">Đọc REPORT.md đầy đủ ↗</a>
+            </div>
+            <div class="hero-metrics">
+              <article class="card metric">
+                <h3>36 / 36</h3>
+                <p>scenarios API đạt trong lượt thu logs mới</p>
+              </article>
+              <article class="card metric">
+                <h3>28 luồng · 57 ảnh</h3>
+                <p>Ảnh UI người dùng và logs liên kết request ID</p>
+              </article>
+              <article class="card metric">
+                <h3>Cả hai phần mở rộng</h3>
+                <p>Refresh rotation/logout và Ed25519/key rotation</p>
+              </article>
+            </div>
+          </div>
+          <p class="footnote">
+            2026-10-15T14:10:04.700Z · Ảnh chụp thật, không phải ảnh source code. Không chạy lại UI
+            regression suite theo yêu cầu.
+          </p>
+        </div>
+      </section>
+      <section class="slide" id="slide-2" hidden aria-label="Slide 2: Ai đang gọi API?">
+        <div class="slide-head">
+          <p class="eyebrow">01 / Problem &amp; Solution</p>
+          <h1>Ai đang gọi API?</h1>
+          <p class="lead">Mạng nội bộ không tự chứng minh danh tính service.</p>
+        </div>
+        <div class="slide-body">
+          <div class="flow">
+            <div class="node"><strong>Browser</strong><span>Người dùng student</span></div>
+            <div class="arrow"><b>Bearer JWT</b><span>Danh tính user →</span></div>
+            <div class="node"><strong>Order API</strong><span>Kiểm JWT · tạo chữ ký</span></div>
+            <div class="arrow"><b>Request + chữ ký</b><span>Danh tính service →</span></div>
+            <div class="node"><strong>Inventory</strong><span>Kiểm chữ ký · giữ hàng</span></div>
+          </div>
+          <div class="grid two">
+            <article class="card">
+              <h3>Chặng Browser → Order</h3>
+              <p>
+                Login cấp access JWT. Order kiểm signature, allowlist, iss, aud, exp trước khi dùng
+                sub.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Chặng Order → Inventory</h3>
+              <p>
+                HMAC hoặc Ed25519 ràng buộc method/path/body, timestamp và nonce. Người thấy request
+                không tự ký được nếu không có khóa.
+              </p>
+            </article>
+          </div>
+          <div class="alert">
+            Baseline: máy khác gọi thẳng Inventory vẫn trừ kho. Sau bảo vệ: request không chữ ký
+            bị401.
+          </div>
+          <p class="footnote">
+            Hai credential độc lập. Browser không giữ private key S2S; chữ ký không mã hóa nội dung.
+          </p>
+        </div>
+      </section>
+      <section
+        class="slide"
+        id="slide-3"
+        hidden
+        aria-label="Slide 3: Chuẩn hóa và ký: chọn gì, vì sao?"
+      >
+        <div class="slide-head">
+          <p class="eyebrow">02 / Solution</p>
+          <h1>Chuẩn hóa và ký: chọn gì, vì sao?</h1>
+          <p class="lead">Một định dạng xác định; thuật toán được cấu hình ở verifier.</p>
+        </div>
+        <div class="slide-body">
+          <div class="grid two">
+            <div class="code-card">
+              <h3>Canonical thực · UTF-8 / LF</h3>
+              <pre>
+v1
+hmac-sha256
+hmac-1
+POST
+/inventory/reservations
+1792073369
+Zu4ajjGJmJWvYFMSAX1Ysd12iEhMid4Nwf4VL2z5GZc
+293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9</pre
+              >
+              <p>Đúng tám dòng, không newline cuối. Ký và gửi cùng raw buffer.</p>
+            </div>
+            <div>
+              <article class="card decision">
+                <h3>Chuỗi chuẩn hóa</h3>
+                <p>
+                  <b>Chọn:</b> v1 → algorithm → kid → method → path → timestamp → nonce →
+                  SHA-256(raw body).
+                </p>
+                <p>
+                  <b>Lý do:</b> Hai bên tính trên cùng bytes; ràng buộc endpoint/nội dung/ngữ cảnh
+                  khóa. Hash raw body, không serialize lại JSON để kiểm.
+                </p>
+              </article>
+              <article class="card decision">
+                <h3>Thuật toán ký</h3>
+                <p>
+                  <b>Chọn:</b> HMAC-SHA256 cho mode HMAC/JWT/Refresh; Ed25519 cho Asymmetric. Dùng
+                  thư viện crypto.
+                </p>
+                <p>
+                  <b>Lý do:</b> HMAC gọn cho hai service cùng đội. Ed25519 tách quyền: Order có
+                  private để ký, Inventory chỉ public để kiểm. HMAC dùng timingSafeEqual, không tự
+                  viết crypto.
+                </p>
+              </article>
+            </div>
+          </div>
+          <p class="footnote">
+            Canonical giống nhau không bảo đảm chữ ký khớp: khóa cũng phải đúng. Hai cách đều không
+            mã hóa nội dung.
+          </p>
+        </div>
+      </section>
+      <section
+        class="slide"
+        id="slide-4"
+        hidden
+        aria-label="Slide 4: Sinh và nạp khóa: tách đúng vai trò."
+      >
+        <div class="slide-head">
+          <p class="eyebrow">02 / Solution</p>
+          <h1>Sinh và nạp khóa: tách đúng vai trò.</h1>
+          <p class="lead">File lab → env của child process → biến state trong RAM.</p>
+        </div>
+        <div class="slide-body">
+          <div class="flow storage">
+            <div class="node">
+              <strong>.local/lab.json</strong
+              ><span>Khóa lab tự sinh<br />gitignored · không nộp</span>
+            </div>
+            <div class="arrow">spawn →</div>
+            <div class="node">
+              <strong>Environment</strong
+              ><span>Order: private keys<br />Inventory: public keys</span>
+            </div>
+            <div class="arrow">parse →</div>
+            <div class="node">
+              <strong>state trong RAM</strong
+              ><span>kid / trusted / key map<br />không tra kid trong DB</span>
+            </div>
+          </div>
+          <div class="grid three">
+            <article class="card decision">
+              <h3>Cách sinh</h3>
+              <p>
+                <b>Chọn:</b> crypto.randomBytes(32) cho HMAC; generateKeyPairSync(Ed25519) cho K1/K2
+                và jwt-1 riêng.
+              </p>
+              <p>
+                <b>Lý do:</b> Nguồn ngẫu nhiên từ library; mỗi máy tự setup, không dùng khóa cố định
+                trong repo.
+              </p>
+            </article>
+            <article class="card decision">
+              <h3>Cách nạp</h3>
+              <p>
+                <b>Chọn:</b> Launcher đọc file local, truyền env khi spawn; không cần file .env chứa
+                khóa.
+              </p>
+              <p>
+                <b>Lý do:</b> Tách material khỏi source và chỉ cấp loại khóa cần thiết cho từng
+                service.
+              </p>
+            </article>
+            <article class="card decision">
+              <h3>Tách JWT / S2S</h3>
+              <p>
+                <b>Chọn:</b> Order giữ private K1/K2; Inventory chỉ public tương ứng. JWT có cặp
+                riêng.
+              </p>
+              <p>
+                <b>Lý do:</b> Giảm phạm vi ảnh hưởng khi lộ khóa; verifier có public không thể giả
+                chữ ký Order.
+              </p>
+            </article>
+          </div>
+          <p class="footnote">
+            Env là cơ chế nạp, không phải secret manager production. Xoay khóa cập nhật state qua
+            IPC; file lab và DB không được nộp.
+          </p>
+        </div>
+      </section>
+      <section
+        class="slide"
+        id="slide-5"
+        hidden
+        aria-label="Slide 5: Cùng request, trước và sau bảo vệ."
+      >
+        <div class="slide-head">
+          <p class="eyebrow">03 / Demo</p>
+          <h1>Cùng request, trước và sau bảo vệ.</h1>
+          <p class="lead">Credential thay đổi quyền được gọi; lỗi nghiệp vụ vẫn được phân biệt.</p>
+        </div>
+        <div class="slide-body">
+          <div class="flow">
+            <div class="node">
+              <strong>Baseline</strong><span>Chưa có xác thực<br />Máy khác vẫn gọi được</span>
+            </div>
+            <div class="arrow">bật xác thực →</div>
+            <div class="node">
+              <strong>HMAC / JWT</strong
+              ><span>Credential thiếu hoặc sai<br />bị chặn trước nghiệp vụ</span>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Cùng request không credential</th>
+                <th>Trước bảo vệ</th>
+                <th>Sau bảo vệ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>POST /inventory/reservations · A1 / 2</td>
+                <td>200 · kho10→8, reservation0→1</td>
+                <td>401 · kho10→10, reservation0→0</td>
+              </tr>
+              <tr>
+                <td>POST /orders · A1 / 2</td>
+                <td>201 · tạo đơn</td>
+                <td>401 · không gọi Inventory</td>
+              </tr>
+              <tr>
+                <td>Đặt quá tồn kho, auth hợp lệ</td>
+                <td colspan="2">409 · lỗi nghiệp vụ, không tạo thêm order/reservation</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="footnote">
+            Số liệu bảng từ API scenario có DB mới; ảnh UI chạy tuần tự nên snapshot có thể khác.
+            Hai mode không dùng chung DB.
+          </p>
+          <button class="gallery-link" data-go="14">Xem ảnh evidence ở slide thư viện ↗</button>
+        </div>
+      </section>
+      <section
+        class="slide"
+        id="slide-6"
+        hidden
+        aria-label="Slide 6: Timestamp và nonce phải đi cùng nhau."
+      >
+        <div class="slide-head">
+          <p class="eyebrow">03 / Demo</p>
+          <h1>Timestamp và nonce phải đi cùng nhau.</h1>
+          <p class="lead">Thời gian giới hạn cửa sổ; nonce chặn việc dùng lại trong cửa sổ đó.</p>
+        </div>
+        <div class="slide-body">
+          <div class="grid two">
+            <article class="card decision">
+              <h3>Timestamp ±60 giây</h3>
+              <p><b>Chọn:</b> Timestamp Unix giây; verifier so với đồng hồ của mình.</p>
+              <p>
+                <b>Lý do:</b> Theo đề, chấp nhận lệch đồng hồ nhỏ nhưng giới hạn tuổi request.
+                Timestamp một mình không ngăn replay trong thời gian còn hợp lệ.
+              </p>
+            </article>
+            <article class="card decision">
+              <h3>Nonce ở SQLite · giữ180 giây</h3>
+              <p>
+                <b>Chọn:</b> Random32bytes base64url; unique, cùng transaction với giữ hàng; không
+                xóa khi xoay key.
+              </p>
+              <p>
+                <b>Lý do:</b> Giữ qua restart và chống hai bản đồng thời. Timestamp ở tương lai60s
+                có thể còn hợp lệ thêm120s từ lần nhận đầu;180s bao phủ và có biên.
+              </p>
+            </article>
+          </div>
+          <div class="flow">
+            <div class="node">
+              <strong>Kiểm không cần DB</strong
+              ><span>envelope / algorithm / kid<br />timestamp / định dạng / chữ ký</span>
+            </div>
+            <div class="arrow">hợp lệ →</div>
+            <div class="node">
+              <strong>Transaction SQLite</strong
+              ><span>kiểm + ghi nonce<br />stock / reservation</span>
+            </div>
+            <div class="arrow">replay →</div>
+            <div class="node danger"><strong>401</strong><span>Không giữ hàng lần hai</span></div>
+          </div>
+          <p class="footnote">
+            Snapshot demo vẫn đọc DB riêng trước/sau request. Không tuyên bố request sai hoàn toàn
+            không chạm DB.
+          </p>
+          <button class="gallery-link" data-go="14">Xem ảnh evidence ở slide thư viện ↗</button>
+        </div>
+      </section>
+      <section
+        class="slide"
+        id="slide-7"
+        hidden
+        aria-label="Slide 7: Claims JWT và allowlist: không tin theo header caller."
+      >
+        <div class="slide-head">
+          <p class="eyebrow">03 / Demo</p>
+          <h1>Claims JWT và allowlist: không tin theo header caller.</h1>
+          <p class="lead">Decode để xem khác với jwtVerify trước khi dùng danh tính.</p>
+        </div>
+        <div class="slide-body">
+          <div class="grid two">
+            <div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Claim</th>
+                    <th>Chọn</th>
+                    <th>Lý do</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>sub</td>
+                    <td>user-student</td>
+                    <td>Xác định ai đặt hàng; chỉ dùng sau verify</td>
+                  </tr>
+                  <tr>
+                    <td>iss</td>
+                    <td>block04-order</td>
+                    <td>Ràng buộc bên phát token</td>
+                  </tr>
+                  <tr>
+                    <td>aud</td>
+                    <td>block04-browser</td>
+                    <td>Ràng buộc đối tượng nhận</td>
+                  </tr>
+                  <tr>
+                    <td>iat</td>
+                    <td>Thời điểm cấp</td>
+                    <td>Truy vết; không có max-age riêng</td>
+                  </tr>
+                  <tr>
+                    <td>exp</td>
+                    <td>iat +120s mặc định</td>
+                    <td>Giới hạn thời gian credential còn dùng được</td>
+                  </tr>
+                  <tr>
+                    <td>jti</td>
+                    <td>ID ngẫu nhiên của token</td>
+                    <td>Phân biệt/truy vết; chưa có denylist</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div>
+              <article class="card decision">
+                <h3>JWT allowlist</h3>
+                <p>
+                  <b>Chọn:</b> jose.jwtVerify chỉ nhận EdDSA; kiểm signature, iss, aud, exp và bắt
+                  buộc sáu claims.
+                </p>
+                <p>
+                  <b>Lý do:</b> Chặn alg=none và nhầm/hạ cấp thuật toán. Header không quyết định
+                  verifier sẽ chấp nhận cách ký nào.
+                </p>
+              </article>
+              <article class="card decision">
+                <h3>S2S allowlist</h3>
+                <p><b>Chọn:</b> Chỉ nhận algorithm khớp mode: hmac-sha256 hoặc ed25519.</p>
+                <p>
+                  <b>Lý do:</b> Caller không được tự chuyển thuật toán kiểm. Khóa JWT tách với khóa
+                  S2S.
+                </p>
+              </article>
+            </div>
+          </div>
+          <p class="footnote">
+            TTL120s theo đề. Hook1s cho logs /5s cho ảnh chỉ áp dụng token cấp tiếp theo để thấy401
+            thật; không đổi đồng hồ.
+          </p>
+          <button class="gallery-link" data-go="14">Xem ảnh evidence ở slide thư viện ↗</button>
+        </div>
+      </section>
+      <section
+        class="slide"
+        id="slide-8"
+        hidden
+        aria-label="Slide 8: Lưu token để giảm phạm vi lộ credential."
+      >
+        <div class="slide-head">
+          <p class="eyebrow">03 / Demo</p>
+          <h1>Lưu token để giảm phạm vi lộ credential.</h1>
+          <p class="lead">Không localStorage/sessionStorage; refresh rotation gắn với family.</p>
+        </div>
+        <div class="slide-body">
+          <div class="grid two">
+            <article class="card decision">
+              <h3>Access JWT</h3>
+              <p><b>Chọn:</b> Chỉ trong biến JS memory của trang; gửi Bearer tới Order.</p>
+              <p>
+                <b>Lý do:</b> Không lưu bền sau tải lại trang. Reload mất access và phải
+                refresh/login lại; memory vẫn có rủi ro nếu trang bị XSS.
+              </p>
+            </article>
+            <article class="card decision">
+              <h3>Refresh token</h3>
+              <p>
+                <b>Chọn:</b> Opaque random32bytes; cookie HttpOnly/SameSiteStrict, DB chỉ SHA-256.
+                Secure bật khi HTTPS, false ở HTTP localhost.
+              </p>
+              <p>
+                <b>Lý do:</b> JS không đọc trực tiếp cookie; hash giảm thiệt hại nếu chỉ DB bị lộ.
+                Kết hợp kiểm Origin; HttpOnly không tự giải quyết mọi XSS/CSRF.
+              </p>
+            </article>
+          </div>
+          <div class="flow">
+            <div class="node"><strong>Refresh A</strong><span>Đang dùng</span></div>
+            <div class="arrow">rotation →</div>
+            <div class="node">
+              <strong>A đã thay · B đang dùng</strong><span>Cùng family, hạn7ngày tuyệt đối</span>
+            </div>
+            <div class="arrow">reuse A →</div>
+            <div class="node danger">
+              <strong>Thu hồi cả family</strong><span>A401 · B cũng401</span>
+            </div>
+          </div>
+          <p class="footnote">
+            A cũ/token trước logout phục vụ demo chỉ giữ ở server lab. Rotation đổi token mỗi lần;
+            reuse phát hiện khả năng có hai bên cùng giữ token.
+          </p>
+          <button class="gallery-link" data-go="14">Xem ảnh evidence ở slide thư viện ↗</button>
+        </div>
+      </section>
+      <section
+        class="slide"
+        id="slide-9"
+        hidden
+        aria-label="Slide 9: Logout: chọn thu hồi refresh, access kiểm offline."
+      >
+        <div class="slide-head">
+          <p class="eyebrow">03 / Demo</p>
+          <h1>Logout: chọn thu hồi refresh, access kiểm offline.</h1>
+          <p class="lead">Đánh đổi giữa xác minh độc lập và thu hồi tức thì.</p>
+        </div>
+        <div class="slide-body">
+          <div class="grid two">
+            <article class="card decision">
+              <h3>Policy đã chọn</h3>
+              <p>
+                <b>Chọn:</b> Revoke family, xóa refresh cookie và access đang giữ ở UI. JWT access
+                cũ còn hạn vẫn được nhận tới exp.
+              </p>
+              <p>
+                <b>Lý do:</b> Order tự kiểm chữ ký/claims, không thêm truy vấn thu hồi mỗi request.
+                Refresh bị chặn để không xin access mới được nữa.
+              </p>
+            </article>
+            <article class="card decision">
+              <h3>Giới hạn chấp nhận</h3>
+              <p>
+                <b>Chọn:</b> Không denylist/introspection. Access đã bị sao chép còn dùng được tối
+                đa thời gian còn lại của TTL120s.
+              </p>
+              <p>
+                <b>Lý do:</b> Muốn logout chặn ngay phải thêm state/tra cứu. jti hiện chỉ là ID,
+                không phải cơ chế thu hồi.
+              </p>
+            </article>
+          </div>
+          <div class="flow">
+            <div class="node"><strong>Logout ·204</strong><span>Thu hồi family</span></div>
+            <div class="arrow">sau logout →</div>
+            <div class="node danger">
+              <strong>Refresh cũ ·401</strong
+              ><span>Server từ chối token thực đã giữ trước logout</span>
+            </div>
+            <div class="node">
+              <strong>Access còn hạn ·201</strong><span>Đúng policy offline tới exp</span>
+            </div>
+          </div>
+          <button class="gallery-link" data-go="14">Xem ảnh evidence ở slide thư viện ↗</button>
+        </div>
+      </section>
+      <section
+        class="slide"
+        id="slide-10"
+        hidden
+        aria-label="Slide 10: Xoay khóa: private của Order, public tương ứng ở Inventory."
+      >
+        <div class="slide-head">
+          <p class="eyebrow">03 / Demo</p>
+          <h1>Xoay khóa: private của Order, public tương ứng ở Inventory.</h1>
+          <p class="lead">K1 và K2 là hai cặp khóa của Order, không phải khóa của Browser.</p>
+        </div>
+        <div class="slide-body">
+          <div class="flow">
+            <div class="node">
+              <strong>Order API · caller</strong
+              ><span>Private K1 · Private K2<br />Ký bằng một khóa đang chọn</span>
+            </div>
+            <div class="arrow"><b>Chữ ký + kid →</b><span>Không gửi private key</span></div>
+            <div class="node">
+              <strong>Inventory · verifier</strong
+              ><span>Public K1 · Public K2 của Order<br />Chọn theo kid và trust set</span>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Giai đoạn</th>
+                <th>Order ký bằng</th>
+                <th>Inventory tin public</th>
+                <th>Kết quả</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Ban đầu</td>
+                <td>Private K1</td>
+                <td>K1</td>
+                <td>K2 chưa được nhận</td>
+              </tr>
+              <tr>
+                <td>1. Thêm public K2</td>
+                <td>Private K1</td>
+                <td>K1 + K2</td>
+                <td>Cả hai kiểm được</td>
+              </tr>
+              <tr>
+                <td>2. Đổi signer</td>
+                <td>Private K2</td>
+                <td>K1 + K2</td>
+                <td>Order dùng K2</td>
+              </tr>
+              <tr>
+                <td>3. Ngừng tin K1</td>
+                <td>Private K2</td>
+                <td>K2</td>
+                <td>K1 mới 401; K2 còn hợp lệ</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="footnote">
+            Không đổi hai bên “cùng lúc”. IPC có ACK, không restart hay xóa nonce. Gỡ trust không
+            đồng nghĩa xóa private K1.
+          </p>
+        </div>
+      </section>
+      <section
+        class="slide"
+        id="slide-11"
+        hidden
+        aria-label="Slide 11: Mã lỗi: đủ rõ để demo, không lộ lý do auth ra ngoài."
+      >
+        <div class="slide-head">
+          <p class="eyebrow">03 / Demo</p>
+          <h1>Mã lỗi: đủ rõ để demo, không lộ lý do auth ra ngoài.</h1>
+          <p class="lead">Status cho caller; reason chi tiết ở log nội bộ theo request ID.</p>
+        </div>
+        <div class="slide-body">
+          <table>
+            <thead>
+              <tr>
+                <th>HTTP</th>
+                <th>Quyết định</th>
+                <th>Lý do</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>200 /201 /204</td>
+                <td>Thành công /tạo order /logout</td>
+                <td>Phân biệt kết quả endpoint</td>
+              </tr>
+              <tr>
+                <td>400 /405</td>
+                <td>Input sai /method Inventory không hỗ trợ</td>
+                <td>Không coi là lỗi credential</td>
+              </tr>
+              <tr>
+                <td>401</td>
+                <td>Lỗi auth công khai chung</td>
+                <td>Không tiết lộ bước kiểm thất bại</td>
+              </tr>
+              <tr>
+                <td>403 /404</td>
+                <td>Origin sai /route hoặc tính năng chưa bật</td>
+                <td>Tách chính sách nguồn gọi với auth</td>
+              </tr>
+              <tr>
+                <td>409</td>
+                <td>Thiếu hàng</td>
+                <td>Auth có thể đúng nhưng nghiệp vụ thất bại</td>
+              </tr>
+              <tr>
+                <td>502</td>
+                <td>Inventory từ chối auth khi Order gọi</td>
+                <td>Lỗi credential S2S, không đánh đồng JWT browser sai</td>
+              </tr>
+              <tr>
+                <td>503 /504</td>
+                <td>Không kết nối /timeout</td>
+                <td>Phân biệt dependency hỏng với auth</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="grid two compact">
+            <article class="card decision">
+              <h3>Public401</h3>
+              <p><b>Chọn:</b> UNAUTHENTICATED / Authentication required.</p>
+              <p><b>Lý do:</b> Sai password và user không tồn tại có cùng response.</p>
+            </article>
+            <article class="card decision">
+              <h3>Log nội bộ</h3>
+              <p>
+                <b>Chọn:</b> missing_signature, bad_signature, replay, unknown_kid, ERR_JWT_EXPIRED…
+              </p>
+              <p>
+                <b>Lý do:</b> Nhóm giải thích được điểm dừng mà caller không được trả chi tiết đó.
+              </p>
+            </article>
+          </div>
+          <button class="gallery-link" data-go="14">Xem ảnh evidence ở slide thư viện ↗</button>
+        </div>
+      </section>
+      <section
+        class="slide"
+        id="slide-12"
+        hidden
+        aria-label="Slide 12: Mỗi từ chối đều có request, status và reason."
+      >
+        <div class="slide-head">
+          <p class="eyebrow">04 / Evidence</p>
+          <h1>Mỗi từ chối đều có request, status và reason.</h1>
+          <p class="lead">Reason ở log nội bộ; public 401 chỉ trả UNAUTHENTICATED.</p>
+        </div>
+        <div class="slide-body">
+          <div class="table-fit">
+            <table>
+              <thead>
+                <tr>
+                  <th>Scenario</th>
+                  <th>HTTP theo thứ tự</th>
+                  <th>Reason trong server log</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>inventory-missing</td>
+                  <td>401</td>
+                  <td>missing_signature</td>
+                </tr>
+                <tr>
+                  <td>inventory-bad-signature</td>
+                  <td>401</td>
+                  <td>bad_signature</td>
+                </tr>
+                <tr>
+                  <td>inventory-tamper</td>
+                  <td>401</td>
+                  <td>bad_signature</td>
+                </tr>
+                <tr>
+                  <td>inventory-replay</td>
+                  <td>200 → 401</td>
+                  <td>replay</td>
+                </tr>
+                <tr>
+                  <td>inventory-stale</td>
+                  <td>401</td>
+                  <td>timestamp_outside_window</td>
+                </tr>
+                <tr>
+                  <td>inventory-future</td>
+                  <td>401</td>
+                  <td>timestamp_outside_window</td>
+                </tr>
+                <tr>
+                  <td>inventory-unknown-kid</td>
+                  <td>401</td>
+                  <td>unknown_kid</td>
+                </tr>
+                <tr>
+                  <td>inventory-wrong-key</td>
+                  <td>401</td>
+                  <td>bad_signature</td>
+                </tr>
+                <tr>
+                  <td>inventory-ed25519-wrong-key</td>
+                  <td>401</td>
+                  <td>bad_signature</td>
+                </tr>
+                <tr>
+                  <td>jwt-missing</td>
+                  <td>401</td>
+                  <td>missing_or_malformed_token</td>
+                </tr>
+                <tr>
+                  <td>jwt-bad-signature</td>
+                  <td>200 → 401</td>
+                  <td>ERR_JWS_SIGNATURE_VERIFICATION_FAILED</td>
+                </tr>
+                <tr>
+                  <td>jwt-none</td>
+                  <td>200 → 401</td>
+                  <td>ERR_JOSE_ALG_NOT_ALLOWED</td>
+                </tr>
+                <tr>
+                  <td>jwt-expired</td>
+                  <td>200 → 401</td>
+                  <td>ERR_JWT_EXPIRED</td>
+                </tr>
+                <tr>
+                  <td>refresh-reuse</td>
+                  <td>200 → 200 → 401 → 401</td>
+                  <td>refresh_reuse</td>
+                </tr>
+                <tr>
+                  <td>refresh-logout</td>
+                  <td>200 → 204 → 401</td>
+                  <td>refresh_reuse</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="footnote">
+            JWT hết hạn trong logs: exp=1792073330; kiểm lúc1792073331. Mốc exp của token thực được
+            gửi có trong requests.csv. 200 ở đầu ca có thể là login/setup.
+          </p>
+          <a href="evidence/submission-2026-10-15T14-07-57.974Z/api/requests.csv" target="_blank"
+            >Mở bảng request đầy đủ ↗</a
+          >
+        </div>
+      </section>
+      <section
+        class="slide"
+        id="slide-13"
+        hidden
+        aria-label="Slide 13: Sản phẩm nộp đã được đối chiếu."
+      >
+        <div class="slide-head">
+          <p class="eyebrow">04 / Evidence &amp; sản phẩm</p>
+          <h1>Sản phẩm nộp đã được đối chiếu.</h1>
+          <p class="lead">Một bộ evidence mới, có dấu vết version source.</p>
+        </div>
+        <div class="slide-body">
+          <div class="grid two">
+            <article class="card">
+              <h3>Source và quyết định</h3>
+              <ul>
+                <li>README chạy lại/keygen/env/scripts/versions</li>
+                <li>PLAN cuối + PLAN-ARCHIVE giữ bản đã có</li>
+                <li>Order, Inventory, scripts từng ca, lockfile</li>
+                <li>Canonical + ví dụ ký thực không lộ khóa</li>
+              </ul>
+            </article>
+            <article class="card">
+              <h3>Bằng chứng và báo cáo</h3>
+              <ul>
+                <li>36 cases JSON/NDJSON + requests.csv</li>
+                <li>28 luồng UI ·57PNG + ledger request/log/snapshot</li>
+                <li>REPORT.md đầy đủ + REPORT.html cô đọng</li>
+                <li>Environment và SHA256 source-manifest</li>
+              </ul>
+            </article>
+          </div>
+          <div class="chips">
+            <span class="pill">Không nộp .local / .env thật</span
+            ><span class="pill">Không private key / secret</span
+            ><span class="pill">Không access / refresh nguyên chuỗi</span>
+          </div>
+          <p class="small">
+            Source digest:
+            <code>1c0d3a165078df92ba22c01416de3dbaf5d7b2ac03c01900c04421636422fede</code>
+          </p>
+          <p class="footnote">
+            PLAN cuối được biên soạn sau triển khai; archive không phải commit riêng chứng minh thời
+            điểm trước code. Working tree chưa commit; không nói HEAD đã chứa hết thay đổi.
+          </p>
+        </div>
+      </section>
+      <section
+        class="slide"
+        id="slide-14"
+        hidden
+        aria-label="Slide 14: Đạt mục tiêu lab, biết rõ giới hạn."
+      >
+        <div class="slide-head">
+          <p class="eyebrow">05 / Trade-off</p>
+          <h1>Đạt mục tiêu lab, biết rõ giới hạn.</h1>
+          <p class="lead">Không biến bằng chứng localhost thành claim production.</p>
+        </div>
+        <div class="slide-body">
+          <div class="grid two">
+            <article class="card">
+              <h3>HMAC và Ed25519</h3>
+              <p>
+                <strong>HMAC:</strong> verifier có shared secret nên khi lộ khóa cũng ký giả được.
+              </p>
+              <p>
+                <strong>Ed25519:</strong> verifier chỉ có public key nên không ký giả được; chiếm
+                process vẫn có thể sửa logic.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Các đánh đổi còn lại</h3>
+              <ul>
+                <li>HTTP loopback; production cần TLS</li>
+                <li>SQLite single instance, chưa đo tải/HA</li>
+                <li>Không transaction phân tán Order–Inventory</li>
+                <li>JWT offline có hiệu lực sau logout tới exp</li>
+                <li>Snapshot thêm DB reads; lab controls có quyền fixture</li>
+              </ul>
+            </article>
+          </div>
+          <div class="alert">
+            Nhóm vẫn phải đọc diff, giải thích logs và bảo vệ quyết định trực tiếp. File và lời
+            agent không thay phần vấn đáp.
+          </div>
+          <a href="SUBMISSION-CHECKLIST.md" target="_blank"
+            >Danh sách nộp và phần cần nhóm tự kiểm ↗</a
+          >
+        </div>
+      </section>
+      <section
+        class="slide gallery-slide"
+        id="slide-15"
+        hidden
+        aria-label="Slide 15: Thư viện ảnh evidence."
+      >
+        <div class="slide-head">
+          <p class="eyebrow">Phụ lục / Ảnh UI người dùng</p>
+          <h1>Thư viện ảnh evidence.</h1>
+          <p class="lead">
+            28 tình huống chính + bảng cặp khóa · Cuộn để xem; bấm ảnh để mở popup chi tiết hoặc
+            toàn trang.
+          </p>
+        </div>
+        <div class="slide-body">
+          <div class="gallery">
+            <figure>
+              <button
+                class="shot"
+                data-detail="evidence/submission-2026-10-15T14-07-57.974Z/ui/01-baseline-order-detail.png"
+                data-full="evidence/submission-2026-10-15T14-07-57.974Z/ui/01-baseline-order.png"
+                data-caption="Baseline: không JWT vẫn tạo đơn"
+              >
+                <img
+                  src="evidence/submission-2026-10-15T14-07-57.974Z/ui/01-baseline-order-detail.png"
+                  alt="Baseline: không JWT vẫn tạo đơn"
+                  loading="lazy"
+                /><span class="zoom-label">↗ Nhấp để phóng to</span>
+              </button>
+              <figcaption>Baseline: không JWT vẫn tạo đơn <b class="http">HTTP 201</b></figcaption>
+            </figure>
+            <figure>
+              <button
+                class="shot"
+                data-detail="evidence/submission-2026-10-15T14-07-57.974Z/ui/02-baseline-insufficient-detail.png"
+                data-full="evidence/submission-2026-10-15T14-07-57.974Z/ui/02-baseline-insufficient.png"
+                data-caption="Thiếu hàng là lỗi nghiệp vụ, không trừ thêm kho"
+              >
+                <img
+                  src="evidence/submission-2026-10-15T14-07-57.974Z/ui/02-baseline-insufficient-detail.png"
+                  alt="Thiếu hàng là lỗi nghiệp vụ, không trừ thêm kho"
+                  loading="lazy"
+                /><span class="zoom-label">↗ Nhấp để phóng to</span>
+              </button>
+              <figcaption>
+                Thiếu hàng là lỗi nghiệp vụ, không trừ thêm kho <b class="http deny">HTTP 409</b>
+              </figcaption>
+            </figure>
+            <figure>
+              <button
+                class="shot"
+                data-detail="evidence/submission-2026-10-15T14-07-57.974Z/ui/03-baseline-direct-detail.png"
+                data-full="evidence/submission-2026-10-15T14-07-57.974Z/ui/03-baseline-direct.png"
+                data-caption="Baseline: gọi thẳng Inventory không ký vẫn giữ hàng"
+              >
+                <img
+                  src="evidence/submission-2026-10-15T14-07-57.974Z/ui/03-baseline-direct-detail.png"
+                  alt="Baseline: gọi thẳng Inventory không ký vẫn giữ hàng"
+                  loading="lazy"
+                /><span class="zoom-label">↗ Nhấp để phóng to</span>
+              </button>
+              <figcaption>
+                Baseline: gọi thẳng Inventory không ký vẫn giữ hàng <b class="http">HTTP 200</b>
+              </figcaption>
+            </figure>
+            <figure>
+              <button
+                class="shot"
+                data-detail="evidence/submission-2026-10-15T14-07-57.974Z/ui/04-hmac-unsigned-detail.png"
+                data-full="evidence/submission-2026-10-15T14-07-57.974Z/ui/04-hmac-unsigned.png"
+                data-caption="Cùng request không chữ ký: sau bảo vệ bị401"
+              >
+                <img
+                  src="evidence/submission-2026-10-15T14-07-57.974Z/ui/04-hmac-unsigned-detail.png"
+                  alt="Cùng request không chữ ký: sau bảo vệ bị401"
+                  loading="lazy"
+                /><span class="zoom-label">↗ Nhấp để phóng to</span>
+              </button>
+              <figcaption>
+                Cùng request không chữ ký: sau bảo vệ bị401 <b class="http deny">HTTP 401</b>
+              </figcaption>
+            </figure>
+            <figure>
+              <button
+                class="shot"
+                data-detail="evidence/submission-2026-10-15T14-07-57.974Z/ui/05-hmac-valid-detail.png"
+                data-full="evidence/submission-2026-10-15T14-07-57.974Z/ui/05-hmac-valid.png"
+                data-caption="Chữ ký hợp lệ: tạo reservation"
+              >
+                <img
+                  src="evidence/submission-2026-10-15T14-07-57.974Z/ui/05-hmac-valid-detail.png"
+                  alt="Chữ ký hợp lệ: tạo reservation"
+                  loading="lazy"
+                /><span class="zoom-label">↗ Nhấp để phóng to</span>
+              </button>
+              <figcaption>Chữ ký hợp lệ: tạo reservation <b class="http">HTTP 200</b></figcaption>
+            </figure>
+            <figure>
+              <button
+                class="shot"
+                data-detail="evidence/submission-2026-10-15T14-07-57.974Z/ui/06-hmac-tamper-detail.png"
+                data-full="evidence/submission-2026-10-15T14-07-57.974Z/ui/06-hmac-tamper.png"
+                data-caption="Body lúc ký2 nhưng gửi3: chữ ký sai"
+              >
+                <img
+                  src="evidence/submission-2026-10-15T14-07-57.974Z/ui/06-hmac-tamper-detail.png"
+                  alt="Body lúc ký2 nhưng gửi3: chữ ký sai"
+                  loading="lazy"
+                /><span class="zoom-label">↗ Nhấp để phóng to</span>
+              </button>
+              <figcaption>
+                Body lúc ký2 nhưng gửi3: chữ ký sai <b class="http deny">HTTP 401</b>
+              </figcaption>
+            </figure>
+            <figure>
+              <button
+                class="shot"
+                data-detail="evidence/submission-2026-10-15T14-07-57.974Z/ui/07-hmac-replay-detail.png"
+                data-full="evidence/submission-2026-10-15T14-07-57.974Z/ui/07-hmac-replay.png"
+                data-caption="Cùng request và nonce: lần đầu200, replay401"
+              >
+                <img
+                  src="evidence/submission-2026-10-15T14-07-57.974Z/ui/07-hmac-replay-detail.png"
+                  alt="Cùng request và nonce: lần đầu200, replay401"
+                  loading="lazy"
+                /><span class="zoom-label">↗ Nhấp để phóng to</span>
+              </button>
+              <figcaption>
+                Cùng request và nonce: lần đầu200, replay401 <b class="http deny">HTTP 401</b>
+              </figcaption>
+            </figure>
+            <figure>
+              <button
+                class="shot"
+                data-detail="evidence/submission-2026-10-15T14-07-57.974Z/ui/08-hmac-timestamp-detail.png"
+                data-full="evidence/submission-2026-10-15T14-07-57.974Z/ui/08-hmac-timestamp.png"
+                data-caption="Timestamp quá cửa sổ ±60 giây"
+              >
+                <img
+                  src="evidence/submission-2026-10-15T14-07-57.974Z/ui/08-hmac-timestamp-detail.png"
+                  alt="Timestamp quá cửa sổ ±60 giây"
+                  loading="lazy"
+                /><span class="zoom-label">↗ Nhấp để phóng to</span>
+              </button>
+              <figcaption>
+                Timestamp quá cửa sổ ±60 giây <b class="http deny">HTTP 401</b>
+              </figcaption>
+            </figure>
+            <figure>
+              <button
+                class="shot"
+                data-detail="evidence/submission-2026-10-15T14-07-57.974Z/ui/09-hmac-wrong-key-detail.png"
+                data-full="evidence/submission-2026-10-15T14-07-57.974Z/ui/09-hmac-wrong-key.png"
+                data-caption="Canonical giống nhau nhưng sai secret thì chữ ký sai"
+              >
+                <img
+                  src="evidence/submission-2026-10-15T14-07-57.974Z/ui/09-hmac-wrong-key-detail.png"
+                  alt="Canonical giống nhau nhưng sai secret thì chữ ký sai"
+                  loading="lazy"
+                /><span class="zoom-label">↗ Nhấp để phóng to</span>
+              </button>
+              <figcaption>
+                Canonical giống nhau nhưng sai secret thì chữ ký sai
+                <b class="http deny">HTTP 401</b>
+              </figcaption>
+            </figure>
+            <figure>
+              <button
+                class="shot"
+                data-detail="evidence/submission-2026-10-15T14-07-57.974Z/ui/10-login-wrong-detail.png"
+                data-full="evidence/submission-2026-10-15T14-07-57.974Z/ui/10-login-wrong.png"
+                data-caption="Sai mật khẩu nhận401"
+              >
+                <img
+                  src="evidence/submission-2026-10-15T14-07-57.974Z/ui/10-login-wrong-detail.png"
+                  alt="Sai mật khẩu nhận401"
+                  loading="lazy"
+                /><span class="zoom-label">↗ Nhấp để phóng to</span>
+              </button>
+              <figcaption>Sai mật khẩu nhận401 <b class="http deny">HTTP 401</b></figcaption>
+            </figure>
+            <figure>
+              <button
+                class="shot"
+                data-detail="evidence/submission-2026-10-15T14-07-57.974Z/ui/11-login-unknown-detail.png"
+                data-full="evidence/submission-2026-10-15T14-07-57.974Z/ui/11-login-unknown.png"
+                data-caption="User không tồn tại nhận cùng401"
+              >
+                <img
+                  src="evidence/submission-2026-10-15T14-07-57.974Z/ui/11-login-unknown-detail.png"
+                  alt="User không tồn tại nhận cùng401"
+                  loading="lazy"
+                /><span class="zoom-label">↗ Nhấp để phóng to</span>
+              </button>
+              <figcaption>
+                User không tồn tại nhận cùng401 <b class="http deny">HTTP 401</b>
+              </figcaption>
+            </figure>
+            <figure>
+              <button
+                class="shot"
+                data-detail="evidence/submission-2026-10-15T14-07-57.974Z/ui/12-login-claims-detail.png"
+                data-full="evidence/submission-2026-10-15T14-07-57.974Z/ui/12-login-claims.png"
+                data-caption="Login cấp JWT: header và toàn bộ claims"
+              >
+                <img
+                  src="evidence/submission-2026-10-15T14-07-57.974Z/ui/12-login-claims-detail.png"
+                  alt="Login cấp JWT: header và toàn bộ claims"
+                  loading="lazy"
+                /><span class="zoom-label">↗ Nhấp để phóng to</span>
+              </button>
+              <figcaption>
+                Login cấp JWT: header và toàn bộ claims <b class="http">HTTP 200</b>
+              </figcaption>
+            </figure>
+            <figure>
+              <button
+                class="shot"
+                data-detail="evidence/submission-2026-10-15T14-07-57.974Z/ui/13-jwt-valid-detail.png"
+                data-full="evidence/submission-2026-10-15T14-07-57.974Z/ui/13-jwt-valid.png"
+                data-caption="JWT hợp lệ: Order kiểm rồi mới gọi Inventory"
+              >
+                <img
+                  src="evidence/submission-2026-10-15T14-07-57.974Z/ui/13-jwt-valid-detail.png"
+                  alt="JWT hợp lệ: Order kiểm rồi mới gọi Inventory"
+                  loading="lazy"
+                /><span class="zoom-label">↗ Nhấp để phóng to</span>
+              </button>
+              <figcaption>
+                JWT hợp lệ: Order kiểm rồi mới gọi Inventory <b class="http">HTTP 201</b>
+              </figcaption>
+            </figure>
+            <figure>
+              <button
+                class="shot"
+                data-detail="evidence/submission-2026-10-15T14-07-57.974Z/ui/14-jwt-missing-detail.png"
+                data-full="evidence/submission-2026-10-15T14-07-57.974Z/ui/14-jwt-missing.png"
+                data-caption="Không có JWT: Order từ chối, Inventory không được gọi"
+              >
+                <img
+                  src="evidence/submission-2026-10-15T14-07-57.974Z/ui/14-jwt-missing-detail.png"
+                  alt="Không có JWT: Order từ chối, Inventory không được gọi"
+                  loading="lazy"
+                /><span class="zoom-label">↗ Nhấp để phóng to</span>
+              </button>
+              <figcaption>
+                Không có JWT: Order từ chối, Inventory không được gọi
+                <b class="http deny">HTTP 401</b>
+              </figcaption>
+            </figure>
+            <figure>
+              <button
+                class="shot"
+                data-detail="evidence/submission-2026-10-15T14-07-57.974Z/ui/15-jwt-bad-signature-detail.png"
+                data-full="evidence/submission-2026-10-15T14-07-57.974Z/ui/15-jwt-bad-signature.png"
+                data-caption="JWT sai chữ ký bị từ chối"
+              >
+                <img
+                  src="evidence/submission-2026-10-15T14-07-57.974Z/ui/15-jwt-bad-signature-detail.png"
+                  alt="JWT sai chữ ký bị từ chối"
+                  loading="lazy"
+                /><span class="zoom-label">↗ Nhấp để phóng to</span>
+              </button>
+              <figcaption>JWT sai chữ ký bị từ chối <b class="http deny">HTTP 401</b></figcaption>
+            </figure>
+            <figure>
+              <button
+                class="shot"
+                data-detail="evidence/submission-2026-10-15T14-07-57.974Z/ui/16-jwt-none-detail.png"
+                data-full="evidence/submission-2026-10-15T14-07-57.974Z/ui/16-jwt-none.png"
+                data-caption="JWT alg=none bị từ chối"
+              >
+                <img
+                  src="evidence/submission-2026-10-15T14-07-57.974Z/ui/16-jwt-none-detail.png"
+                  alt="JWT alg=none bị từ chối"
+                  loading="lazy"
+                /><span class="zoom-label">↗ Nhấp để phóng to</span>
+              </button>
+              <figcaption>JWT alg=none bị từ chối <b class="http deny">HTTP 401</b></figcaption>
+            </figure>
+            <figure>
+              <button
+                class="shot"
+                data-detail="evidence/submission-2026-10-15T14-07-57.974Z/ui/17-jwt-expired-detail.png"
+                data-full="evidence/submission-2026-10-15T14-07-57.974Z/ui/17-jwt-expired.png"
+                data-caption="Chờ hết hạn thật rồi gửi trực tiếp token cũ:401"
+              >
+                <img
+                  src="evidence/submission-2026-10-15T14-07-57.974Z/ui/17-jwt-expired-detail.png"
+                  alt="Chờ hết hạn thật rồi gửi trực tiếp token cũ:401"
+                  loading="lazy"
+                /><span class="zoom-label">↗ Nhấp để phóng to</span>
+              </button>
+              <figcaption>
+                Chờ hết hạn thật rồi gửi trực tiếp token cũ:401 <b class="http deny">HTTP 401</b>
+              </figcaption>
+            </figure>
+            <figure>
+              <button
+                class="shot"
+                data-detail="evidence/submission-2026-10-15T14-07-57.974Z/ui/18-refresh-rotation-detail.png"
+                data-full="evidence/submission-2026-10-15T14-07-57.974Z/ui/18-refresh-rotation.png"
+                data-caption="Refresh A đổi B, cùng family"
+              >
+                <img
+                  src="evidence/submission-2026-10-15T14-07-57.974Z/ui/18-refresh-rotation-detail.png"
+                  alt="Refresh A đổi B, cùng family"
+                  loading="lazy"
+                /><span class="zoom-label">↗ Nhấp để phóng to</span>
+              </button>
+              <figcaption>Refresh A đổi B, cùng family <b class="http">HTTP 200</b></figcaption>
+            </figure>
+            <figure>
+              <button
+                class="shot"
+                data-detail="evidence/submission-2026-10-15T14-07-57.974Z/ui/19-refresh-reuse-detail.png"
+                data-full="evidence/submission-2026-10-15T14-07-57.974Z/ui/19-refresh-reuse.png"
+                data-caption="Dùng lại A: thu hồi cả family"
+              >
+                <img
+                  src="evidence/submission-2026-10-15T14-07-57.974Z/ui/19-refresh-reuse-detail.png"
+                  alt="Dùng lại A: thu hồi cả family"
+                  loading="lazy"
+                /><span class="zoom-label">↗ Nhấp để phóng to</span>
+              </button>
+              <figcaption>
+                Dùng lại A: thu hồi cả family <b class="http deny">HTTP 401</b>
+              </figcaption>
+            </figure>
+            <figure>
+              <button
+                class="shot"
+                data-detail="evidence/submission-2026-10-15T14-07-57.974Z/ui/20-refresh-b-rejected-detail.png"
+                data-full="evidence/submission-2026-10-15T14-07-57.974Z/ui/20-refresh-b-rejected.png"
+                data-caption="Refresh B cũng bị từ chối sau reuse A"
+              >
+                <img
+                  src="evidence/submission-2026-10-15T14-07-57.974Z/ui/20-refresh-b-rejected-detail.png"
+                  alt="Refresh B cũng bị từ chối sau reuse A"
+                  loading="lazy"
+                /><span class="zoom-label">↗ Nhấp để phóng to</span>
+              </button>
+              <figcaption>
+                Refresh B cũng bị từ chối sau reuse A <b class="http deny">HTTP 401</b>
+              </figcaption>
+            </figure>
+            <figure>
+              <button
+                class="shot"
+                data-detail="evidence/submission-2026-10-15T14-07-57.974Z/ui/21-logout-detail.png"
+                data-full="evidence/submission-2026-10-15T14-07-57.974Z/ui/21-logout.png"
+                data-caption="Logout thu hồi family"
+              >
+                <img
+                  src="evidence/submission-2026-10-15T14-07-57.974Z/ui/21-logout-detail.png"
+                  alt="Logout thu hồi family"
+                  loading="lazy"
+                /><span class="zoom-label">↗ Nhấp để phóng to</span>
+              </button>
+              <figcaption>Logout thu hồi family <b class="http">HTTP 204</b></figcaption>
+            </figure>
+            <figure>
+              <button
+                class="shot"
+                data-detail="evidence/submission-2026-10-15T14-07-57.974Z/ui/22-refresh-after-logout-detail.png"
+                data-full="evidence/submission-2026-10-15T14-07-57.974Z/ui/22-refresh-after-logout.png"
+                data-caption="Gửi lại token đã giữ trước logout:401"
+              >
+                <img
+                  src="evidence/submission-2026-10-15T14-07-57.974Z/ui/22-refresh-after-logout-detail.png"
+                  alt="Gửi lại token đã giữ trước logout:401"
+                  loading="lazy"
+                /><span class="zoom-label">↗ Nhấp để phóng to</span>
+              </button>
+              <figcaption>
+                Gửi lại token đã giữ trước logout:401 <b class="http deny">HTTP 401</b>
+              </figcaption>
+            </figure>
+            <figure>
+              <button
+                class="shot"
+                data-detail="evidence/submission-2026-10-15T14-07-57.974Z/ui/23-access-after-logout-detail.png"
+                data-full="evidence/submission-2026-10-15T14-07-57.974Z/ui/23-access-after-logout.png"
+                data-caption="Access JWT offline còn hạn vẫn được nhận sau logout"
+              >
+                <img
+                  src="evidence/submission-2026-10-15T14-07-57.974Z/ui/23-access-after-logout-detail.png"
+                  alt="Access JWT offline còn hạn vẫn được nhận sau logout"
+                  loading="lazy"
+                /><span class="zoom-label">↗ Nhấp để phóng to</span>
+              </button>
+              <figcaption>
+                Access JWT offline còn hạn vẫn được nhận sau logout <b class="http">HTTP 201</b>
+              </figcaption>
+            </figure>
+            <figure>
+              <button
+                class="shot"
+                data-detail="evidence/submission-2026-10-15T14-07-57.974Z/ui/24-k2-before-trust-detail.png"
+                data-full="evidence/submission-2026-10-15T14-07-57.974Z/ui/24-k2-before-trust.png"
+                data-caption="Private K2 ký đúng nhưng Inventory chưa tin public K2:401"
+              >
+                <img
+                  src="evidence/submission-2026-10-15T14-07-57.974Z/ui/24-k2-before-trust-detail.png"
+                  alt="Private K2 ký đúng nhưng Inventory chưa tin public K2:401"
+                  loading="lazy"
+                /><span class="zoom-label">↗ Nhấp để phóng to</span>
+              </button>
+              <figcaption>
+                Private K2 ký đúng nhưng Inventory chưa tin public K2:401
+                <b class="http deny">HTTP 401</b>
+              </figcaption>
+            </figure>
+            <figure>
+              <button
+                class="shot"
+                data-detail="evidence/submission-2026-10-15T14-07-57.974Z/ui/25-k2-after-public-detail.png"
+                data-full="evidence/submission-2026-10-15T14-07-57.974Z/ui/25-k2-after-public.png"
+                data-caption="Thêm public K2: request ký private K2 được nhận, Order vẫn chọn K1"
+              >
+                <img
+                  src="evidence/submission-2026-10-15T14-07-57.974Z/ui/25-k2-after-public-detail.png"
+                  alt="Thêm public K2: request ký private K2 được nhận, Order vẫn chọn K1"
+                  loading="lazy"
+                /><span class="zoom-label">↗ Nhấp để phóng to</span>
+              </button>
+              <figcaption>
+                Thêm public K2: request ký private K2 được nhận, Order vẫn chọn K1
+                <b class="http">HTTP 200</b>
+              </figcaption>
+            </figure>
+            <figure>
+              <button
+                class="shot"
+                data-detail="evidence/submission-2026-10-15T14-07-57.974Z/ui/26-order-signs-k2-detail.png"
+                data-full="evidence/submission-2026-10-15T14-07-57.974Z/ui/26-order-signs-k2.png"
+                data-caption="Order chuyển private K2, đơn hàng vẫn thành công"
+              >
+                <img
+                  src="evidence/submission-2026-10-15T14-07-57.974Z/ui/26-order-signs-k2-detail.png"
+                  alt="Order chuyển private K2, đơn hàng vẫn thành công"
+                  loading="lazy"
+                /><span class="zoom-label">↗ Nhấp để phóng to</span>
+              </button>
+              <figcaption>
+                Order chuyển private K2, đơn hàng vẫn thành công <b class="http">HTTP 201</b>
+              </figcaption>
+            </figure>
+            <figure>
+              <button
+                class="shot"
+                data-detail="evidence/submission-2026-10-15T14-07-57.974Z/ui/27-k1-retired-detail.png"
+                data-full="evidence/submission-2026-10-15T14-07-57.974Z/ui/27-k1-retired.png"
+                data-caption="Ngừng tin public K1: request K1 mới bị401"
+              >
+                <img
+                  src="evidence/submission-2026-10-15T14-07-57.974Z/ui/27-k1-retired-detail.png"
+                  alt="Ngừng tin public K1: request K1 mới bị401"
+                  loading="lazy"
+                /><span class="zoom-label">↗ Nhấp để phóng to</span>
+              </button>
+              <figcaption>
+                Ngừng tin public K1: request K1 mới bị401 <b class="http deny">HTTP 401</b>
+              </figcaption>
+            </figure>
+            <figure>
+              <button
+                class="shot"
+                data-detail="evidence/submission-2026-10-15T14-07-57.974Z/ui/28-k2-still-valid-detail.png"
+                data-full="evidence/submission-2026-10-15T14-07-57.974Z/ui/28-k2-still-valid.png"
+                data-caption="Sau khi loại K1, chữ ký K2 vẫn được nhận"
+              >
+                <img
+                  src="evidence/submission-2026-10-15T14-07-57.974Z/ui/28-k2-still-valid-detail.png"
+                  alt="Sau khi loại K1, chữ ký K2 vẫn được nhận"
+                  loading="lazy"
+                /><span class="zoom-label">↗ Nhấp để phóng to</span>
+              </button>
+              <figcaption>
+                Sau khi loại K1, chữ ký K2 vẫn được nhận <b class="http">HTTP 200</b>
+              </figcaption>
+            </figure>
+            <figure>
+              <button
+                class="shot"
+                data-detail="evidence/submission-2026-10-15T14-07-57.974Z/ui/key-pairs-overlap.png"
+                data-full="evidence/submission-2026-10-15T14-07-57.974Z/ui/key-pairs-overlap.png"
+                data-caption="Bảng private/public khi Inventory tin cả K1 và K2"
+              >
+                <img
+                  src="evidence/submission-2026-10-15T14-07-57.974Z/ui/key-pairs-overlap.png"
+                  alt="Bảng private/public K1 K2 và trust set chồng lấn"
+                  loading="lazy"
+                /><span class="zoom-label">↗ Nhấp để phóng to</span>
+              </button>
+              <figcaption>Bảng cặp khóa trong giai đoạn chồng lấn</figcaption>
+            </figure>
+          </div>
+          <p class="footnote">
+            Ảnh thu từ UI thật ở database cách ly; không phải ảnh code, phần Thử thêm hay tab kiểm
+            chứng.
+            <a
+              href="evidence/submission-2026-10-15T14-07-57.974Z/ui/observed-actions.json"
+              target="_blank"
+              >Ledger/log/snapshot tương ứng ↗</a
+            >
+          </p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span class="footer-label">Ảnh có thể nhấp để phóng to · ← → Space chuyển slide</span>
+      <div class="slide-controls">
+        <button id="previous" aria-label="Slide trước">← Trước</button><span id="counter"></span
+        ><button id="next" aria-label="Slide tiếp theo">Tiếp →</button>
+      </div>
+    </footer>
+    <div id="progress"></div>
+    <dialog id="image-dialog">
+      <header>
+        <strong id="image-caption"></strong
+        ><button id="image-close" aria-label="Đóng ảnh">Đóng ×</button>
+      </header>
+      <nav>
+        <button id="image-detail">Ảnh chi tiết</button
+        ><button id="image-full">Ảnh toàn trang</button
+        ><a id="image-original" href="#" target="_blank">Mở file ảnh ↗</a>
+      </nav>
+      <div class="zoom-scroll"><img id="zoom-img" alt="Ảnh bằng chứng UI phóng to" /></div>
+    </dialog>
+    <dialog id="toc-dialog">
+      <header><strong>Mục lục · 15 slides</strong><button id="toc-close">Đóng ×</button></header>
+      <div id="toc-list">
+        <button data-go="0">01 · Xác thực đúng bên gọi.</button
+        ><button data-go="1">02 · Ai đang gọi API?</button
+        ><button data-go="2">03 · Chuẩn hóa và ký: chọn gì, vì sao?</button
+        ><button data-go="3">04 · Sinh và nạp khóa: tách đúng vai trò.</button
+        ><button data-go="4">05 · Cùng request, trước và sau bảo vệ.</button
+        ><button data-go="5">06 · Timestamp và nonce phải đi cùng nhau.</button
+        ><button data-go="6">07 · Claims JWT và allowlist: không tin theo header caller.</button
+        ><button data-go="7">08 · Lưu token để giảm phạm vi lộ credential.</button
+        ><button data-go="8">09 · Logout: chọn thu hồi refresh, access kiểm offline.</button
+        ><button data-go="9">
+          10 · Xoay khóa: private của Order, public tương ứng ở Inventory.</button
+        ><button data-go="10">11 · Mã lỗi: đủ rõ để demo, không lộ lý do auth ra ngoài.</button
+        ><button data-go="11">12 · Mỗi từ chối đều có request, status và reason.</button
+        ><button data-go="12">13 · Sản phẩm nộp đã được đối chiếu.</button
+        ><button data-go="13">14 · Đạt mục tiêu lab, biết rõ giới hạn.</button
+        ><button data-go="14">15 · Thư viện ảnh evidence.</button>
+      </div>
+    </dialog>
+    <script>
+      const slides = [...document.querySelectorAll('.slide')],
+        imageDialog = document.getElementById('image-dialog'),
+        tocDialog = document.getElementById('toc-dialog');
+      let current = 0,
+        currentShot = null;
+      function show(index) {
+        current = Math.max(0, Math.min(slides.length - 1, index));
+        slides.forEach((slide, i) => {
+          slide.hidden = i !== current;
+        });
+        document.getElementById('counter').textContent = current + 1 + ' / ' + slides.length;
+        document.getElementById('previous').disabled = current === 0;
+        document.getElementById('next').disabled = current === slides.length - 1;
+        document.getElementById('progress').style.width =
+          ((current + 1) / slides.length) * 100 + '%';
+        document
+          .querySelectorAll('[data-go]')
+          .forEach((button) =>
+            button.classList.toggle('active-toc', Number(button.dataset.go) === current),
+          );
+        history.replaceState(null, '', '#slide-' + (current + 1));
+      }
+      function setImage(kind) {
+        const path = currentShot.dataset[kind];
+        document.getElementById('zoom-img').src = path;
+        document.getElementById('image-original').href = path;
+        document.querySelector('.zoom-scroll').scrollTop = 0;
+        document.getElementById('image-caption').textContent =
+          currentShot.dataset.caption + (kind === 'full' ? ' · toàn trang' : ' · chi tiết');
+      }
+      document.getElementById('previous').onclick = () => show(current - 1);
+      document.getElementById('next').onclick = () => show(current + 1);
+      document.getElementById('toc-open').onclick = () => tocDialog.showModal();
+      document.getElementById('toc-close').onclick = () => tocDialog.close();
+      document.getElementById('image-close').onclick = () => imageDialog.close();
+      document.getElementById('image-full').onclick = () => setImage('full');
+      document.getElementById('image-detail').onclick = () => setImage('detail');
+      document.querySelectorAll('.shot').forEach(
+        (button) =>
+          (button.onclick = () => {
+            currentShot = button;
+            setImage('detail');
+            imageDialog.showModal();
+          }),
+      );
+      document.querySelectorAll('[data-go]').forEach(
+        (button) =>
+          (button.onclick = () => {
+            show(Number(button.dataset.go));
+            tocDialog.close();
+          }),
+      );
+      [imageDialog, tocDialog].forEach((dialog) =>
+        dialog.addEventListener('click', (event) => {
+          if (event.target === dialog) dialog.close();
+        }),
+      );
+      async function fullscreen() {
+        try {
+          if (document.fullscreenElement) await document.exitFullscreen();
+          else await document.documentElement.requestFullscreen();
+        } catch {}
+      }
+      document.getElementById('fullscreen').onclick = fullscreen;
+      document.addEventListener('keydown', (event) => {
+        if (imageDialog.open || tocDialog.open) return;
+        if (event.target.closest('input,select,textarea')) return;
+        if (event.key === ' ' && event.target.closest('button,a')) return;
+        const key = event.key.toLowerCase();
+        if (['arrowright', 'pagedown', ' '].includes(key)) {
+          event.preventDefault();
+          show(current + 1);
+        } else if (['arrowleft', 'pageup'].includes(key)) {
+          event.preventDefault();
+          show(current - 1);
+        } else if (key === 'home') show(0);
+        else if (key === 'end') show(slides.length - 1);
+        else if (key === 'o') tocDialog.showModal();
+        else if (key === 'f') fullscreen();
+      });
+      show(Number(location.hash.replace('#slide-', '')) - 1 || 0);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,331 @@
+{
+  "name": "inventory-ed25519-wrong-key",
+  "mode": "asymmetric",
+  "passed": true,
+  "startedAt": "2026-10-15T14:08:28.630Z",
+  "completedAt": "2026-10-15T14:08:30.799Z",
+  "configuration": {
+    "accessTtlSeconds": 120,
+    "timestampWindowSeconds": 60,
+    "nonceRetentionSeconds": 180,
+    "refreshTtlSeconds": 604800,
+    "hasJwt": true,
+    "hasRefresh": true
+  },
+  "requests": [
+    {
+      "step": 1,
+      "purpose": "Dùng kid đúng nhưng ký bằng private key khác; phải bị từ chối.",
+      "target": "Inventory",
+      "method": "POST",
+      "path": "/inventory/reservations",
+      "credential": "signed request A",
+      "requestHeaders": {
+        "content-type": "application/json",
+        "x-service-algorithm": "ed25519",
+        "x-service-kid": "s2s-k1",
+        "x-service-timestamp": "1792073310",
+        "x-service-nonce": "nPTxVEWZdWeZ8IwufvFcX_WbIYELFdTyOyn-BOMENHE",
+        "x-service-signature": "[có gửi · đã che]"
+      },
+      "expectedStatuses": [
+        401
+      ],
+      "concurrent": false,
+      "before": {
+        "stock": 10,
+        "reservations": 0,
+        "recentReservations": [],
+        "nonces": 0,
+        "trustedKids": [
+          "s2s-k1"
+        ],
+        "recentNonces": [],
+        "credentialStorage": {
+          "algorithm": "ed25519",
+          "keyType": "public keys only",
+          "hasPrivateKeyEnv": false,
+          "source": "environment"
+        },
+        "orders": 0,
+        "recentOrders": [],
+        "users": [
+          {
+            "id": "user-student",
+            "username": "student",
+            "passwordStorage": "bcrypt / cost 12"
+          }
+        ],
+        "refreshTokens": [],
+        "signingKid": "s2s-k1",
+        "accessTtl": 120
+      },
+      "sentAt": "2026-10-15T14:08:30.745Z",
+      "input": {
+        "sku": "A1",
+        "quantity": 2
+      },
+      "responseBody": {
+        "error": {
+          "code": "UNAUTHENTICATED",
+          "message": "Authentication required"
+        }
+      },
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8",
+        "x-request-id": "46e94dab-9391-445f-bb42-623eb55ec7c0"
+      },
+      "status": 401,
+      "requestId": "46e94dab-9391-445f-bb42-623eb55ec7c0",
+      "receivedAt": "2026-10-15T14:08:30.777Z",
+      "after": {
+        "stock": 10,
+        "reservations": 0,
+        "recentReservations": [],
+        "nonces": 0,
+        "trustedKids": [
+          "s2s-k1"
+        ],
+        "recentNonces": [],
+        "credentialStorage": {
+          "algorithm": "ed25519",
+          "keyType": "public keys only",
+          "hasPrivateKeyEnv": false,
+          "source": "environment"
+        },
+        "orders": 0,
+        "recentOrders": [],
+        "users": [
+          {
+            "id": "user-student",
+            "username": "student",
+            "passwordStorage": "bcrypt / cost 12"
+          }
+        ],
+        "refreshTokens": [],
+        "signingKid": "s2s-k1",
+        "accessTtl": 120
+      },
+      "logReasons": [
+        {
+          "service": "inventory",
+          "reason": "bad_signature",
+          "timestamp": "2026-10-15T14:08:30.773Z"
+        }
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "kind": "equal",
+      "label": "Đối chiếu giá trị thực tế với kỳ vọng",
+      "passed": true,
+      "actual": 401,
+      "expected": 401
+    },
+    {
+      "kind": "deepEqual",
+      "label": "Đối chiếu cấu trúc / tập kết quả",
+      "passed": true
+    }
+  ],
+  "before": {
+    "stock": 10,
+    "reservations": 0,
+    "recentReservations": [],
+    "nonces": 0,
+    "trustedKids": [
+      "s2s-k1"
+    ],
+    "recentNonces": [],
+    "credentialStorage": {
+      "algorithm": "ed25519",
+      "keyType": "public keys only",
+      "hasPrivateKeyEnv": false,
+      "source": "environment"
+    },
+    "orders": 0,
+    "recentOrders": [],
+    "users": [
+      {
+        "id": "user-student",
+        "username": "student",
+        "passwordStorage": "bcrypt / cost 12"
+      }
+    ],
+    "refreshTokens": [],
+    "signingKid": "s2s-k1",
+    "accessTtl": 120
+  },
+  "after": {
+    "stock": 10,
+    "reservations": 0,
+    "recentReservations": [],
+    "nonces": 0,
+    "trustedKids": [
+      "s2s-k1"
+    ],
+    "recentNonces": [],
+    "credentialStorage": {
+      "algorithm": "ed25519",
+      "keyType": "public keys only",
+      "hasPrivateKeyEnv": false,
+      "source": "environment"
+    },
+    "orders": 0,
+    "recentOrders": [],
+    "users": [
+      {
+        "id": "user-student",
+        "username": "student",
+        "passwordStorage": "bcrypt / cost 12"
+      }
+    ],
+    "refreshTokens": [],
+    "signingKid": "s2s-k1",
+    "accessTtl": 120
+  },
+  "example": {
+    "canonical": "v1\ned25519\ns2s-k1\nPOST\n/inventory/reservations\n1792073310\nnPTxVEWZdWeZ8IwufvFcX_WbIYELFdTyOyn-BOMENHE\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+    "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+    "keyLabel": "s2s-k1",
+    "signature": "cEnCwzN432q9hrX1Z9ts6-t7qp0Z7Kb73HN3rzqEwQ-WYbG2oy7FhOpQx3XHY_YdZ2gASNe2xbsZLdLqNSw5CA",
+    "note": "For altered-signature/wrong-key cases this is the submitted signature, not proof of authenticity."
+  },
+  "snapshotContext": {
+    "before": "Trước khi gửi lời gọi #1; services đã khởi động, chưa có request kiểm chứng.",
+    "after": "Sau lời gọi #1 và các bước điều phối của toàn kịch bản (nếu có).",
+    "scope": "Kho A1, số reservation và số order của cặp services cách ly; không bao gồm trạng thái token."
+  },
+  "events": [
+    {
+      "timestamp": "2026-10-15T14:08:29.237Z",
+      "service": "inventory",
+      "event": "ready",
+      "mode": "asymmetric",
+      "sequence": 1
+    },
+    {
+      "timestamp": "2026-10-15T14:08:30.737Z",
+      "service": "order",
+      "event": "ready",
+      "mode": "asymmetric",
+      "sequence": 2
+    },
+    {
+      "timestamp": "2026-10-15T14:08:30.768Z",
+      "service": "inventory",
+      "event": "http-in",
+      "requestId": "46e94dab-9391-445f-bb42-623eb55ec7c0",
+      "method": "POST",
+      "path": "/inventory/reservations",
+      "headers": {
+        "content-type": "application/json",
+        "x-service-algorithm": "ed25519",
+        "x-service-kid": "s2s-k1",
+        "x-service-timestamp": "1792073310",
+        "x-service-nonce": "nPTxVEWZdWeZ8IwufvFcX_WbIYELFdTyOyn-BOMENHE",
+        "x-service-signature": "[có gửi · đã che]"
+      },
+      "body": {
+        "sku": "A1",
+        "quantity": 2
+      },
+      "sequence": 3
+    },
+    {
+      "timestamp": "2026-10-15T14:08:30.772Z",
+      "service": "inventory",
+      "event": "signature-checked",
+      "requestId": "46e94dab-9391-445f-bb42-623eb55ec7c0",
+      "algorithm": "ed25519",
+      "kid": "s2s-k1",
+      "trustedKids": [
+        "s2s-k1"
+      ],
+      "verifierTime": 1792073310,
+      "steps": [
+        {
+          "step": "envelope",
+          "result": "valid"
+        },
+        {
+          "step": "algorithm",
+          "result": "valid"
+        },
+        {
+          "step": "kid",
+          "result": "valid"
+        },
+        {
+          "step": "timestamp",
+          "result": "valid"
+        },
+        {
+          "step": "nonce-format",
+          "result": "valid"
+        },
+        {
+          "step": "signature",
+          "result": "invalid"
+        }
+      ],
+      "signedTimestamp": 1792073310,
+      "clockSkewSeconds": 0,
+      "windowSeconds": 60,
+      "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "signature": "invalid",
+      "result": "bad_signature",
+      "comparison": "Ed25519 verify",
+      "sequence": 4
+    },
+    {
+      "timestamp": "2026-10-15T14:08:30.773Z",
+      "service": "inventory",
+      "requestId": "46e94dab-9391-445f-bb42-623eb55ec7c0",
+      "event": "reservation",
+      "method": "POST",
+      "path": "/inventory/reservations",
+      "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "kid": "s2s-k1",
+      "algorithm": "ed25519",
+      "nonce": "nPTxVEWZdWeZ8IwufvFcX_WbIYELFdTyOyn-BOMENHE",
+      "signedTimestamp": "1792073310",
+      "canonical": "v1\ned25519\ns2s-k1\nPOST\n/inventory/reservations\n1792073310\nnPTxVEWZdWeZ8IwufvFcX_WbIYELFdTyOyn-BOMENHE\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "before": {
+        "stock": 10,
+        "reservations": 0,
+        "nonces": 0
+      },
+      "status": 401,
+      "reason": "bad_signature",
+      "after": {
+        "stock": 10,
+        "reservations": 0,
+        "nonces": 0
+      },
+      "sequence": 5
+    },
+    {
+      "timestamp": "2026-10-15T14:08:30.777Z",
+      "service": "inventory",
+      "event": "http-out",
+      "requestId": "46e94dab-9391-445f-bb42-623eb55ec7c0",
+      "method": "POST",
+      "path": "/inventory/reservations",
+      "status": 401,
+      "durationMs": 10,
+      "body": {
+        "error": {
+          "code": "UNAUTHENTICATED",
+          "message": "Authentication required"
+        }
+      },
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-request-id": "46e94dab-9391-445f-bb42-623eb55ec7c0"
+      },
+      "sequence": 6
+    }
+  ]
+}

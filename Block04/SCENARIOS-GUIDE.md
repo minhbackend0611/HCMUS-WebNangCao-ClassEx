@@ -2,7 +2,7 @@
 
 ## Cách đọc kết quả
 
-Mở tab **Kiểm chứng cách ly**, chọn **Kịch bản → Chạy kiểm chứng**. Hệ thống tự tạo hai services và dữ liệu riêng, gửi request thật rồi kiểm tra kết quả. Kịch bản tự chọn mốc phù hợp; không phụ thuộc mốc đang chọn ở đầu trang.
+Mở tab **Kiểm chứng cách ly**, chọn **Kịch bản → Chạy kiểm chứng**. Hệ thống tự tạo hai services và dữ liệu riêng, gửi request thật rồi kiểm tra kết quả. Kịch bản tự chọn mốc phù hợp; không phụ thuộc chế độ demo hiện hành.
 
 - **PASS**: hệ thống xử lý đúng điều kịch bản mong đợi. Ví dụ, request giả mạo bị401 là PASS.
 - **FAIL**: có điều kiện kiểm tra không đạt. Đọc failure để biết mong đợi nào khác thực tế; chưa thể kết luận ngay là lỗi bảo mật hay lỗi môi trường.
@@ -49,15 +49,16 @@ Chữ ký chứng minh request do service có khóa hợp lệ tạo ra. **Nonce
 
 JWT là thẻ xác thực người dùng. **iss** là bên phát token, **aud** là đối tượng được phép nhận token, **exp** là thời điểm token hết hạn.
 
-| Tên trên web                              | Thử điều gì?                                                       | Kết quả đúng cần thấy                                                              |
-| ----------------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| Login · sai password / user không tồn tại | So sánh login sai mật khẩu với login bằng username không có.       | Cả hai401 và cùng nội dung response, tránh tiết lộ tài khoản có tồn tại hay không. |
-| JWT · thiếu token                         | Gửi order mà không có Bearer token.                                | 401, không tạo reservation/order.                                                  |
-| JWT · sai chữ ký                          | Token có hình thức hợp lệ nhưng ký bằng khóa khác.                 | 401, không tạo reservation/order.                                                  |
-| JWT · alg=none                            | Token tự khai không cần chữ ký.                                    | 401; API không chấp nhận bỏ kiểm chữ ký.                                           |
-| JWT · hết hạn, gọi token cũ trực tiếp     | Login lấy token TTL1giây, chờ hết hạn rồi gọi Order bằng token cũ. | Login200, order401; xem exp. Không tự refresh che mất401.                          |
-| JWT · sai issuer                          | Token được ký bằng khóa đúng nhưng khai bên phát không đúng.       | 401; chữ ký đúng chưa đủ.                                                          |
-| JWT · sai audience                        | Token được ký bằng khóa đúng nhưng cấp cho đối tượng khác.         | 401; không được mang token của hệ thống khác sang dùng.                            |
+| Tên trên web                                 | Thử điều gì?                                                                         | Kết quả đúng cần thấy                                                              |
+| -------------------------------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| Login · sai password / user không tồn tại    | So sánh login sai mật khẩu với login bằng username không có.                         | Cả hai401 và cùng nội dung response, tránh tiết lộ tài khoản có tồn tại hay không. |
+| JWT · login và access token, chưa có refresh | Login trong mode JWT, đặt hàng bằng access; gọi refresh/logout để xác nhận chưa bật. | Login200, order201; không refresh cookie, refresh/logout404; TTL120s.              |
+| JWT · thiếu token                            | Gửi order mà không có Bearer token.                                                  | 401, không tạo reservation/order.                                                  |
+| JWT · sai chữ ký                             | Token có hình thức hợp lệ nhưng ký bằng khóa khác.                                   | 401, không tạo reservation/order.                                                  |
+| JWT · alg=none                               | Token tự khai không cần chữ ký.                                                      | 401; API không chấp nhận bỏ kiểm chữ ký.                                           |
+| JWT · hết hạn, gọi token cũ trực tiếp        | Login lấy token TTL1giây, chờ hết hạn rồi gọi Order bằng token cũ.                   | Login200, order401; xem exp. Không tự refresh che mất401.                          |
+| JWT · sai issuer                             | Token được ký bằng khóa đúng nhưng khai bên phát không đúng.                         | 401; chữ ký đúng chưa đủ.                                                          |
+| JWT · sai audience                           | Token được ký bằng khóa đúng nhưng cấp cho đối tượng khác.                           | 401; không được mang token của hệ thống khác sang dùng.                            |
 
 Các ca JWT bị từ chối phải dừng trước bước gọi Inventory. Xem trace để phân biệt lỗi ở Browser→Order với lỗi chữ ký ở Order→Inventory.
 
@@ -81,12 +82,12 @@ Các kịch bản nhóm này còn kiểm tra cột hash trong DB chứa hash SHA
 
 ## 5. Xoay khóa và lỗi vận hành
 
-| Tên trên web                            | Thử điều gì?                                                                        | Kết quả đúng cần thấy                                                                           |
-| --------------------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Ed25519 · xoay K1 → K2 với traffic thật | Thêm publicK2 ở Inventory → Order đổi kýK2 → gỡ trustK1, trong khi vẫn gửi request. | Traffic thiếu hàng vẫn409, không lỗi xác thực; request mới kýK1 bị401; Order dùngK2 tạo đơn201. |
-| Nghiệp vụ · Inventory dừng              | Login rồi dừng Inventory trước khi gửi order.                                       | Order503. Snapshot cuối có thể ghi unavailable vì không đọc được Inventory đã dừng.             |
-| Nghiệp vụ · timeout không trừ kho       | Inventory chậm2.5giây, trong khi Order chỉ chờ2giây.                                | Order504; trong ca lab này Inventory hủy trước commit, không có reservation/order.              |
-| CSRF · Origin khác bị từ chối           | Gửi login với Origin giả lập một website khác.                                      | 403. Đây là kiểm tra policy Origin, không phải mô phỏng đầy đủ mọi kiểu CSRF.                   |
+| Tên trên web                            | Thử điều gì?                                                                         | Kết quả đúng cần thấy                                                                           |
+| --------------------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| Ed25519 · xoay K1 → K2 với traffic thật | Thêm public K2 ở Inventory → Order đổi kýK2 → gỡ trustK1, trong khi vẫn gửi request. | Traffic thiếu hàng vẫn409, không lỗi xác thực; request mới kýK1 bị401; Order dùngK2 tạo đơn201. |
+| Nghiệp vụ · Inventory dừng              | Login rồi dừng Inventory trước khi gửi order.                                        | Order503. Snapshot cuối có thể ghi unavailable vì không đọc được Inventory đã dừng.             |
+| Nghiệp vụ · timeout không trừ kho       | Inventory chậm2.5giây, trong khi Order chỉ chờ2giây.                                 | Order504; trong ca lab này Inventory hủy trước commit, không có reservation/order.              |
+| CSRF · Origin khác bị từ chối           | Gửi login với Origin giả lập một website khác.                                       | 403. Đây là kiểm tra policy Origin, không phải mô phỏng đầy đủ mọi kiểu CSRF.                   |
 
 Traffic khi xoay khóa cố tình dùng SKU không có hàng, nên409 là dấu hiệu **xác thực đã qua và nghiệp vụ vẫn xử lý được**. Cách này không làm cạn fixture trong lúc kiểm tra xoay khóa.
 
@@ -133,7 +134,7 @@ Ví dụ replay có các điều kiện:
 2. Số reservation chỉ tăng1.
 3. Tồn kho chỉ giảm2.
 
-Chỉ nhìn401 chưa đủ: nếu server trả401 nhưng vẫn trừ kho thêm lần nữa thì assertion dữ liệu sẽ bắt lỗi và scenario FAIL.
+Chỉ nhìn401 chưa đủ: nếu server trả 401 nhưng vẫn trừ kho thêm lần nữa thì assertion dữ liệu sẽ bắt lỗi và scenario FAIL.
 
 Web hiện hiển thị **kết quả tổng hợp** passed/failure; không hiển thị riêng từng assertion thành một dòng. Mỗi scenario có bộ assertions riêng, không phải scenario nào cũng kiểm tra mọi trường snapshot.
 

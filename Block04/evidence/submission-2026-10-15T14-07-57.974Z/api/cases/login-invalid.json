@@ -1,0 +1,421 @@
+{
+  "name": "login-invalid",
+  "mode": "jwt",
+  "passed": true,
+  "startedAt": "2026-10-15T14:08:33.650Z",
+  "completedAt": "2026-10-15T14:08:36.778Z",
+  "configuration": {
+    "accessTtlSeconds": 120,
+    "timestampWindowSeconds": 60,
+    "nonceRetentionSeconds": 180,
+    "refreshTtlSeconds": 604800,
+    "hasJwt": true,
+    "hasRefresh": false
+  },
+  "requests": [
+    {
+      "step": 1,
+      "purpose": "Login bằng user có thật nhưng sai mật khẩu; mong đợi 401.",
+      "target": "Order",
+      "method": "POST",
+      "path": "/login",
+      "credential": "none",
+      "requestHeaders": {
+        "content-type": "application/json"
+      },
+      "expectedStatuses": [
+        401
+      ],
+      "concurrent": false,
+      "before": {
+        "stock": 10,
+        "reservations": 0,
+        "recentReservations": [],
+        "nonces": 0,
+        "trustedKids": [
+          "hmac-1"
+        ],
+        "recentNonces": [],
+        "credentialStorage": {
+          "algorithm": "hmac-sha256",
+          "keyType": "shared secret",
+          "hasPrivateKeyEnv": false,
+          "source": "environment"
+        },
+        "orders": 0,
+        "recentOrders": [],
+        "users": [
+          {
+            "id": "user-student",
+            "username": "student",
+            "passwordStorage": "bcrypt / cost 12"
+          }
+        ],
+        "refreshTokens": [],
+        "signingKid": "hmac-1",
+        "accessTtl": 120
+      },
+      "sentAt": "2026-10-15T14:08:35.900Z",
+      "input": {
+        "username": "student",
+        "password": "[đã che]"
+      },
+      "responseBody": {
+        "error": {
+          "code": "UNAUTHENTICATED",
+          "message": "Authentication required"
+        }
+      },
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8",
+        "x-request-id": "a1bee1cc-e9ad-4199-b9ed-7118a3165ffa"
+      },
+      "status": 401,
+      "requestId": "a1bee1cc-e9ad-4199-b9ed-7118a3165ffa",
+      "receivedAt": "2026-10-15T14:08:36.313Z",
+      "after": {
+        "stock": 10,
+        "reservations": 0,
+        "recentReservations": [],
+        "nonces": 0,
+        "trustedKids": [
+          "hmac-1"
+        ],
+        "recentNonces": [],
+        "credentialStorage": {
+          "algorithm": "hmac-sha256",
+          "keyType": "shared secret",
+          "hasPrivateKeyEnv": false,
+          "source": "environment"
+        },
+        "orders": 0,
+        "recentOrders": [],
+        "users": [
+          {
+            "id": "user-student",
+            "username": "student",
+            "passwordStorage": "bcrypt / cost 12"
+          }
+        ],
+        "refreshTokens": [],
+        "signingKid": "hmac-1",
+        "accessTtl": 120
+      },
+      "logReasons": [
+        {
+          "service": "order",
+          "reason": "invalid_credentials",
+          "timestamp": "2026-10-15T14:08:36.309Z"
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "purpose": "Login bằng user không tồn tại; phải cùng response 401 với sai mật khẩu.",
+      "target": "Order",
+      "method": "POST",
+      "path": "/login",
+      "credential": "none",
+      "requestHeaders": {
+        "content-type": "application/json"
+      },
+      "expectedStatuses": [
+        401
+      ],
+      "concurrent": false,
+      "before": {
+        "stock": 10,
+        "reservations": 0,
+        "recentReservations": [],
+        "nonces": 0,
+        "trustedKids": [
+          "hmac-1"
+        ],
+        "recentNonces": [],
+        "credentialStorage": {
+          "algorithm": "hmac-sha256",
+          "keyType": "shared secret",
+          "hasPrivateKeyEnv": false,
+          "source": "environment"
+        },
+        "orders": 0,
+        "recentOrders": [],
+        "users": [
+          {
+            "id": "user-student",
+            "username": "student",
+            "passwordStorage": "bcrypt / cost 12"
+          }
+        ],
+        "refreshTokens": [],
+        "signingKid": "hmac-1",
+        "accessTtl": 120
+      },
+      "sentAt": "2026-10-15T14:08:36.317Z",
+      "input": {
+        "username": "absent",
+        "password": "[đã che]"
+      },
+      "responseBody": {
+        "error": {
+          "code": "UNAUTHENTICATED",
+          "message": "Authentication required"
+        }
+      },
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8",
+        "x-request-id": "f950ebfb-63dd-4623-9ae2-a09ec5d2bb65"
+      },
+      "status": 401,
+      "requestId": "f950ebfb-63dd-4623-9ae2-a09ec5d2bb65",
+      "receivedAt": "2026-10-15T14:08:36.755Z",
+      "after": {
+        "stock": 10,
+        "reservations": 0,
+        "recentReservations": [],
+        "nonces": 0,
+        "trustedKids": [
+          "hmac-1"
+        ],
+        "recentNonces": [],
+        "credentialStorage": {
+          "algorithm": "hmac-sha256",
+          "keyType": "shared secret",
+          "hasPrivateKeyEnv": false,
+          "source": "environment"
+        },
+        "orders": 0,
+        "recentOrders": [],
+        "users": [
+          {
+            "id": "user-student",
+            "username": "student",
+            "passwordStorage": "bcrypt / cost 12"
+          }
+        ],
+        "refreshTokens": [],
+        "signingKid": "hmac-1",
+        "accessTtl": 120
+      },
+      "logReasons": [
+        {
+          "service": "order",
+          "reason": "invalid_credentials",
+          "timestamp": "2026-10-15T14:08:36.753Z"
+        }
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "kind": "equal",
+      "label": "Đối chiếu giá trị thực tế với kỳ vọng",
+      "passed": true,
+      "actual": 401,
+      "expected": 401
+    },
+    {
+      "kind": "equal",
+      "label": "Đối chiếu giá trị thực tế với kỳ vọng",
+      "passed": true,
+      "actual": 401,
+      "expected": 401
+    },
+    {
+      "kind": "deepEqual",
+      "label": "Đối chiếu cấu trúc / tập kết quả",
+      "passed": true
+    }
+  ],
+  "before": {
+    "stock": 10,
+    "reservations": 0,
+    "recentReservations": [],
+    "nonces": 0,
+    "trustedKids": [
+      "hmac-1"
+    ],
+    "recentNonces": [],
+    "credentialStorage": {
+      "algorithm": "hmac-sha256",
+      "keyType": "shared secret",
+      "hasPrivateKeyEnv": false,
+      "source": "environment"
+    },
+    "orders": 0,
+    "recentOrders": [],
+    "users": [
+      {
+        "id": "user-student",
+        "username": "student",
+        "passwordStorage": "bcrypt / cost 12"
+      }
+    ],
+    "refreshTokens": [],
+    "signingKid": "hmac-1",
+    "accessTtl": 120
+  },
+  "after": {
+    "stock": 10,
+    "reservations": 0,
+    "recentReservations": [],
+    "nonces": 0,
+    "trustedKids": [
+      "hmac-1"
+    ],
+    "recentNonces": [],
+    "credentialStorage": {
+      "algorithm": "hmac-sha256",
+      "keyType": "shared secret",
+      "hasPrivateKeyEnv": false,
+      "source": "environment"
+    },
+    "orders": 0,
+    "recentOrders": [],
+    "users": [
+      {
+        "id": "user-student",
+        "username": "student",
+        "passwordStorage": "bcrypt / cost 12"
+      }
+    ],
+    "refreshTokens": [],
+    "signingKid": "hmac-1",
+    "accessTtl": 120
+  },
+  "snapshotContext": {
+    "before": "Trước khi gửi lời gọi #1; services đã khởi động, chưa có request kiểm chứng.",
+    "after": "Sau lời gọi #2 và các bước điều phối của toàn kịch bản (nếu có).",
+    "scope": "Kho A1, số reservation và số order của cặp services cách ly; không bao gồm trạng thái token."
+  },
+  "events": [
+    {
+      "timestamp": "2026-10-15T14:08:34.283Z",
+      "service": "inventory",
+      "event": "ready",
+      "mode": "jwt",
+      "sequence": 1
+    },
+    {
+      "timestamp": "2026-10-15T14:08:35.895Z",
+      "service": "order",
+      "event": "ready",
+      "mode": "jwt",
+      "sequence": 2
+    },
+    {
+      "timestamp": "2026-10-15T14:08:35.917Z",
+      "service": "order",
+      "event": "http-in",
+      "requestId": "a1bee1cc-e9ad-4199-b9ed-7118a3165ffa",
+      "method": "POST",
+      "path": "/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "username": "student",
+        "password": "[đã che]"
+      },
+      "sequence": 3
+    },
+    {
+      "timestamp": "2026-10-15T14:08:36.309Z",
+      "service": "order",
+      "event": "password-checked",
+      "requestId": "a1bee1cc-e9ad-4199-b9ed-7118a3165ffa",
+      "algorithm": "bcrypt",
+      "cost": 12,
+      "usedDummyHash": false,
+      "matched": false,
+      "sequence": 4
+    },
+    {
+      "timestamp": "2026-10-15T14:08:36.309Z",
+      "service": "order",
+      "event": "auth-rejected",
+      "requestId": "a1bee1cc-e9ad-4199-b9ed-7118a3165ffa",
+      "status": 401,
+      "reason": "invalid_credentials",
+      "sequence": 5
+    },
+    {
+      "timestamp": "2026-10-15T14:08:36.313Z",
+      "service": "order",
+      "event": "http-out",
+      "requestId": "a1bee1cc-e9ad-4199-b9ed-7118a3165ffa",
+      "method": "POST",
+      "path": "/login",
+      "status": 401,
+      "durationMs": 396,
+      "body": {
+        "error": {
+          "code": "UNAUTHENTICATED",
+          "message": "Authentication required"
+        }
+      },
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-request-id": "a1bee1cc-e9ad-4199-b9ed-7118a3165ffa"
+      },
+      "sequence": 6
+    },
+    {
+      "timestamp": "2026-10-15T14:08:36.318Z",
+      "service": "order",
+      "event": "http-in",
+      "requestId": "f950ebfb-63dd-4623-9ae2-a09ec5d2bb65",
+      "method": "POST",
+      "path": "/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "username": "absent",
+        "password": "[đã che]"
+      },
+      "sequence": 7
+    },
+    {
+      "timestamp": "2026-10-15T14:08:36.753Z",
+      "service": "order",
+      "event": "password-checked",
+      "requestId": "f950ebfb-63dd-4623-9ae2-a09ec5d2bb65",
+      "algorithm": "bcrypt",
+      "cost": 12,
+      "usedDummyHash": true,
+      "matched": false,
+      "sequence": 8
+    },
+    {
+      "timestamp": "2026-10-15T14:08:36.753Z",
+      "service": "order",
+      "event": "auth-rejected",
+      "requestId": "f950ebfb-63dd-4623-9ae2-a09ec5d2bb65",
+      "status": 401,
+      "reason": "invalid_credentials",
+      "sequence": 9
+    },
+    {
+      "timestamp": "2026-10-15T14:08:36.754Z",
+      "service": "order",
+      "event": "http-out",
+      "requestId": "f950ebfb-63dd-4623-9ae2-a09ec5d2bb65",
+      "method": "POST",
+      "path": "/login",
+      "status": 401,
+      "durationMs": 436,
+      "body": {
+        "error": {
+          "code": "UNAUTHENTICATED",
+          "message": "Authentication required"
+        }
+      },
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-request-id": "f950ebfb-63dd-4623-9ae2-a09ec5d2bb65"
+      },
+      "sequence": 10
+    }
+  ]
+}

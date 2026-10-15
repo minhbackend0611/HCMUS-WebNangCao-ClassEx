@@ -22,7 +22,7 @@ function observeJwt(token: string) {
     return { source: 'Header không decode được; chưa xác minh' };
   }
 }
-type Session = { refreshA?: string; latest?: string };
+type Session = { refreshA?: string; latest?: string; refreshAtLogout?: string };
 export function liveDemo(
   app: Express,
   getPair: () => Pair,
@@ -54,6 +54,16 @@ export function liveDemo(
       return { unavailable: true };
     }
   };
+  const context = (req: Request) => ({
+    demoSection: ['baseline', 'signature', 'jwt', 'refresh', 'rotation'].includes(
+      req.get('x-demo-section') ?? '',
+    )
+      ? req.get('x-demo-section')
+      : undefined,
+    actionGroup: /^[a-zA-Z0-9_-]{1,80}$/.test(req.get('x-demo-group') ?? '')
+      ? req.get('x-demo-group')
+      : randomUUID(),
+  });
   const execute = async (
     target: 'Order' | 'Inventory',
     route: string,
@@ -147,6 +157,7 @@ export function liveDemo(
     }
     lock.set(true);
     try {
+      const metadata = context(req);
       const pair = getPair(),
         action = req.body?.action,
         session = res.locals.demoSession as Session;
@@ -201,6 +212,7 @@ export function liveDemo(
                 : action === 'key-sign'
                   ? 'Bước 2 · Order chuyển ký bằng private K2'
                   : 'Bước 3 · Inventory gỡ trust K1',
+          ...metadata,
           target: 'Control',
           method: 'IPC',
           path: action,
@@ -224,6 +236,22 @@ export function liveDemo(
         res.json({ ok: true });
         return;
       }
+      if (action === 'refresh-after-logout') {
+        if (!session.refreshAtLogout) {
+          fault(res, 409, 'LOGOUT_FIRST');
+          return;
+        }
+        await execute(
+          'Order',
+          '/refresh',
+          {},
+          { cookie: session.refreshAtLogout },
+          'Thử refresh bằng token đã có trước logout',
+          metadata,
+        );
+        res.json({ ok: true });
+        return;
+      }
       if (action === 'refresh-reuse') {
         if (!session.refreshA || session.refreshA === session.latest) {
           fault(res, 409, 'LOGIN_THEN_REFRESH_FIRST');
@@ -235,6 +263,7 @@ export function liveDemo(
           {},
           { cookie: session.refreshA },
           'Dùng lại refresh A đã rotation; quan sát thu hồi cả family và B trong DB',
+          metadata,
         );
         res.json({ ok: true });
         return;
@@ -253,9 +282,14 @@ export function liveDemo(
         'wrong-method',
         'wrong-path',
         'old-key',
+        'key2',
       ];
       if (!supported.includes(action)) {
         fault(res, 400, 'INVALID_ACTION');
+        return;
+      }
+      if (['old-key', 'key2'].includes(action) && pair.mode !== 'asymmetric') {
+        fault(res, 409, 'CHOOSE_ASYMMETRIC');
         return;
       }
       const input = {
@@ -277,6 +311,8 @@ export function liveDemo(
               secret: pair.keys.hmac,
               trusted: ['hmac-1'],
             };
+      const signedMethod = action === 'wrong-method' ? 'PUT' : 'POST';
+      const signedPath = action === 'wrong-path' ? '/other' : reservationPath;
       let e = signRequest(state, body),
         actual = body;
       if (action === 'stale' || action === 'future')
@@ -293,6 +329,7 @@ export function liveDemo(
             privateKeys: { [state.kid]: pair.keys.jwtPrivate },
           },
           body,
+          { algorithm: e.algorithm, kid: e.kid, timestamp: e.timestamp, nonce: e.nonce },
         ).signature;
       if (action === 'wrong-method' || action === 'wrong-path')
         e = signRequest(
@@ -302,7 +339,8 @@ export function liveDemo(
           action === 'wrong-method' ? 'PUT' : 'POST',
           action === 'wrong-path' ? '/other' : reservationPath,
         );
-      if (action === 'old-key') e = signRequest({ ...state, kid: 's2s-k1' }, body);
+      if (action === 'old-key' || action === 'key2')
+        e = signRequest({ ...state, kid: action === 'key2' ? 's2s-k2' : 's2s-k1' }, body);
       if (action === 'tamper')
         actual = Buffer.from(JSON.stringify({ ...input, quantity: input.quantity + 1 }));
       const purpose: Record<string, string> = {
@@ -318,7 +356,8 @@ export function liveDemo(
         'wrong-key': 'Ký bằng khóa khác',
         'wrong-method': 'Ký PUT nhưng gửi POST',
         'wrong-path': 'Ký path khác với route thực',
-        'old-key': 'Dùng K1 sau khi đã xoay sang K2',
+        'old-key': 'Thử request ký bằng private K1 của Order',
+        key2: 'Thử request ký bằng private K2 của Order',
       };
       const send = () =>
         execute(
@@ -328,6 +367,7 @@ export function liveDemo(
           action === 'unsigned' ? {} : headers(e),
           purpose[action],
           {
+            ...metadata,
             signing:
               action === 'unsigned'
                 ? undefined
@@ -336,7 +376,14 @@ export function liveDemo(
                     kid: e.kid,
                     nonce: e.nonce,
                     timestamp: e.timestamp,
-                    canonicalSigned: canonical(e, body),
+                    canonicalSigned: canonical(
+                      { ...e, kid: action === 'unknown-kid' ? state.kid : e.kid },
+                      body,
+                      signedMethod,
+                      signedPath,
+                    ),
+                    methodSigned: signedMethod,
+                    pathSigned: signedPath,
                     bodySigned: input,
                   },
             concurrent: action === 'concurrent',
@@ -362,6 +409,9 @@ export function liveDemo(
       activeKid = 's2s-k1';
     },
     proxy: async (req: Request, res: Response) => {
+      const metadata = context(req);
+      const session = res.locals.demoSession as Session;
+      const logoutToken = req.path === '/logout' ? session.latest : undefined;
       const forwarded: Record<string, string> = {};
       for (const k of ['content-type', 'authorization', 'cookie', 'x-request-id']) {
         const value = req.get(k);
@@ -373,15 +423,26 @@ export function liveDemo(
       } catch {
         purpose = 'Thao tác từ browser';
       }
-      const result = await execute('Order', req.originalUrl, req.body, forwarded, purpose);
-      const session = res.locals.demoSession as Session;
+      const result = await execute(
+        'Order',
+        req.originalUrl,
+        req.body,
+        forwarded,
+        purpose,
+        metadata,
+      );
+      if (req.path === '/logout' && result.response.status === 204)
+        session.refreshAtLogout = logoutToken;
       const cookie = result.response.headers
         .getSetCookie()
         .find((c) => c.startsWith('refresh_token='))
         ?.split(';')[0];
       if (cookie && cookie !== 'refresh_token=') {
         session.latest = cookie;
-        if (req.path === '/login') session.refreshA = cookie;
+        if (req.path === '/login') {
+          session.refreshA = cookie;
+          session.refreshAtLogout = undefined;
+        }
       }
       for (const k of ['content-type', 'x-request-id', 'cache-control']) {
         const value = result.response.headers.get(k);

@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict';
+import nodeAssert from 'node:assert/strict';
 import { randomBytes, generateKeyPairSync } from 'node:crypto';
 import { SignJWT, importPKCS8 } from 'jose';
 import { resolve } from 'node:path';
@@ -11,8 +11,8 @@ import {
   reservationPath,
   canonical,
 } from '../src/signing.js';
-import { now, sha } from '../src/common.js';
-import { requestPurpose } from './scenario-descriptions.js';
+import { now, sha, publicBody, publicHeaders } from '../src/common.js';
+import { requestPurpose, requestExpectation } from './scenario-descriptions.js';
 export const scenarioNames = [
   'baseline-direct',
   'business-success',
@@ -32,6 +32,7 @@ export const scenarioNames = [
   'inventory-ed25519-wrong-key',
   'inventory-persistence',
   'login-invalid',
+  'jwt-login-only',
   'jwt-missing',
   'jwt-bad-signature',
   'jwt-none',
@@ -62,17 +63,19 @@ export async function runScenario(name: string) {
   const mode: Mode =
     name === 'baseline-direct'
       ? 'baseline'
-      : [
-            'key-rotation',
-            'inventory-ed25519',
-            'inventory-ed25519-wrong-key',
-            'inventory-unknown-kid',
-          ].includes(name)
-        ? 'asymmetric'
-        : name.startsWith('inventory-') &&
-            !['inventory-unavailable', 'inventory-timeout'].includes(name)
-          ? 'hmac'
-          : 'refresh';
+      : name.startsWith('jwt-') || name === 'login-invalid'
+        ? 'jwt'
+        : [
+              'key-rotation',
+              'inventory-ed25519',
+              'inventory-ed25519-wrong-key',
+              'inventory-unknown-kid',
+            ].includes(name)
+          ? 'asymmetric'
+          : name.startsWith('inventory-') &&
+              !['inventory-unavailable', 'inventory-timeout'].includes(name)
+            ? 'hmac'
+            : 'refresh';
   const startedAt = new Date().toISOString(),
     allEvents: any[] = [];
   const onEvent = (e: any) => allEvents.push(e);
@@ -83,6 +86,47 @@ export async function runScenario(name: string) {
     refreshTtl: name === 'refresh-expired' ? 1 : 604800,
   });
   const requests: any[] = [];
+  const assertions: {
+    kind: string;
+    label: string;
+    passed: boolean;
+    actual?: unknown;
+    expected?: unknown;
+  }[] = [];
+  const assert: typeof nodeAssert = new Proxy(nodeAssert, {
+    get(target, key) {
+      const original = Reflect.get(target, key);
+      if (!['equal', 'deepEqual', 'ok'].includes(String(key))) return original;
+      return (...args: any[]) => {
+        const primitive = (v: unknown) =>
+          typeof v === 'number' ||
+          typeof v === 'boolean' ||
+          (Array.isArray(v) && v.every((n) => typeof n === 'number'));
+        const result = {
+          kind: String(key),
+          label:
+            String(key) === 'ok'
+              ? typeof args[1] === 'string'
+                ? args[1]
+                : 'Điều kiện kiểm tra phải đúng'
+              : String(key) === 'deepEqual'
+                ? 'Đối chiếu cấu trúc / tập kết quả'
+                : 'Đối chiếu giá trị thực tế với kỳ vọng',
+          passed: false,
+          ...(primitive(args[0]) ? { actual: args[0] } : {}),
+          ...(String(key) !== 'ok' && primitive(args[1]) ? { expected: args[1] } : {}),
+        };
+        assertions.push(result);
+        try {
+          const value = original(...args);
+          result.passed = true;
+          return value;
+        } catch (error) {
+          throw error;
+        }
+      };
+    },
+  });
   const occurrences: Record<string, number> = {};
   const activeCalls = new Set<any>();
   const observe = async () => {
@@ -93,6 +137,29 @@ export async function runScenario(name: string) {
     }
   };
   let exp: number | undefined;
+  const tokenMetadata = (token: string | undefined, label: string) => {
+    if (!token) return undefined;
+    try {
+      const [header, payload] = token
+        .split('.')
+        .slice(0, 2)
+        .map((part) => JSON.parse(Buffer.from(part, 'base64url').toString('utf8')));
+      return {
+        label,
+        source: 'Decoded for evidence only; authentication is verified by the API',
+        algorithm: header.alg,
+        kid: header.kid,
+        sub: payload.sub,
+        iss: payload.iss,
+        aud: payload.aud,
+        iat: payload.iat,
+        exp: payload.exp,
+        jti: payload.jti,
+      };
+    } catch {
+      return { label, source: 'Token could not be decoded for observation' };
+    }
+  };
   const request = async (
     url: string,
     options: {
@@ -112,6 +179,12 @@ export async function runScenario(name: string) {
       method: options.method ?? 'POST',
       path: requestPath,
       credential: options.label ?? 'none',
+      requestHeaders: publicHeaders({ 'content-type': 'application/json', ...options.headers }),
+      jwt: tokenMetadata(
+        options.headers?.authorization?.replace(/^Bearer /, ''),
+        options.label ?? 'access token',
+      ),
+      expectedStatuses: requestExpectation(name, requestPath, occurrence, options.body),
       concurrent: activeCalls.size > 0,
     };
     for (const other of activeCalls) other.concurrent = true;
@@ -137,12 +210,15 @@ export async function runScenario(name: string) {
       body = text;
     }
     Object.assign(entry, {
-      input:
-        options.body && !(options.body as any).password
-          ? options.body
-          : options.raw
-            ? JSON.parse(options.raw.toString())
-            : undefined,
+      input: publicBody(options.body ?? (options.raw ? JSON.parse(options.raw.toString()) : {})),
+      responseBody: publicBody(body),
+      responseHeaders: publicHeaders(Object.fromEntries(response.headers)),
+      issuedJwt: tokenMetadata(
+        body?.accessToken,
+        options.label === 'refresh A' || options.label === 'refresh B'
+          ? 'access token from refresh'
+          : 'access A',
+      ),
       status: response.status,
       requestId: response.headers.get('x-request-id'),
       receivedAt: new Date().toISOString(),
@@ -287,6 +363,19 @@ export async function runScenario(name: string) {
         });
         assert.equal(r.status, name === 'inventory-ed25519' ? 200 : 401);
       }
+      if (name !== 'inventory-missing')
+        example = {
+          canonical: canonical(
+            { ...e, kid: name === 'inventory-unknown-kid' ? state.kid : e.kid },
+            body,
+            name === 'inventory-wrong-method' ? 'PUT' : 'POST',
+            name === 'inventory-wrong-path' ? '/other' : reservationPath,
+          ),
+          bodyHash: sha(body),
+          keyLabel: e.kid,
+          signature: e.signature,
+          note: 'For altered-signature/wrong-key cases this is the submitted signature, not proof of authenticity.',
+        };
       after ??= await p.snapshot();
       if (
         ![
@@ -306,9 +395,25 @@ export async function runScenario(name: string) {
       assert.equal(a.status, 401);
       assert.equal(b.status, 401);
       assert.deepEqual(a.body, b.body);
+    } else if (name === 'jwt-login-only') {
+      const a = await login();
+      assert.equal(a.cookie, '', 'JWT-only login must not issue a refresh cookie');
+      const claims = JSON.parse(Buffer.from(a.token.split('.')[1], 'base64url').toString());
+      assert.equal(claims.exp - claims.iat, 120, 'Default access TTL is 120 seconds');
+      assert.equal((await order(a.token)).status, 201);
+      assert.equal((await request(p.url + '/refresh')).status, 404);
+      assert.equal((await request(p.url + '/logout')).status, 404);
+      after = await p.snapshot();
+      assert.equal(after.orders, 1);
+      assert.equal(after.reservations, 1);
+      assert.equal(after.refreshTokens.length, 0);
     } else if (name.startsWith('jwt-')) {
       if (name === 'jwt-missing') {
-        assert.equal((await order()).status, 401);
+        assert.equal(
+          (await request(p.url + '/orders', { body: { sku: 'A1', quantity: 2 }, label: 'none' }))
+            .status,
+          401,
+        );
       } else {
         const a = await login();
         let token = a.token;
@@ -475,10 +580,19 @@ export async function runScenario(name: string) {
     startedAt,
     completedAt: new Date().toISOString(),
     exp,
+    configuration: {
+      accessTtlSeconds: before.accessTtl,
+      timestampWindowSeconds: 60,
+      nonceRetentionSeconds: 180,
+      refreshTtlSeconds: name === 'refresh-expired' ? 1 : 604800,
+      hasJwt: !['baseline', 'hmac'].includes(mode),
+      hasRefresh: ['refresh', 'asymmetric'].includes(mode),
+    },
     requests,
+    assertions,
     before,
     after,
-    example,
+    example: name === 'inventory-missing' ? undefined : example,
     snapshotContext: {
       before: 'Trước khi gửi lời gọi #1; services đã khởi động, chưa có request kiểm chứng.',
       after:

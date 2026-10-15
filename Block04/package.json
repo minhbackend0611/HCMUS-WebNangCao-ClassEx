@@ -50,7 +50,10 @@
     "case:inventory-timeout": "tsx scripts/cli.ts scenario inventory-timeout",
     "case:origin-rejected": "tsx scripts/cli.ts scenario origin-rejected",
     "format": "prettier --write src scripts tests client package.json tsconfig.json PLAN.md README.md PRESENTATION.md REPORT.md",
-    "format:check": "prettier --check src scripts tests client package.json tsconfig.json PLAN.md README.md PRESENTATION.md REPORT.md"
+    "format:check": "prettier --check src scripts tests client package.json tsconfig.json PLAN.md README.md PRESENTATION.md REPORT.md",
+    "case:jwt-login-only": "tsx scripts/cli.ts scenario jwt-login-only",
+    "example:signature": "tsx scripts/signature-example.ts",
+    "evidence:submission": "tsx scripts/submission-evidence.ts"
   },
   "dependencies": {
     "bcryptjs": "3.0.2",
