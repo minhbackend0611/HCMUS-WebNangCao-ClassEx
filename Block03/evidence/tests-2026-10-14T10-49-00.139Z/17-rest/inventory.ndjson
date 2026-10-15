@@ -1,0 +1,2 @@
+{"timestamp":"2026-10-14T10:49:11.714Z","service":"inventory","event":"ready","transport":"rest","serverVersion":"rest","port":19090}
+{"timestamp":"2026-10-14T10:49:12.483Z","service":"inventory","requestId":"f1d3a875-f894-4fd0-9150-2217a579fec9","transport":"rest","operation":"Reserve","serverVersion":"rest","clientVersion":"rest","request":{"bytes":25,"hex":"7b22736b75223a224131222c227175616e74697479223a327d","base64":"eyJza3UiOiJBMSIsInF1YW50aXR5IjoyfQ==","measure":"serialized-message","compression":false},"status":499,"result":"cancelled","durationMs":476.8352}

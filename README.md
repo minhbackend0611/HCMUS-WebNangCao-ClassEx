@@ -9,8 +9,8 @@ Kho lưu trữ tập trung (Monorepo) quản lý toàn bộ các bài tập th�
 | Block | Chủ đề bài tập | Thư mục | Trạng thái | Báo cáo & Tài liệu |
 | :---: | :--- | :---: | :---: | :---: |
 | **01** | **Cart API** (RESTful API, OpenAPI 3.1, Validation, Logging) | [`Block01/`](Block01/) | 🟢 **100% Hoàn thành** (9/9 PASS) | [REPORT.md](Block01/REPORT.md) / [REPORT.html](Block01/REPORT.html) |
-| **02** | *Đang cập nhật...* | `Block02/` | ⚪ *Chưa bắt đầu* | - |
-| **03** | *Đang cập nhật...* | `Block03/` | ⚪ *Chưa bắt đầu* | - |
+| **02** | **API Composition & N+1 Mitigation** (Microservices, BFF, GraphQL, DataLoader, Tracing) | [`Block02/`](Block02/) | 🟢 **100% Hoàn thành** (29/29 PASS) | [REPORT.md](Block02/REPORT.md) / [REPORT.html](Block02/REPORT.html) |
+| **03** | **REST và gRPC** (Node.js/TS, Protobuf, Schema Evolution, Performance) | [`Block03/`](Block03/) | 🟢 **100% Hoàn thành** | [README.md](Block03/README.md) / [PRESENTATION.md](Block03/PRESENTATION.md) |
 | **04** | *Đang cập nhật...* | `Block04/` | ⚪ *Chưa bắt đầu* | - |
 | **05** | *Đang cập nhật...* | `Block05/` | ⚪ *Chưa bắt đầu* | - |
 | **...** | *Các block tiếp theo (đến Block 20+)* | `...` | ⚪ *Chưa bắt đầu* | - |

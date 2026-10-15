@@ -1,0 +1,111 @@
+{
+  "kind": "Presentation artifact render review, not application web regression",
+  "slides": 16,
+  "errors": [],
+  "brokenImages": [],
+  "popup": {
+    "imageSlides": [
+      "slide-15"
+    ],
+    "open": true,
+    "fullImage": "evidence/submission-2026-10-15T14-07-57.974Z/ui/01-baseline-order.png"
+  },
+  "metrics": [
+    {
+      "title": "Xác thực đúng bên gọi.",
+      "bodyHeight": 567,
+      "contentHeight": 567,
+      "viewportOverflow": false
+    },
+    {
+      "title": "Ai đang gọi API?",
+      "bodyHeight": 567,
+      "contentHeight": 567,
+      "viewportOverflow": false
+    },
+    {
+      "title": "Chuẩn hóa và ký: chọn gì, vì sao?",
+      "bodyHeight": 567,
+      "contentHeight": 567,
+      "viewportOverflow": false
+    },
+    {
+      "title": "Sinh và nạp khóa: tách đúng vai trò.",
+      "bodyHeight": 567,
+      "contentHeight": 567,
+      "viewportOverflow": false
+    },
+    {
+      "title": "Cùng request, trước và sau bảo vệ.",
+      "bodyHeight": 567,
+      "contentHeight": 567,
+      "viewportOverflow": false
+    },
+    {
+      "title": "Timestamp và nonce phải đi cùng nhau.",
+      "bodyHeight": 567,
+      "contentHeight": 567,
+      "viewportOverflow": false
+    },
+    {
+      "title": "Claims JWT và allowlist: không tin theo header caller.",
+      "bodyHeight": 567,
+      "contentHeight": 567,
+      "viewportOverflow": false
+    },
+    {
+      "title": "Lưu token để giảm phạm vi lộ credential.",
+      "bodyHeight": 567,
+      "contentHeight": 567,
+      "viewportOverflow": false
+    },
+    {
+      "title": "Logout: chọn thu hồi refresh, access kiểm offline.",
+      "bodyHeight": 567,
+      "contentHeight": 567,
+      "viewportOverflow": false
+    },
+    {
+      "title": "Xoay khóa: private của Order, public tương ứng ở Inventory.",
+      "bodyHeight": 567,
+      "contentHeight": 567,
+      "viewportOverflow": false
+    },
+    {
+      "title": "Mã lỗi: đủ rõ để demo, không lộ lý do auth ra ngoài.",
+      "bodyHeight": 567,
+      "contentHeight": 569,
+      "viewportOverflow": false
+    },
+    {
+      "title": "Mỗi từ chối đều có request, status và reason.",
+      "bodyHeight": 567,
+      "contentHeight": 567,
+      "viewportOverflow": false
+    },
+    {
+      "title": "Sản phẩm nộp đã được đối chiếu.",
+      "bodyHeight": 567,
+      "contentHeight": 567,
+      "viewportOverflow": false
+    },
+    {
+      "title": "Đạt mục tiêu lab, biết rõ giới hạn.",
+      "bodyHeight": 567,
+      "contentHeight": 567,
+      "viewportOverflow": false
+    },
+    {
+      "title": "Thư viện ảnh evidence.",
+      "bodyHeight": 567,
+      "contentHeight": 2055,
+      "viewportOverflow": false
+    },
+    {
+      "title": "Năm bước để bảo vệ bài.",
+      "bodyHeight": 567,
+      "contentHeight": 567,
+      "viewportOverflow": false
+    }
+  ]
+}

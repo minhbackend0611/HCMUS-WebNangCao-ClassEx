@@ -1,0 +1,3 @@
+{"sequence":1,"timestamp":"2026-10-14T10:49:17.128Z","service":"inventory","event":"admin-ready","serverVersion":"v2","port":19091}
+{"sequence":2,"timestamp":"2026-10-14T10:49:17.135Z","service":"inventory","event":"ready","transport":"grpc","serverVersion":"v2","port":19090}
+{"sequence":3,"timestamp":"2026-10-14T10:49:17.473Z","service":"inventory","requestId":"65e508fb-31a6-4ce8-8b31-ecc0412827a4","transport":"grpc","operation":"Reserve","serverVersion":"v2","clientVersion":"unknown","clientArtifactSha256":null,"request":{"bytes":4,"hex":"0a024131","base64":"CgJBMQ==","measure":"serialized-message","compression":false},"status":"INVALID_ARGUMENT","durationMs":5.51929999999993}

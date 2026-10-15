@@ -1,0 +1,585 @@
+{
+  "name": "inventory-concurrent-replay",
+  "mode": "hmac",
+  "passed": true,
+  "startedAt": "2026-10-15T14:08:15.249Z",
+  "completedAt": "2026-10-15T14:08:16.562Z",
+  "configuration": {
+    "accessTtlSeconds": 120,
+    "timestampWindowSeconds": 60,
+    "nonceRetentionSeconds": 180,
+    "refreshTtlSeconds": 604800,
+    "hasJwt": false,
+    "hasRefresh": false
+  },
+  "requests": [
+    {
+      "step": 1,
+      "purpose": "Gửi đồng thời cùng request đã ký (bản 1); chỉ một bản được giữ hàng.",
+      "target": "Inventory",
+      "method": "POST",
+      "path": "/inventory/reservations",
+      "credential": "signed request A",
+      "requestHeaders": {
+        "content-type": "application/json",
+        "x-service-algorithm": "hmac-sha256",
+        "x-service-kid": "hmac-1",
+        "x-service-timestamp": "1792073296",
+        "x-service-nonce": "X9elI3ReeuDo7OP3DHT5k9xUPRgIEaWF-l-MVWeNB3s",
+        "x-service-signature": "[có gửi · đã che]"
+      },
+      "expectedStatuses": [
+        200,
+        401
+      ],
+      "concurrent": true,
+      "before": {
+        "stock": 10,
+        "reservations": 0,
+        "recentReservations": [],
+        "nonces": 0,
+        "trustedKids": [
+          "hmac-1"
+        ],
+        "recentNonces": [],
+        "credentialStorage": {
+          "algorithm": "hmac-sha256",
+          "keyType": "shared secret",
+          "hasPrivateKeyEnv": false,
+          "source": "environment"
+        },
+        "orders": 0,
+        "recentOrders": [],
+        "users": [],
+        "refreshTokens": [],
+        "signingKid": "hmac-1",
+        "accessTtl": 120
+      },
+      "sentAt": "2026-10-15T14:08:16.505Z",
+      "input": {
+        "sku": "A1",
+        "quantity": 2
+      },
+      "responseBody": {
+        "reserved": true,
+        "reservationId": "0234af9c-89e6-44b8-bda2-7be6ec9256e9",
+        "available": 8
+      },
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8",
+        "x-request-id": "f22582e5-506f-4871-b608-0135984226b5"
+      },
+      "status": 200,
+      "requestId": "f22582e5-506f-4871-b608-0135984226b5",
+      "receivedAt": "2026-10-15T14:08:16.537Z",
+      "after": {
+        "stock": 8,
+        "reservations": 1,
+        "recentReservations": [
+          {
+            "id": "0234af9c-89e6-44b8-bda2-7be6ec9256e9",
+            "sku": "A1",
+            "quantity": 2,
+            "createdAt": 1792073296
+          }
+        ],
+        "nonces": 1,
+        "trustedKids": [
+          "hmac-1"
+        ],
+        "recentNonces": [
+          {
+            "nonceLabel": "X9elI3Reeu…",
+            "expiresAt": 1792073476
+          }
+        ],
+        "credentialStorage": {
+          "algorithm": "hmac-sha256",
+          "keyType": "shared secret",
+          "hasPrivateKeyEnv": false,
+          "source": "environment"
+        },
+        "orders": 0,
+        "recentOrders": [],
+        "users": [],
+        "refreshTokens": [],
+        "signingKid": "hmac-1",
+        "accessTtl": 120
+      },
+      "logReasons": [
+        {
+          "service": "inventory",
+          "reason": "reserved",
+          "timestamp": "2026-10-15T14:08:16.533Z"
+        }
+      ],
+      "nonceResult": "stored"
+    },
+    {
+      "step": 2,
+      "purpose": "Gửi đồng thời cùng request đã ký (bản 2); chỉ một bản được giữ hàng.",
+      "target": "Inventory",
+      "method": "POST",
+      "path": "/inventory/reservations",
+      "credential": "signed request A",
+      "requestHeaders": {
+        "content-type": "application/json",
+        "x-service-algorithm": "hmac-sha256",
+        "x-service-kid": "hmac-1",
+        "x-service-timestamp": "1792073296",
+        "x-service-nonce": "X9elI3ReeuDo7OP3DHT5k9xUPRgIEaWF-l-MVWeNB3s",
+        "x-service-signature": "[có gửi · đã che]"
+      },
+      "expectedStatuses": [
+        200,
+        401
+      ],
+      "concurrent": true,
+      "before": {
+        "stock": 10,
+        "reservations": 0,
+        "recentReservations": [],
+        "nonces": 0,
+        "trustedKids": [
+          "hmac-1"
+        ],
+        "recentNonces": [],
+        "credentialStorage": {
+          "algorithm": "hmac-sha256",
+          "keyType": "shared secret",
+          "hasPrivateKeyEnv": false,
+          "source": "environment"
+        },
+        "orders": 0,
+        "recentOrders": [],
+        "users": [],
+        "refreshTokens": [],
+        "signingKid": "hmac-1",
+        "accessTtl": 120
+      },
+      "sentAt": "2026-10-15T14:08:16.508Z",
+      "input": {
+        "sku": "A1",
+        "quantity": 2
+      },
+      "responseBody": {
+        "error": {
+          "code": "UNAUTHENTICATED",
+          "message": "Authentication required"
+        }
+      },
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8",
+        "x-request-id": "934d3792-303b-4bae-98fd-70cad1f5e188"
+      },
+      "status": 401,
+      "requestId": "934d3792-303b-4bae-98fd-70cad1f5e188",
+      "receivedAt": "2026-10-15T14:08:16.543Z",
+      "after": {
+        "stock": 8,
+        "reservations": 1,
+        "recentReservations": [
+          {
+            "id": "0234af9c-89e6-44b8-bda2-7be6ec9256e9",
+            "sku": "A1",
+            "quantity": 2,
+            "createdAt": 1792073296
+          }
+        ],
+        "nonces": 1,
+        "trustedKids": [
+          "hmac-1"
+        ],
+        "recentNonces": [
+          {
+            "nonceLabel": "X9elI3Reeu…",
+            "expiresAt": 1792073476
+          }
+        ],
+        "credentialStorage": {
+          "algorithm": "hmac-sha256",
+          "keyType": "shared secret",
+          "hasPrivateKeyEnv": false,
+          "source": "environment"
+        },
+        "orders": 0,
+        "recentOrders": [],
+        "users": [],
+        "refreshTokens": [],
+        "signingKid": "hmac-1",
+        "accessTtl": 120
+      },
+      "logReasons": [
+        {
+          "service": "inventory",
+          "reason": "replay",
+          "timestamp": "2026-10-15T14:08:16.542Z"
+        }
+      ],
+      "nonceResult": "already_seen"
+    }
+  ],
+  "assertions": [
+    {
+      "kind": "deepEqual",
+      "label": "Đối chiếu cấu trúc / tập kết quả",
+      "passed": true,
+      "actual": [
+        200,
+        401
+      ],
+      "expected": [
+        200,
+        401
+      ]
+    },
+    {
+      "kind": "equal",
+      "label": "Đối chiếu giá trị thực tế với kỳ vọng",
+      "passed": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "kind": "equal",
+      "label": "Đối chiếu giá trị thực tế với kỳ vọng",
+      "passed": true,
+      "actual": 8,
+      "expected": 8
+    }
+  ],
+  "before": {
+    "stock": 10,
+    "reservations": 0,
+    "recentReservations": [],
+    "nonces": 0,
+    "trustedKids": [
+      "hmac-1"
+    ],
+    "recentNonces": [],
+    "credentialStorage": {
+      "algorithm": "hmac-sha256",
+      "keyType": "shared secret",
+      "hasPrivateKeyEnv": false,
+      "source": "environment"
+    },
+    "orders": 0,
+    "recentOrders": [],
+    "users": [],
+    "refreshTokens": [],
+    "signingKid": "hmac-1",
+    "accessTtl": 120
+  },
+  "after": {
+    "stock": 8,
+    "reservations": 1,
+    "recentReservations": [
+      {
+        "id": "0234af9c-89e6-44b8-bda2-7be6ec9256e9",
+        "sku": "A1",
+        "quantity": 2,
+        "createdAt": 1792073296
+      }
+    ],
+    "nonces": 1,
+    "trustedKids": [
+      "hmac-1"
+    ],
+    "recentNonces": [
+      {
+        "nonceLabel": "X9elI3Reeu…",
+        "expiresAt": 1792073476
+      }
+    ],
+    "credentialStorage": {
+      "algorithm": "hmac-sha256",
+      "keyType": "shared secret",
+      "hasPrivateKeyEnv": false,
+      "source": "environment"
+    },
+    "orders": 0,
+    "recentOrders": [],
+    "users": [],
+    "refreshTokens": [],
+    "signingKid": "hmac-1",
+    "accessTtl": 120
+  },
+  "example": {
+    "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792073296\nX9elI3ReeuDo7OP3DHT5k9xUPRgIEaWF-l-MVWeNB3s\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+    "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+    "keyLabel": "hmac-1",
+    "signature": "hO_Gief_PztsMU0qSxjBiPElEvGjwERW4LUv4JKOU8Q",
+    "note": "For altered-signature/wrong-key cases this is the submitted signature, not proof of authenticity."
+  },
+  "snapshotContext": {
+    "before": "Trước khi gửi lời gọi #1; services đã khởi động, chưa có request kiểm chứng.",
+    "after": "Sau lời gọi #2 và các bước điều phối của toàn kịch bản (nếu có).",
+    "scope": "Kho A1, số reservation và số order của cặp services cách ly; không bao gồm trạng thái token."
+  },
+  "events": [
+    {
+      "timestamp": "2026-10-15T14:08:15.809Z",
+      "service": "inventory",
+      "event": "ready",
+      "mode": "hmac",
+      "sequence": 1
+    },
+    {
+      "timestamp": "2026-10-15T14:08:16.499Z",
+      "service": "order",
+      "event": "ready",
+      "mode": "hmac",
+      "sequence": 2
+    },
+    {
+      "timestamp": "2026-10-15T14:08:16.527Z",
+      "service": "inventory",
+      "event": "http-in",
+      "requestId": "f22582e5-506f-4871-b608-0135984226b5",
+      "method": "POST",
+      "path": "/inventory/reservations",
+      "headers": {
+        "content-type": "application/json",
+        "x-service-algorithm": "hmac-sha256",
+        "x-service-kid": "hmac-1",
+        "x-service-timestamp": "1792073296",
+        "x-service-nonce": "X9elI3ReeuDo7OP3DHT5k9xUPRgIEaWF-l-MVWeNB3s",
+        "x-service-signature": "[có gửi · đã che]"
+      },
+      "body": {
+        "sku": "A1",
+        "quantity": 2
+      },
+      "sequence": 3
+    },
+    {
+      "timestamp": "2026-10-15T14:08:16.530Z",
+      "service": "inventory",
+      "event": "signature-checked",
+      "requestId": "f22582e5-506f-4871-b608-0135984226b5",
+      "algorithm": "hmac-sha256",
+      "kid": "hmac-1",
+      "trustedKids": [
+        "hmac-1"
+      ],
+      "verifierTime": 1792073296,
+      "steps": [
+        {
+          "step": "envelope",
+          "result": "valid"
+        },
+        {
+          "step": "algorithm",
+          "result": "valid"
+        },
+        {
+          "step": "kid",
+          "result": "valid"
+        },
+        {
+          "step": "timestamp",
+          "result": "valid"
+        },
+        {
+          "step": "nonce-format",
+          "result": "valid"
+        },
+        {
+          "step": "signature",
+          "result": "valid"
+        }
+      ],
+      "signedTimestamp": 1792073296,
+      "clockSkewSeconds": 0,
+      "windowSeconds": 60,
+      "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "signature": "valid",
+      "result": "valid",
+      "comparison": "timingSafeEqual",
+      "sequence": 4
+    },
+    {
+      "timestamp": "2026-10-15T14:08:16.533Z",
+      "service": "inventory",
+      "event": "nonce-checked",
+      "requestId": "f22582e5-506f-4871-b608-0135984226b5",
+      "nonce": "X9elI3ReeuDo7OP3DHT5k9xUPRgIEaWF-l-MVWeNB3s",
+      "result": "stored",
+      "retentionSeconds": 180,
+      "expiresAt": 1792073476,
+      "sequence": 5
+    },
+    {
+      "timestamp": "2026-10-15T14:08:16.533Z",
+      "service": "inventory",
+      "requestId": "f22582e5-506f-4871-b608-0135984226b5",
+      "event": "reservation",
+      "method": "POST",
+      "path": "/inventory/reservations",
+      "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "kid": "hmac-1",
+      "algorithm": "hmac-sha256",
+      "nonce": "X9elI3ReeuDo7OP3DHT5k9xUPRgIEaWF-l-MVWeNB3s",
+      "signedTimestamp": "1792073296",
+      "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792073296\nX9elI3ReeuDo7OP3DHT5k9xUPRgIEaWF-l-MVWeNB3s\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "before": {
+        "stock": 10,
+        "reservations": 0,
+        "nonces": 0
+      },
+      "status": 200,
+      "reason": "reserved",
+      "after": {
+        "stock": 8,
+        "reservations": 1,
+        "nonces": 1
+      },
+      "sequence": 6
+    },
+    {
+      "timestamp": "2026-10-15T14:08:16.537Z",
+      "service": "inventory",
+      "event": "http-out",
+      "requestId": "f22582e5-506f-4871-b608-0135984226b5",
+      "method": "POST",
+      "path": "/inventory/reservations",
+      "status": 200,
+      "durationMs": 11,
+      "body": {
+        "reserved": true,
+        "reservationId": "0234af9c-89e6-44b8-bda2-7be6ec9256e9",
+        "available": 8
+      },
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-request-id": "f22582e5-506f-4871-b608-0135984226b5"
+      },
+      "sequence": 7
+    },
+    {
+      "timestamp": "2026-10-15T14:08:16.540Z",
+      "service": "inventory",
+      "event": "http-in",
+      "requestId": "934d3792-303b-4bae-98fd-70cad1f5e188",
+      "method": "POST",
+      "path": "/inventory/reservations",
+      "headers": {
+        "content-type": "application/json",
+        "x-service-algorithm": "hmac-sha256",
+        "x-service-kid": "hmac-1",
+        "x-service-timestamp": "1792073296",
+        "x-service-nonce": "X9elI3ReeuDo7OP3DHT5k9xUPRgIEaWF-l-MVWeNB3s",
+        "x-service-signature": "[có gửi · đã che]"
+      },
+      "body": {
+        "sku": "A1",
+        "quantity": 2
+      },
+      "sequence": 8
+    },
+    {
+      "timestamp": "2026-10-15T14:08:16.541Z",
+      "service": "inventory",
+      "event": "signature-checked",
+      "requestId": "934d3792-303b-4bae-98fd-70cad1f5e188",
+      "algorithm": "hmac-sha256",
+      "kid": "hmac-1",
+      "trustedKids": [
+        "hmac-1"
+      ],
+      "verifierTime": 1792073296,
+      "steps": [
+        {
+          "step": "envelope",
+          "result": "valid"
+        },
+        {
+          "step": "algorithm",
+          "result": "valid"
+        },
+        {
+          "step": "kid",
+          "result": "valid"
+        },
+        {
+          "step": "timestamp",
+          "result": "valid"
+        },
+        {
+          "step": "nonce-format",
+          "result": "valid"
+        },
+        {
+          "step": "signature",
+          "result": "valid"
+        }
+      ],
+      "signedTimestamp": 1792073296,
+      "clockSkewSeconds": 0,
+      "windowSeconds": 60,
+      "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "signature": "valid",
+      "result": "valid",
+      "comparison": "timingSafeEqual",
+      "sequence": 9
+    },
+    {
+      "timestamp": "2026-10-15T14:08:16.541Z",
+      "service": "inventory",
+      "event": "nonce-checked",
+      "requestId": "934d3792-303b-4bae-98fd-70cad1f5e188",
+      "nonce": "X9elI3ReeuDo7OP3DHT5k9xUPRgIEaWF-l-MVWeNB3s",
+      "result": "already_seen",
+      "retentionSeconds": 180,
+      "sequence": 10
+    },
+    {
+      "timestamp": "2026-10-15T14:08:16.542Z",
+      "service": "inventory",
+      "requestId": "934d3792-303b-4bae-98fd-70cad1f5e188",
+      "event": "reservation",
+      "method": "POST",
+      "path": "/inventory/reservations",
+      "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "kid": "hmac-1",
+      "algorithm": "hmac-sha256",
+      "nonce": "X9elI3ReeuDo7OP3DHT5k9xUPRgIEaWF-l-MVWeNB3s",
+      "signedTimestamp": "1792073296",
+      "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792073296\nX9elI3ReeuDo7OP3DHT5k9xUPRgIEaWF-l-MVWeNB3s\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "before": {
+        "stock": 8,
+        "reservations": 1,
+        "nonces": 1
+      },
+      "status": 401,
+      "reason": "replay",
+      "after": {
+        "stock": 8,
+        "reservations": 1,
+        "nonces": 1
+      },
+      "sequence": 11
+    },
+    {
+      "timestamp": "2026-10-15T14:08:16.543Z",
+      "service": "inventory",
+      "event": "http-out",
+      "requestId": "934d3792-303b-4bae-98fd-70cad1f5e188",
+      "method": "POST",
+      "path": "/inventory/reservations",
+      "status": 401,
+      "durationMs": 3,
+      "body": {
+        "error": {
+          "code": "UNAUTHENTICATED",
+          "message": "Authentication required"
+        }
+      },
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-request-id": "934d3792-303b-4bae-98fd-70cad1f5e188"
+      },
+      "sequence": 12
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "passed": false,
+  "results": [
+    {
+      "mode": "rest",
+      "success": 201,
+      "insufficient": 409,
+      "mobileWidth": 390,
+      "noHorizontalOverflow": true
+    },
+    {
+      "mode": "grpc-v1",
+      "success": 201,
+      "insufficient": 409,
+      "mobileWidth": 390,
+      "noHorizontalOverflow": true
+    },
+    {
+      "mode": "grpc-v2",
+      "success": 201,
+      "insufficient": 409,
+      "mobileWidth": 390,
+      "noHorizontalOverflow": true
+    },
+    {
+      "faults": [
+        504,
+        503
+      ]
+    }
+  ],
+  "errors": [],
+  "failure": "Error: ENOENT: no such file or directory, open 'evidence/latest.json'"
+}

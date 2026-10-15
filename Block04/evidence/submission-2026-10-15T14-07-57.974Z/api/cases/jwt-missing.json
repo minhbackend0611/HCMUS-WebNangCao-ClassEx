@@ -1,0 +1,259 @@
+{
+  "name": "jwt-missing",
+  "mode": "jwt",
+  "passed": true,
+  "startedAt": "2026-10-15T14:08:39.550Z",
+  "completedAt": "2026-10-15T14:08:41.903Z",
+  "configuration": {
+    "accessTtlSeconds": 120,
+    "timestampWindowSeconds": 60,
+    "nonceRetentionSeconds": 180,
+    "refreshTtlSeconds": 604800,
+    "hasJwt": true,
+    "hasRefresh": false
+  },
+  "requests": [
+    {
+      "step": 1,
+      "purpose": "Đặt hàng không có access JWT; phải bị chặn trước khi gọi Inventory.",
+      "target": "Order",
+      "method": "POST",
+      "path": "/orders",
+      "credential": "none",
+      "requestHeaders": {
+        "content-type": "application/json"
+      },
+      "expectedStatuses": [
+        401
+      ],
+      "concurrent": false,
+      "before": {
+        "stock": 10,
+        "reservations": 0,
+        "recentReservations": [],
+        "nonces": 0,
+        "trustedKids": [
+          "hmac-1"
+        ],
+        "recentNonces": [],
+        "credentialStorage": {
+          "algorithm": "hmac-sha256",
+          "keyType": "shared secret",
+          "hasPrivateKeyEnv": false,
+          "source": "environment"
+        },
+        "orders": 0,
+        "recentOrders": [],
+        "users": [
+          {
+            "id": "user-student",
+            "username": "student",
+            "passwordStorage": "bcrypt / cost 12"
+          }
+        ],
+        "refreshTokens": [],
+        "signingKid": "hmac-1",
+        "accessTtl": 120
+      },
+      "sentAt": "2026-10-15T14:08:41.865Z",
+      "input": {
+        "sku": "A1",
+        "quantity": 2
+      },
+      "responseBody": {
+        "error": {
+          "code": "UNAUTHENTICATED",
+          "message": "Authentication required"
+        }
+      },
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8",
+        "x-request-id": "9ab919f9-2d8e-463c-a157-6005ad569556"
+      },
+      "status": 401,
+      "requestId": "9ab919f9-2d8e-463c-a157-6005ad569556",
+      "receivedAt": "2026-10-15T14:08:41.884Z",
+      "after": {
+        "stock": 10,
+        "reservations": 0,
+        "recentReservations": [],
+        "nonces": 0,
+        "trustedKids": [
+          "hmac-1"
+        ],
+        "recentNonces": [],
+        "credentialStorage": {
+          "algorithm": "hmac-sha256",
+          "keyType": "shared secret",
+          "hasPrivateKeyEnv": false,
+          "source": "environment"
+        },
+        "orders": 0,
+        "recentOrders": [],
+        "users": [
+          {
+            "id": "user-student",
+            "username": "student",
+            "passwordStorage": "bcrypt / cost 12"
+          }
+        ],
+        "refreshTokens": [],
+        "signingKid": "hmac-1",
+        "accessTtl": 120
+      },
+      "logReasons": [
+        {
+          "service": "order",
+          "reason": "missing_or_malformed_token",
+          "timestamp": "2026-10-15T14:08:41.880Z"
+        }
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "kind": "equal",
+      "label": "Đối chiếu giá trị thực tế với kỳ vọng",
+      "passed": true,
+      "actual": 401,
+      "expected": 401
+    },
+    {
+      "kind": "equal",
+      "label": "Đối chiếu giá trị thực tế với kỳ vọng",
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "kind": "equal",
+      "label": "Đối chiếu giá trị thực tế với kỳ vọng",
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    }
+  ],
+  "before": {
+    "stock": 10,
+    "reservations": 0,
+    "recentReservations": [],
+    "nonces": 0,
+    "trustedKids": [
+      "hmac-1"
+    ],
+    "recentNonces": [],
+    "credentialStorage": {
+      "algorithm": "hmac-sha256",
+      "keyType": "shared secret",
+      "hasPrivateKeyEnv": false,
+      "source": "environment"
+    },
+    "orders": 0,
+    "recentOrders": [],
+    "users": [
+      {
+        "id": "user-student",
+        "username": "student",
+        "passwordStorage": "bcrypt / cost 12"
+      }
+    ],
+    "refreshTokens": [],
+    "signingKid": "hmac-1",
+    "accessTtl": 120
+  },
+  "after": {
+    "stock": 10,
+    "reservations": 0,
+    "recentReservations": [],
+    "nonces": 0,
+    "trustedKids": [
+      "hmac-1"
+    ],
+    "recentNonces": [],
+    "credentialStorage": {
+      "algorithm": "hmac-sha256",
+      "keyType": "shared secret",
+      "hasPrivateKeyEnv": false,
+      "source": "environment"
+    },
+    "orders": 0,
+    "recentOrders": [],
+    "users": [
+      {
+        "id": "user-student",
+        "username": "student",
+        "passwordStorage": "bcrypt / cost 12"
+      }
+    ],
+    "refreshTokens": [],
+    "signingKid": "hmac-1",
+    "accessTtl": 120
+  },
+  "snapshotContext": {
+    "before": "Trước khi gửi lời gọi #1; services đã khởi động, chưa có request kiểm chứng.",
+    "after": "Sau lời gọi #1 và các bước điều phối của toàn kịch bản (nếu có).",
+    "scope": "Kho A1, số reservation và số order của cặp services cách ly; không bao gồm trạng thái token."
+  },
+  "events": [
+    {
+      "timestamp": "2026-10-15T14:08:40.222Z",
+      "service": "inventory",
+      "event": "ready",
+      "mode": "jwt",
+      "sequence": 1
+    },
+    {
+      "timestamp": "2026-10-15T14:08:41.859Z",
+      "service": "order",
+      "event": "ready",
+      "mode": "jwt",
+      "sequence": 2
+    },
+    {
+      "timestamp": "2026-10-15T14:08:41.880Z",
+      "service": "order",
+      "event": "http-in",
+      "requestId": "9ab919f9-2d8e-463c-a157-6005ad569556",
+      "method": "POST",
+      "path": "/orders",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "sku": "A1",
+        "quantity": 2
+      },
+      "sequence": 3
+    },
+    {
+      "timestamp": "2026-10-15T14:08:41.880Z",
+      "service": "order",
+      "event": "auth-rejected",
+      "requestId": "9ab919f9-2d8e-463c-a157-6005ad569556",
+      "status": 401,
+      "reason": "missing_or_malformed_token",
+      "sequence": 4
+    },
+    {
+      "timestamp": "2026-10-15T14:08:41.883Z",
+      "service": "order",
+      "event": "http-out",
+      "requestId": "9ab919f9-2d8e-463c-a157-6005ad569556",
+      "method": "POST",
+      "path": "/orders",
+      "status": 401,
+      "durationMs": 4,
+      "body": {
+        "error": {
+          "code": "UNAUTHENTICATED",
+          "message": "Authentication required"
+        }
+      },
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-request-id": "9ab919f9-2d8e-463c-a157-6005ad569556"
+      },
+      "sequence": 5
+    }
+  ]
+}

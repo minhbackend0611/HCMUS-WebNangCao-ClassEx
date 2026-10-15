@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Báo Cáo Nghiệm Thu Block 02: API Composition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card-bg: #131b2e;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.08);
+      --primary: #6366f1;
+      --accent: #06b6d4;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 40px 20px;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      margin-bottom: 12px;
+    }
+    h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 8px; }
+    h2 { font-size: 1.4rem; font-weight: 700; margin-top: 36px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 8px; color: var(--accent); }
+    h3 { font-size: 1.15rem; font-weight: 600; margin-top: 24px; margin-bottom: 12px; }
+    p, li { color: #cbd5e1; font-size: 0.95rem; margin-bottom: 10px; }
+    ul, ol { padding-left: 24px; }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin: 20px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      font-size: 0.88rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      text-align: left;
+    }
+    th {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-weight: 600;
+    }
+    tr:hover { background: rgba(255, 255, 255, 0.02); }
+    pre {
+      background: #060911;
+      padding: 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      overflow-x: auto;
+      color: #a5b4fc;
+    }
+    .highlight { color: var(--success); font-weight: 700; }
+    .danger { color: var(--danger); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="badge">BLOCK 02 REPORT</div>
+    <h1>Báo Cáo Nghiệm Thu: API Composition & N+1 Query Mitigation</h1>
+    <p><strong>Môn học:</strong> Web Nâng Cao • <strong>Ngày:</strong> 08/10/2026 • <strong>Kết quả:</strong> 29/29 Tiêu Chí Đạt (100% PASS)</p>
+
+    <div class="card">
+      <h2>1. Problem (Bối cảnh & Vấn đề)</h2>
+      <p>Trong kiến trúc Microservices với nguyên lý <strong>Database-per-Service</strong>, 3 dịch vụ User, Order và Product nằm ở 3 cơ sở dữ liệu riêng biệt. Việc truy xuất dữ liệu tổng hợp cho màn hình Dashboard gây ra 3 vấn đề lớn:</p>
+      <ul>
+        <li><strong>Network Waterfall:</strong> Browser phải gọi tuần tự nhiều chặng mạng, độ trễ cộng dồn.</li>
+        <li><strong>N+1 Query & Service Calls:</strong> Với 50 đơn hàng có 99 items, GraphQL Naive phát sinh 99 request nội bộ và 99 truy vấn DB.</li>
+        <li><strong>Over-fetching:</strong> Mobile App chỉ cần 4 trường rút gọn nhưng nhận về toàn bộ payload nặng nề.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>2. Solution (Giải pháp Kiến trúc)</h2>
+      <p>Triển khai 3 biến thể kiến trúc và công nghệ giải quyết triệt để:</p>
+      <ul>
+        <li><strong>BFF Gateway (Port 4001):</strong> Endpoint chuyên biệt cho Web và Mobile, gom nhóm Product IDs bằng Batch call.</li>
+        <li><strong>GraphQL Gateway (Port 4002) + DataLoader:</strong> Sử dụng DataLoader gom nhóm (Batching) theo tick event loop và khử trùng lặp (Deduplication) theo khoá trong phạm vi 1 request.</li>
+        <li><strong>Graceful Degradation:</strong> Khi Product Service gặp sự cố 503, User và Order vẫn hiển thị bình thường; trường Product trả về null kèm error badge minh bạch, tuyệt đối không dùng dữ liệu giả.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>3. Evidence: Bảng Đo Lường Thực Tế (5 Chu Kỳ Đo)</h2>
+      <h3>Large Dataset (50 Đơn Hàng, 8 Sản Phẩm Lặp - usr_2)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Biến Thể</th>
+            <th>Cold Run</th>
+            <th>Median Latency</th>
+            <th>Khoảng Min-Max</th>
+            <th>Client Reqs</th>
+            <th>Product Calls</th>
+            <th>Total DB Queries</th>
+            <th>Payload Size</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Baseline (Client-side)</strong></td>
+            <td>9.8 ms</td>
+            <td>11.1 ms</td>
+            <td>8.8 - 12.4 ms</td>
+            <td>10</td>
+            <td>8</td>
+            <td>10</td>
+            <td>13.84 KB</td>
+          </tr>
+          <tr>
+            <td><strong>BFF Gateway</strong></td>
+            <td>5.1 ms</td>
+            <td><strong class="highlight">5.5 ms</strong></td>
+            <td>4.6 - 8.2 ms</td>
+            <td>1</td>
+            <td>1</td>
+            <td>3</td>
+            <td>43.05 KB</td>
+          </tr>
+          <tr>
+            <td><strong>GraphQL (Naive N+1)</strong></td>
+            <td>90.5 ms</td>
+            <td><strong class="danger">90.5 ms</strong></td>
+            <td>74.1 - 123.0 ms</td>
+            <td>1</td>
+            <td><strong class="danger">99 (N+1)</strong></td>
+            <td><strong class="danger">101</strong></td>
+            <td>14.81 KB</td>
+          </tr>
+          <tr>
+            <td><strong>GraphQL (DataLoader)</strong></td>
+            <td>5.7 ms</td>
+            <td><strong class="highlight">7.5 ms</strong></td>
+            <td>5.7 - 8.7 ms</td>
+            <td>1</td>
+            <td><strong class="highlight">1 (O(1))</strong></td>
+            <td><strong class="highlight">3</strong></td>
+            <td>14.81 KB</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Minh Chứng Triệt Tiêu N+1:</h3>
+      <p>Số cuộc gọi sang Product Service giảm từ <strong>99 cuộc gọi</strong> xuống <strong>đúng 1 cuộc gọi batch duy nhất</strong>. Thời gian xử lý nhanh hơn <strong>12 lần</strong>!</p>
+    </div>
+
+    <div class="card">
+      <h2>4. Kết Quả Kiểm Thử Tự Động (Automated Verification)</h2>
+      <pre>
+═══════════════════════════════════════════════════════════════
+  BLOCK 02 AUTOMATED VERIFICATION SUITE: API COMPOSITION       
+═══════════════════════════════════════════════════════════════
+  ✓ PASS: User Service healthy (Port 3001)
+  ✓ PASS: Order Service healthy (Port 3002)
+  ✓ PASS: Product Service healthy (Port 3003)
+  ✓ PASS: BFF Gateway operational (Port 4001)
+  ✓ PASS: GraphQL Gateway operational (Port 4002)
+  ✓ PASS: Data Parity across BFF and GraphQL (usr_1)
+  ✓ PASS: Mobile payload strictly contains 4 lean fields
+  ✓ PASS: N+1 Reproduced: Naive made 99 calls to Product Service
+  ✓ PASS: N+1 Solved: DataLoader made EXACTLY 1 batch call
+  ✓ PASS: Fault Injection: Graceful Degradation with no fake data
+═══════════════════════════════════════════════════════════════
+  VERIFICATION RESULT: 29 PASSED, 0 FAILED (100% PASS)
+═══════════════════════════════════════════════════════════════
+      </pre>
+    </div>
+
+    <div class="card">
+      <h2>5. Trade-off & Bài Học Kiến Trúc</h2>
+      <ul>
+        <li><strong>BFF Gateway</strong> là giải pháp cân bằng tuyệt vời khi có các client đặc thù (Web vs Mobile App) cần payload được tối ưu hóa sẵn từ server.</li>
+        <li><strong>GraphQL</strong> mang lại sự linh hoạt tối đa cho Frontend nhưng <em>bắt buộc phải đi kèm với DataLoader</em> để tránh thảm họa hiệu năng N+1 trong microservices.</li>
+        <li><strong>Graceful Degradation</strong> giúp hệ thống phân tán duy trì tính sẵn sàng một phần ngay cả khi có dịch vụ con gặp sự cố.</li>
+      </ul>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,193 @@
+{
+  "name": "origin-rejected",
+  "mode": "refresh",
+  "passed": true,
+  "startedAt": "2026-10-15T14:09:27.872Z",
+  "completedAt": "2026-10-15T14:09:29.737Z",
+  "configuration": {
+    "accessTtlSeconds": 120,
+    "timestampWindowSeconds": 60,
+    "nonceRetentionSeconds": 180,
+    "refreshTtlSeconds": 604800,
+    "hasJwt": true,
+    "hasRefresh": true
+  },
+  "requests": [
+    {
+      "step": 1,
+      "purpose": "Gửi login từ Origin khác; kiểm tra chặn nguồn gọi không được phép bằng 403.",
+      "target": "Order",
+      "method": "POST",
+      "path": "/login",
+      "credential": "none",
+      "requestHeaders": {
+        "content-type": "application/json"
+      },
+      "expectedStatuses": [
+        403
+      ],
+      "concurrent": false,
+      "before": {
+        "stock": 10,
+        "reservations": 0,
+        "recentReservations": [],
+        "nonces": 0,
+        "trustedKids": [
+          "hmac-1"
+        ],
+        "recentNonces": [],
+        "credentialStorage": {
+          "algorithm": "hmac-sha256",
+          "keyType": "shared secret",
+          "hasPrivateKeyEnv": false,
+          "source": "environment"
+        },
+        "orders": 0,
+        "recentOrders": [],
+        "users": [
+          {
+            "id": "user-student",
+            "username": "student",
+            "passwordStorage": "bcrypt / cost 12"
+          }
+        ],
+        "refreshTokens": [],
+        "signingKid": "hmac-1",
+        "accessTtl": 120
+      },
+      "sentAt": "2026-10-15T14:09:29.710Z",
+      "input": {
+        "username": "student",
+        "password": "[đã che]"
+      },
+      "responseBody": {
+        "error": {
+          "code": "ORIGIN_REJECTED",
+          "message": "ORIGIN_REJECTED"
+        }
+      },
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8",
+        "x-request-id": "9a272258-68a9-4f1d-aeba-744213e66026"
+      },
+      "status": 403,
+      "requestId": "9a272258-68a9-4f1d-aeba-744213e66026",
+      "receivedAt": "2026-10-15T14:09:29.719Z",
+      "after": {
+        "stock": 10,
+        "reservations": 0,
+        "recentReservations": [],
+        "nonces": 0,
+        "trustedKids": [
+          "hmac-1"
+        ],
+        "recentNonces": [],
+        "credentialStorage": {
+          "algorithm": "hmac-sha256",
+          "keyType": "shared secret",
+          "hasPrivateKeyEnv": false,
+          "source": "environment"
+        },
+        "orders": 0,
+        "recentOrders": [],
+        "users": [
+          {
+            "id": "user-student",
+            "username": "student",
+            "passwordStorage": "bcrypt / cost 12"
+          }
+        ],
+        "refreshTokens": [],
+        "signingKid": "hmac-1",
+        "accessTtl": 120
+      },
+      "logReasons": []
+    }
+  ],
+  "assertions": [
+    {
+      "kind": "equal",
+      "label": "Đối chiếu giá trị thực tế với kỳ vọng",
+      "passed": true,
+      "actual": 403,
+      "expected": 403
+    }
+  ],
+  "before": {
+    "stock": 10,
+    "reservations": 0,
+    "recentReservations": [],
+    "nonces": 0,
+    "trustedKids": [
+      "hmac-1"
+    ],
+    "recentNonces": [],
+    "credentialStorage": {
+      "algorithm": "hmac-sha256",
+      "keyType": "shared secret",
+      "hasPrivateKeyEnv": false,
+      "source": "environment"
+    },
+    "orders": 0,
+    "recentOrders": [],
+    "users": [
+      {
+        "id": "user-student",
+        "username": "student",
+        "passwordStorage": "bcrypt / cost 12"
+      }
+    ],
+    "refreshTokens": [],
+    "signingKid": "hmac-1",
+    "accessTtl": 120
+  },
+  "after": {
+    "stock": 10,
+    "reservations": 0,
+    "recentReservations": [],
+    "nonces": 0,
+    "trustedKids": [
+      "hmac-1"
+    ],
+    "recentNonces": [],
+    "credentialStorage": {
+      "algorithm": "hmac-sha256",
+      "keyType": "shared secret",
+      "hasPrivateKeyEnv": false,
+      "source": "environment"
+    },
+    "orders": 0,
+    "recentOrders": [],
+    "users": [
+      {
+        "id": "user-student",
+        "username": "student",
+        "passwordStorage": "bcrypt / cost 12"
+      }
+    ],
+    "refreshTokens": [],
+    "signingKid": "hmac-1",
+    "accessTtl": 120
+  },
+  "snapshotContext": {
+    "before": "Trước khi gửi lời gọi #1; services đã khởi động, chưa có request kiểm chứng.",
+    "after": "Sau lời gọi #1 và các bước điều phối của toàn kịch bản (nếu có).",
+    "scope": "Kho A1, số reservation và số order của cặp services cách ly; không bao gồm trạng thái token."
+  },
+  "events": [
+    {
+      "timestamp": "2026-10-15T14:09:28.366Z",
+      "service": "inventory",
+      "event": "ready",
+      "mode": "refresh",
+      "sequence": 1
+    },
+    {
+      "timestamp": "2026-10-15T14:09:29.706Z",
+      "service": "order",
+      "event": "ready",
+      "mode": "refresh",
+      "sequence": 2
+    }
+  ]
+}

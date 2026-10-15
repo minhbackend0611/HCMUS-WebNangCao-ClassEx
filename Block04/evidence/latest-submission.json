@@ -1,0 +1,34 @@
+{
+  "directory": "evidence/submission-2026-10-15T14-07-57.974Z",
+  "capturedAt": "2026-10-15T14:10:04.700Z",
+  "api": {
+    "passed": 36,
+    "total": 36,
+    "allPassed": true
+  },
+  "ui": {
+    "kind": "capture-only, no browser regression suite rerun",
+    "scenarios": 28,
+    "imageFiles": 57,
+    "pageErrors": []
+  },
+  "sourceDigest": "1c0d3a165078df92ba22c01416de3dbaf5d7b2ac03c01900c04421636422fede",
+  "stages": [
+    {
+      "stage": "typecheck",
+      "passed": true
+    },
+    {
+      "stage": "API evidence scenarios",
+      "passed": true,
+      "passedCount": 36,
+      "total": 36
+    },
+    {
+      "stage": "capture user UI only",
+      "complete": true,
+      "screenshots": 57,
+      "pageErrors": []
+    }
+  ]
+}

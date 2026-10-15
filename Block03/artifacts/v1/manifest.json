@@ -1,0 +1,31 @@
+{
+  "version": "v1",
+  "builtAt": "2026-10-08T12:29:35.523Z",
+  "node": "v26.4.0",
+  "codegen": {
+    "timestamp": "2026-10-08T12:29:35.199Z",
+    "version": "v1",
+    "node": "v26.4.0",
+    "command": [
+      "/Users/kunda/Documents/webnc/rest_rpc/.tools/protoc/bin/protoc",
+      "--plugin=protoc-gen-ts_proto=/Users/kunda/Documents/webnc/rest_rpc/node_modules/.bin/protoc-gen-ts_proto",
+      "--ts_proto_out=/Users/kunda/Documents/webnc/rest_rpc/generated/v1",
+      "--ts_proto_opt=outputServices=grpc-js,env=node,esModuleInterop=true",
+      "--proto_path=proto/v1",
+      "inventory.proto"
+    ],
+    "compiler": "libprotoc 36.2",
+    "exitCode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "files": {
+    "order.cjs": "8591f10e4554a116e1bf8eb36826c566dc30ef5a05e6c1a59905a0a77a5196fd",
+    "inventory.cjs": "bd0bef08e0f4bc70e44d6b26e7a44d0d264c84b34e7e4c062ce752ee2e627910",
+    "proto/inventory.proto": "1d8224007f19ff69aff92b22dd048607d8b45ba26f77afcd38f8c8024e29f3d3",
+    "generated/inventory.ts": "630ecd52a78808ec03c0c64bc8f6f186f4644bcca6060ef012305c113ffa3b78",
+    "package-lock.json": "faf017c70202c06aba8c2e4aae152e7da126e7d622377ed1b0a7e41a096c2743",
+    "order-rest.cjs": "a21d4f1d7f482841dd4eb922184ef4383676d2d04cef1ee691631bfdcbc0fdb7",
+    "inventory-rest.cjs": "db11b528e5b04df2a30abf2618630493c8d07eff995d57f6a76378983e612c30"
+  }
+}

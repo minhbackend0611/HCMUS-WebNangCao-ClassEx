@@ -1,0 +1,20 @@
+{
+  "timestamp": "2026-10-14T10:49:18.927Z",
+  "isolatedDirectoryContents": [
+    "order.cjs"
+  ],
+  "sha256": "8591f10e4554a116e1bf8eb36826c566dc30ef5a05e6c1a59905a0a77a5196fd",
+  "sourceAvailable": false,
+  "protoAvailable": false,
+  "nodeModulesAvailable": false,
+  "serverVersion": "v2",
+  "reply": {
+    "status": 201,
+    "body": {
+      "orderId": "96964241-2af2-4929-9199-8c5a54029b4d",
+      "sku": "A1",
+      "quantity": 2,
+      "status": "created"
+    }
+  }
+}

@@ -1,0 +1,3 @@
+{"sequence":1,"timestamp":"2026-10-14T10:49:15.322Z","service":"inventory","event":"admin-ready","serverVersion":"v2","port":19091}
+{"sequence":2,"timestamp":"2026-10-14T10:49:15.329Z","service":"inventory","event":"ready","transport":"grpc","serverVersion":"v2","port":19090}
+{"sequence":3,"timestamp":"2026-10-14T10:49:16.194Z","service":"inventory","requestId":"a16004f0-b5c8-426a-bb57-4eedab7a7868","transport":"grpc","operation":"Reserve","serverVersion":"v2","clientVersion":"v2","clientArtifactSha256":"42a1a15f70881234c101e42702b41274ed5274e90c7b9f6e5eccf18a0cf4bc42","request":{"bytes":6,"hex":"0a0241311002","base64":"CgJBMRAC","measure":"serialized-message","compression":false},"status":"CANCELLED","result":"cancelled","durationMs":466.78189999999995}

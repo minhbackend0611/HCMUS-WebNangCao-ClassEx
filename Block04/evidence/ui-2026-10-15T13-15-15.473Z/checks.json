@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "checks": [
+    "five topics change only the view; initial topic follows service mode",
+    "baseline success, insufficient stock and direct bypass show actual deltas; topic history stays separate",
+    "six main signature cases, grouped replay and canonical accurately reflect tamper/method/path/kid",
+    "JWT claims always visible, decode distinct from verification, rejected tokens never reach Inventory",
+    "manual real-time TTL5 expiry sends old JWT without refresh",
+    "refresh A→B, reuse revokes family and B is actually rejected",
+    "saved pre-logout refresh is rejected while still-valid offline access works",
+    "auto refresh is opt-in and exposes all three actual requests",
+    "grouped isolated cases and human snapshots leave main SQLite unchanged",
+    "key rotation prerequisites, IPC ACK, successful traffic and fresh K1 rejection",
+    "all five topics render at mobile width without viewport overflow",
+    "reset preserves selected topic and mode, clears all run state and supports a fresh demo",
+    "only contextual mode switching; database/debug JSON/original request-response controls removed",
+    "no raw credentials in evidence or persistent browser storage",
+    "all six JWT claims and complete header shown as fields, including in key rotation",
+    "no browser page errors"
+  ],
+  "errors": []
+}

@@ -1,0 +1,3970 @@
+[
+  {
+    "name": "baseline-direct",
+    "mode": "baseline",
+    "passed": true,
+    "startedAt": "2026-10-15T04:10:13.107Z",
+    "completedAt": "2026-10-15T04:10:14.187Z",
+    "requests": [
+      {
+        "target": "Inventory",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "credential": "none",
+        "input": {
+          "sku": "A1",
+          "quantity": 2
+        },
+        "status": 200,
+        "requestId": "080dac77-550e-4d88-bcfd-1ddbb78b100c"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/orders",
+        "credential": "none",
+        "input": {
+          "sku": "A1",
+          "quantity": 1
+        },
+        "status": 201,
+        "requestId": "8f4e79d9-75dd-4cd4-a9d0-fb4c9d569ef2"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 8,
+      "reservations": 1,
+      "orders": 0
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:10:13.558Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "baseline",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:10:14.072Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "baseline",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:10:14.108Z",
+        "service": "inventory",
+        "requestId": "080dac77-550e-4d88-bcfd-1ddbb78b100c",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "before": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "status": 200,
+        "reason": "reserved",
+        "after": {
+          "stock": 8,
+          "reservations": 1
+        },
+        "sequence": 3
+      },
+      {
+        "timestamp": "2026-10-15T04:10:14.162Z",
+        "service": "inventory",
+        "requestId": "8f4e79d9-75dd-4cd4-a9d0-fb4c9d569ef2",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "beb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4",
+        "before": {
+          "stock": 8,
+          "reservations": 1
+        },
+        "status": 200,
+        "reason": "reserved",
+        "after": {
+          "stock": 7,
+          "reservations": 2
+        },
+        "sequence": 4
+      },
+      {
+        "timestamp": "2026-10-15T04:10:14.170Z",
+        "service": "order",
+        "requestId": "8f4e79d9-75dd-4cd4-a9d0-fb4c9d569ef2",
+        "event": "inventory-call",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "body": {
+          "sku": "A1",
+          "quantity": 1
+        },
+        "bodyHash": "beb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4",
+        "status": 200,
+        "result": {
+          "reserved": true,
+          "reservationId": "9bfa41fd-cd59-4565-88d2-5b0a1cb907f7",
+          "available": 7
+        },
+        "sequence": 5
+      },
+      {
+        "timestamp": "2026-10-15T04:10:14.171Z",
+        "service": "order",
+        "event": "order-response",
+        "requestId": "8f4e79d9-75dd-4cd4-a9d0-fb4c9d569ef2",
+        "status": 201,
+        "orderId": "827f1aa3-2f98-4096-a66f-ade6013890f5",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "name": "business-success",
+    "mode": "refresh",
+    "passed": true,
+    "startedAt": "2026-10-15T04:10:14.187Z",
+    "completedAt": "2026-10-15T04:10:16.258Z",
+    "exp": 1792037536,
+    "requests": [
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/login",
+        "credential": "demo credentials",
+        "status": 200,
+        "requestId": "c39b9d7f-4668-4821-876f-1447588c885e"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/orders",
+        "credential": "access A",
+        "input": {
+          "sku": "A1",
+          "quantity": 2
+        },
+        "status": 201,
+        "requestId": "b8d6a943-51fe-44d5-b832-52fe5742ebeb"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 8,
+      "reservations": 1,
+      "orders": 1
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:10:14.595Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:10:15.849Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:10:16.162Z",
+        "service": "order",
+        "event": "login",
+        "requestId": "c39b9d7f-4668-4821-876f-1447588c885e",
+        "status": 200,
+        "subject": "user-student",
+        "exp": 1792037536,
+        "sequence": 3
+      },
+      {
+        "timestamp": "2026-10-15T04:10:16.168Z",
+        "service": "order",
+        "event": "jwt-accepted",
+        "requestId": "b8d6a943-51fe-44d5-b832-52fe5742ebeb",
+        "exp": 1792037536,
+        "sequence": 4
+      },
+      {
+        "timestamp": "2026-10-15T04:10:16.229Z",
+        "service": "inventory",
+        "requestId": "b8d6a943-51fe-44d5-b832-52fe5742ebeb",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "kid": "hmac-1",
+        "algorithm": "hmac-sha256",
+        "nonce": "VzT1MPz4tk89ahZfgBg7DJel-_rqQQyKoaYUpkyJxHs",
+        "signedTimestamp": "1792037416",
+        "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037416\nVzT1MPz4tk89ahZfgBg7DJel-_rqQQyKoaYUpkyJxHs\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "before": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "status": 200,
+        "reason": "reserved",
+        "after": {
+          "stock": 8,
+          "reservations": 1
+        },
+        "sequence": 5
+      },
+      {
+        "timestamp": "2026-10-15T04:10:16.230Z",
+        "service": "order",
+        "requestId": "b8d6a943-51fe-44d5-b832-52fe5742ebeb",
+        "event": "inventory-call",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "body": {
+          "sku": "A1",
+          "quantity": 2
+        },
+        "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "kid": "hmac-1",
+        "algorithm": "hmac-sha256",
+        "nonce": "VzT1MPz4tk89ahZfgBg7DJel-_rqQQyKoaYUpkyJxHs",
+        "signedTimestamp": "1792037416",
+        "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037416\nVzT1MPz4tk89ahZfgBg7DJel-_rqQQyKoaYUpkyJxHs\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "status": 200,
+        "result": {
+          "reserved": true,
+          "reservationId": "5e96aebe-80af-4010-b079-4a4296eb10e3",
+          "available": 8
+        },
+        "sequence": 6
+      },
+      {
+        "timestamp": "2026-10-15T04:10:16.231Z",
+        "service": "order",
+        "event": "order-response",
+        "requestId": "b8d6a943-51fe-44d5-b832-52fe5742ebeb",
+        "status": 201,
+        "orderId": "7a3efc69-389a-4502-b208-040dffa13c16",
+        "sequence": 7
+      }
+    ]
+  },
+  {
+    "name": "business-insufficient",
+    "mode": "refresh",
+    "passed": true,
+    "startedAt": "2026-10-15T04:10:16.258Z",
+    "completedAt": "2026-10-15T04:10:18.195Z",
+    "exp": 1792037538,
+    "requests": [
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/login",
+        "credential": "demo credentials",
+        "status": 200,
+        "requestId": "b585b993-21dc-4178-bc71-879ca9556077"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/orders",
+        "credential": "access A",
+        "input": {
+          "sku": "A1",
+          "quantity": 20
+        },
+        "status": 409,
+        "requestId": "c9d716f4-cb29-4725-bdab-82a9c26211f2"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:10:16.704Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:10:17.770Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:10:18.122Z",
+        "service": "order",
+        "event": "login",
+        "requestId": "b585b993-21dc-4178-bc71-879ca9556077",
+        "status": 200,
+        "subject": "user-student",
+        "exp": 1792037538,
+        "sequence": 3
+      },
+      {
+        "timestamp": "2026-10-15T04:10:18.128Z",
+        "service": "order",
+        "event": "jwt-accepted",
+        "requestId": "c9d716f4-cb29-4725-bdab-82a9c26211f2",
+        "exp": 1792037538,
+        "sequence": 4
+      },
+      {
+        "timestamp": "2026-10-15T04:10:18.174Z",
+        "service": "inventory",
+        "requestId": "c9d716f4-cb29-4725-bdab-82a9c26211f2",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "acc62d6e553ab0e0e111840ebd6dd526c3d14f33aa8b624082f879f4cfbfc41c",
+        "kid": "hmac-1",
+        "algorithm": "hmac-sha256",
+        "nonce": "r19OQRTXWOaPHOpxfW_TK3JldkWLx7GDpXBXe7OyDE8",
+        "signedTimestamp": "1792037418",
+        "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037418\nr19OQRTXWOaPHOpxfW_TK3JldkWLx7GDpXBXe7OyDE8\nacc62d6e553ab0e0e111840ebd6dd526c3d14f33aa8b624082f879f4cfbfc41c",
+        "before": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "status": 200,
+        "reason": "insufficient",
+        "after": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "sequence": 5
+      },
+      {
+        "timestamp": "2026-10-15T04:10:18.174Z",
+        "service": "order",
+        "requestId": "c9d716f4-cb29-4725-bdab-82a9c26211f2",
+        "event": "inventory-call",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "body": {
+          "sku": "A1",
+          "quantity": 20
+        },
+        "bodyHash": "acc62d6e553ab0e0e111840ebd6dd526c3d14f33aa8b624082f879f4cfbfc41c",
+        "kid": "hmac-1",
+        "algorithm": "hmac-sha256",
+        "nonce": "r19OQRTXWOaPHOpxfW_TK3JldkWLx7GDpXBXe7OyDE8",
+        "signedTimestamp": "1792037418",
+        "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037418\nr19OQRTXWOaPHOpxfW_TK3JldkWLx7GDpXBXe7OyDE8\nacc62d6e553ab0e0e111840ebd6dd526c3d14f33aa8b624082f879f4cfbfc41c",
+        "status": 200,
+        "result": {
+          "reserved": false,
+          "reservationId": "",
+          "available": 10
+        },
+        "sequence": 6
+      },
+      {
+        "timestamp": "2026-10-15T04:10:18.174Z",
+        "service": "order",
+        "event": "order-response",
+        "requestId": "c9d716f4-cb29-4725-bdab-82a9c26211f2",
+        "status": 409,
+        "reason": "insufficient_stock",
+        "sequence": 7
+      }
+    ]
+  },
+  {
+    "name": "inventory-missing",
+    "mode": "hmac",
+    "passed": true,
+    "startedAt": "2026-10-15T04:10:18.195Z",
+    "completedAt": "2026-10-15T04:10:19.149Z",
+    "requests": [
+      {
+        "target": "Inventory",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "credential": "none",
+        "input": {
+          "sku": "A1",
+          "quantity": 2
+        },
+        "status": 401,
+        "requestId": "670db189-fc69-4e44-b445-92fa8042df2b"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "example": {
+      "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037419\nSlTDvxkW1Qe-ad57-z6Ny6K8zTxaOtztr895QLDHvC8\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "keyLabel": "hmac-1",
+      "signature": "Gp8SGboKZ9I7LugFGgBAnuV6rt_UgVk_2vvVPILag1g"
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:10:18.601Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "hmac",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:10:19.107Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "hmac",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:10:19.130Z",
+        "service": "inventory",
+        "requestId": "670db189-fc69-4e44-b445-92fa8042df2b",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "canonical": "v1\n\n\nPOST\n/inventory/reservations\n\n\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "before": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "status": 401,
+        "reason": "missing_signature",
+        "after": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "sequence": 3
+      }
+    ]
+  },
+  {
+    "name": "inventory-bad-signature",
+    "mode": "hmac",
+    "passed": true,
+    "startedAt": "2026-10-15T04:10:19.149Z",
+    "completedAt": "2026-10-15T04:10:20.125Z",
+    "requests": [
+      {
+        "target": "Inventory",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "credential": "signed request A",
+        "input": {
+          "sku": "A1",
+          "quantity": 2
+        },
+        "status": 401,
+        "requestId": "490a7971-eb38-4c73-b3cc-b0024ae09506"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "example": {
+      "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037420\nzHiu2hM7Sw7HYSrBedVZHrZbS-OgOiD_f6Y2ou-FgM4\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "keyLabel": "hmac-1",
+      "signature": "4OS6d_-KCFQ5jM4YGY6-CvOX2qF6UreAXkSIlObo2Vo"
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:10:19.580Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "hmac",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:10:20.086Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "hmac",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:10:20.106Z",
+        "service": "inventory",
+        "requestId": "490a7971-eb38-4c73-b3cc-b0024ae09506",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "kid": "hmac-1",
+        "algorithm": "hmac-sha256",
+        "nonce": "zHiu2hM7Sw7HYSrBedVZHrZbS-OgOiD_f6Y2ou-FgM4",
+        "signedTimestamp": "1792037420",
+        "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037420\nzHiu2hM7Sw7HYSrBedVZHrZbS-OgOiD_f6Y2ou-FgM4\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "before": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "status": 401,
+        "reason": "bad_signature",
+        "after": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "sequence": 3
+      }
+    ]
+  },
+  {
+    "name": "inventory-tamper",
+    "mode": "hmac",
+    "passed": true,
+    "startedAt": "2026-10-15T04:10:20.125Z",
+    "completedAt": "2026-10-15T04:10:21.154Z",
+    "requests": [
+      {
+        "target": "Inventory",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "credential": "signed request A",
+        "input": {
+          "sku": "A1",
+          "quantity": 3
+        },
+        "status": 401,
+        "requestId": "09a8998e-c5df-4a82-b205-3fe3b857e95c"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "example": {
+      "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037421\n2X_Hqp1xOWxXczJpphaHrgwCJ2SQ4m8vmO_BfX1DQL0\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "keyLabel": "hmac-1",
+      "signature": "4EnJqjUzXvIFpuvFG-WZWuvVnj9o8wCTPxqbXjFY-Pc"
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:10:20.581Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "hmac",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:10:21.109Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "hmac",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:10:21.134Z",
+        "service": "inventory",
+        "requestId": "09a8998e-c5df-4a82-b205-3fe3b857e95c",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "cb1fe1025838c7fb0527bea6a19fbc3e6d880b30afb0b6dbfba1f2e283c23004",
+        "kid": "hmac-1",
+        "algorithm": "hmac-sha256",
+        "nonce": "2X_Hqp1xOWxXczJpphaHrgwCJ2SQ4m8vmO_BfX1DQL0",
+        "signedTimestamp": "1792037421",
+        "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037421\n2X_Hqp1xOWxXczJpphaHrgwCJ2SQ4m8vmO_BfX1DQL0\ncb1fe1025838c7fb0527bea6a19fbc3e6d880b30afb0b6dbfba1f2e283c23004",
+        "before": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "status": 401,
+        "reason": "bad_signature",
+        "after": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "sequence": 3
+      }
+    ]
+  },
+  {
+    "name": "inventory-replay",
+    "mode": "hmac",
+    "passed": true,
+    "startedAt": "2026-10-15T04:10:21.154Z",
+    "completedAt": "2026-10-15T04:10:22.182Z",
+    "requests": [
+      {
+        "target": "Inventory",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "credential": "signed request A",
+        "input": {
+          "sku": "A1",
+          "quantity": 2
+        },
+        "status": 200,
+        "requestId": "06a724d8-e9c6-4fa3-8f08-67bac788e6b8"
+      },
+      {
+        "target": "Inventory",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "credential": "signed request A",
+        "input": {
+          "sku": "A1",
+          "quantity": 2
+        },
+        "status": 401,
+        "requestId": "61f7cce8-19eb-434f-81d9-4ea5adb5d77f"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 8,
+      "reservations": 1,
+      "orders": 0
+    },
+    "example": {
+      "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037422\nf4pgoK0WR_v8zTzJgkcB9VGa_Y53WIlOCOLn_MRoyxM\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "keyLabel": "hmac-1",
+      "signature": "ztRXsR9yC6hLPMYdxg6wqxRj-zEJOTRBk1IcALMe2vk"
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:10:21.599Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "hmac",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:10:22.127Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "hmac",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:10:22.160Z",
+        "service": "inventory",
+        "requestId": "06a724d8-e9c6-4fa3-8f08-67bac788e6b8",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "kid": "hmac-1",
+        "algorithm": "hmac-sha256",
+        "nonce": "f4pgoK0WR_v8zTzJgkcB9VGa_Y53WIlOCOLn_MRoyxM",
+        "signedTimestamp": "1792037422",
+        "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037422\nf4pgoK0WR_v8zTzJgkcB9VGa_Y53WIlOCOLn_MRoyxM\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "before": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "status": 200,
+        "reason": "reserved",
+        "after": {
+          "stock": 8,
+          "reservations": 1
+        },
+        "sequence": 3
+      },
+      {
+        "timestamp": "2026-10-15T04:10:22.166Z",
+        "service": "inventory",
+        "requestId": "61f7cce8-19eb-434f-81d9-4ea5adb5d77f",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "kid": "hmac-1",
+        "algorithm": "hmac-sha256",
+        "nonce": "f4pgoK0WR_v8zTzJgkcB9VGa_Y53WIlOCOLn_MRoyxM",
+        "signedTimestamp": "1792037422",
+        "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037422\nf4pgoK0WR_v8zTzJgkcB9VGa_Y53WIlOCOLn_MRoyxM\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "before": {
+          "stock": 8,
+          "reservations": 1
+        },
+        "status": 401,
+        "reason": "replay",
+        "after": {
+          "stock": 8,
+          "reservations": 1
+        },
+        "sequence": 4
+      }
+    ]
+  },
+  {
+    "name": "inventory-concurrent-replay",
+    "mode": "hmac",
+    "passed": true,
+    "startedAt": "2026-10-15T04:10:22.182Z",
+    "completedAt": "2026-10-15T04:10:23.177Z",
+    "requests": [
+      {
+        "target": "Inventory",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "credential": "signed request A",
+        "input": {
+          "sku": "A1",
+          "quantity": 2
+        },
+        "status": 200,
+        "requestId": "b5b64064-3783-4802-8d37-5c233d313f14"
+      },
+      {
+        "target": "Inventory",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "credential": "signed request A",
+        "input": {
+          "sku": "A1",
+          "quantity": 2
+        },
+        "status": 401,
+        "requestId": "b8e3ce00-abb0-40f5-a0b1-2aa096523d72"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 8,
+      "reservations": 1,
+      "orders": 0
+    },
+    "example": {
+      "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037423\nWv3pS0Z7h98vuEcQCI_HrvIP8CggLllswe8vhSyifEo\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "keyLabel": "hmac-1",
+      "signature": "OepkKNPbtLRksWy2_EibqhJGjetSGcpDYN5T6qHvP2w"
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:10:22.645Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "hmac",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:10:23.140Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "hmac",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:10:23.160Z",
+        "service": "inventory",
+        "requestId": "b5b64064-3783-4802-8d37-5c233d313f14",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "kid": "hmac-1",
+        "algorithm": "hmac-sha256",
+        "nonce": "Wv3pS0Z7h98vuEcQCI_HrvIP8CggLllswe8vhSyifEo",
+        "signedTimestamp": "1792037423",
+        "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037423\nWv3pS0Z7h98vuEcQCI_HrvIP8CggLllswe8vhSyifEo\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "before": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "status": 200,
+        "reason": "reserved",
+        "after": {
+          "stock": 8,
+          "reservations": 1
+        },
+        "sequence": 3
+      },
+      {
+        "timestamp": "2026-10-15T04:10:23.163Z",
+        "service": "inventory",
+        "requestId": "b8e3ce00-abb0-40f5-a0b1-2aa096523d72",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "kid": "hmac-1",
+        "algorithm": "hmac-sha256",
+        "nonce": "Wv3pS0Z7h98vuEcQCI_HrvIP8CggLllswe8vhSyifEo",
+        "signedTimestamp": "1792037423",
+        "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037423\nWv3pS0Z7h98vuEcQCI_HrvIP8CggLllswe8vhSyifEo\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "before": {
+          "stock": 8,
+          "reservations": 1
+        },
+        "status": 401,
+        "reason": "replay",
+        "after": {
+          "stock": 8,
+          "reservations": 1
+        },
+        "sequence": 4
+      }
+    ]
+  },
+  {
+    "name": "inventory-stale",
+    "mode": "hmac",
+    "passed": true,
+    "startedAt": "2026-10-15T04:10:23.177Z",
+    "completedAt": "2026-10-15T04:10:24.130Z",
+    "requests": [
+      {
+        "target": "Inventory",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "credential": "signed request A",
+        "input": {
+          "sku": "A1",
+          "quantity": 2
+        },
+        "status": 401,
+        "requestId": "843d4b3c-2cf8-4384-92ac-48d558b25429"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "example": {
+      "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037424\n8WfGgNY2nuQ7VOBBP2pzoOZ8zw36QQv8QZW1ft6kyJA\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "keyLabel": "hmac-1",
+      "signature": "0TBaDhPxDhbRelbbc3pAyou9I-YfI9J6qc0i-4Lis5I"
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:10:23.604Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "hmac",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:10:24.096Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "hmac",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:10:24.111Z",
+        "service": "inventory",
+        "requestId": "843d4b3c-2cf8-4384-92ac-48d558b25429",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "kid": "hmac-1",
+        "algorithm": "hmac-sha256",
+        "nonce": "iy0f6kzY2ifvf7vBi73a0b6BbS29szpt3_ArlGRtWJ8",
+        "signedTimestamp": "1792037363",
+        "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037363\niy0f6kzY2ifvf7vBi73a0b6BbS29szpt3_ArlGRtWJ8\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "before": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "status": 401,
+        "reason": "timestamp_outside_window",
+        "after": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "sequence": 3
+      }
+    ]
+  },
+  {
+    "name": "inventory-future",
+    "mode": "hmac",
+    "passed": true,
+    "startedAt": "2026-10-15T04:10:24.131Z",
+    "completedAt": "2026-10-15T04:10:25.111Z",
+    "requests": [
+      {
+        "target": "Inventory",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "credential": "signed request A",
+        "input": {
+          "sku": "A1",
+          "quantity": 2
+        },
+        "status": 401,
+        "requestId": "a982a94b-3a2e-4d34-938a-2151b0f2538d"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "example": {
+      "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037425\n4uO07mI2VMPc6Ql4bDc8GSJaIC67I--DDlVvvWu3ulY\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "keyLabel": "hmac-1",
+      "signature": "2YIS4DA6Mu5TAWHgc7FmoxR3Lb2j_dmFlLZeXI-qorg"
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:10:24.538Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "hmac",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:10:25.064Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "hmac",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:10:25.094Z",
+        "service": "inventory",
+        "requestId": "a982a94b-3a2e-4d34-938a-2151b0f2538d",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "kid": "hmac-1",
+        "algorithm": "hmac-sha256",
+        "nonce": "6QF9LJEfiplOer6O4eDpiGnxLKcKOqpj6Wm7yptLEec",
+        "signedTimestamp": "1792037486",
+        "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037486\n6QF9LJEfiplOer6O4eDpiGnxLKcKOqpj6Wm7yptLEec\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "before": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "status": 401,
+        "reason": "timestamp_outside_window",
+        "after": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "sequence": 3
+      }
+    ]
+  },
+  {
+    "name": "inventory-unknown-kid",
+    "mode": "asymmetric",
+    "passed": true,
+    "startedAt": "2026-10-15T04:10:25.111Z",
+    "completedAt": "2026-10-15T04:10:27.056Z",
+    "requests": [
+      {
+        "target": "Inventory",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "credential": "signed request A",
+        "input": {
+          "sku": "A1",
+          "quantity": 2
+        },
+        "status": 401,
+        "requestId": "5802f9e4-7d82-4c7e-9673-617f70507109"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "example": {
+      "canonical": "v1\ned25519\ns2s-k1\nPOST\n/inventory/reservations\n1792037427\nDidXA3zjFEOPIfXFXWNGcIFh6uY0q1O_P1oMyRtvU1Y\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "keyLabel": "s2s-k1",
+      "signature": "k1Ee27NkP9lxmq2N05NmdmS-sSJIH0En90g-MnSpqkt6PGsE3KNJY8J7UzjPDywfZKsh9TtC7zYTyB1p7hSoBg"
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:10:25.628Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "asymmetric",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:10:27.014Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "asymmetric",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:10:27.035Z",
+        "service": "inventory",
+        "requestId": "5802f9e4-7d82-4c7e-9673-617f70507109",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "kid": "unknown",
+        "algorithm": "ed25519",
+        "nonce": "DidXA3zjFEOPIfXFXWNGcIFh6uY0q1O_P1oMyRtvU1Y",
+        "signedTimestamp": "1792037427",
+        "canonical": "v1\ned25519\nunknown\nPOST\n/inventory/reservations\n1792037427\nDidXA3zjFEOPIfXFXWNGcIFh6uY0q1O_P1oMyRtvU1Y\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "before": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "status": 401,
+        "reason": "unknown_kid",
+        "after": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "sequence": 3
+      }
+    ]
+  },
+  {
+    "name": "inventory-wrong-key",
+    "mode": "hmac",
+    "passed": true,
+    "startedAt": "2026-10-15T04:10:27.056Z",
+    "completedAt": "2026-10-15T04:10:28.263Z",
+    "requests": [
+      {
+        "target": "Inventory",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "credential": "signed request A",
+        "input": {
+          "sku": "A1",
+          "quantity": 2
+        },
+        "status": 401,
+        "requestId": "eaf89874-7a67-47bf-bc5f-51cdf278aa37"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "example": {
+      "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037428\nOlyD7i_4qJDhP6V3BsQGUeyC4hXBpJtzk4yQE1UYHF0\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "keyLabel": "hmac-1",
+      "signature": "P0PPYXWkhzhZLJalN--qtKLNz2EHP2nj6cvteS51gJ4"
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:10:27.622Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "hmac",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:10:28.217Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "hmac",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:10:28.244Z",
+        "service": "inventory",
+        "requestId": "eaf89874-7a67-47bf-bc5f-51cdf278aa37",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "kid": "hmac-1",
+        "algorithm": "hmac-sha256",
+        "nonce": "gzHjjIJGAW9p7e-6vW-FyykMHSCkHVOC9KfsTVwfsu8",
+        "signedTimestamp": "1792037428",
+        "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037428\ngzHjjIJGAW9p7e-6vW-FyykMHSCkHVOC9KfsTVwfsu8\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "before": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "status": 401,
+        "reason": "bad_signature",
+        "after": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "sequence": 3
+      }
+    ]
+  },
+  {
+    "name": "inventory-wrong-method",
+    "mode": "hmac",
+    "passed": true,
+    "startedAt": "2026-10-15T04:10:28.263Z",
+    "completedAt": "2026-10-15T04:10:29.400Z",
+    "requests": [
+      {
+        "target": "Inventory",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "credential": "signed request A",
+        "input": {
+          "sku": "A1",
+          "quantity": 2
+        },
+        "status": 401,
+        "requestId": "a2b00b28-6c6f-4385-9780-b5fe9a5fc0d3"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "example": {
+      "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037429\nVnGZFSDP-W39QAAoPgHhfGYNc12TSuXJKgjv75rFM6c\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "keyLabel": "hmac-1",
+      "signature": "OQ-YtJqidj36lhP75f_kocqnjXn2nFpSIMAsr16WzAU"
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:10:28.760Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "hmac",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:10:29.361Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "hmac",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:10:29.381Z",
+        "service": "inventory",
+        "requestId": "a2b00b28-6c6f-4385-9780-b5fe9a5fc0d3",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "kid": "hmac-1",
+        "algorithm": "hmac-sha256",
+        "nonce": "Q902y2BVvUUAvdGO3OcFbt-oWIXtMA2BU4YSxegcsRs",
+        "signedTimestamp": "1792037429",
+        "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037429\nQ902y2BVvUUAvdGO3OcFbt-oWIXtMA2BU4YSxegcsRs\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "before": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "status": 401,
+        "reason": "bad_signature",
+        "after": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "sequence": 3
+      }
+    ]
+  },
+  {
+    "name": "inventory-wrong-path",
+    "mode": "hmac",
+    "passed": true,
+    "startedAt": "2026-10-15T04:10:29.400Z",
+    "completedAt": "2026-10-15T04:10:30.518Z",
+    "requests": [
+      {
+        "target": "Inventory",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "credential": "signed request A",
+        "input": {
+          "sku": "A1",
+          "quantity": 2
+        },
+        "status": 401,
+        "requestId": "73aea2d6-5791-4a82-9614-29ec8ac2658e"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "example": {
+      "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037430\n9ocQJA-bvV8_NrlYNaBYnZHcO48rHafkHa3YWJ7XNws\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "keyLabel": "hmac-1",
+      "signature": "pYfsRME-aIfkYAJO5131SdrLaXO_OyyRWxTaNpIG3Ro"
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:10:29.980Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "hmac",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:10:30.488Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "hmac",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:10:30.503Z",
+        "service": "inventory",
+        "requestId": "73aea2d6-5791-4a82-9614-29ec8ac2658e",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "kid": "hmac-1",
+        "algorithm": "hmac-sha256",
+        "nonce": "-VpmyOtp_MUoGg7AEvld-LS4UdIetb5G_cg31Ir-_yQ",
+        "signedTimestamp": "1792037430",
+        "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037430\n-VpmyOtp_MUoGg7AEvld-LS4UdIetb5G_cg31Ir-_yQ\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "before": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "status": 401,
+        "reason": "bad_signature",
+        "after": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "sequence": 3
+      }
+    ]
+  },
+  {
+    "name": "inventory-ed25519",
+    "mode": "asymmetric",
+    "passed": true,
+    "startedAt": "2026-10-15T04:10:30.518Z",
+    "completedAt": "2026-10-15T04:10:32.036Z",
+    "requests": [
+      {
+        "target": "Inventory",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "credential": "signed request A",
+        "input": {
+          "sku": "A1",
+          "quantity": 2
+        },
+        "status": 200,
+        "requestId": "caa7fd7a-ca07-4699-9fd4-acb584ffbf5a"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 8,
+      "reservations": 1,
+      "orders": 0
+    },
+    "example": {
+      "canonical": "v1\ned25519\ns2s-k1\nPOST\n/inventory/reservations\n1792037432\npw5CtuUVfbAeXC1hiluYAcAo6vB49-rJd4VTjlW4LRA\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "keyLabel": "s2s-k1",
+      "signature": "Pofnxl8eLff8myVKqqxFkBSG8wtoFWwj1j0sJ0xQ2PoTRp2hKF5N6DBBby09pYXmtu4a8LO5qkJlC03Rh3cKDw"
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:10:30.927Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "asymmetric",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:10:31.995Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "asymmetric",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:10:32.021Z",
+        "service": "inventory",
+        "requestId": "caa7fd7a-ca07-4699-9fd4-acb584ffbf5a",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "kid": "s2s-k1",
+        "algorithm": "ed25519",
+        "nonce": "pw5CtuUVfbAeXC1hiluYAcAo6vB49-rJd4VTjlW4LRA",
+        "signedTimestamp": "1792037432",
+        "canonical": "v1\ned25519\ns2s-k1\nPOST\n/inventory/reservations\n1792037432\npw5CtuUVfbAeXC1hiluYAcAo6vB49-rJd4VTjlW4LRA\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "before": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "status": 200,
+        "reason": "reserved",
+        "after": {
+          "stock": 8,
+          "reservations": 1
+        },
+        "sequence": 3
+      }
+    ]
+  },
+  {
+    "name": "inventory-ed25519-wrong-key",
+    "mode": "asymmetric",
+    "passed": true,
+    "startedAt": "2026-10-15T04:10:32.037Z",
+    "completedAt": "2026-10-15T04:10:33.643Z",
+    "requests": [
+      {
+        "target": "Inventory",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "credential": "signed request A",
+        "input": {
+          "sku": "A1",
+          "quantity": 2
+        },
+        "status": 401,
+        "requestId": "dd24c65b-c737-4ae9-af9f-826db132fd03"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "example": {
+      "canonical": "v1\ned25519\ns2s-k1\nPOST\n/inventory/reservations\n1792037433\nH6S7VYZ_O0moMZb2HW6LQkRPYBGrrl3827pTFTMftD0\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "keyLabel": "s2s-k1",
+      "signature": "DqxjXhTXQJy8RiyVNMyQNw0ggs0TohDtzYfULyvdGSl_Jg9A018OSnjyMKBxkANUq9ZGOM6M3PLiIBEKN6PWBA"
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:10:32.433Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "asymmetric",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:10:33.606Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "asymmetric",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:10:33.615Z",
+        "service": "inventory",
+        "requestId": "dd24c65b-c737-4ae9-af9f-826db132fd03",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "kid": "s2s-k1",
+        "algorithm": "ed25519",
+        "nonce": "S_4JapMeb0kQq18QAseDYHBc9GX_HjFRfgAlZqjZjRc",
+        "signedTimestamp": "1792037433",
+        "canonical": "v1\ned25519\ns2s-k1\nPOST\n/inventory/reservations\n1792037433\nS_4JapMeb0kQq18QAseDYHBc9GX_HjFRfgAlZqjZjRc\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "before": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "status": 401,
+        "reason": "bad_signature",
+        "after": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "sequence": 3
+      }
+    ]
+  },
+  {
+    "name": "inventory-persistence",
+    "mode": "hmac",
+    "passed": true,
+    "startedAt": "2026-10-15T04:10:33.643Z",
+    "completedAt": "2026-10-15T04:10:35.603Z",
+    "requests": [
+      {
+        "target": "Inventory",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "credential": "signed request A",
+        "input": {
+          "sku": "A1",
+          "quantity": 2
+        },
+        "status": 200,
+        "requestId": "e8a6be16-4fd4-4823-9ee3-a0d0501e8cb5"
+      },
+      {
+        "target": "Inventory",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "credential": "signed request A",
+        "input": {
+          "sku": "A1",
+          "quantity": 2
+        },
+        "status": 401,
+        "requestId": "7157f1ad-4f8b-475e-9db3-bbe91bc18cae"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 8,
+      "reservations": 1,
+      "orders": 0
+    },
+    "example": {
+      "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037434\nl5PKPv3sGaCosrDibXvBecIcg0mCRR1I-9YXFdOS1j4\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+      "keyLabel": "hmac-1",
+      "signature": "UJb4MBUx7-d4XCgWT9GTmXaZEPWXqPVWbB-QTCSfBlA"
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:10:34.050Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "hmac",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:10:34.626Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "hmac",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:10:34.648Z",
+        "service": "inventory",
+        "requestId": "e8a6be16-4fd4-4823-9ee3-a0d0501e8cb5",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "kid": "hmac-1",
+        "algorithm": "hmac-sha256",
+        "nonce": "l5PKPv3sGaCosrDibXvBecIcg0mCRR1I-9YXFdOS1j4",
+        "signedTimestamp": "1792037434",
+        "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037434\nl5PKPv3sGaCosrDibXvBecIcg0mCRR1I-9YXFdOS1j4\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "before": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "status": 200,
+        "reason": "reserved",
+        "after": {
+          "stock": 8,
+          "reservations": 1
+        },
+        "sequence": 3
+      },
+      {
+        "timestamp": "2026-10-15T04:10:35.072Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "hmac",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:10:35.568Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "hmac",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:10:35.586Z",
+        "service": "inventory",
+        "requestId": "7157f1ad-4f8b-475e-9db3-bbe91bc18cae",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "kid": "hmac-1",
+        "algorithm": "hmac-sha256",
+        "nonce": "l5PKPv3sGaCosrDibXvBecIcg0mCRR1I-9YXFdOS1j4",
+        "signedTimestamp": "1792037434",
+        "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037434\nl5PKPv3sGaCosrDibXvBecIcg0mCRR1I-9YXFdOS1j4\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9",
+        "before": {
+          "stock": 8,
+          "reservations": 1
+        },
+        "status": 401,
+        "reason": "replay",
+        "after": {
+          "stock": 8,
+          "reservations": 1
+        },
+        "sequence": 3
+      }
+    ]
+  },
+  {
+    "name": "login-invalid",
+    "mode": "refresh",
+    "passed": true,
+    "startedAt": "2026-10-15T04:10:35.603Z",
+    "completedAt": "2026-10-15T04:10:37.764Z",
+    "requests": [
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/login",
+        "credential": "none",
+        "status": 401,
+        "requestId": "edaff191-70cc-42d8-a194-ca2b9bae84ca"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/login",
+        "credential": "none",
+        "status": 401,
+        "requestId": "437fd395-7665-4819-82e8-2a1a8945719a"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:10:36.030Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:10:37.159Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:10:37.461Z",
+        "service": "order",
+        "event": "auth-rejected",
+        "requestId": "edaff191-70cc-42d8-a194-ca2b9bae84ca",
+        "status": 401,
+        "reason": "invalid_credentials",
+        "sequence": 3
+      },
+      {
+        "timestamp": "2026-10-15T04:10:37.749Z",
+        "service": "order",
+        "event": "auth-rejected",
+        "requestId": "437fd395-7665-4819-82e8-2a1a8945719a",
+        "status": 401,
+        "reason": "invalid_credentials",
+        "sequence": 4
+      }
+    ]
+  },
+  {
+    "name": "jwt-missing",
+    "mode": "refresh",
+    "passed": true,
+    "startedAt": "2026-10-15T04:10:37.764Z",
+    "completedAt": "2026-10-15T04:10:39.273Z",
+    "requests": [
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/orders",
+        "credential": "none",
+        "input": {
+          "sku": "A1",
+          "quantity": 1
+        },
+        "status": 401,
+        "requestId": "5d14875f-035c-44e5-92c9-2cd8acb57cbf"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:10:38.176Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:10:39.229Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:10:39.243Z",
+        "service": "order",
+        "event": "auth-rejected",
+        "requestId": "5d14875f-035c-44e5-92c9-2cd8acb57cbf",
+        "status": 401,
+        "reason": "missing_or_malformed_token",
+        "sequence": 3
+      }
+    ]
+  },
+  {
+    "name": "jwt-bad-signature",
+    "mode": "refresh",
+    "passed": true,
+    "startedAt": "2026-10-15T04:10:39.273Z",
+    "completedAt": "2026-10-15T04:10:41.178Z",
+    "exp": 1792037561,
+    "requests": [
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/login",
+        "credential": "demo credentials",
+        "status": 200,
+        "requestId": "84c5ad20-bcbb-47ea-81ec-8c1cb4f1b29b"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/orders",
+        "credential": "access A",
+        "input": {
+          "sku": "A1",
+          "quantity": 1
+        },
+        "status": 401,
+        "requestId": "284dbd1a-a519-43ce-a15d-de3891826504"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:10:39.688Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:10:40.809Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:10:41.150Z",
+        "service": "order",
+        "event": "login",
+        "requestId": "84c5ad20-bcbb-47ea-81ec-8c1cb4f1b29b",
+        "status": 200,
+        "subject": "user-student",
+        "exp": 1792037561,
+        "sequence": 3
+      },
+      {
+        "timestamp": "2026-10-15T04:10:41.158Z",
+        "service": "order",
+        "event": "auth-rejected",
+        "requestId": "284dbd1a-a519-43ce-a15d-de3891826504",
+        "status": 401,
+        "reason": "ERR_JWS_SIGNATURE_VERIFICATION_FAILED",
+        "sequence": 4
+      }
+    ]
+  },
+  {
+    "name": "jwt-none",
+    "mode": "refresh",
+    "passed": true,
+    "startedAt": "2026-10-15T04:10:41.178Z",
+    "completedAt": "2026-10-15T04:10:42.973Z",
+    "exp": 1792037562,
+    "requests": [
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/login",
+        "credential": "demo credentials",
+        "status": 200,
+        "requestId": "f4c93ce9-6757-4838-8492-6ececec8ec1b"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/orders",
+        "credential": "access A",
+        "input": {
+          "sku": "A1",
+          "quantity": 1
+        },
+        "status": 401,
+        "requestId": "260bcece-df39-40ad-a388-84ac57f49064"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:10:41.584Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:10:42.645Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:10:42.953Z",
+        "service": "order",
+        "event": "login",
+        "requestId": "f4c93ce9-6757-4838-8492-6ececec8ec1b",
+        "status": 200,
+        "subject": "user-student",
+        "exp": 1792037562,
+        "sequence": 3
+      },
+      {
+        "timestamp": "2026-10-15T04:10:42.958Z",
+        "service": "order",
+        "event": "auth-rejected",
+        "requestId": "260bcece-df39-40ad-a388-84ac57f49064",
+        "status": 401,
+        "reason": "ERR_JOSE_ALG_NOT_ALLOWED",
+        "sequence": 4
+      }
+    ]
+  },
+  {
+    "name": "jwt-expired",
+    "mode": "refresh",
+    "passed": true,
+    "startedAt": "2026-10-15T04:10:42.974Z",
+    "completedAt": "2026-10-15T04:10:46.181Z",
+    "exp": 1792037445,
+    "requests": [
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/login",
+        "credential": "demo credentials",
+        "status": 200,
+        "requestId": "2945cd4b-d092-4fd4-864a-ec084a072f39"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/orders",
+        "credential": "access A",
+        "input": {
+          "sku": "A1",
+          "quantity": 1
+        },
+        "status": 401,
+        "requestId": "753c5bee-468a-4d1a-bc8f-1a7ae4aa0621"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:10:43.380Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:10:44.445Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:10:44.758Z",
+        "service": "order",
+        "event": "login",
+        "requestId": "2945cd4b-d092-4fd4-864a-ec084a072f39",
+        "status": 200,
+        "subject": "user-student",
+        "exp": 1792037445,
+        "sequence": 3
+      },
+      {
+        "timestamp": "2026-10-15T04:10:46.167Z",
+        "service": "order",
+        "event": "auth-rejected",
+        "requestId": "753c5bee-468a-4d1a-bc8f-1a7ae4aa0621",
+        "status": 401,
+        "reason": "ERR_JWT_EXPIRED",
+        "sequence": 4
+      }
+    ]
+  },
+  {
+    "name": "jwt-issuer",
+    "mode": "refresh",
+    "passed": true,
+    "startedAt": "2026-10-15T04:10:46.181Z",
+    "completedAt": "2026-10-15T04:10:47.978Z",
+    "exp": 1792037567,
+    "requests": [
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/login",
+        "credential": "demo credentials",
+        "status": 200,
+        "requestId": "14a7630b-40e3-4763-bc6b-c2abfe30c66a"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/orders",
+        "credential": "access A",
+        "input": {
+          "sku": "A1",
+          "quantity": 1
+        },
+        "status": 401,
+        "requestId": "d02f1a89-67e7-4a84-8d9e-e56480284b2e"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:10:46.587Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:10:47.656Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:10:47.956Z",
+        "service": "order",
+        "event": "login",
+        "requestId": "14a7630b-40e3-4763-bc6b-c2abfe30c66a",
+        "status": 200,
+        "subject": "user-student",
+        "exp": 1792037567,
+        "sequence": 3
+      },
+      {
+        "timestamp": "2026-10-15T04:10:47.961Z",
+        "service": "order",
+        "event": "auth-rejected",
+        "requestId": "d02f1a89-67e7-4a84-8d9e-e56480284b2e",
+        "status": 401,
+        "reason": "ERR_JWT_CLAIM_VALIDATION_FAILED",
+        "sequence": 4
+      }
+    ]
+  },
+  {
+    "name": "jwt-audience",
+    "mode": "refresh",
+    "passed": true,
+    "startedAt": "2026-10-15T04:10:47.978Z",
+    "completedAt": "2026-10-15T04:10:49.923Z",
+    "exp": 1792037569,
+    "requests": [
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/login",
+        "credential": "demo credentials",
+        "status": 200,
+        "requestId": "dffe3e27-053d-482b-af6f-15fca3aae767"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/orders",
+        "credential": "access A",
+        "input": {
+          "sku": "A1",
+          "quantity": 1
+        },
+        "status": 401,
+        "requestId": "87ed0339-4d11-4b69-b7d3-ba907a18668b"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:10:48.470Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:10:49.598Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:10:49.902Z",
+        "service": "order",
+        "event": "login",
+        "requestId": "dffe3e27-053d-482b-af6f-15fca3aae767",
+        "status": 200,
+        "subject": "user-student",
+        "exp": 1792037569,
+        "sequence": 3
+      },
+      {
+        "timestamp": "2026-10-15T04:10:49.909Z",
+        "service": "order",
+        "event": "auth-rejected",
+        "requestId": "87ed0339-4d11-4b69-b7d3-ba907a18668b",
+        "status": 401,
+        "reason": "ERR_JWT_CLAIM_VALIDATION_FAILED",
+        "sequence": 4
+      }
+    ]
+  },
+  {
+    "name": "refresh-rotation",
+    "mode": "refresh",
+    "passed": true,
+    "startedAt": "2026-10-15T04:10:49.923Z",
+    "completedAt": "2026-10-15T04:10:52.261Z",
+    "exp": 1792037572,
+    "requests": [
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/login",
+        "credential": "demo credentials",
+        "status": 200,
+        "requestId": "48b97ceb-fbca-4d5e-8aa3-ffc3e7050211"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/refresh",
+        "credential": "refresh A",
+        "status": 200,
+        "requestId": "06165016-1984-46d2-b4d3-4166a3342c61"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/orders",
+        "credential": "access A",
+        "input": {
+          "sku": "A1",
+          "quantity": 1
+        },
+        "status": 201,
+        "requestId": "12f7acee-ddc8-486c-a980-c52e13250e1b"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 9,
+      "reservations": 1,
+      "orders": 1
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:10:50.416Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:10:51.875Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:10:52.185Z",
+        "service": "order",
+        "event": "login",
+        "requestId": "48b97ceb-fbca-4d5e-8aa3-ffc3e7050211",
+        "status": 200,
+        "subject": "user-student",
+        "exp": 1792037572,
+        "sequence": 3
+      },
+      {
+        "timestamp": "2026-10-15T04:10:52.191Z",
+        "service": "order",
+        "event": "refresh",
+        "requestId": "06165016-1984-46d2-b4d3-4166a3342c61",
+        "status": 200,
+        "exp": 1792037572,
+        "sequence": 4
+      },
+      {
+        "timestamp": "2026-10-15T04:10:52.194Z",
+        "service": "order",
+        "event": "jwt-accepted",
+        "requestId": "12f7acee-ddc8-486c-a980-c52e13250e1b",
+        "exp": 1792037572,
+        "sequence": 5
+      },
+      {
+        "timestamp": "2026-10-15T04:10:52.235Z",
+        "service": "inventory",
+        "requestId": "12f7acee-ddc8-486c-a980-c52e13250e1b",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "beb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4",
+        "kid": "hmac-1",
+        "algorithm": "hmac-sha256",
+        "nonce": "1ncczfw1B2yo7uUbuwx6aT_K_9k1cnS3kyqkW_7hsNE",
+        "signedTimestamp": "1792037452",
+        "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037452\n1ncczfw1B2yo7uUbuwx6aT_K_9k1cnS3kyqkW_7hsNE\nbeb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4",
+        "before": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "status": 200,
+        "reason": "reserved",
+        "after": {
+          "stock": 9,
+          "reservations": 1
+        },
+        "sequence": 6
+      },
+      {
+        "timestamp": "2026-10-15T04:10:52.243Z",
+        "service": "order",
+        "requestId": "12f7acee-ddc8-486c-a980-c52e13250e1b",
+        "event": "inventory-call",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "body": {
+          "sku": "A1",
+          "quantity": 1
+        },
+        "bodyHash": "beb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4",
+        "kid": "hmac-1",
+        "algorithm": "hmac-sha256",
+        "nonce": "1ncczfw1B2yo7uUbuwx6aT_K_9k1cnS3kyqkW_7hsNE",
+        "signedTimestamp": "1792037452",
+        "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037452\n1ncczfw1B2yo7uUbuwx6aT_K_9k1cnS3kyqkW_7hsNE\nbeb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4",
+        "status": 200,
+        "result": {
+          "reserved": true,
+          "reservationId": "66266a18-0ee0-48cc-a7d6-98da24c5e04c",
+          "available": 9
+        },
+        "sequence": 7
+      },
+      {
+        "timestamp": "2026-10-15T04:10:52.244Z",
+        "service": "order",
+        "event": "order-response",
+        "requestId": "12f7acee-ddc8-486c-a980-c52e13250e1b",
+        "status": 201,
+        "orderId": "9210ec99-4722-4379-993f-f5a17940a2b2",
+        "sequence": 8
+      }
+    ]
+  },
+  {
+    "name": "refresh-reuse",
+    "mode": "refresh",
+    "passed": true,
+    "startedAt": "2026-10-15T04:10:52.261Z",
+    "completedAt": "2026-10-15T04:10:54.111Z",
+    "exp": 1792037574,
+    "requests": [
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/login",
+        "credential": "demo credentials",
+        "status": 200,
+        "requestId": "b97ec78d-ab72-48fb-a31b-9a1252819e0f"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/refresh",
+        "credential": "refresh A",
+        "status": 200,
+        "requestId": "bea0c7c0-3962-4e05-97cf-7a1c46abc5bc"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/refresh",
+        "credential": "refresh A",
+        "status": 401,
+        "requestId": "77a8be07-27c2-4c1f-8d5b-990308448d59"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/refresh",
+        "credential": "refresh B",
+        "status": 401,
+        "requestId": "712088a5-ed6b-46ae-bf71-eaa0af6151c7"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:10:52.674Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:10:53.779Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:10:54.085Z",
+        "service": "order",
+        "event": "login",
+        "requestId": "b97ec78d-ab72-48fb-a31b-9a1252819e0f",
+        "status": 200,
+        "subject": "user-student",
+        "exp": 1792037574,
+        "sequence": 3
+      },
+      {
+        "timestamp": "2026-10-15T04:10:54.091Z",
+        "service": "order",
+        "event": "refresh",
+        "requestId": "bea0c7c0-3962-4e05-97cf-7a1c46abc5bc",
+        "status": 200,
+        "exp": 1792037574,
+        "sequence": 4
+      },
+      {
+        "timestamp": "2026-10-15T04:10:54.093Z",
+        "service": "order",
+        "event": "auth-rejected",
+        "requestId": "77a8be07-27c2-4c1f-8d5b-990308448d59",
+        "status": 401,
+        "reason": "refresh_reuse",
+        "sequence": 5
+      },
+      {
+        "timestamp": "2026-10-15T04:10:54.095Z",
+        "service": "order",
+        "event": "auth-rejected",
+        "requestId": "712088a5-ed6b-46ae-bf71-eaa0af6151c7",
+        "status": 401,
+        "reason": "refresh_reuse",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "name": "refresh-logout",
+    "mode": "refresh",
+    "passed": true,
+    "startedAt": "2026-10-15T04:10:54.111Z",
+    "completedAt": "2026-10-15T04:10:55.930Z",
+    "exp": 1792037575,
+    "requests": [
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/login",
+        "credential": "demo credentials",
+        "status": 200,
+        "requestId": "26e6ed85-97e8-47eb-8990-35a5ae4f27b2"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/logout",
+        "credential": "refresh A",
+        "status": 204,
+        "requestId": "e726c39e-7a6a-4619-91cf-6f1e9a18fa11"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/refresh",
+        "credential": "refresh A",
+        "status": 401,
+        "requestId": "26e917d4-e3b2-4110-a636-e3a4552903e5"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:10:54.517Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:10:55.605Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:10:55.904Z",
+        "service": "order",
+        "event": "login",
+        "requestId": "26e6ed85-97e8-47eb-8990-35a5ae4f27b2",
+        "status": 200,
+        "subject": "user-student",
+        "exp": 1792037575,
+        "sequence": 3
+      },
+      {
+        "timestamp": "2026-10-15T04:10:55.910Z",
+        "service": "order",
+        "event": "logout",
+        "requestId": "e726c39e-7a6a-4619-91cf-6f1e9a18fa11",
+        "status": 204,
+        "sequence": 4
+      },
+      {
+        "timestamp": "2026-10-15T04:10:55.912Z",
+        "service": "order",
+        "event": "auth-rejected",
+        "requestId": "26e917d4-e3b2-4110-a636-e3a4552903e5",
+        "status": 401,
+        "reason": "refresh_reuse",
+        "sequence": 5
+      }
+    ]
+  },
+  {
+    "name": "refresh-expired",
+    "mode": "refresh",
+    "passed": true,
+    "startedAt": "2026-10-15T04:10:55.930Z",
+    "completedAt": "2026-10-15T04:10:59.198Z",
+    "exp": 1792037577,
+    "requests": [
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/login",
+        "credential": "demo credentials",
+        "status": 200,
+        "requestId": "6906a884-4a02-4ed2-a06a-46275c7efd5c"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/refresh",
+        "credential": "refresh A",
+        "status": 401,
+        "requestId": "2cc27c03-3c6e-4c43-a33f-71a50e8dad46"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:10:56.329Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:10:57.447Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:10:57.761Z",
+        "service": "order",
+        "event": "login",
+        "requestId": "6906a884-4a02-4ed2-a06a-46275c7efd5c",
+        "status": 200,
+        "subject": "user-student",
+        "exp": 1792037577,
+        "sequence": 3
+      },
+      {
+        "timestamp": "2026-10-15T04:10:59.180Z",
+        "service": "order",
+        "event": "auth-rejected",
+        "requestId": "2cc27c03-3c6e-4c43-a33f-71a50e8dad46",
+        "status": 401,
+        "reason": "refresh_expired",
+        "sequence": 4
+      }
+    ]
+  },
+  {
+    "name": "refresh-concurrent",
+    "mode": "refresh",
+    "passed": true,
+    "startedAt": "2026-10-15T04:10:59.198Z",
+    "completedAt": "2026-10-15T04:11:01.105Z",
+    "exp": 1792037581,
+    "requests": [
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/login",
+        "credential": "demo credentials",
+        "status": 200,
+        "requestId": "554b522a-7d9f-4df4-81cf-3d368e2a7492"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/refresh",
+        "credential": "refresh A",
+        "status": 401,
+        "requestId": "2c7a9882-cc98-4cff-979c-f59825a78cd7"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/refresh",
+        "credential": "refresh A",
+        "status": 200,
+        "requestId": "90b5e3a0-5ae8-4609-a7bc-b57a1969bd34"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/refresh",
+        "credential": "refresh B",
+        "status": 401,
+        "requestId": "82ce1e0a-72c3-497b-89d4-3e6844ef05a8"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:10:59.611Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:11:00.767Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:11:01.080Z",
+        "service": "order",
+        "event": "login",
+        "requestId": "554b522a-7d9f-4df4-81cf-3d368e2a7492",
+        "status": 200,
+        "subject": "user-student",
+        "exp": 1792037581,
+        "sequence": 3
+      },
+      {
+        "timestamp": "2026-10-15T04:11:01.087Z",
+        "service": "order",
+        "event": "auth-rejected",
+        "requestId": "2c7a9882-cc98-4cff-979c-f59825a78cd7",
+        "status": 401,
+        "reason": "refresh_reuse",
+        "sequence": 4
+      },
+      {
+        "timestamp": "2026-10-15T04:11:01.087Z",
+        "service": "order",
+        "event": "refresh",
+        "requestId": "90b5e3a0-5ae8-4609-a7bc-b57a1969bd34",
+        "status": 200,
+        "exp": 1792037581,
+        "sequence": 5
+      },
+      {
+        "timestamp": "2026-10-15T04:11:01.089Z",
+        "service": "order",
+        "event": "auth-rejected",
+        "requestId": "82ce1e0a-72c3-497b-89d4-3e6844ef05a8",
+        "status": 401,
+        "reason": "refresh_reuse",
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "name": "refresh-persistence",
+    "mode": "refresh",
+    "passed": true,
+    "startedAt": "2026-10-15T04:11:01.105Z",
+    "completedAt": "2026-10-15T04:11:05.328Z",
+    "exp": 1792037583,
+    "requests": [
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/login",
+        "credential": "demo credentials",
+        "status": 200,
+        "requestId": "19d4586e-1954-4bb7-9765-4004ef4bbcb9"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/refresh",
+        "credential": "refresh A",
+        "status": 200,
+        "requestId": "03ff461a-a205-47f0-b375-118c6a184fba"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/refresh",
+        "credential": "refresh A",
+        "status": 401,
+        "requestId": "e72f7e49-ae18-473f-826c-757c9c3b9c20"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/refresh",
+        "credential": "refresh B",
+        "status": 401,
+        "requestId": "668f36c1-0908-483c-86c2-de814558c363"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:11:01.505Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:11:02.674Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:11:03.207Z",
+        "service": "order",
+        "event": "login",
+        "requestId": "19d4586e-1954-4bb7-9765-4004ef4bbcb9",
+        "status": 200,
+        "subject": "user-student",
+        "exp": 1792037583,
+        "sequence": 3
+      },
+      {
+        "timestamp": "2026-10-15T04:11:03.220Z",
+        "service": "order",
+        "event": "refresh",
+        "requestId": "03ff461a-a205-47f0-b375-118c6a184fba",
+        "status": 200,
+        "exp": 1792037583,
+        "sequence": 4
+      },
+      {
+        "timestamp": "2026-10-15T04:11:03.224Z",
+        "service": "order",
+        "event": "auth-rejected",
+        "requestId": "e72f7e49-ae18-473f-826c-757c9c3b9c20",
+        "status": 401,
+        "reason": "refresh_reuse",
+        "sequence": 5
+      },
+      {
+        "timestamp": "2026-10-15T04:11:03.888Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:11:05.286Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:11:05.303Z",
+        "service": "order",
+        "event": "auth-rejected",
+        "requestId": "668f36c1-0908-483c-86c2-de814558c363",
+        "status": 401,
+        "reason": "refresh_reuse",
+        "sequence": 3
+      }
+    ]
+  },
+  {
+    "name": "logout-access-valid",
+    "mode": "refresh",
+    "passed": true,
+    "startedAt": "2026-10-15T04:11:05.328Z",
+    "completedAt": "2026-10-15T04:11:07.516Z",
+    "exp": 1792037587,
+    "requests": [
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/login",
+        "credential": "demo credentials",
+        "status": 200,
+        "requestId": "0c440158-8ea4-431d-942e-eb7bd06237ca"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/logout",
+        "credential": "refresh A",
+        "status": 204,
+        "requestId": "0748f3b7-b023-4ec9-b2aa-b4194549a3c2"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/refresh",
+        "credential": "refresh A",
+        "status": 401,
+        "requestId": "85421174-9b90-434b-b87d-ceaa74b6fc0a"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/orders",
+        "credential": "access A",
+        "input": {
+          "sku": "A1",
+          "quantity": 1
+        },
+        "status": 201,
+        "requestId": "5bd04f2d-1f45-41e8-8d07-b31d4205b847"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 9,
+      "reservations": 1,
+      "orders": 1
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:11:05.819Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:11:07.081Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:11:07.444Z",
+        "service": "order",
+        "event": "login",
+        "requestId": "0c440158-8ea4-431d-942e-eb7bd06237ca",
+        "status": 200,
+        "subject": "user-student",
+        "exp": 1792037587,
+        "sequence": 3
+      },
+      {
+        "timestamp": "2026-10-15T04:11:07.451Z",
+        "service": "order",
+        "event": "logout",
+        "requestId": "0748f3b7-b023-4ec9-b2aa-b4194549a3c2",
+        "status": 204,
+        "sequence": 4
+      },
+      {
+        "timestamp": "2026-10-15T04:11:07.452Z",
+        "service": "order",
+        "event": "auth-rejected",
+        "requestId": "85421174-9b90-434b-b87d-ceaa74b6fc0a",
+        "status": 401,
+        "reason": "refresh_reuse",
+        "sequence": 5
+      },
+      {
+        "timestamp": "2026-10-15T04:11:07.455Z",
+        "service": "order",
+        "event": "jwt-accepted",
+        "requestId": "5bd04f2d-1f45-41e8-8d07-b31d4205b847",
+        "exp": 1792037587,
+        "sequence": 6
+      },
+      {
+        "timestamp": "2026-10-15T04:11:07.488Z",
+        "service": "inventory",
+        "requestId": "5bd04f2d-1f45-41e8-8d07-b31d4205b847",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "beb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4",
+        "kid": "hmac-1",
+        "algorithm": "hmac-sha256",
+        "nonce": "pXqHk1rcFpou_0EAoy0Tv-lzXIFUPq4Y_ZlruvI9IMo",
+        "signedTimestamp": "1792037467",
+        "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037467\npXqHk1rcFpou_0EAoy0Tv-lzXIFUPq4Y_ZlruvI9IMo\nbeb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4",
+        "before": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "status": 200,
+        "reason": "reserved",
+        "after": {
+          "stock": 9,
+          "reservations": 1
+        },
+        "sequence": 7
+      },
+      {
+        "timestamp": "2026-10-15T04:11:07.498Z",
+        "service": "order",
+        "requestId": "5bd04f2d-1f45-41e8-8d07-b31d4205b847",
+        "event": "inventory-call",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "body": {
+          "sku": "A1",
+          "quantity": 1
+        },
+        "bodyHash": "beb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4",
+        "kid": "hmac-1",
+        "algorithm": "hmac-sha256",
+        "nonce": "pXqHk1rcFpou_0EAoy0Tv-lzXIFUPq4Y_ZlruvI9IMo",
+        "signedTimestamp": "1792037467",
+        "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037467\npXqHk1rcFpou_0EAoy0Tv-lzXIFUPq4Y_ZlruvI9IMo\nbeb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4",
+        "status": 200,
+        "result": {
+          "reserved": true,
+          "reservationId": "e55de610-0940-420a-8128-29eb27666896",
+          "available": 9
+        },
+        "sequence": 8
+      },
+      {
+        "timestamp": "2026-10-15T04:11:07.499Z",
+        "service": "order",
+        "event": "order-response",
+        "requestId": "5bd04f2d-1f45-41e8-8d07-b31d4205b847",
+        "status": 201,
+        "orderId": "ea4cf921-247b-4179-a5d0-c9e70efda2d2",
+        "sequence": 9
+      }
+    ]
+  },
+  {
+    "name": "key-rotation",
+    "mode": "asymmetric",
+    "passed": true,
+    "startedAt": "2026-10-15T04:11:07.516Z",
+    "completedAt": "2026-10-15T04:11:10.963Z",
+    "exp": 1792037590,
+    "requests": [
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/login",
+        "credential": "demo credentials",
+        "status": 200,
+        "requestId": "7ae2e532-5cc9-48fc-b3ad-b8d7317f0478"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/orders",
+        "credential": "access A",
+        "input": {
+          "sku": "NOT-IN-STOCK",
+          "quantity": 1
+        },
+        "status": 409,
+        "requestId": "f8c7a2f3-3f91-40b8-83e4-cb09fb4263c5"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/orders",
+        "credential": "access A",
+        "input": {
+          "sku": "NOT-IN-STOCK",
+          "quantity": 1
+        },
+        "status": 409,
+        "requestId": "8baf7c31-53a6-4384-a0cd-f731d2dcfae2"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/orders",
+        "credential": "access A",
+        "input": {
+          "sku": "NOT-IN-STOCK",
+          "quantity": 1
+        },
+        "status": 409,
+        "requestId": "8b8bb001-4447-4980-a3bb-3a4076cc1ce3"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/orders",
+        "credential": "access A",
+        "input": {
+          "sku": "NOT-IN-STOCK",
+          "quantity": 1
+        },
+        "status": 409,
+        "requestId": "fbab84d7-a7f1-45f3-a6f6-1029bed86ece"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/orders",
+        "credential": "access A",
+        "input": {
+          "sku": "NOT-IN-STOCK",
+          "quantity": 1
+        },
+        "status": 409,
+        "requestId": "8ca28293-3473-47d0-a348-7a97fc6f1d7d"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/orders",
+        "credential": "access A",
+        "input": {
+          "sku": "NOT-IN-STOCK",
+          "quantity": 1
+        },
+        "status": 409,
+        "requestId": "ef5a8721-629b-4595-819e-eecb843dfcea"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/orders",
+        "credential": "access A",
+        "input": {
+          "sku": "NOT-IN-STOCK",
+          "quantity": 1
+        },
+        "status": 409,
+        "requestId": "3514a957-40d5-4c40-abc7-771ea3e417a4"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/orders",
+        "credential": "access A",
+        "input": {
+          "sku": "NOT-IN-STOCK",
+          "quantity": 1
+        },
+        "status": 409,
+        "requestId": "824145b7-d607-446b-ba8a-57d4177fce95"
+      },
+      {
+        "target": "Inventory",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "credential": "new request signed K1",
+        "input": {
+          "sku": "A1",
+          "quantity": 1
+        },
+        "status": 401,
+        "requestId": "a4512c00-dfe1-45fe-99ce-6628afc88f5d"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/orders",
+        "credential": "access A",
+        "input": {
+          "sku": "A1",
+          "quantity": 1
+        },
+        "status": 201,
+        "requestId": "c16e22cd-266d-437b-9f70-5cfcf8340b52"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 9,
+      "reservations": 1,
+      "orders": 1
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:11:07.923Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "asymmetric",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:11:09.836Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "asymmetric",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.549Z",
+        "service": "order",
+        "event": "login",
+        "requestId": "7ae2e532-5cc9-48fc-b3ad-b8d7317f0478",
+        "status": 200,
+        "subject": "user-student",
+        "exp": 1792037590,
+        "sequence": 3
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.559Z",
+        "service": "order",
+        "event": "jwt-accepted",
+        "requestId": "f8c7a2f3-3f91-40b8-83e4-cb09fb4263c5",
+        "exp": 1792037590,
+        "sequence": 4
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.655Z",
+        "service": "inventory",
+        "requestId": "f8c7a2f3-3f91-40b8-83e4-cb09fb4263c5",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe",
+        "kid": "s2s-k1",
+        "algorithm": "ed25519",
+        "nonce": "gqnoBWBiw7Pxqfoz278Yx0F-g-9KoLcwkdP-Xk_24Qg",
+        "signedTimestamp": "1792037470",
+        "canonical": "v1\ned25519\ns2s-k1\nPOST\n/inventory/reservations\n1792037470\ngqnoBWBiw7Pxqfoz278Yx0F-g-9KoLcwkdP-Xk_24Qg\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe",
+        "before": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "status": 200,
+        "reason": "insufficient",
+        "after": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "sequence": 5
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.670Z",
+        "service": "order",
+        "requestId": "f8c7a2f3-3f91-40b8-83e4-cb09fb4263c5",
+        "event": "inventory-call",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "body": {
+          "sku": "NOT-IN-STOCK",
+          "quantity": 1
+        },
+        "bodyHash": "6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe",
+        "kid": "s2s-k1",
+        "algorithm": "ed25519",
+        "nonce": "gqnoBWBiw7Pxqfoz278Yx0F-g-9KoLcwkdP-Xk_24Qg",
+        "signedTimestamp": "1792037470",
+        "canonical": "v1\ned25519\ns2s-k1\nPOST\n/inventory/reservations\n1792037470\ngqnoBWBiw7Pxqfoz278Yx0F-g-9KoLcwkdP-Xk_24Qg\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe",
+        "status": 200,
+        "result": {
+          "reserved": false,
+          "reservationId": "",
+          "available": 0
+        },
+        "sequence": 6
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.671Z",
+        "service": "order",
+        "event": "order-response",
+        "requestId": "f8c7a2f3-3f91-40b8-83e4-cb09fb4263c5",
+        "status": 409,
+        "reason": "insufficient_stock",
+        "sequence": 7
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.703Z",
+        "service": "order",
+        "event": "jwt-accepted",
+        "requestId": "8baf7c31-53a6-4384-a0cd-f731d2dcfae2",
+        "exp": 1792037590,
+        "sequence": 8
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.710Z",
+        "service": "inventory",
+        "requestId": "8baf7c31-53a6-4384-a0cd-f731d2dcfae2",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe",
+        "kid": "s2s-k1",
+        "algorithm": "ed25519",
+        "nonce": "v9qyHoCYGPuolGSwiOsjz4w4I-8rzniXBVvcqELmECQ",
+        "signedTimestamp": "1792037470",
+        "canonical": "v1\ned25519\ns2s-k1\nPOST\n/inventory/reservations\n1792037470\nv9qyHoCYGPuolGSwiOsjz4w4I-8rzniXBVvcqELmECQ\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe",
+        "before": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "status": 200,
+        "reason": "insufficient",
+        "after": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "sequence": 9
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.713Z",
+        "service": "order",
+        "requestId": "8baf7c31-53a6-4384-a0cd-f731d2dcfae2",
+        "event": "inventory-call",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "body": {
+          "sku": "NOT-IN-STOCK",
+          "quantity": 1
+        },
+        "bodyHash": "6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe",
+        "kid": "s2s-k1",
+        "algorithm": "ed25519",
+        "nonce": "v9qyHoCYGPuolGSwiOsjz4w4I-8rzniXBVvcqELmECQ",
+        "signedTimestamp": "1792037470",
+        "canonical": "v1\ned25519\ns2s-k1\nPOST\n/inventory/reservations\n1792037470\nv9qyHoCYGPuolGSwiOsjz4w4I-8rzniXBVvcqELmECQ\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe",
+        "status": 200,
+        "result": {
+          "reserved": false,
+          "reservationId": "",
+          "available": 0
+        },
+        "sequence": 10
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.713Z",
+        "service": "order",
+        "event": "order-response",
+        "requestId": "8baf7c31-53a6-4384-a0cd-f731d2dcfae2",
+        "status": 409,
+        "reason": "insufficient_stock",
+        "sequence": 11
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.735Z",
+        "service": "order",
+        "event": "jwt-accepted",
+        "requestId": "8b8bb001-4447-4980-a3bb-3a4076cc1ce3",
+        "exp": 1792037590,
+        "sequence": 12
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.741Z",
+        "service": "inventory",
+        "requestId": "8b8bb001-4447-4980-a3bb-3a4076cc1ce3",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe",
+        "kid": "s2s-k1",
+        "algorithm": "ed25519",
+        "nonce": "NM_rbvsB82CPG0-UckY2fsw6Li5-6t7orGNhytG8GBY",
+        "signedTimestamp": "1792037470",
+        "canonical": "v1\ned25519\ns2s-k1\nPOST\n/inventory/reservations\n1792037470\nNM_rbvsB82CPG0-UckY2fsw6Li5-6t7orGNhytG8GBY\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe",
+        "before": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "status": 200,
+        "reason": "insufficient",
+        "after": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "sequence": 13
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.743Z",
+        "service": "order",
+        "requestId": "8b8bb001-4447-4980-a3bb-3a4076cc1ce3",
+        "event": "inventory-call",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "body": {
+          "sku": "NOT-IN-STOCK",
+          "quantity": 1
+        },
+        "bodyHash": "6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe",
+        "kid": "s2s-k1",
+        "algorithm": "ed25519",
+        "nonce": "NM_rbvsB82CPG0-UckY2fsw6Li5-6t7orGNhytG8GBY",
+        "signedTimestamp": "1792037470",
+        "canonical": "v1\ned25519\ns2s-k1\nPOST\n/inventory/reservations\n1792037470\nNM_rbvsB82CPG0-UckY2fsw6Li5-6t7orGNhytG8GBY\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe",
+        "status": 200,
+        "result": {
+          "reserved": false,
+          "reservationId": "",
+          "available": 0
+        },
+        "sequence": 14
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.744Z",
+        "service": "order",
+        "event": "order-response",
+        "requestId": "8b8bb001-4447-4980-a3bb-3a4076cc1ce3",
+        "status": 409,
+        "reason": "insufficient_stock",
+        "sequence": 15
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.765Z",
+        "service": "order",
+        "event": "jwt-accepted",
+        "requestId": "fbab84d7-a7f1-45f3-a6f6-1029bed86ece",
+        "exp": 1792037590,
+        "sequence": 16
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.771Z",
+        "service": "inventory",
+        "requestId": "fbab84d7-a7f1-45f3-a6f6-1029bed86ece",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe",
+        "kid": "s2s-k2",
+        "algorithm": "ed25519",
+        "nonce": "tdHuIE6j_j-bLSLqK2IIvoc-qfRJtEBI_m5s1Dwa0MA",
+        "signedTimestamp": "1792037470",
+        "canonical": "v1\ned25519\ns2s-k2\nPOST\n/inventory/reservations\n1792037470\ntdHuIE6j_j-bLSLqK2IIvoc-qfRJtEBI_m5s1Dwa0MA\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe",
+        "before": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "status": 200,
+        "reason": "insufficient",
+        "after": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "sequence": 17
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.774Z",
+        "service": "order",
+        "requestId": "fbab84d7-a7f1-45f3-a6f6-1029bed86ece",
+        "event": "inventory-call",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "body": {
+          "sku": "NOT-IN-STOCK",
+          "quantity": 1
+        },
+        "bodyHash": "6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe",
+        "kid": "s2s-k2",
+        "algorithm": "ed25519",
+        "nonce": "tdHuIE6j_j-bLSLqK2IIvoc-qfRJtEBI_m5s1Dwa0MA",
+        "signedTimestamp": "1792037470",
+        "canonical": "v1\ned25519\ns2s-k2\nPOST\n/inventory/reservations\n1792037470\ntdHuIE6j_j-bLSLqK2IIvoc-qfRJtEBI_m5s1Dwa0MA\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe",
+        "status": 200,
+        "result": {
+          "reserved": false,
+          "reservationId": "",
+          "available": 0
+        },
+        "sequence": 18
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.775Z",
+        "service": "order",
+        "event": "order-response",
+        "requestId": "fbab84d7-a7f1-45f3-a6f6-1029bed86ece",
+        "status": 409,
+        "reason": "insufficient_stock",
+        "sequence": 19
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.797Z",
+        "service": "order",
+        "event": "jwt-accepted",
+        "requestId": "8ca28293-3473-47d0-a348-7a97fc6f1d7d",
+        "exp": 1792037590,
+        "sequence": 20
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.804Z",
+        "service": "inventory",
+        "requestId": "8ca28293-3473-47d0-a348-7a97fc6f1d7d",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe",
+        "kid": "s2s-k2",
+        "algorithm": "ed25519",
+        "nonce": "gIZIK_e-sQw88W8oWoTpe5aIkD1U-Qf2Nf--zsMqSTY",
+        "signedTimestamp": "1792037470",
+        "canonical": "v1\ned25519\ns2s-k2\nPOST\n/inventory/reservations\n1792037470\ngIZIK_e-sQw88W8oWoTpe5aIkD1U-Qf2Nf--zsMqSTY\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe",
+        "before": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "status": 200,
+        "reason": "insufficient",
+        "after": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "sequence": 21
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.806Z",
+        "service": "order",
+        "requestId": "8ca28293-3473-47d0-a348-7a97fc6f1d7d",
+        "event": "inventory-call",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "body": {
+          "sku": "NOT-IN-STOCK",
+          "quantity": 1
+        },
+        "bodyHash": "6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe",
+        "kid": "s2s-k2",
+        "algorithm": "ed25519",
+        "nonce": "gIZIK_e-sQw88W8oWoTpe5aIkD1U-Qf2Nf--zsMqSTY",
+        "signedTimestamp": "1792037470",
+        "canonical": "v1\ned25519\ns2s-k2\nPOST\n/inventory/reservations\n1792037470\ngIZIK_e-sQw88W8oWoTpe5aIkD1U-Qf2Nf--zsMqSTY\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe",
+        "status": 200,
+        "result": {
+          "reserved": false,
+          "reservationId": "",
+          "available": 0
+        },
+        "sequence": 22
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.807Z",
+        "service": "order",
+        "event": "order-response",
+        "requestId": "8ca28293-3473-47d0-a348-7a97fc6f1d7d",
+        "status": 409,
+        "reason": "insufficient_stock",
+        "sequence": 23
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.828Z",
+        "service": "order",
+        "event": "jwt-accepted",
+        "requestId": "ef5a8721-629b-4595-819e-eecb843dfcea",
+        "exp": 1792037590,
+        "sequence": 24
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.833Z",
+        "service": "inventory",
+        "requestId": "ef5a8721-629b-4595-819e-eecb843dfcea",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe",
+        "kid": "s2s-k2",
+        "algorithm": "ed25519",
+        "nonce": "NRVazk6NpFxrBod8YMk34cuVsZMnyRH1aBRwH-btcks",
+        "signedTimestamp": "1792037470",
+        "canonical": "v1\ned25519\ns2s-k2\nPOST\n/inventory/reservations\n1792037470\nNRVazk6NpFxrBod8YMk34cuVsZMnyRH1aBRwH-btcks\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe",
+        "before": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "status": 200,
+        "reason": "insufficient",
+        "after": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "sequence": 25
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.836Z",
+        "service": "order",
+        "requestId": "ef5a8721-629b-4595-819e-eecb843dfcea",
+        "event": "inventory-call",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "body": {
+          "sku": "NOT-IN-STOCK",
+          "quantity": 1
+        },
+        "bodyHash": "6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe",
+        "kid": "s2s-k2",
+        "algorithm": "ed25519",
+        "nonce": "NRVazk6NpFxrBod8YMk34cuVsZMnyRH1aBRwH-btcks",
+        "signedTimestamp": "1792037470",
+        "canonical": "v1\ned25519\ns2s-k2\nPOST\n/inventory/reservations\n1792037470\nNRVazk6NpFxrBod8YMk34cuVsZMnyRH1aBRwH-btcks\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe",
+        "status": 200,
+        "result": {
+          "reserved": false,
+          "reservationId": "",
+          "available": 0
+        },
+        "sequence": 26
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.836Z",
+        "service": "order",
+        "event": "order-response",
+        "requestId": "ef5a8721-629b-4595-819e-eecb843dfcea",
+        "status": 409,
+        "reason": "insufficient_stock",
+        "sequence": 27
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.858Z",
+        "service": "order",
+        "event": "jwt-accepted",
+        "requestId": "3514a957-40d5-4c40-abc7-771ea3e417a4",
+        "exp": 1792037590,
+        "sequence": 28
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.863Z",
+        "service": "inventory",
+        "requestId": "3514a957-40d5-4c40-abc7-771ea3e417a4",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe",
+        "kid": "s2s-k2",
+        "algorithm": "ed25519",
+        "nonce": "d6Jtnvd9iQXfo3G73bL-JD_eu24TT8rJ5qbbtiIDbFc",
+        "signedTimestamp": "1792037470",
+        "canonical": "v1\ned25519\ns2s-k2\nPOST\n/inventory/reservations\n1792037470\nd6Jtnvd9iQXfo3G73bL-JD_eu24TT8rJ5qbbtiIDbFc\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe",
+        "before": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "status": 200,
+        "reason": "insufficient",
+        "after": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "sequence": 29
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.866Z",
+        "service": "order",
+        "requestId": "3514a957-40d5-4c40-abc7-771ea3e417a4",
+        "event": "inventory-call",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "body": {
+          "sku": "NOT-IN-STOCK",
+          "quantity": 1
+        },
+        "bodyHash": "6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe",
+        "kid": "s2s-k2",
+        "algorithm": "ed25519",
+        "nonce": "d6Jtnvd9iQXfo3G73bL-JD_eu24TT8rJ5qbbtiIDbFc",
+        "signedTimestamp": "1792037470",
+        "canonical": "v1\ned25519\ns2s-k2\nPOST\n/inventory/reservations\n1792037470\nd6Jtnvd9iQXfo3G73bL-JD_eu24TT8rJ5qbbtiIDbFc\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe",
+        "status": 200,
+        "result": {
+          "reserved": false,
+          "reservationId": "",
+          "available": 0
+        },
+        "sequence": 30
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.866Z",
+        "service": "order",
+        "event": "order-response",
+        "requestId": "3514a957-40d5-4c40-abc7-771ea3e417a4",
+        "status": 409,
+        "reason": "insufficient_stock",
+        "sequence": 31
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.891Z",
+        "service": "order",
+        "event": "jwt-accepted",
+        "requestId": "824145b7-d607-446b-ba8a-57d4177fce95",
+        "exp": 1792037590,
+        "sequence": 32
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.898Z",
+        "service": "inventory",
+        "requestId": "824145b7-d607-446b-ba8a-57d4177fce95",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe",
+        "kid": "s2s-k2",
+        "algorithm": "ed25519",
+        "nonce": "HnXJ2OHkKX9EPoY9no9UE2tozi2v1kfM2K1PZ3tagI0",
+        "signedTimestamp": "1792037470",
+        "canonical": "v1\ned25519\ns2s-k2\nPOST\n/inventory/reservations\n1792037470\nHnXJ2OHkKX9EPoY9no9UE2tozi2v1kfM2K1PZ3tagI0\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe",
+        "before": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "status": 200,
+        "reason": "insufficient",
+        "after": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "sequence": 33
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.900Z",
+        "service": "order",
+        "requestId": "824145b7-d607-446b-ba8a-57d4177fce95",
+        "event": "inventory-call",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "body": {
+          "sku": "NOT-IN-STOCK",
+          "quantity": 1
+        },
+        "bodyHash": "6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe",
+        "kid": "s2s-k2",
+        "algorithm": "ed25519",
+        "nonce": "HnXJ2OHkKX9EPoY9no9UE2tozi2v1kfM2K1PZ3tagI0",
+        "signedTimestamp": "1792037470",
+        "canonical": "v1\ned25519\ns2s-k2\nPOST\n/inventory/reservations\n1792037470\nHnXJ2OHkKX9EPoY9no9UE2tozi2v1kfM2K1PZ3tagI0\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe",
+        "status": 200,
+        "result": {
+          "reserved": false,
+          "reservationId": "",
+          "available": 0
+        },
+        "sequence": 34
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.900Z",
+        "service": "order",
+        "event": "order-response",
+        "requestId": "824145b7-d607-446b-ba8a-57d4177fce95",
+        "status": 409,
+        "reason": "insufficient_stock",
+        "sequence": 35
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.923Z",
+        "service": "inventory",
+        "requestId": "a4512c00-dfe1-45fe-99ce-6628afc88f5d",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "beb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4",
+        "kid": "s2s-k1",
+        "algorithm": "ed25519",
+        "nonce": "Sr_sfzWI1VEi0AvKFqnAxRe183tWfxuVWCNtg3HtOSk",
+        "signedTimestamp": "1792037470",
+        "canonical": "v1\ned25519\ns2s-k1\nPOST\n/inventory/reservations\n1792037470\nSr_sfzWI1VEi0AvKFqnAxRe183tWfxuVWCNtg3HtOSk\nbeb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4",
+        "before": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "status": 401,
+        "reason": "unknown_kid",
+        "after": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "sequence": 36
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.928Z",
+        "service": "order",
+        "event": "jwt-accepted",
+        "requestId": "c16e22cd-266d-437b-9f70-5cfcf8340b52",
+        "exp": 1792037590,
+        "sequence": 37
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.935Z",
+        "service": "inventory",
+        "requestId": "c16e22cd-266d-437b-9f70-5cfcf8340b52",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "beb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4",
+        "kid": "s2s-k2",
+        "algorithm": "ed25519",
+        "nonce": "pbruBGx8c8f4QIdZzxJeefVA9lOmjh9qD8MNGg8vefs",
+        "signedTimestamp": "1792037470",
+        "canonical": "v1\ned25519\ns2s-k2\nPOST\n/inventory/reservations\n1792037470\npbruBGx8c8f4QIdZzxJeefVA9lOmjh9qD8MNGg8vefs\nbeb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4",
+        "before": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "status": 200,
+        "reason": "reserved",
+        "after": {
+          "stock": 9,
+          "reservations": 1
+        },
+        "sequence": 38
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.939Z",
+        "service": "order",
+        "requestId": "c16e22cd-266d-437b-9f70-5cfcf8340b52",
+        "event": "inventory-call",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "body": {
+          "sku": "A1",
+          "quantity": 1
+        },
+        "bodyHash": "beb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4",
+        "kid": "s2s-k2",
+        "algorithm": "ed25519",
+        "nonce": "pbruBGx8c8f4QIdZzxJeefVA9lOmjh9qD8MNGg8vefs",
+        "signedTimestamp": "1792037470",
+        "canonical": "v1\ned25519\ns2s-k2\nPOST\n/inventory/reservations\n1792037470\npbruBGx8c8f4QIdZzxJeefVA9lOmjh9qD8MNGg8vefs\nbeb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4",
+        "status": 200,
+        "result": {
+          "reserved": true,
+          "reservationId": "ed46ebf8-fae6-4f43-9ba7-aba6002d097a",
+          "available": 9
+        },
+        "sequence": 39
+      },
+      {
+        "timestamp": "2026-10-15T04:11:10.940Z",
+        "service": "order",
+        "event": "order-response",
+        "requestId": "c16e22cd-266d-437b-9f70-5cfcf8340b52",
+        "status": 201,
+        "orderId": "31070566-c87d-45d6-b3c5-5405cbc02718",
+        "sequence": 40
+      }
+    ]
+  },
+  {
+    "name": "inventory-unavailable",
+    "mode": "refresh",
+    "passed": true,
+    "startedAt": "2026-10-15T04:11:10.963Z",
+    "completedAt": "2026-10-15T04:11:16.917Z",
+    "exp": 1792037593,
+    "requests": [
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/login",
+        "credential": "demo credentials",
+        "status": 200,
+        "requestId": "5ac55eae-e976-47ef-b2b1-05184ede95ff"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/orders",
+        "credential": "access A",
+        "input": {
+          "sku": "A1",
+          "quantity": 1
+        },
+        "status": 503,
+        "requestId": "2e9229ea-30b2-4361-87b0-74b333deb951"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "unavailable": true
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:11:11.696Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:11:13.476Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:11:13.857Z",
+        "service": "order",
+        "event": "login",
+        "requestId": "5ac55eae-e976-47ef-b2b1-05184ede95ff",
+        "status": 200,
+        "subject": "user-student",
+        "exp": 1792037593,
+        "sequence": 3
+      },
+      {
+        "timestamp": "2026-10-15T04:11:13.874Z",
+        "service": "order",
+        "event": "jwt-accepted",
+        "requestId": "2e9229ea-30b2-4361-87b0-74b333deb951",
+        "exp": 1792037593,
+        "sequence": 4
+      },
+      {
+        "timestamp": "2026-10-15T04:11:13.898Z",
+        "service": "order",
+        "requestId": "2e9229ea-30b2-4361-87b0-74b333deb951",
+        "event": "inventory-call",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "body": {
+          "sku": "A1",
+          "quantity": 1
+        },
+        "bodyHash": "beb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4",
+        "kid": "hmac-1",
+        "algorithm": "hmac-sha256",
+        "nonce": "V2FC3c9VXYVJW1zqzPHrt_0fiuzP9NJR2k0W35-FKv8",
+        "signedTimestamp": "1792037473",
+        "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037473\nV2FC3c9VXYVJW1zqzPHrt_0fiuzP9NJR2k0W35-FKv8\nbeb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4",
+        "status": 503,
+        "reason": "inventory_unavailable",
+        "sequence": 5
+      }
+    ]
+  },
+  {
+    "name": "inventory-timeout",
+    "mode": "refresh",
+    "passed": true,
+    "startedAt": "2026-10-15T04:11:16.917Z",
+    "completedAt": "2026-10-15T04:11:21.727Z",
+    "exp": 1792037598,
+    "requests": [
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/login",
+        "credential": "demo credentials",
+        "status": 200,
+        "requestId": "726053dc-dfe0-423b-bff8-de817a37320b"
+      },
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/orders",
+        "credential": "access A",
+        "input": {
+          "sku": "A1",
+          "quantity": 1
+        },
+        "status": 504,
+        "requestId": "c5b433bb-40dc-48d1-9689-fd61d516a568"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:11:17.457Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:11:18.600Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 2
+      },
+      {
+        "timestamp": "2026-10-15T04:11:18.967Z",
+        "service": "order",
+        "event": "login",
+        "requestId": "726053dc-dfe0-423b-bff8-de817a37320b",
+        "status": 200,
+        "subject": "user-student",
+        "exp": 1792037598,
+        "sequence": 3
+      },
+      {
+        "timestamp": "2026-10-15T04:11:18.972Z",
+        "service": "order",
+        "event": "jwt-accepted",
+        "requestId": "c5b433bb-40dc-48d1-9689-fd61d516a568",
+        "exp": 1792037598,
+        "sequence": 4
+      },
+      {
+        "timestamp": "2026-10-15T04:11:20.990Z",
+        "service": "order",
+        "requestId": "c5b433bb-40dc-48d1-9689-fd61d516a568",
+        "event": "inventory-call",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "body": {
+          "sku": "A1",
+          "quantity": 1
+        },
+        "bodyHash": "beb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4",
+        "kid": "hmac-1",
+        "algorithm": "hmac-sha256",
+        "nonce": "FoE4eSQY-DVMSs1E4CXhxi4uaHTVk1C8ORHJVq6lf0k",
+        "signedTimestamp": "1792037478",
+        "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037478\nFoE4eSQY-DVMSs1E4CXhxi4uaHTVk1C8ORHJVq6lf0k\nbeb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4",
+        "status": 504,
+        "reason": "inventory_timeout",
+        "sequence": 5
+      },
+      {
+        "timestamp": "2026-10-15T04:11:21.521Z",
+        "service": "inventory",
+        "requestId": "c5b433bb-40dc-48d1-9689-fd61d516a568",
+        "event": "reservation",
+        "method": "POST",
+        "path": "/inventory/reservations",
+        "bodyHash": "beb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4",
+        "kid": "hmac-1",
+        "algorithm": "hmac-sha256",
+        "nonce": "FoE4eSQY-DVMSs1E4CXhxi4uaHTVk1C8ORHJVq6lf0k",
+        "signedTimestamp": "1792037478",
+        "canonical": "v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037478\nFoE4eSQY-DVMSs1E4CXhxi4uaHTVk1C8ORHJVq6lf0k\nbeb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4",
+        "before": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "status": 499,
+        "reason": "cancelled",
+        "after": {
+          "stock": 10,
+          "reservations": 0
+        },
+        "sequence": 6
+      }
+    ]
+  },
+  {
+    "name": "origin-rejected",
+    "mode": "refresh",
+    "passed": true,
+    "startedAt": "2026-10-15T04:11:21.728Z",
+    "completedAt": "2026-10-15T04:11:23.253Z",
+    "requests": [
+      {
+        "target": "Order",
+        "method": "POST",
+        "path": "/login",
+        "credential": "none",
+        "status": 403,
+        "requestId": "15c1ddbb-958e-46f7-9a1d-1b04acfa06e3"
+      }
+    ],
+    "before": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "after": {
+      "stock": 10,
+      "reservations": 0,
+      "orders": 0
+    },
+    "events": [
+      {
+        "timestamp": "2026-10-15T04:11:22.132Z",
+        "service": "inventory",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 1
+      },
+      {
+        "timestamp": "2026-10-15T04:11:23.226Z",
+        "service": "order",
+        "event": "ready",
+        "mode": "refresh",
+        "sequence": 2
+      }
+    ]
+  }
+]

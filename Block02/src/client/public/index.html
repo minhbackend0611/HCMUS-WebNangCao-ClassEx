@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Block 02: API Composition Benchmark Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge">BLOCK 02</div>
+        <div class="brand-info">
+          <h1>API Composition & N+1 Mitigation Lab</h1>
+          <p class="subtitle">Microservices • BFF • GraphQL with DataLoader • Tracing Metrics</p>
+        </div>
+      </div>
+      <div class="status-cluster">
+        <div class="service-pill" id="status-user"><span class="dot"></span> User :3001</div>
+        <div class="service-pill" id="status-order"><span class="dot"></span> Order :3002</div>
+        <div class="service-pill" id="status-product"><span class="dot"></span> Product :3003</div>
+        <div class="service-pill" id="status-bff"><span class="dot"></span> BFF :4001</div>
+        <div class="service-pill" id="status-graphql"><span class="dot"></span> GraphQL :4002</div>
+      </div>
+    </header>
+
+    <!-- Main Control Bar -->
+    <section class="control-panel glass-card">
+      <div class="control-group">
+        <label>1. Client Experience (View)</label>
+        <div class="button-toggle" id="client-type-toggle">
+          <button type="button" class="btn-toggle active" data-value="web">🖥️ Web Dashboard (Full)</button>
+          <button type="button" class="btn-toggle" data-value="mobile">📱 Mobile App (Lean 4 Fields)</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label>2. Architecture Variant</label>
+        <div class="button-toggle" id="variant-toggle">
+          <button type="button" class="btn-toggle active" data-value="baseline">Baseline (Client-side)</button>
+          <button type="button" class="btn-toggle" data-value="bff">BFF Gateway</button>
+          <button type="button" class="btn-toggle" data-value="graphql-naive">GraphQL (Naive N+1)</button>
+          <button type="button" class="btn-toggle" data-value="graphql-dataloader">GraphQL (DataLoader)</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label>3. Dataset Size</label>
+        <div class="button-toggle" id="dataset-toggle">
+          <button type="button" class="btn-toggle active" data-value="small">Small (10 Đơn, 3 SP lặp)</button>
+          <button type="button" class="btn-toggle" data-value="large">Large (50 Đơn, 8 SP lặp)</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label>4. Product Service Fault Policy</label>
+        <div class="button-toggle" id="fault-toggle">
+          <button type="button" class="btn-toggle active" data-value="normal">🟢 Bình thường</button>
+          <button type="button" class="btn-toggle" data-value="delay">⏳ Delay 2s</button>
+          <button type="button" class="btn-toggle" data-value="error">🔴 Lỗi 503 (Partial Fail)</button>
+        </div>
+      </div>
+
+      <div class="action-buttons">
+        <button id="btn-fetch-now" class="btn-primary">⚡ Chạy Đơn Lẻ (Execute)</button>
+        <button id="btn-run-benchmark" class="btn-accent">📊 Chạy Benchmark 5 Lần (Cold & Warm)</button>
+      </div>
+    </section>
+
+    <!-- Metrics Summary Bar -->
+    <section class="metrics-strip">
+      <div class="metric-card glass-card">
+        <div class="metric-title">Client Requests</div>
+        <div class="metric-val" id="metric-client-req">--</div>
+        <div class="metric-sub" id="metric-client-req-sub">HTTP requests từ client</div>
+      </div>
+      <div class="metric-card glass-card">
+        <div class="metric-title">Product Service Calls</div>
+        <div class="metric-val" id="metric-product-calls">--</div>
+        <div class="metric-sub" id="metric-product-calls-sub">Trọng tâm đo lường N+1</div>
+      </div>
+      <div class="metric-card glass-card">
+        <div class="metric-title">Internal DB Queries</div>
+        <div class="metric-val" id="metric-db-queries">--</div>
+        <div class="metric-sub" id="metric-db-queries-sub">User + Order + Product DBs</div>
+      </div>
+      <div class="metric-card glass-card">
+        <div class="metric-title">Network Duration</div>
+        <div class="metric-val" id="metric-duration">-- <span class="unit">ms</span></div>
+        <div class="metric-sub">Mốc màn hình hoàn tất</div>
+      </div>
+      <div class="metric-card glass-card">
+        <div class="metric-title">Payload Transfer</div>
+        <div class="metric-val" id="metric-payload">-- <span class="unit">KB</span></div>
+        <div class="metric-sub" id="metric-payload-sub">Dung lượng nhận trên mạng</div>
+      </div>
+    </section>
+
+    <!-- Main Workspace: Data View & Waterfall/Benchmark View -->
+    <div class="workspace-grid">
+      <!-- Left Column: Rendered Client View -->
+      <div class="client-viewport glass-card">
+        <div class="viewport-header">
+          <div class="viewport-title" id="viewport-title">Giao diện Web Dashboard</div>
+          <div class="viewport-badge" id="viewport-badge">Variant: Baseline</div>
+        </div>
+
+        <div id="viewport-content" class="viewport-content">
+          <div class="empty-state">Bấm nút "Chạy Đơn Lẻ" để tải dữ liệu</div>
+        </div>
+      </div>
+
+      <!-- Right Column: Diagnostics, Waterfall & Benchmark Tables -->
+      <div class="diagnostics-panel glass-card">
+        <div class="tabs-nav">
+          <button class="tab-btn active" data-tab="waterfall">📈 Waterfall Network Timeline</button>
+          <button class="tab-btn" data-tab="benchmark">🏆 Bảng Benchmark 5 Lần Chạy</button>
+          <button class="tab-btn" data-tab="trace">🔍 Chi Tiết Trace & Logs Nội Bộ</button>
+        </div>
+
+        <!-- Tab 1: Waterfall -->
+        <div id="tab-waterfall" class="tab-content active">
+          <div class="waterfall-container" id="waterfall-container">
+            <div class="empty-state">Chưa có dữ liệu waterfall. Chạy một request để trực quan hóa.</div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Benchmark Table -->
+        <div id="tab-benchmark" class="tab-content">
+          <div class="benchmark-summary" id="benchmark-summary">
+            <p class="benchmark-hint">Nhấn nút <strong>"Chạy Benchmark 5 Lần"</strong> ở thanh điều khiển phía trên để đo tự động 5 chu kỳ (1 Cold Run + 4 Warm Runs), tính Median và Min-Max cho cả 4 biến thể.</p>
+          </div>
+          <div class="table-responsive" id="benchmark-table-container"></div>
+        </div>
+
+        <!-- Tab 3: Trace Details -->
+        <div id="tab-trace" class="tab-content">
+          <div class="trace-log" id="trace-log">
+            <pre>Chưa có thông tin trace ID.</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

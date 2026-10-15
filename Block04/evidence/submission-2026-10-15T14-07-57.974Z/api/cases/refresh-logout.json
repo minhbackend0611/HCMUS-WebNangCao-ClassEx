@@ -1,0 +1,629 @@
+{
+  "name": "refresh-logout",
+  "mode": "refresh",
+  "passed": true,
+  "startedAt": "2026-10-15T14:09:01.295Z",
+  "completedAt": "2026-10-15T14:09:03.851Z",
+  "exp": 1792073463,
+  "configuration": {
+    "accessTtlSeconds": 120,
+    "timestampWindowSeconds": 60,
+    "nonceRetentionSeconds": 180,
+    "refreshTtlSeconds": 604800,
+    "hasJwt": true,
+    "hasRefresh": true
+  },
+  "requests": [
+    {
+      "step": 1,
+      "purpose": "Đăng nhập hợp lệ để lấy token, chuẩn bị cho các bước kiểm tra tiếp theo.",
+      "target": "Order",
+      "method": "POST",
+      "path": "/login",
+      "credential": "demo credentials",
+      "requestHeaders": {
+        "content-type": "application/json"
+      },
+      "expectedStatuses": [
+        200
+      ],
+      "concurrent": false,
+      "before": {
+        "stock": 10,
+        "reservations": 0,
+        "recentReservations": [],
+        "nonces": 0,
+        "trustedKids": [
+          "hmac-1"
+        ],
+        "recentNonces": [],
+        "credentialStorage": {
+          "algorithm": "hmac-sha256",
+          "keyType": "shared secret",
+          "hasPrivateKeyEnv": false,
+          "source": "environment"
+        },
+        "orders": 0,
+        "recentOrders": [],
+        "users": [
+          {
+            "id": "user-student",
+            "username": "student",
+            "passwordStorage": "bcrypt / cost 12"
+          }
+        ],
+        "refreshTokens": [],
+        "signingKid": "hmac-1",
+        "accessTtl": 120
+      },
+      "sentAt": "2026-10-15T14:09:03.416Z",
+      "input": {
+        "username": "student",
+        "password": "[đã che]"
+      },
+      "responseBody": {
+        "accessToken": "[đã che]",
+        "tokenType": "Bearer",
+        "expiresAt": 1792073463,
+        "expiresIn": 120
+      },
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8",
+        "x-request-id": "c2251ee0-2272-4523-a736-1d6a13189b2e",
+        "set-cookie": "refresh_token=[đã che]; Max-Age=604800; Path=/; Expires=Thu, 22 Oct 2026 14:09:03 GMT; HttpOnly; SameSite=Strict"
+      },
+      "issuedJwt": {
+        "label": "access A",
+        "source": "Decoded for evidence only; authentication is verified by the API",
+        "algorithm": "EdDSA",
+        "kid": "jwt-1",
+        "sub": "user-student",
+        "iss": "block04-order",
+        "aud": "block04-browser",
+        "iat": 1792073343,
+        "exp": 1792073463,
+        "jti": "8695b392-9e8d-4592-a953-3c396a9d906b"
+      },
+      "status": 200,
+      "requestId": "c2251ee0-2272-4523-a736-1d6a13189b2e",
+      "receivedAt": "2026-10-15T14:09:03.814Z",
+      "after": {
+        "stock": 10,
+        "reservations": 0,
+        "recentReservations": [],
+        "nonces": 0,
+        "trustedKids": [
+          "hmac-1"
+        ],
+        "recentNonces": [],
+        "credentialStorage": {
+          "algorithm": "hmac-sha256",
+          "keyType": "shared secret",
+          "hasPrivateKeyEnv": false,
+          "source": "environment"
+        },
+        "orders": 0,
+        "recentOrders": [],
+        "users": [
+          {
+            "id": "user-student",
+            "username": "student",
+            "passwordStorage": "bcrypt / cost 12"
+          }
+        ],
+        "refreshTokens": [
+          {
+            "label": "refresh-d6787f9e",
+            "hashStorage": "SHA-256 · 64 hex",
+            "family": "family-78c77c1d",
+            "expiresAt": 1792678143,
+            "revokedAt": null,
+            "replacedBy": null,
+            "status": "active"
+          }
+        ],
+        "signingKid": "hmac-1",
+        "accessTtl": 120
+      },
+      "logReasons": []
+    },
+    {
+      "step": 2,
+      "purpose": "Đăng xuất và thu hồi refresh family hiện tại; mong đợi 204.",
+      "target": "Order",
+      "method": "POST",
+      "path": "/logout",
+      "credential": "refresh A",
+      "requestHeaders": {
+        "content-type": "application/json",
+        "cookie": "[có gửi · đã che]"
+      },
+      "expectedStatuses": [
+        204
+      ],
+      "concurrent": false,
+      "before": {
+        "stock": 10,
+        "reservations": 0,
+        "recentReservations": [],
+        "nonces": 0,
+        "trustedKids": [
+          "hmac-1"
+        ],
+        "recentNonces": [],
+        "credentialStorage": {
+          "algorithm": "hmac-sha256",
+          "keyType": "shared secret",
+          "hasPrivateKeyEnv": false,
+          "source": "environment"
+        },
+        "orders": 0,
+        "recentOrders": [],
+        "users": [
+          {
+            "id": "user-student",
+            "username": "student",
+            "passwordStorage": "bcrypt / cost 12"
+          }
+        ],
+        "refreshTokens": [
+          {
+            "label": "refresh-d6787f9e",
+            "hashStorage": "SHA-256 · 64 hex",
+            "family": "family-78c77c1d",
+            "expiresAt": 1792678143,
+            "revokedAt": null,
+            "replacedBy": null,
+            "status": "active"
+          }
+        ],
+        "signingKid": "hmac-1",
+        "accessTtl": 120
+      },
+      "sentAt": "2026-10-15T14:09:03.816Z",
+      "input": {},
+      "responseBody": "",
+      "responseHeaders": {
+        "x-request-id": "21547f0f-2070-4504-b504-9770984e2cb4",
+        "set-cookie": "refresh_token=[đã che]; Max-Age=0; Path=/; Expires=Thu, 15 Oct 2026 14:09:03 GMT; HttpOnly; SameSite=Strict"
+      },
+      "status": 204,
+      "requestId": "21547f0f-2070-4504-b504-9770984e2cb4",
+      "receivedAt": "2026-10-15T14:09:03.820Z",
+      "after": {
+        "stock": 10,
+        "reservations": 0,
+        "recentReservations": [],
+        "nonces": 0,
+        "trustedKids": [
+          "hmac-1"
+        ],
+        "recentNonces": [],
+        "credentialStorage": {
+          "algorithm": "hmac-sha256",
+          "keyType": "shared secret",
+          "hasPrivateKeyEnv": false,
+          "source": "environment"
+        },
+        "orders": 0,
+        "recentOrders": [],
+        "users": [
+          {
+            "id": "user-student",
+            "username": "student",
+            "passwordStorage": "bcrypt / cost 12"
+          }
+        ],
+        "refreshTokens": [
+          {
+            "label": "refresh-d6787f9e",
+            "hashStorage": "SHA-256 · 64 hex",
+            "family": "family-78c77c1d",
+            "expiresAt": 1792678143,
+            "revokedAt": 1792073343,
+            "replacedBy": null,
+            "status": "revoked"
+          }
+        ],
+        "signingKid": "hmac-1",
+        "accessTtl": 120
+      },
+      "logReasons": []
+    },
+    {
+      "step": 3,
+      "purpose": "Dùng lại refresh token sau logout; phải bị từ chối 401.",
+      "target": "Order",
+      "method": "POST",
+      "path": "/refresh",
+      "credential": "refresh A",
+      "requestHeaders": {
+        "content-type": "application/json",
+        "cookie": "[có gửi · đã che]"
+      },
+      "expectedStatuses": [
+        401
+      ],
+      "concurrent": false,
+      "before": {
+        "stock": 10,
+        "reservations": 0,
+        "recentReservations": [],
+        "nonces": 0,
+        "trustedKids": [
+          "hmac-1"
+        ],
+        "recentNonces": [],
+        "credentialStorage": {
+          "algorithm": "hmac-sha256",
+          "keyType": "shared secret",
+          "hasPrivateKeyEnv": false,
+          "source": "environment"
+        },
+        "orders": 0,
+        "recentOrders": [],
+        "users": [
+          {
+            "id": "user-student",
+            "username": "student",
+            "passwordStorage": "bcrypt / cost 12"
+          }
+        ],
+        "refreshTokens": [
+          {
+            "label": "refresh-d6787f9e",
+            "hashStorage": "SHA-256 · 64 hex",
+            "family": "family-78c77c1d",
+            "expiresAt": 1792678143,
+            "revokedAt": 1792073343,
+            "replacedBy": null,
+            "status": "revoked"
+          }
+        ],
+        "signingKid": "hmac-1",
+        "accessTtl": 120
+      },
+      "sentAt": "2026-10-15T14:09:03.824Z",
+      "input": {},
+      "responseBody": {
+        "error": {
+          "code": "UNAUTHENTICATED",
+          "message": "Authentication required"
+        }
+      },
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8",
+        "x-request-id": "d8d71edf-f1e9-4e44-9b52-d06408cede06",
+        "set-cookie": "refresh_token=[đã che]; Max-Age=0; Path=/; Expires=Thu, 15 Oct 2026 14:09:03 GMT; HttpOnly; SameSite=Strict"
+      },
+      "status": 401,
+      "requestId": "d8d71edf-f1e9-4e44-9b52-d06408cede06",
+      "receivedAt": "2026-10-15T14:09:03.828Z",
+      "after": {
+        "stock": 10,
+        "reservations": 0,
+        "recentReservations": [],
+        "nonces": 0,
+        "trustedKids": [
+          "hmac-1"
+        ],
+        "recentNonces": [],
+        "credentialStorage": {
+          "algorithm": "hmac-sha256",
+          "keyType": "shared secret",
+          "hasPrivateKeyEnv": false,
+          "source": "environment"
+        },
+        "orders": 0,
+        "recentOrders": [],
+        "users": [
+          {
+            "id": "user-student",
+            "username": "student",
+            "passwordStorage": "bcrypt / cost 12"
+          }
+        ],
+        "refreshTokens": [
+          {
+            "label": "refresh-d6787f9e",
+            "hashStorage": "SHA-256 · 64 hex",
+            "family": "family-78c77c1d",
+            "expiresAt": 1792678143,
+            "revokedAt": 1792073343,
+            "replacedBy": null,
+            "status": "revoked"
+          }
+        ],
+        "signingKid": "hmac-1",
+        "accessTtl": 120
+      },
+      "logReasons": [
+        {
+          "service": "order",
+          "reason": "refresh_reuse",
+          "timestamp": "2026-10-15T14:09:03.827Z"
+        }
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "kind": "equal",
+      "label": "Đối chiếu giá trị thực tế với kỳ vọng",
+      "passed": true,
+      "actual": 200,
+      "expected": 200
+    },
+    {
+      "kind": "equal",
+      "label": "Đối chiếu giá trị thực tế với kỳ vọng",
+      "passed": true,
+      "actual": 204,
+      "expected": 204
+    },
+    {
+      "kind": "equal",
+      "label": "Đối chiếu giá trị thực tế với kỳ vọng",
+      "passed": true,
+      "actual": 401,
+      "expected": 401
+    },
+    {
+      "kind": "ok",
+      "label": "Điều kiện kiểm tra phải đúng",
+      "passed": true,
+      "actual": true
+    },
+    {
+      "kind": "ok",
+      "label": "Điều kiện kiểm tra phải đúng",
+      "passed": true,
+      "actual": true
+    }
+  ],
+  "before": {
+    "stock": 10,
+    "reservations": 0,
+    "recentReservations": [],
+    "nonces": 0,
+    "trustedKids": [
+      "hmac-1"
+    ],
+    "recentNonces": [],
+    "credentialStorage": {
+      "algorithm": "hmac-sha256",
+      "keyType": "shared secret",
+      "hasPrivateKeyEnv": false,
+      "source": "environment"
+    },
+    "orders": 0,
+    "recentOrders": [],
+    "users": [
+      {
+        "id": "user-student",
+        "username": "student",
+        "passwordStorage": "bcrypt / cost 12"
+      }
+    ],
+    "refreshTokens": [],
+    "signingKid": "hmac-1",
+    "accessTtl": 120
+  },
+  "after": {
+    "stock": 10,
+    "reservations": 0,
+    "recentReservations": [],
+    "nonces": 0,
+    "trustedKids": [
+      "hmac-1"
+    ],
+    "recentNonces": [],
+    "credentialStorage": {
+      "algorithm": "hmac-sha256",
+      "keyType": "shared secret",
+      "hasPrivateKeyEnv": false,
+      "source": "environment"
+    },
+    "orders": 0,
+    "recentOrders": [],
+    "users": [
+      {
+        "id": "user-student",
+        "username": "student",
+        "passwordStorage": "bcrypt / cost 12"
+      }
+    ],
+    "refreshTokens": [
+      {
+        "label": "refresh-d6787f9e",
+        "hashStorage": "SHA-256 · 64 hex",
+        "family": "family-78c77c1d",
+        "expiresAt": 1792678143,
+        "revokedAt": 1792073343,
+        "replacedBy": null,
+        "status": "revoked"
+      }
+    ],
+    "signingKid": "hmac-1",
+    "accessTtl": 120
+  },
+  "snapshotContext": {
+    "before": "Trước khi gửi lời gọi #1; services đã khởi động, chưa có request kiểm chứng.",
+    "after": "Sau lời gọi #3 và các bước điều phối của toàn kịch bản (nếu có).",
+    "scope": "Kho A1, số reservation và số order của cặp services cách ly; không bao gồm trạng thái token."
+  },
+  "events": [
+    {
+      "timestamp": "2026-10-15T14:09:01.851Z",
+      "service": "inventory",
+      "event": "ready",
+      "mode": "refresh",
+      "sequence": 1
+    },
+    {
+      "timestamp": "2026-10-15T14:09:03.412Z",
+      "service": "order",
+      "event": "ready",
+      "mode": "refresh",
+      "sequence": 2
+    },
+    {
+      "timestamp": "2026-10-15T14:09:03.438Z",
+      "service": "order",
+      "event": "http-in",
+      "requestId": "c2251ee0-2272-4523-a736-1d6a13189b2e",
+      "method": "POST",
+      "path": "/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "username": "student",
+        "password": "[đã che]"
+      },
+      "sequence": 3
+    },
+    {
+      "timestamp": "2026-10-15T14:09:03.802Z",
+      "service": "order",
+      "event": "password-checked",
+      "requestId": "c2251ee0-2272-4523-a736-1d6a13189b2e",
+      "algorithm": "bcrypt",
+      "cost": 12,
+      "usedDummyHash": false,
+      "matched": true,
+      "sequence": 4
+    },
+    {
+      "timestamp": "2026-10-15T14:09:03.809Z",
+      "service": "order",
+      "event": "refresh-issued",
+      "requestId": "c2251ee0-2272-4523-a736-1d6a13189b2e",
+      "tokenLabel": "refresh-d6787f9e",
+      "family": "family-78c77c1d",
+      "storage": "SHA-256 hash only",
+      "expiresAt": 1792678143,
+      "sequence": 5
+    },
+    {
+      "timestamp": "2026-10-15T14:09:03.811Z",
+      "service": "order",
+      "event": "login",
+      "requestId": "c2251ee0-2272-4523-a736-1d6a13189b2e",
+      "status": 200,
+      "subject": "user-student",
+      "exp": 1792073463,
+      "sequence": 6
+    },
+    {
+      "timestamp": "2026-10-15T14:09:03.814Z",
+      "service": "order",
+      "event": "http-out",
+      "requestId": "c2251ee0-2272-4523-a736-1d6a13189b2e",
+      "method": "POST",
+      "path": "/login",
+      "status": 200,
+      "durationMs": 377,
+      "body": {
+        "accessToken": "[đã che]",
+        "tokenType": "Bearer",
+        "expiresAt": 1792073463,
+        "expiresIn": 120
+      },
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-request-id": "c2251ee0-2272-4523-a736-1d6a13189b2e",
+        "set-cookie": "refresh_token=[đã che]; Max-Age=604800; Path=/; Expires=Thu, 22 Oct 2026 14:09:03 GMT; HttpOnly; SameSite=Strict"
+      },
+      "sequence": 7
+    },
+    {
+      "timestamp": "2026-10-15T14:09:03.817Z",
+      "service": "order",
+      "event": "http-in",
+      "requestId": "21547f0f-2070-4504-b504-9770984e2cb4",
+      "method": "POST",
+      "path": "/logout",
+      "headers": {
+        "content-type": "application/json",
+        "cookie": "[có gửi · đã che]"
+      },
+      "body": {},
+      "sequence": 8
+    },
+    {
+      "timestamp": "2026-10-15T14:09:03.818Z",
+      "service": "order",
+      "event": "logout",
+      "requestId": "21547f0f-2070-4504-b504-9770984e2cb4",
+      "status": 204,
+      "family": "family-78c77c1d",
+      "familyRevoked": true,
+      "accessPolicy": "offline JWT accepted until exp",
+      "sequence": 9
+    },
+    {
+      "timestamp": "2026-10-15T14:09:03.819Z",
+      "service": "order",
+      "event": "http-out",
+      "requestId": "21547f0f-2070-4504-b504-9770984e2cb4",
+      "method": "POST",
+      "path": "/logout",
+      "status": 204,
+      "durationMs": 2,
+      "headers": {
+        "x-request-id": "21547f0f-2070-4504-b504-9770984e2cb4",
+        "set-cookie": "refresh_token=[đã che]; Max-Age=0; Path=/; Expires=Thu, 15 Oct 2026 14:09:03 GMT; HttpOnly; SameSite=Strict"
+      },
+      "sequence": 10
+    },
+    {
+      "timestamp": "2026-10-15T14:09:03.826Z",
+      "service": "order",
+      "event": "http-in",
+      "requestId": "d8d71edf-f1e9-4e44-9b52-d06408cede06",
+      "method": "POST",
+      "path": "/refresh",
+      "headers": {
+        "content-type": "application/json",
+        "cookie": "[có gửi · đã che]"
+      },
+      "body": {},
+      "sequence": 11
+    },
+    {
+      "timestamp": "2026-10-15T14:09:03.827Z",
+      "service": "order",
+      "event": "auth-rejected",
+      "requestId": "d8d71edf-f1e9-4e44-9b52-d06408cede06",
+      "status": 401,
+      "reason": "refresh_reuse",
+      "family": "family-78c77c1d",
+      "checkedAt": 1792073343,
+      "familyRevoked": true,
+      "sequence": 12
+    },
+    {
+      "timestamp": "2026-10-15T14:09:03.828Z",
+      "service": "order",
+      "event": "http-out",
+      "requestId": "d8d71edf-f1e9-4e44-9b52-d06408cede06",
+      "method": "POST",
+      "path": "/refresh",
+      "status": 401,
+      "durationMs": 1,
+      "body": {
+        "error": {
+          "code": "UNAUTHENTICATED",
+          "message": "Authentication required"
+        }
+      },
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-request-id": "d8d71edf-f1e9-4e44-9b52-d06408cede06",
+        "set-cookie": "refresh_token=[đã che]; Max-Age=0; Path=/; Expires=Thu, 15 Oct 2026 14:09:03 GMT; HttpOnly; SameSite=Strict"
+      },
+      "sequence": 13
+    }
+  ]
+}

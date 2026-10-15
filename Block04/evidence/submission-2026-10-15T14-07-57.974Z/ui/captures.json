@@ -1,0 +1,291 @@
+{
+  "kind": "User UI screenshots and observed logs; not a browser regression-test run",
+  "capturedAt": "2026-10-15T14:10:04.236Z",
+  "viewport": {
+    "width": 1500,
+    "height": 1050
+  },
+  "captures": [
+    {
+      "id": "01-baseline-order",
+      "caption": "Baseline: không JWT vẫn tạo đơn",
+      "mode": "baseline",
+      "requestId": "dac6d5ab-015c-4822-88cd-b19b24fd2844",
+      "status": 201,
+      "full": "01-baseline-order.png",
+      "detail": "01-baseline-order-detail.png",
+      "capturedAt": "2026-10-15T14:09:33.735Z"
+    },
+    {
+      "id": "02-baseline-insufficient",
+      "caption": "Thiếu hàng là lỗi nghiệp vụ, không trừ thêm kho",
+      "mode": "baseline",
+      "requestId": "f9166103-ba5f-4254-b8c1-0d3aa134755c",
+      "status": 409,
+      "full": "02-baseline-insufficient.png",
+      "detail": "02-baseline-insufficient-detail.png",
+      "capturedAt": "2026-10-15T14:09:34.107Z"
+    },
+    {
+      "id": "03-baseline-direct",
+      "caption": "Baseline: gọi thẳng Inventory không ký vẫn giữ hàng",
+      "mode": "baseline",
+      "requestId": "bd98548f-6bd1-47a6-b01d-4fbd3de0b897",
+      "status": 200,
+      "full": "03-baseline-direct.png",
+      "detail": "03-baseline-direct-detail.png",
+      "capturedAt": "2026-10-15T14:09:34.503Z"
+    },
+    {
+      "id": "04-hmac-unsigned",
+      "caption": "Cùng request không chữ ký: sau bảo vệ bị401",
+      "mode": "hmac",
+      "requestId": "ff9fd50f-aa90-4c41-90d0-76353b6e5795",
+      "status": 401,
+      "full": "04-hmac-unsigned.png",
+      "detail": "04-hmac-unsigned-detail.png",
+      "capturedAt": "2026-10-15T14:09:36.438Z"
+    },
+    {
+      "id": "05-hmac-valid",
+      "caption": "Chữ ký hợp lệ: tạo reservation",
+      "mode": "hmac",
+      "requestId": "5e1939d9-ddc1-4464-bd84-1e37cb5cb9c6",
+      "status": 200,
+      "full": "05-hmac-valid.png",
+      "detail": "05-hmac-valid-detail.png",
+      "capturedAt": "2026-10-15T14:09:36.937Z"
+    },
+    {
+      "id": "06-hmac-tamper",
+      "caption": "Body lúc ký2 nhưng gửi3: chữ ký sai",
+      "mode": "hmac",
+      "requestId": "04d60294-9cd4-4f33-8e72-fce03939b4c0",
+      "status": 401,
+      "full": "06-hmac-tamper.png",
+      "detail": "06-hmac-tamper-detail.png",
+      "capturedAt": "2026-10-15T14:09:37.395Z"
+    },
+    {
+      "id": "07-hmac-replay",
+      "caption": "Cùng request và nonce: lần đầu200, replay401",
+      "mode": "hmac",
+      "requestId": "426b9270-111b-40ef-961d-9f2dc9acc9a3",
+      "status": 401,
+      "full": "07-hmac-replay.png",
+      "detail": "07-hmac-replay-detail.png",
+      "capturedAt": "2026-10-15T14:09:37.857Z"
+    },
+    {
+      "id": "08-hmac-timestamp",
+      "caption": "Timestamp quá cửa sổ ±60 giây",
+      "mode": "hmac",
+      "requestId": "7376f9c2-6a4c-4bf0-92b3-7ca6899a7f22",
+      "status": 401,
+      "full": "08-hmac-timestamp.png",
+      "detail": "08-hmac-timestamp-detail.png",
+      "capturedAt": "2026-10-15T14:09:38.366Z"
+    },
+    {
+      "id": "09-hmac-wrong-key",
+      "caption": "Canonical giống nhau nhưng sai secret thì chữ ký sai",
+      "mode": "hmac",
+      "requestId": "54f89023-87ca-4d64-acdd-9ab3871d5ef2",
+      "status": 401,
+      "full": "09-hmac-wrong-key.png",
+      "detail": "09-hmac-wrong-key-detail.png",
+      "capturedAt": "2026-10-15T14:09:38.803Z"
+    },
+    {
+      "id": "10-login-wrong",
+      "caption": "Sai mật khẩu nhận401",
+      "mode": "jwt",
+      "requestId": "958425b6-fa06-49b6-bbf4-64783dc67f70",
+      "status": 401,
+      "full": "10-login-wrong.png",
+      "detail": "10-login-wrong-detail.png",
+      "capturedAt": "2026-10-15T14:09:41.884Z"
+    },
+    {
+      "id": "11-login-unknown",
+      "caption": "User không tồn tại nhận cùng401",
+      "mode": "jwt",
+      "requestId": "61c0815e-11ef-44aa-b5f0-e7a4badc9101",
+      "status": 401,
+      "full": "11-login-unknown.png",
+      "detail": "11-login-unknown-detail.png",
+      "capturedAt": "2026-10-15T14:09:42.811Z"
+    },
+    {
+      "id": "12-login-claims",
+      "caption": "Login cấp JWT: header và toàn bộ claims",
+      "mode": "jwt",
+      "requestId": "1fb76d0a-a8cd-41a1-8067-205626e3b11b",
+      "status": 200,
+      "full": "12-login-claims.png",
+      "detail": "12-login-claims-detail.png",
+      "capturedAt": "2026-10-15T14:09:43.686Z"
+    },
+    {
+      "id": "13-jwt-valid",
+      "caption": "JWT hợp lệ: Order kiểm rồi mới gọi Inventory",
+      "mode": "jwt",
+      "requestId": "28d205a7-a293-40e5-962a-2f997a7e19ba",
+      "status": 201,
+      "full": "13-jwt-valid.png",
+      "detail": "13-jwt-valid-detail.png",
+      "capturedAt": "2026-10-15T14:09:44.209Z"
+    },
+    {
+      "id": "14-jwt-missing",
+      "caption": "Không có JWT: Order từ chối, Inventory không được gọi",
+      "mode": "jwt",
+      "requestId": "82bf096b-01c2-4f85-87b3-47a0c3c1adab",
+      "status": 401,
+      "full": "14-jwt-missing.png",
+      "detail": "14-jwt-missing-detail.png",
+      "capturedAt": "2026-10-15T14:09:44.673Z"
+    },
+    {
+      "id": "15-jwt-bad-signature",
+      "caption": "JWT sai chữ ký bị từ chối",
+      "mode": "jwt",
+      "requestId": "ab206efc-533a-44d8-8ea1-3e7788894d1b",
+      "status": 401,
+      "full": "15-jwt-bad-signature.png",
+      "detail": "15-jwt-bad-signature-detail.png",
+      "capturedAt": "2026-10-15T14:09:45.148Z"
+    },
+    {
+      "id": "16-jwt-none",
+      "caption": "JWT alg=none bị từ chối",
+      "mode": "jwt",
+      "requestId": "2ab49c96-3c89-4774-9e2b-8634fd7e9ee7",
+      "status": 401,
+      "full": "16-jwt-none.png",
+      "detail": "16-jwt-none-detail.png",
+      "capturedAt": "2026-10-15T14:09:45.568Z"
+    },
+    {
+      "id": "17-jwt-expired",
+      "caption": "Chờ hết hạn thật rồi gửi trực tiếp token cũ:401",
+      "mode": "jwt",
+      "requestId": "fe783d2b-c33c-42ee-b947-2c2ca6782770",
+      "status": 401,
+      "full": "17-jwt-expired.png",
+      "detail": "17-jwt-expired-detail.png",
+      "capturedAt": "2026-10-15T14:09:51.449Z"
+    },
+    {
+      "id": "18-refresh-rotation",
+      "caption": "Refresh A đổi B, cùng family",
+      "mode": "refresh",
+      "requestId": "535fe7e8-a9ff-49e3-9d9a-540c2720e567",
+      "status": 200,
+      "full": "18-refresh-rotation.png",
+      "detail": "18-refresh-rotation-detail.png",
+      "capturedAt": "2026-10-15T14:09:54.643Z"
+    },
+    {
+      "id": "19-refresh-reuse",
+      "caption": "Dùng lại A: thu hồi cả family",
+      "mode": "refresh",
+      "requestId": "f6403a5b-072c-4a4d-a6ea-da13bd2a92c6",
+      "status": 401,
+      "full": "19-refresh-reuse.png",
+      "detail": "19-refresh-reuse-detail.png",
+      "capturedAt": "2026-10-15T14:09:55.057Z"
+    },
+    {
+      "id": "20-refresh-b-rejected",
+      "caption": "Refresh B cũng bị từ chối sau reuse A",
+      "mode": "refresh",
+      "requestId": "88c9c8b5-d40d-461a-8742-85d8068ad52a",
+      "status": 401,
+      "full": "20-refresh-b-rejected.png",
+      "detail": "20-refresh-b-rejected-detail.png",
+      "capturedAt": "2026-10-15T14:09:55.412Z"
+    },
+    {
+      "id": "21-logout",
+      "caption": "Logout thu hồi family",
+      "mode": "refresh",
+      "requestId": "4dcaec9c-591b-4a75-b85b-59ab82156941",
+      "status": 204,
+      "full": "21-logout.png",
+      "detail": "21-logout-detail.png",
+      "capturedAt": "2026-10-15T14:09:56.344Z"
+    },
+    {
+      "id": "22-refresh-after-logout",
+      "caption": "Gửi lại token đã giữ trước logout:401",
+      "mode": "refresh",
+      "requestId": "c153db13-f2ab-4572-a6ac-bef881d993a6",
+      "status": 401,
+      "full": "22-refresh-after-logout.png",
+      "detail": "22-refresh-after-logout-detail.png",
+      "capturedAt": "2026-10-15T14:09:56.807Z"
+    },
+    {
+      "id": "23-access-after-logout",
+      "caption": "Access JWT offline còn hạn vẫn được nhận sau logout",
+      "mode": "refresh",
+      "requestId": "6ce52bfb-c262-4185-a949-65d117e06bd5",
+      "status": 201,
+      "full": "23-access-after-logout.png",
+      "detail": "23-access-after-logout-detail.png",
+      "capturedAt": "2026-10-15T14:09:57.422Z"
+    },
+    {
+      "id": "24-k2-before-trust",
+      "caption": "Private K2 ký đúng nhưng Inventory chưa tin public K2:401",
+      "mode": "asymmetric",
+      "requestId": "5cf4bf39-c57e-42cb-b61c-4f33b3132a7d",
+      "status": 401,
+      "full": "24-k2-before-trust.png",
+      "detail": "24-k2-before-trust-detail.png",
+      "capturedAt": "2026-10-15T14:10:00.385Z"
+    },
+    {
+      "id": "25-k2-after-public",
+      "caption": "Thêm public K2: request ký private K2 được nhận, Order vẫn chọn K1",
+      "mode": "asymmetric",
+      "requestId": "aee5254c-7ccc-4f83-a6db-85d61c479c3e",
+      "status": 200,
+      "full": "25-k2-after-public.png",
+      "detail": "25-k2-after-public-detail.png",
+      "capturedAt": "2026-10-15T14:10:02.120Z"
+    },
+    {
+      "id": "26-order-signs-k2",
+      "caption": "Order chuyển private K2, đơn hàng vẫn thành công",
+      "mode": "asymmetric",
+      "requestId": "f995aed1-9c8c-428c-8a9d-f5691d387bb7",
+      "status": 201,
+      "full": "26-order-signs-k2.png",
+      "detail": "26-order-signs-k2-detail.png",
+      "capturedAt": "2026-10-15T14:10:02.926Z"
+    },
+    {
+      "id": "27-k1-retired",
+      "caption": "Ngừng tin public K1: request K1 mới bị401",
+      "mode": "asymmetric",
+      "requestId": "d89cd7c1-2aa5-4e19-854a-031329737a3c",
+      "status": 401,
+      "full": "27-k1-retired.png",
+      "detail": "27-k1-retired-detail.png",
+      "capturedAt": "2026-10-15T14:10:03.647Z"
+    },
+    {
+      "id": "28-k2-still-valid",
+      "caption": "Sau khi loại K1, chữ ký K2 vẫn được nhận",
+      "mode": "asymmetric",
+      "requestId": "3cb9de47-e9e2-4479-896b-8fc9b1539b18",
+      "status": 200,
+      "full": "28-k2-still-valid.png",
+      "detail": "28-k2-still-valid-detail.png",
+      "capturedAt": "2026-10-15T14:10:04.236Z"
+    }
+  ],
+  "pageErrors": []
+}

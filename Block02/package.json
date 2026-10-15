@@ -1,0 +1,31 @@
+{
+  "name": "block02-api-composition",
+  "version": "1.0.0",
+  "description": "API Composition Pattern Study: Baseline vs BFF vs GraphQL with N+1 DataLoader Mitigations, Metrics Tracing, and Fault Injection",
+  "type": "module",
+  "scripts": {
+    "seed": "tsx src/scripts/seed.ts",
+    "start:user": "tsx src/services/user-service/index.ts",
+    "start:order": "tsx src/services/order-service/index.ts",
+    "start:product": "tsx src/services/product-service/index.ts",
+    "start:bff": "tsx src/gateways/bff-service/index.ts",
+    "start:graphql": "tsx src/gateways/graphql-gateway/index.ts",
+    "start:client": "tsx src/client/server.ts",
+    "start:all": "tsx src/scripts/start-all.ts",
+    "test:verify": "tsx src/scripts/verify-all.ts",
+    "benchmark": "tsx src/scripts/benchmark.ts"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dataloader": "^2.2.3",
+    "express": "^4.21.2",
+    "graphql": "^16.10.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.7",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  }
+}

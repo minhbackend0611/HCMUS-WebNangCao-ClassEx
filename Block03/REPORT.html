@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f3eb">
+<title>Block 03 — REST & gRPC | Presentation</title>
+<style>
+:root{--paper:#f6f3eb;--card:#fffefa;--ink:#172c2b;--muted:#5c706d;--line:#d8ded4;--green:#176b58;--mint:#dcefe5;--lime:#d1e681;--orange:#ef9f64;--navy:#183b48;--shadow:0 18px 56px #143a3118}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:var(--paper);color:var(--ink);font:16px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+button{font:inherit;color:inherit}.shell{height:100%;display:grid;grid-template-rows:58px 1fr 56px}.topbar,.bottombar{display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,3vw,46px);z-index:5}.topbar{border-bottom:1px solid var(--line);background:#f6f3ebeb}.brand{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--green)}.toolbar{display:flex;gap:8px}.tool,.navbtn{border:1px solid var(--line);border-radius:999px;background:var(--card);padding:8px 14px;cursor:pointer;font-size:13px;font-weight:700}.tool:hover,.navbtn:hover{border-color:var(--green);color:var(--green)}main{display:grid;place-items:center;overflow:hidden;padding:18px 24px}.deck{width:min(1200px,calc(100vw - 48px));height:min(675px,calc((100vh - 132px)*.94));min-height:420px;position:relative}.slide{position:absolute;inset:0;display:none;overflow:auto;background:var(--card);border:1px solid #e5e4d9;border-radius:22px;box-shadow:var(--shadow);padding:clamp(24px,4.4vw,62px);animation:show .22s ease}.slide.active{display:flex;flex-direction:column}@keyframes show{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:none}}
+.kicker{font-size:12px;font-weight:850;letter-spacing:.14em;text-transform:uppercase;color:var(--green);margin:0 0 14px}.slide h1,.slide h2,.slide h3,.slide p{margin-top:0}.slide h1{font-size:clamp(38px,6vw,76px);line-height:.99;letter-spacing:-.055em;max-width:900px;margin-bottom:20px}.slide h2{font-size:clamp(29px,4vw,46px);line-height:1.04;letter-spacing:-.04em;margin-bottom:20px}.slide h3{font-size:18px;margin-bottom:8px}.lead{font-size:clamp(18px,2vw,24px);line-height:1.4;color:var(--muted);max-width:800px}.small{font-size:13px;color:var(--muted)}.accent{color:var(--green)}.cover{background:linear-gradient(130deg,#fffefa 0%,#f5f9ef 66%,#e5f1e8 100%)}.cover .hero-flow{margin-top:auto}.cover .kicker{display:inline-flex;align-items:center;gap:8px}.pill{display:inline-flex;border-radius:999px;padding:6px 11px;background:var(--mint);color:var(--green);font-weight:800;font-size:12px}.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:12px;align-items:center}.node{border:1px solid var(--line);border-radius:15px;padding:18px;background:white;min-height:88px}.node strong{display:block;font-size:17px}.node span{font-size:13px;color:var(--muted)}.arrow{color:var(--green);font-size:25px;font-weight:800}.tag{display:inline-block;background:#f1f1e9;border-radius:6px;padding:3px 8px;font:700 12px ui-monospace,monospace;color:#36524c}.grid2,.grid3,.grid4{display:grid;gap:14px}.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid4{grid-template-columns:repeat(4,minmax(0,1fr))}.card{background:#faf9f3;border:1px solid var(--line);border-radius:15px;padding:18px}.card p:last-child{margin-bottom:0}.big{font-size:clamp(34px,5vw,58px);font-weight:850;letter-spacing:-.05em;line-height:1}.metric{font-size:35px;font-weight:850;color:var(--green);letter-spacing:-.04em}.split{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center;flex:1}.list{padding-left:20px;margin:10px 0}.list li{margin:9px 0}.timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:24px 0}.step{border-top:4px solid var(--green);padding:15px;background:#f7f8f1;border-radius:0 0 12px 12px}.step b{font-size:20px;display:block}.code{background:#172c2b;color:#e7f1e8;border-radius:14px;padding:18px 20px;font:14px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow:auto}.quote{border-left:4px solid var(--orange);padding:10px 16px;color:var(--muted);background:#fff8f0;border-radius:0 10px 10px 0}.table{width:100%;border-collapse:collapse;font-size:14px}.table th,.table td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}.table th{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}.table tr:last-child td{border-bottom:0}.imgpair,.imggrid{display:grid;gap:12px;flex:1;min-height:0}.imgpair{grid-template-columns:1fr 1fr}.imggrid{grid-template-columns:repeat(3,1fr)}figure{margin:0;display:flex;flex-direction:column;min-height:0;background:#f3f2eb;border:1px solid var(--line);border-radius:13px;overflow:hidden}figure img{width:100%;height:100%;min-height:0;object-fit:contain;cursor:zoom-in;background:#ecebe6}figcaption{font-size:12px;color:var(--muted);padding:8px 11px;background:#fffefa}.image-one{max-height:430px;max-width:100%;object-fit:contain;cursor:zoom-in;border:1px solid var(--line);border-radius:14px;background:#f1f0e9}.bar{display:grid;grid-template-columns:130px 1fr 52px;gap:10px;align-items:center;margin:12px 0;font-size:13px}.track{height:16px;background:#e8ece3;border-radius:999px;overflow:hidden}.fill{height:100%;background:var(--green);border-radius:inherit}.fill.orange{background:var(--orange)}.fill.navy{background:var(--navy)}.footnote{margin-top:auto;padding-top:14px;color:var(--muted);font-size:12px}.bottombar{border-top:1px solid var(--line)}.bottom-left{font-size:12px;color:var(--muted)}.navgroup{display:flex;align-items:center;gap:8px}.counter{font:700 12px ui-monospace,monospace;color:var(--muted);min-width:55px;text-align:center}.progress{position:fixed;left:0;bottom:55px;height:3px;background:var(--green);width:0;z-index:10;transition:width .2s}.dots{display:flex;gap:5px}.dot{border:0;padding:0;width:6px;height:6px;border-radius:20px;background:#aebcb3;cursor:pointer}.dot.on{width:19px;background:var(--green)}.notes{position:fixed;z-index:20;right:20px;bottom:70px;width:min(390px,calc(100vw - 40px));background:#fffefa;border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);padding:20px;display:none}.notes.open{display:block}.notes h3{margin-bottom:8px}.notes p{margin:0;color:var(--muted);font-size:14px}.overlay{position:fixed;inset:0;background:#102823a8;z-index:30;display:none;place-items:center;padding:24px}.overlay.open{display:grid}.modal{width:min(1000px,95vw);max-height:90vh;overflow:auto;background:var(--paper);border-radius:18px;padding:24px}.overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.thumb{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:13px;min-height:90px;text-align:left;cursor:pointer}.thumb:hover{border-color:var(--green)}.thumb b{display:block;font-size:13px}.thumb span{color:var(--muted);font-size:11px}.zoom img{max-width:94vw;max-height:88vh;object-fit:contain;background:white;border-radius:8px}.close{float:right;border:0;border-radius:50%;width:34px;height:34px;cursor:pointer;background:#e6ece4;font-weight:800}.endcap{margin-top:auto;color:var(--muted)}.hide{display:none!important}
+@media(max-width:760px){.shell{grid-template-rows:52px 1fr 54px}.brand{font-size:10px}.topbar{padding:0 12px}.tool{padding:7px 10px;font-size:11px}.tool.optional{display:none}main{padding:10px}.deck{width:calc(100vw - 20px);height:calc(100vh - 126px);min-height:0}.slide{padding:23px;border-radius:16px}.slide h1{font-size:42px}.slide h2{font-size:29px}.grid3,.grid4{grid-template-columns:1fr 1fr}.grid2,.split{grid-template-columns:1fr}.flow{grid-template-columns:1fr;gap:7px}.arrow{transform:rotate(90deg);font-size:18px;text-align:center}.node{min-height:0;padding:11px}.timeline{grid-template-columns:1fr}.imggrid{grid-template-columns:1fr 1fr}.imgpair{grid-template-columns:1fr 1fr}.bottombar{padding:0 12px}.dots{display:none}.bottom-left{font-size:10px}}
+@media print{html,body{height:auto;overflow:visible;background:white}.shell{height:auto;display:block}.topbar,.bottombar,.progress,.notes,.overlay{display:none!important}main{display:block;padding:0;overflow:visible}.deck{width:auto;height:auto;min-height:0}.slide,.slide.active{position:relative;display:flex!important;page-break-after:always;width:13.333in;height:7.5in;overflow:hidden;border:0;border-radius:0;box-shadow:none;padding:.55in}.slide:last-child{page-break-after:auto}.image-one,figure img{cursor:auto}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="topbar">
+  <div class="brand">HCMUS · Web Nâng Cao <span style="color:#9daaa0">/ Block 03</span></div>
+  <div class="toolbar">
+    <button class="tool optional" id="overviewBtn" title="Xem toàn bộ slide">Tổng quan</button>
+    <button class="tool optional" id="notesBtn" title="Ghi chú thuyết trình">Ghi chú</button>
+    <button class="tool" id="fullBtn" title="Toàn màn hình">Toàn màn hình</button>
+  </div>
+</header>
+<main><div class="deck" id="deck">
+<section class="slide active cover" data-part="Mở đầu" data-title="REST bên ngoài. gRPC bên trong." data-notes="Mở đầu bằng ranh giới thay đổi: giữ nguyên API Browser/đối tác đang gọi, chỉ chuyển giao tiếp giữa Order API và Inventory sang gRPC. Bài trình bày đi theo Problem, Solution, Demo, Evidence, Trade-off.">
+<p class="kicker"><span class="pill">PRESENTATION</span> WEB NÂNG CAO · BLOCK 03</p>
+<h1>REST bên ngoài.<br><span class="accent">gRPC bên trong.</span></h1>
+<p class="lead">Di chuyển giao tiếp giữa Order API và Inventory Service, đồng thời giữ nguyên hợp đồng mà Browser và bên thứ ba đang dùng.</p>
+<div class="hero-flow flow">
+<div class="node"><strong>Browser / đối tác</strong><span>HTTP REST · JSON</span></div><div class="arrow">→</div>
+<div class="node"><strong>Order API</strong><span>Public API không đổi</span></div><div class="arrow">→</div>
+<div class="node"><strong>Inventory Service</strong><span>REST baseline → gRPC</span></div>
+</div>
+<p class="footnote">Đề tài: REST và gRPC giữa các service · Tháng 10/2026</p>
+</section>
+<section class="slide" data-part="Problem" data-title="Vấn đề: đổi nội bộ, giữ API công khai" data-notes="Hai boundary có người dùng khác nhau. Browser và đối tác tích hợp với public API; Order API gọi Inventory ở phía trong. Mục tiêu là di chuyển nội bộ mà không buộc consumer bên ngoài sửa client.">
+<p class="kicker">01 · PROBLEM</p><h2>Vấn đề: đổi nội bộ,<br>giữ API công khai</h2>
+<div class="grid2" style="flex:1">
+<div class="card"><span class="pill">BÊN NGOÀI</span><h3 style="margin-top:13px">Browser / bên thứ ba → Order API</h3><p>Đã dùng <span class="tag">POST /orders</span> và JSON. Thay đổi tại đây sẽ ảnh hưởng consumer.</p><p class="small">Cần giữ URL, method, status code và body.</p></div>
+<div class="card"><span class="pill" style="background:#fff0df;color:#9b5429">NỘI BỘ</span><h3 style="margin-top:13px">Order API → Inventory</h3><p>Hai service do hệ thống kiểm soát, có thể dùng một contract gRPC sinh từ <span class="tag">.proto</span>.</p><p class="small">Cần xử lý tương thích khi schema thay đổi theo thời gian.</p></div>
+</div>
+<div class="quote">Câu hỏi chính: làm sao đổi giao thức giữa hai service mà không làm hỏng API đang dùng ở bên ngoài?</div>
+</section>
+<section class="slide" data-part="Solution" data-title="Giải pháp: chỉ đổi chặng nội bộ" data-notes="Chỉ đoạn Order tới Inventory thay đổi. REST vẫn là public edge. gRPC dùng RPC có kiểu dữ liệu được mô tả trong proto, và thường dùng Protobuf để tuần tự hóa message.">
+<p class="kicker">02 · SOLUTION</p><h2>Chỉ đổi chặng nội bộ</h2>
+<p class="lead">Browser vẫn gọi REST/JSON. Order gọi Inventory qua unary gRPC.</p>
+<div class="flow" style="margin:24px 0 18px">
+<div class="node"><strong>Browser</strong><span>POST /orders · JSON</span></div><div class="arrow">→</div>
+<div class="node"><strong>Order API</strong><span>REST edge · chuyển tiếp logic</span></div><div class="arrow">⇢</div>
+<div class="node"><strong>Inventory</strong><span>RPC: Inventory.Reserve</span></div>
+</div>
+<div class="grid3">
+<div class="card"><h3>Public contract</h3><p class="small">Không đổi endpoint, status hay JSON response.</p></div>
+<div class="card"><h3>Internal contract</h3><p class="small">Service/method/message được mô tả trong proto.</p></div>
+<div class="card"><h3>Error mapping</h3><p class="small">gRPC status nội bộ được Order ánh xạ thành HTTP.</p></div>
+</div>
+<p class="footnote">Demo launcher dùng UI ở cổng 8080; Inventory gRPC ở cổng 9090 (Order nội bộ 8081).</p>
+</section>
+<section class="slide" data-part="Solution" data-title="Ba mốc của lần chuyển đổi" data-notes="Giải thích ba bước: REST baseline, gRPC v1 trước khi thêm field, sau đó mở rộng proto để tạo v2. v1 giữ nguyên artifact để làm client cũ.">
+<p class="kicker">02 · SOLUTION</p><h2>Ba mốc của lần chuyển đổi</h2>
+<div class="timeline">
+<div class="step"><span class="pill">BASELINE</span><b style="margin-top:10px">REST</b><p class="small">Order → Inventory qua HTTP/JSON.</p></div>
+<div class="step"><span class="pill">VERSION 1</span><b style="margin-top:10px">gRPC v1</b><p class="small">Chuyển giao thức nội bộ; fields cũ.</p></div>
+<div class="step"><span class="pill">VERSION 2</span><b style="margin-top:10px">gRPC v2</b><p class="small">Thêm <code>available</code> vào reply, tag 3.</p></div>
+</div>
+<div class="quote">Browser → Order API vẫn là REST trong cả ba giai đoạn.</div>
+<p class="small" style="margin-top:18px">V2 chỉ thêm <code>optional int32 available = 3</code> vào <code>ReserveReply</code>. Request, package, RPC và fields cũ không đổi.</p>
+</section>
+<section class="slide" data-part="Solution" data-title="Proto là hợp đồng; codegen tạo phần kết nối" data-notes="Nói rõ sinh code không thay business logic: protoc/ts-proto sinh kiểu, encoder/decoder, client stub/service descriptor. Mục đích là hai phía dùng cùng schema và giao thức.">
+<p class="kicker">02 · SOLUTION</p><h2>Proto là hợp đồng.<br>Codegen tạo phần kết nối.</h2>
+<div class="split">
+<div><div class="code">message ReserveReply {
+  bool reserved = 1;
+  string reservation_id = 2;
+  optional int32 available = 3; // v2
+}</div><p class="small" style="margin-top:10px">Field mới có tag 3; không đổi số tag đã dùng.</p></div>
+<div><div class="card"><h3>Từ schema → code</h3><ul class="list"><li>TypeScript message types</li><li>Protobuf encode/decode</li><li>gRPC client stub và service definition</li></ul><p class="small">Business logic vẫn do nhóm tự viết.</p></div><p class="small" style="margin-top:12px">Compiler: protoc 36.2 · plugin: ts-proto · output v1/v2 tách riêng.</p></div>
+</div>
+</section>
+<section class="slide" data-part="Demo" data-title="Demo trực tiếp: cùng một luồng nghiệp vụ" data-notes="Không cần chạy toàn bộ command trong bài thuyết trình nếu thời gian hạn chế. Mở demo bằng npm run demo. UI chọn Order API client và Inventory server, Apply mode. A1=10 sau reset; qty2 success, qty20 shortage.">
+<p class="kicker">03 · DEMO</p><h2>Demo trực tiếp: cùng một luồng nghiệp vụ</h2>
+<div class="grid2" style="flex:1">
+<div><h3>Khởi chạy</h3><div class="code">npm ci
+npm run demo -- --mode=grpc-v1
+# mở http://127.0.0.1:8080</div><p class="small">Trên UI, chọn client Order và server Inventory rồi bấm “Áp dụng chế độ”.</p></div>
+<div class="card"><h3>Hai request để trình bày</h3><p><span class="tag">A1 · quantity 2</span> → order thành công · HTTP 201</p><p><span class="tag">A1 · quantity 20</span> → thiếu hàng · HTTP 409</p><p class="small">Mỗi lần áp dụng chế độ reset stock A1 về 10.</p></div>
+</div>
+<div class="quote">Chuyển qua REST baseline và gRPC để thấy public API giữ cùng kết quả; sau đó chạy client v1 với Inventory v2.</div>
+</section>
+<section class="slide" data-part="Evidence" data-title="Bằng chứng: API công khai không đổi — thành công" data-notes="Hai ảnh là snapshot trước REST baseline và sau gRPC v2. Dynamic UUID được chuẩn hóa trong report; status và body fields/values giống nhau.">
+<p class="kicker">04 · EVIDENCE · PUBLIC CONTRACT</p><h2>API công khai không đổi · thành công</h2>
+<div class="imgpair">
+<figure><img src="report_images/Truoc_Du.png" alt="REST baseline, đặt hàng đủ stock" loading="lazy"><figcaption>Trước · REST baseline · HTTP 201</figcaption></figure>
+<figure><img src="report_images/Sau_Du.png" alt="gRPC v2, đặt hàng đủ stock" loading="lazy"><figcaption>Sau · gRPC v2 · HTTP 201</figcaption></figure>
+</div>
+<div class="grid3" style="margin-top:12px">
+<div class="card"><b>Method / path</b><p class="small"><code>POST /orders</code></p></div><div class="card"><b>Status</b><p class="small">201 Created</p></div><div class="card"><b>Body</b><p class="small">orderId, sku, quantity, status</p></div>
+</div>
+</section>
+<section class="slide" data-part="Evidence" data-title="Bằng chứng: API công khai không đổi — thiếu hàng" data-notes="Thiếu hàng với SKU A1 quantity20. Browser-facing error body vẫn code INSUFFICIENT_STOCK và message Insufficient stock.">
+<p class="kicker">04 · EVIDENCE · PUBLIC CONTRACT</p><h2>API công khai không đổi · thiếu hàng</h2>
+<div class="imgpair">
+<figure><img src="report_images/Truoc_Thieu.png" alt="REST baseline, thiếu hàng" loading="lazy"><figcaption>Trước · REST baseline · HTTP 409</figcaption></figure>
+<figure><img src="report_images/Sau_Thieu.png" alt="gRPC v2, thiếu hàng" loading="lazy"><figcaption>Sau · gRPC v2 · HTTP 409</figcaption></figure>
+</div>
+<div class="quote" style="margin-top:12px"><code>{"error":{"code":"INSUFFICIENT_STOCK","message":"Insufficient stock"}}</code></div>
+</section>
+<section class="slide" data-part="Evidence" data-title="Bằng chứng: client cũ gọi server mới" data-notes="Đây là yêu cầu compatibility cốt lõi: giữ client đã build từ proto cũ và không build lại, chạy với server mới. Ảnh thể hiện gRPC v1 client + v2 server, hoàn tất order. Đóng gói thành executable độc lập/hash là lựa chọn minh chứng thêm của nhóm, không phải yêu cầu nêu nguyên văn.">
+<p class="kicker">04 · EVIDENCE · BACKWARD COMPATIBILITY</p><h2>Client cũ vẫn gọi được server mới</h2>
+<div class="split">
+<div><img class="image-one" src="report_images/Old_Client_New_Server.png" alt="Client gRPC v1 với Inventory server v2" loading="lazy"></div>
+<div><div class="pill">BÀI KIỂM CHỨNG CHÍNH</div><h3 style="margin-top:12px">gRPC client v1 → Inventory server v2</h3><p>Client được build trước khi thêm field và không build lại. Luồng đặt hàng vẫn hoàn tất.</p><div class="code">npm run demo -- --mode=grpc-v1 --server=v2</div><p class="small">Order log: clientVersion v1 · SHA-256 <code>8591f10e…a5196fd</code></p><div class="quote">Nhóm còn đóng gói artifact và kiểm tra hash như bằng chứng độc lập bổ sung.</div></div>
+</div>
+</section>
+<section class="slide" data-part="Evidence" data-title="Vì sao client v1 vẫn đọc được reply v2?" data-notes="Protobuf field tag identifies field. Old generated client knows fields 1 and 2, ignores unknown tag3 when parsing. Report logs 42 bytes sent, 42 received; decoded/re-encoded known fields become 40. This is a separate byte accounting nuance.">
+<p class="kicker">04 · EVIDENCE · WIRE COMPATIBILITY</p><h2>Client cũ bỏ qua field mới chưa biết</h2>
+<div class="grid3" style="margin:20px 0">
+<div class="card"><span class="small">SERVER V2 GỬI</span><div class="metric">42 B</div><p class="small">Serialized response có thêm <code>available</code>.</p></div>
+<div class="card"><span class="small">CLIENT V1 NHẬN</span><div class="metric">42 B</div><p class="small">Payload wire đến nguyên vẹn.</p></div>
+<div class="card"><span class="small">CLIENT V1 MÃ HÓA LẠI</span><div class="metric">40 B</div><p class="small">Chỉ giữ fields v1 mà nó hiểu.</p></div>
+</div>
+<div class="quote">Field tag mới không làm client cũ hiểu sai các field cũ; client v1 bỏ qua field tag 3.</div>
+<p class="small" style="margin-top:14px">Hash artifact v1 được đối chiếu với manifest trước/sau. Kiểm tra bundle không kèm source/proto/dependencies là minh chứng thêm do nhóm lựa chọn.</p>
+</section>
+<section class="slide" data-part="Evidence" data-title="Bốn tổ hợp client và server" data-notes="Compatibility còn được thử chiều ngược lại: v2 client và v1 server. Presence matters: absent is undefined/unknown, not zero.">
+<p class="kicker">04 · EVIDENCE · VERSION MATRIX</p><h2>Bốn tổ hợp client và server</h2>
+<table class="table"><thead><tr><th>Order client</th><th>Inventory server</th><th>Kết quả quan sát</th></tr></thead><tbody>
+<tr><td>v1</td><td>v1</td><td>Baseline gRPC; đủ hàng 201, thiếu hàng 409.</td></tr>
+<tr><td><b>v1</b></td><td><b>v2</b></td><td>Client cũ vẫn tạo order được.</td></tr>
+<tr><td>v2</td><td>v2</td><td>Client đọc <code>available=8</code> hoặc <code>0</code>.</td></tr>
+<tr><td>v2</td><td>v1</td><td>Order vẫn tạo; field thiếu → <code>unknown</code>.</td></tr>
+</tbody></table>
+<div class="grid2" style="margin-top:auto">
+<div class="card"><h3>V2 server → v1 client</h3><p class="small">Backward compatibility: server thêm field không phá client cũ.</p></div>
+<div class="card"><h3>V1 server → v2 client</h3><p class="small">Presence: <code>undefined</code> khác với giá trị <code>0</code>.</p></div>
+</div>
+</section>
+<section class="slide" data-part="Evidence" data-title="Proto v1 → v2: chỉ thêm field tag 3" data-notes="Screenshots show the proto evolution and generated code evidence. Existing fields remain stable. Protobuf backward/forward compatibility depends on preserving field numbers and handling unknown fields.">
+<p class="kicker">04 · EVIDENCE · SCHEMA EVOLUTION</p><h2>Proto v1 → v2: chỉ thêm field tag 3</h2>
+<div class="imgpair">
+<figure><img src="report_images/Proto_1.png" alt="Proto phiên bản 1" loading="lazy"><figcaption>Proto v1 · contract ban đầu</figcaption></figure>
+<figure><img src="report_images/Proto_2.png" alt="Diff proto thêm available tag 3" loading="lazy"><figcaption>Proto v2 · thêm <code>optional int32 available = 3</code></figcaption></figure>
+</div>
+<p class="small" style="margin-top:10px">Server v2 cung cấp số lượng còn lại; client v2 kiểm tra presence trước khi hiển thị.</p>
+</section>
+<section class="slide" data-part="Evidence" data-title="Giao tiếp và mapping lỗi" data-notes="Shortage is not an RPC transport failure: gRPC OK + reserved=false maps to HTTP 409. Deadline exceeded maps to 504, unavailable to 503. No retry is configured.">
+<p class="kicker">04 · EVIDENCE · ERROR HANDLING</p><h2>Giao tiếp và mapping lỗi</h2>
+<table class="table"><thead><tr><th>Tình huống</th><th>gRPC / logic</th><th>Public HTTP</th><th>Độ trễ đo được</th></tr></thead><tbody>
+<tr><td>Thiếu hàng</td><td>RPC OK · <code>reserved=false</code></td><td><b>409</b> · INSUFFICIENT_STOCK</td><td>~54.1 ms</td></tr>
+<tr><td>Inventory chậm (delay 1500 ms)</td><td>Deadline 500 ms</td><td><b>504</b> · INVENTORY_TIMEOUT</td><td>~513.2 ms</td></tr>
+<tr><td>Inventory dừng</td><td>UNAVAILABLE</td><td><b>503</b> · INVENTORY_UNAVAILABLE</td><td>~20.1 ms</td></tr>
+</tbody></table>
+<p class="small" style="margin-top:14px">Lỗi public giữ dạng <code>{error:{code,message}}</code>. Không retry Reserve.</p>
+<div class="quote">Deadline giúp giới hạn thời gian chờ; không tự giải quyết retry an toàn hay trạng thái commit từ xa.</div>
+</section>
+<section class="slide" data-part="Evidence" data-title="Payload: protobuf gọn hơn ở message body" data-notes="Measured serialized-message bytes, not packet capture or total HTTP/2/TCP traffic. Compare request 25 REST to 6 gRPC, responses 72 REST to 40 v1 and 42 v2. Percent request reduction (25-6)/25=76%. v1 response reduction (72-40)/72=44.4%.">
+<p class="kicker">04 · EVIDENCE · MESSAGE SIZE</p><h2>Payload: protobuf gọn hơn ở message body</h2>
+<div class="bar"><b>Request · REST</b><div class="track"><div class="fill orange" style="width:100%"></div></div><b>25 B</b></div>
+<div class="bar"><b>Request · gRPC</b><div class="track"><div class="fill" style="width:24%"></div></div><b>6 B</b></div>
+<div class="bar"><b>Reply · REST</b><div class="track"><div class="fill orange" style="width:100%"></div></div><b>72 B</b></div>
+<div class="bar"><b>Reply · gRPC v1</b><div class="track"><div class="fill" style="width:56%"></div></div><b>40 B</b></div>
+<div class="bar"><b>Reply · gRPC v2</b><div class="track"><div class="fill navy" style="width:58%"></div></div><b>42 B</b></div>
+<div class="grid2" style="margin-top:auto"><div class="card"><div class="metric">−76%</div><p class="small">Request: 25 B → 6 B</p></div><div class="card"><div class="metric">−44%</div><p class="small">Reply v1: 72 B → 40 B</p></div></div>
+<p class="footnote">Chỉ tính serialized message body; không gồm HTTP headers, HTTP/2 framing hay TCP. gRPC v2 thêm 2 bytes cho available=8.</p>
+</section>
+<section class="slide" data-part="Evidence" data-title="Độ trễ: kết quả chưa kết luận giao thức nào nhanh hơn" data-notes="Five samples each; medians and min-max from report. Broad overlapping ranges indicate this small local run does not establish latency advantage. Use payload measurements separately.">
+<p class="kicker">04 · EVIDENCE · LATENCY</p><h2>Độ trễ: chưa kết luận gRPC nhanh hơn</h2>
+<table class="table"><thead><tr><th>Chế độ</th><th>Median</th><th>Min – max</th><th>Số mẫu</th></tr></thead><tbody>
+<tr><td>REST baseline</td><td>29.58 ms</td><td>8.2 – 89.5 ms</td><td>5</td></tr>
+<tr><td>gRPC v1</td><td>30.32 ms</td><td>8.6 – 91.6 ms</td><td>5</td></tr>
+<tr><td>gRPC v2</td><td>33.4 ms</td><td>15.5 – 87.5 ms</td><td>5</td></tr>
+</tbody></table>
+<div class="grid2" style="margin-top:auto">
+<div class="card"><h3>Quan sát</h3><p class="small">Khoảng đo rộng và chồng lấp đáng kể giữa các mode.</p></div>
+<div class="card"><h3>Kết luận thận trọng</h3><p class="small">Với 5 mẫu mỗi mode, chưa có bằng chứng gRPC giảm latency trong lần chạy này.</p></div>
+</div>
+</section>
+<section class="slide" data-part="Evidence" data-title="Ảnh log: boundary REST và gRPC" data-notes="Ảnh log cho thấy hai phía: Order gửi request và Inventory nhận/xử lý. Byte count trong report chỉ là message body theo cách đo đã nêu, không phải packet capture.">
+<p class="kicker">04 · EVIDENCE · SERVICE LOGS</p><h2>Log ghi nhận giao tiếp ở hai đầu</h2>
+<div class="imgpair">
+<figure><img src="report_images/Internal_Log_REST.png" alt="Log hai đầu REST baseline" loading="lazy"><figcaption>REST baseline · Order API ↔ Inventory</figcaption></figure>
+<figure><img src="report_images/Internal_Log_gRPC.png" alt="Log hai đầu gRPC" loading="lazy"><figcaption>gRPC unary · Order API ↔ Inventory</figcaption></figure>
+</div>
+</section>
+<section class="slide" data-part="Evidence" data-title="Bằng chứng đo payload và latency" data-notes="Appendix images show five normal run samples per mode. The report’s medians and ranges summarize them. Click images to zoom.">
+<p class="kicker">04 · EVIDENCE · RUN ARTIFACTS</p><h2>Ảnh chụp các mẫu chạy</h2>
+<div class="imggrid">
+<figure><img src="report_images/REST_1.png" alt="REST sample 1" loading="lazy"><figcaption>REST · mẫu chạy</figcaption></figure>
+<figure><img src="report_images/REST_2.png" alt="REST sample 2" loading="lazy"><figcaption>REST · mẫu chạy</figcaption></figure>
+<figure><img src="report_images/REST_3.png" alt="REST sample 3" loading="lazy"><figcaption>REST · mẫu chạy</figcaption></figure>
+<figure><img src="report_images/V1_1.png" alt="gRPC v1 sample 1" loading="lazy"><figcaption>gRPC v1 · mẫu chạy</figcaption></figure>
+<figure><img src="report_images/V1_2.png" alt="gRPC v1 sample 2" loading="lazy"><figcaption>gRPC v1 · mẫu chạy</figcaption></figure>
+<figure><img src="report_images/V1_3.png" alt="gRPC v1 sample 3" loading="lazy"><figcaption>gRPC v1 · mẫu chạy</figcaption></figure>
+</div>
+</section>
+<section class="slide" data-part="Evidence" data-title="Ảnh chụp các mẫu chạy — gRPC v2" data-notes="The v2 samples include the additional available field. Use these as supporting evidence; no need to read all screenshots aloud.">
+<p class="kicker">04 · EVIDENCE · RUN ARTIFACTS</p><h2>Ảnh chụp các mẫu chạy · gRPC v2</h2>
+<div class="imggrid">
+<figure><img src="report_images/V2_1.png" alt="gRPC v2 sample 1" loading="lazy"><figcaption>gRPC v2 · mẫu chạy</figcaption></figure>
+<figure><img src="report_images/V2_2.png" alt="gRPC v2 sample 2" loading="lazy"><figcaption>gRPC v2 · mẫu chạy</figcaption></figure>
+<figure><img src="report_images/V2_3.png" alt="gRPC v2 sample 3" loading="lazy"><figcaption>gRPC v2 · mẫu chạy</figcaption></figure>
+</div>
+<p class="footnote">Bảng kết quả chính dùng 5 mẫu/mode như đã tổng hợp trong REPORT.md.</p>
+</section>
+<section class="slide" data-part="Trade-off" data-title="Trải nghiệm phát triển và trade-off" data-notes="Be candid about actual issues documented in report. The codegen binary mismatch was on macOS ARM64; do not generalize as universal. TypeScript issue and tsx IPC permission workaround.">
+<p class="kicker">05 · TRADE-OFF</p><h2>Đổi lại: contract rõ hơn, toolchain phức tạp hơn</h2>
+<div class="grid2" style="flex:1">
+<div class="card"><span class="pill">THUẬN LỢI</span><ul class="list"><li>Stub và kiểu dữ liệu được sinh từ một schema.</li><li>Message Protobuf nhỏ hơn trong phép đo này.</li><li>Schema evolution có thể kiểm chứng qua client/server version matrix.</li></ul></div>
+<div class="card"><span class="pill" style="background:#fff0df;color:#9b5429">CHI PHÍ / KHÓ KHĂN</span><ul class="list"><li>Cần protoc, plugin và quy trình generate/build.</li><li>Binary grpc-tools x86_64 gặp lỗi trên môi trường macOS ARM64; chuyển sang protoc ARM64.</li><li>TypeScript CLI typing issue; chạy qua <code>node --import tsx</code> để tránh lỗi IPC EPERM.</li></ul></div>
+</div>
+<div class="quote">REST dễ gọi và quan sát bằng curl; gRPC cần tooling/codegen nhưng tạo contract và client/server API có kiểu.</div>
+</section>
+<section class="slide" data-part="Trade-off" data-title="Giới hạn và hướng cải thiện" data-notes="Mention measured limits: five samples only, local environment, payload body not network capture. Production concerns: idempotency/retry, transaction/locking across replicas, observability. No retries enabled in demo.">
+<p class="kicker">05 · TRADE-OFF</p><h2>Giới hạn và hướng cải thiện</h2>
+<div class="grid3" style="flex:1">
+<div class="card"><div class="metric">5</div><h3>Ít mẫu latency</h3><p class="small">Chỉ 5 lần/mode; kết quả có dao động lớn. Cần nhiều lần chạy và môi trường ổn định hơn.</p></div>
+<div class="card"><div class="metric">BODY</div><h3>Không phải network capture</h3><p class="small">Đo serialized message bytes, không gồm headers/framing/TCP.</p></div>
+<div class="card"><div class="metric">0</div><h3>Không retry</h3><p class="small">Muốn retry an toàn cần idempotency và xử lý trạng thái commit.</p></div>
+</div>
+<p class="small">Kiểm tra tồn kho trong một process không thay thế transaction/locking khi chạy nhiều replica.</p>
+</section>
+<section class="slide cover" data-part="Kết luận" data-title="Kết luận" data-notes="Close with three points: public REST contract unchanged, gRPC migration and field addition are compatible in demonstrated combinations, and measurements show smaller serialized messages but inconclusive latency. Invite questions or run the old-client demo.">
+<p class="kicker">KẾT LUẬN</p><h2 style="font-size:clamp(38px,5.5vw,68px)">Đổi giao tiếp nội bộ,<br><span class="accent">không đổi trải nghiệm bên ngoài.</span></h2>
+<div class="grid3" style="margin-top:20px">
+<div class="card"><div class="metric">REST</div><p class="small">Public API giữ nguyên status và body.</p></div>
+<div class="card"><div class="metric">gRPC</div><p class="small">Order ↔ Inventory dùng contract Protobuf.</p></div>
+<div class="card"><div class="metric">v1 → v2</div><p class="small">Client cũ tiếp tục gọi server có field mới.</p></div>
+</div>
+<p class="lead" style="margin-top:22px">Cảm ơn · Câu hỏi?</p>
+<p class="footnote">Demo gợi ý: <code>npm run demo -- --mode=grpc-v1 --server=v2</code></p>
+</section>
+</div></main>
+<footer class="bottombar">
+<div class="bottom-left" id="partLabel">Mở đầu</div>
+<div class="dots" id="dots"></div>
+<div class="navgroup"><button class="navbtn" id="prevBtn" aria-label="Slide trước">←</button><span class="counter" id="counter">01 / 21</span><button class="navbtn" id="nextBtn" aria-label="Slide tiếp">→</button></div>
+</footer>
+<div class="progress" id="progress"></div>
+<aside class="notes" id="notesPanel"><button class="close" id="closeNotes" aria-label="Đóng">×</button><h3>Ghi chú thuyết trình</h3><p id="notesText"></p></aside>
+<div class="overlay" id="overview"><div class="modal"><button class="close" id="closeOverview" aria-label="Đóng">×</button><p class="kicker">MỤC LỤC</p><h2 style="font-size:28px">Chọn slide</h2><div class="overview-grid" id="overviewGrid"></div></div></div>
+<div class="overlay zoom" id="lightbox"><button class="close" id="closeZoom" aria-label="Đóng ảnh" style="position:absolute;right:20px;top:20px">×</button><img id="zoomImg" alt=""></div>
+</div>
+<script>
+(()=>{const slides=[...document.querySelectorAll('.slide')],counter=document.getElementById('counter'),part=document.getElementById('partLabel'),progress=document.getElementById('progress'),dots=document.getElementById('dots'),notes=document.getElementById('notesPanel'),notesText=document.getElementById('notesText'),overview=document.getElementById('overview'),grid=document.getElementById('overviewGrid'),lightbox=document.getElementById('lightbox'),zoomImg=document.getElementById('zoomImg');let index=0;
+slides.forEach((s,i)=>{const d=document.createElement('button');d.className='dot';d.title=s.dataset.title;d.setAttribute('aria-label','Đi tới slide '+(i+1));d.onclick=()=>go(i);dots.append(d);const t=document.createElement('button');t.className='thumb';t.innerHTML='<b>'+String(i+1).padStart(2,'0')+' · '+s.dataset.title+'</b><span>'+s.dataset.part+'</span>';t.onclick=()=>{overview.classList.remove('open');go(i)};grid.append(t)});
+function go(n){index=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,i)=>s.classList.toggle('active',i===index));[...dots.children].forEach((d,i)=>d.classList.toggle('on',i===index));counter.textContent=String(index+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');part.textContent=slides[index].dataset.part;progress.style.width=((index+1)/slides.length*100)+'%';notesText.textContent=slides[index].dataset.notes||'';document.getElementById('prevBtn').disabled=index===0;document.getElementById('nextBtn').disabled=index===slides.length-1;history.replaceState(null,'','#slide-'+(index+1))}
+document.getElementById('prevBtn').onclick=()=>go(index-1);document.getElementById('nextBtn').onclick=()=>go(index+1);document.getElementById('notesBtn').onclick=()=>notes.classList.toggle('open');document.getElementById('closeNotes').onclick=()=>notes.classList.remove('open');document.getElementById('overviewBtn').onclick=()=>overview.classList.add('open');document.getElementById('closeOverview').onclick=()=>overview.classList.remove('open');overview.onclick=e=>{if(e.target===overview)overview.classList.remove('open')};document.getElementById('fullBtn').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();document.getElementById('closeZoom').onclick=()=>lightbox.classList.remove('open');lightbox.onclick=e=>{if(e.target===lightbox)lightbox.classList.remove('open')};document.querySelectorAll('img').forEach(img=>img.addEventListener('click',()=>{zoomImg.src=img.src;zoomImg.alt=img.alt;lightbox.classList.add('open')}));
+document.addEventListener('keydown',e=>{if(lightbox.classList.contains('open')){if(e.key==='Escape')lightbox.classList.remove('open');return}if(overview.classList.contains('open')){if(e.key==='Escape')overview.classList.remove('open');return}if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(index+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(index-1)}else if(e.key==='Home'){go(0)}else if(e.key==='End'){go(slides.length-1)}else if(e.key==='Escape')notes.classList.remove('open')});
+let touchX=0;document.getElementById('deck').addEventListener('touchstart',e=>touchX=e.changedTouches[0].screenX,{passive:true});document.getElementById('deck').addEventListener('touchend',e=>{const dx=e.changedTouches[0].screenX-touchX;if(Math.abs(dx)>65)go(index+(dx<0?1:-1))},{passive:true});const hash=location.hash.match(/slide-(\d+)/);go(hash?Number(hash[1])-1:0)})();
+</script>
+</body>
+</html>

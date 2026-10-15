@@ -1,0 +1,2 @@
+{"sequence":1,"timestamp":"2026-10-12T05:04:03.974Z","service":"inventory","event":"admin-ready","serverVersion":"v2","port":9091}
+{"sequence":2,"timestamp":"2026-10-12T05:04:03.980Z","service":"inventory","event":"ready","transport":"grpc","serverVersion":"v2","port":9090}
