@@ -1,0 +1,4112 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Block04 — Evidence</title><style>body{font:16px/1.6 system-ui;max-width:1100px;margin:auto;padding:32px;background:#f4f6fa;color:#172438}table{width:100%;border-collapse:collapse}td,th{padding:12px;text-align:left;border-bottom:1px solid #ccd4dd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:white;padding:20px}details{margin:12px 0}a{color:#17636b}</style><h1>Block04 — Evidence chạy thật</h1><p>PASS · 35/35 scenarios · 2026-10-15T04:17:46.318Z</p><p>Credential đã che. Token A/B chỉ là nhãn; exp là Unix seconds. Body hash và canonical là dữ liệu ký thực; signature trong ví dụ không kèm khóa bí mật.</p><table><tr><th>Scenario</th><th>Mốc</th><th>Kết quả</th><th>HTTP</th></tr><tr><td>baseline-direct</td><td>baseline</td><td>PASS</td><td>200, 201, 409</td></tr><tr><td>business-success</td><td>refresh</td><td>PASS</td><td>200, 201</td></tr><tr><td>business-insufficient</td><td>refresh</td><td>PASS</td><td>200, 409</td></tr><tr><td>inventory-missing</td><td>hmac</td><td>PASS</td><td>401</td></tr><tr><td>inventory-bad-signature</td><td>hmac</td><td>PASS</td><td>401</td></tr><tr><td>inventory-tamper</td><td>hmac</td><td>PASS</td><td>401</td></tr><tr><td>inventory-replay</td><td>hmac</td><td>PASS</td><td>200, 401</td></tr><tr><td>inventory-concurrent-replay</td><td>hmac</td><td>PASS</td><td>200, 401</td></tr><tr><td>inventory-stale</td><td>hmac</td><td>PASS</td><td>401</td></tr><tr><td>inventory-future</td><td>hmac</td><td>PASS</td><td>401</td></tr><tr><td>inventory-unknown-kid</td><td>asymmetric</td><td>PASS</td><td>401</td></tr><tr><td>inventory-wrong-key</td><td>hmac</td><td>PASS</td><td>401</td></tr><tr><td>inventory-wrong-method</td><td>hmac</td><td>PASS</td><td>401</td></tr><tr><td>inventory-wrong-path</td><td>hmac</td><td>PASS</td><td>401</td></tr><tr><td>inventory-ed25519</td><td>asymmetric</td><td>PASS</td><td>200</td></tr><tr><td>inventory-ed25519-wrong-key</td><td>asymmetric</td><td>PASS</td><td>401</td></tr><tr><td>inventory-persistence</td><td>hmac</td><td>PASS</td><td>200, 401</td></tr><tr><td>login-invalid</td><td>refresh</td><td>PASS</td><td>401, 401</td></tr><tr><td>jwt-missing</td><td>refresh</td><td>PASS</td><td>401</td></tr><tr><td>jwt-bad-signature</td><td>refresh</td><td>PASS</td><td>200, 401</td></tr><tr><td>jwt-none</td><td>refresh</td><td>PASS</td><td>200, 401</td></tr><tr><td>jwt-expired</td><td>refresh</td><td>PASS</td><td>200, 401</td></tr><tr><td>jwt-issuer</td><td>refresh</td><td>PASS</td><td>200, 401</td></tr><tr><td>jwt-audience</td><td>refresh</td><td>PASS</td><td>200, 401</td></tr><tr><td>refresh-rotation</td><td>refresh</td><td>PASS</td><td>200, 200, 201</td></tr><tr><td>refresh-reuse</td><td>refresh</td><td>PASS</td><td>200, 200, 401, 401</td></tr><tr><td>refresh-logout</td><td>refresh</td><td>PASS</td><td>200, 204, 401</td></tr><tr><td>refresh-expired</td><td>refresh</td><td>PASS</td><td>200, 401</td></tr><tr><td>refresh-concurrent</td><td>refresh</td><td>PASS</td><td>200, 401, 200, 401</td></tr><tr><td>refresh-persistence</td><td>refresh</td><td>PASS</td><td>200, 200, 401, 401</td></tr><tr><td>logout-access-valid</td><td>refresh</td><td>PASS</td><td>200, 204, 401, 201</td></tr><tr><td>key-rotation</td><td>asymmetric</td><td>PASS</td><td>200, 409, 409, 409, 409, 409, 409, 409, 409, 409, 401, 201</td></tr><tr><td>inventory-unavailable</td><td>refresh</td><td>PASS</td><td>200, 503</td></tr><tr><td>inventory-timeout</td><td>refresh</td><td>PASS</td><td>200, 504</td></tr><tr><td>origin-rejected</td><td>refresh</td><td>PASS</td><td>403</td></tr></table><details><summary>baseline-direct</summary><pre>{
+  &quot;name&quot;: &quot;baseline-direct&quot;,
+  &quot;mode&quot;: &quot;baseline&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:16:41.659Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:16:42.865Z&quot;,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Inventory&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;credential&quot;: &quot;none&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 2
+      },
+      &quot;status&quot;: 200,
+      &quot;requestId&quot;: &quot;c9da7252-07d4-4862-a637-67322271450f&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/orders&quot;,
+      &quot;credential&quot;: &quot;none&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 2
+      },
+      &quot;status&quot;: 201,
+      &quot;requestId&quot;: &quot;ceed0e71-5aa6-4f0e-90c1-589a9f7628c1&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/orders&quot;,
+      &quot;credential&quot;: &quot;none&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 20
+      },
+      &quot;status&quot;: 409,
+      &quot;requestId&quot;: &quot;c9e31b3f-d28f-48d6-9307-2634c74ecb6d&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 6,
+    &quot;reservations&quot;: 2,
+    &quot;orders&quot;: 1
+  },
+  &quot;checkpoints&quot;: {
+    &quot;directBefore&quot;: {
+      &quot;stock&quot;: 10,
+      &quot;reservations&quot;: 0,
+      &quot;orders&quot;: 0
+    },
+    &quot;directAfter&quot;: {
+      &quot;stock&quot;: 8,
+      &quot;reservations&quot;: 1,
+      &quot;orders&quot;: 0
+    }
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:42.113Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;baseline&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:42.738Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;baseline&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:42.781Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;c9da7252-07d4-4862-a637-67322271450f&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;status&quot;: 200,
+      &quot;reason&quot;: &quot;reserved&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 8,
+        &quot;reservations&quot;: 1
+      },
+      &quot;sequence&quot;: 3
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:42.832Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;ceed0e71-5aa6-4f0e-90c1-589a9f7628c1&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 8,
+        &quot;reservations&quot;: 1
+      },
+      &quot;status&quot;: 200,
+      &quot;reason&quot;: &quot;reserved&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 6,
+        &quot;reservations&quot;: 2
+      },
+      &quot;sequence&quot;: 4
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:42.832Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;requestId&quot;: &quot;ceed0e71-5aa6-4f0e-90c1-589a9f7628c1&quot;,
+      &quot;event&quot;: &quot;inventory-call&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;body&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 2
+      },
+      &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;status&quot;: 200,
+      &quot;result&quot;: {
+        &quot;reserved&quot;: true,
+        &quot;reservationId&quot;: &quot;8e49374f-1fa2-4393-b6e6-67b71ca1dd61&quot;,
+        &quot;available&quot;: 6
+      },
+      &quot;sequence&quot;: 5
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:42.833Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;order-response&quot;,
+      &quot;requestId&quot;: &quot;ceed0e71-5aa6-4f0e-90c1-589a9f7628c1&quot;,
+      &quot;status&quot;: 201,
+      &quot;orderId&quot;: &quot;6ab30ba1-d486-4a40-a24d-30d75758dc47&quot;,
+      &quot;sequence&quot;: 6
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:42.845Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;c9e31b3f-d28f-48d6-9307-2634c74ecb6d&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;acc62d6e553ab0e0e111840ebd6dd526c3d14f33aa8b624082f879f4cfbfc41c&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 6,
+        &quot;reservations&quot;: 2
+      },
+      &quot;status&quot;: 200,
+      &quot;reason&quot;: &quot;insufficient&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 6,
+        &quot;reservations&quot;: 2
+      },
+      &quot;sequence&quot;: 7
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:42.842Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;requestId&quot;: &quot;c9e31b3f-d28f-48d6-9307-2634c74ecb6d&quot;,
+      &quot;event&quot;: &quot;inventory-call&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;body&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 20
+      },
+      &quot;bodyHash&quot;: &quot;acc62d6e553ab0e0e111840ebd6dd526c3d14f33aa8b624082f879f4cfbfc41c&quot;,
+      &quot;status&quot;: 200,
+      &quot;result&quot;: {
+        &quot;reserved&quot;: false,
+        &quot;reservationId&quot;: &quot;&quot;,
+        &quot;available&quot;: 6
+      },
+      &quot;sequence&quot;: 8
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:42.842Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;order-response&quot;,
+      &quot;requestId&quot;: &quot;c9e31b3f-d28f-48d6-9307-2634c74ecb6d&quot;,
+      &quot;status&quot;: 409,
+      &quot;reason&quot;: &quot;insufficient_stock&quot;,
+      &quot;sequence&quot;: 9
+    }
+  ]
+}</pre></details><details><summary>business-success</summary><pre>{
+  &quot;name&quot;: &quot;business-success&quot;,
+  &quot;mode&quot;: &quot;refresh&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:16:42.866Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:16:45.080Z&quot;,
+  &quot;exp&quot;: 1792037925,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/login&quot;,
+      &quot;credential&quot;: &quot;demo credentials&quot;,
+      &quot;status&quot;: 200,
+      &quot;requestId&quot;: &quot;f8245f9e-b7ae-4fa3-9a17-82cf1321cb5a&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/orders&quot;,
+      &quot;credential&quot;: &quot;access A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 2
+      },
+      &quot;status&quot;: 201,
+      &quot;requestId&quot;: &quot;ac478aa8-af5c-4063-8e64-2c71eacf21e2&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 8,
+    &quot;reservations&quot;: 1,
+    &quot;orders&quot;: 1
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:43.340Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:44.678Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:45.007Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;login&quot;,
+      &quot;requestId&quot;: &quot;f8245f9e-b7ae-4fa3-9a17-82cf1321cb5a&quot;,
+      &quot;status&quot;: 200,
+      &quot;subject&quot;: &quot;user-student&quot;,
+      &quot;exp&quot;: 1792037925,
+      &quot;sequence&quot;: 3
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:45.014Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;jwt-accepted&quot;,
+      &quot;requestId&quot;: &quot;ac478aa8-af5c-4063-8e64-2c71eacf21e2&quot;,
+      &quot;exp&quot;: 1792037925,
+      &quot;sequence&quot;: 4
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:45.054Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;ac478aa8-af5c-4063-8e64-2c71eacf21e2&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;kid&quot;: &quot;hmac-1&quot;,
+      &quot;algorithm&quot;: &quot;hmac-sha256&quot;,
+      &quot;nonce&quot;: &quot;kTDlzcIezJdyT4QYZ3qkibZ_sdubqYfFMT2YsOVyoe0&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037805&quot;,
+      &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037805\nkTDlzcIezJdyT4QYZ3qkibZ_sdubqYfFMT2YsOVyoe0\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;status&quot;: 200,
+      &quot;reason&quot;: &quot;reserved&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 8,
+        &quot;reservations&quot;: 1
+      },
+      &quot;sequence&quot;: 5
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:45.062Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;requestId&quot;: &quot;ac478aa8-af5c-4063-8e64-2c71eacf21e2&quot;,
+      &quot;event&quot;: &quot;inventory-call&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;body&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 2
+      },
+      &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;kid&quot;: &quot;hmac-1&quot;,
+      &quot;algorithm&quot;: &quot;hmac-sha256&quot;,
+      &quot;nonce&quot;: &quot;kTDlzcIezJdyT4QYZ3qkibZ_sdubqYfFMT2YsOVyoe0&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037805&quot;,
+      &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037805\nkTDlzcIezJdyT4QYZ3qkibZ_sdubqYfFMT2YsOVyoe0\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;status&quot;: 200,
+      &quot;result&quot;: {
+        &quot;reserved&quot;: true,
+        &quot;reservationId&quot;: &quot;8aec7b39-f267-469b-a0c0-588ca29e5fb9&quot;,
+        &quot;available&quot;: 8
+      },
+      &quot;sequence&quot;: 6
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:45.063Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;order-response&quot;,
+      &quot;requestId&quot;: &quot;ac478aa8-af5c-4063-8e64-2c71eacf21e2&quot;,
+      &quot;status&quot;: 201,
+      &quot;orderId&quot;: &quot;a9f40c17-a947-4ae9-8f8a-0430768196d4&quot;,
+      &quot;sequence&quot;: 7
+    }
+  ]
+}</pre></details><details><summary>business-insufficient</summary><pre>{
+  &quot;name&quot;: &quot;business-insufficient&quot;,
+  &quot;mode&quot;: &quot;refresh&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:16:45.080Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:16:47.211Z&quot;,
+  &quot;exp&quot;: 1792037927,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/login&quot;,
+      &quot;credential&quot;: &quot;demo credentials&quot;,
+      &quot;status&quot;: 200,
+      &quot;requestId&quot;: &quot;eb20c117-a712-470d-80cb-0bf78c33a90b&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/orders&quot;,
+      &quot;credential&quot;: &quot;access A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 20
+      },
+      &quot;status&quot;: 409,
+      &quot;requestId&quot;: &quot;a69fc891-6ada-4d64-9edc-bd0326ac79e5&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:45.540Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:46.801Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:47.130Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;login&quot;,
+      &quot;requestId&quot;: &quot;eb20c117-a712-470d-80cb-0bf78c33a90b&quot;,
+      &quot;status&quot;: 200,
+      &quot;subject&quot;: &quot;user-student&quot;,
+      &quot;exp&quot;: 1792037927,
+      &quot;sequence&quot;: 3
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:47.137Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;jwt-accepted&quot;,
+      &quot;requestId&quot;: &quot;a69fc891-6ada-4d64-9edc-bd0326ac79e5&quot;,
+      &quot;exp&quot;: 1792037927,
+      &quot;sequence&quot;: 4
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:47.188Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;a69fc891-6ada-4d64-9edc-bd0326ac79e5&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;acc62d6e553ab0e0e111840ebd6dd526c3d14f33aa8b624082f879f4cfbfc41c&quot;,
+      &quot;kid&quot;: &quot;hmac-1&quot;,
+      &quot;algorithm&quot;: &quot;hmac-sha256&quot;,
+      &quot;nonce&quot;: &quot;dtAAqcj5wCQcaOYJM8sbkBQiUBoV5I_gj_QP2Qhl7-w&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037807&quot;,
+      &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037807\ndtAAqcj5wCQcaOYJM8sbkBQiUBoV5I_gj_QP2Qhl7-w\nacc62d6e553ab0e0e111840ebd6dd526c3d14f33aa8b624082f879f4cfbfc41c&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;status&quot;: 200,
+      &quot;reason&quot;: &quot;insufficient&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;sequence&quot;: 5
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:47.185Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;requestId&quot;: &quot;a69fc891-6ada-4d64-9edc-bd0326ac79e5&quot;,
+      &quot;event&quot;: &quot;inventory-call&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;body&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 20
+      },
+      &quot;bodyHash&quot;: &quot;acc62d6e553ab0e0e111840ebd6dd526c3d14f33aa8b624082f879f4cfbfc41c&quot;,
+      &quot;kid&quot;: &quot;hmac-1&quot;,
+      &quot;algorithm&quot;: &quot;hmac-sha256&quot;,
+      &quot;nonce&quot;: &quot;dtAAqcj5wCQcaOYJM8sbkBQiUBoV5I_gj_QP2Qhl7-w&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037807&quot;,
+      &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037807\ndtAAqcj5wCQcaOYJM8sbkBQiUBoV5I_gj_QP2Qhl7-w\nacc62d6e553ab0e0e111840ebd6dd526c3d14f33aa8b624082f879f4cfbfc41c&quot;,
+      &quot;status&quot;: 200,
+      &quot;result&quot;: {
+        &quot;reserved&quot;: false,
+        &quot;reservationId&quot;: &quot;&quot;,
+        &quot;available&quot;: 10
+      },
+      &quot;sequence&quot;: 6
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:47.185Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;order-response&quot;,
+      &quot;requestId&quot;: &quot;a69fc891-6ada-4d64-9edc-bd0326ac79e5&quot;,
+      &quot;status&quot;: 409,
+      &quot;reason&quot;: &quot;insufficient_stock&quot;,
+      &quot;sequence&quot;: 7
+    }
+  ]
+}</pre></details><details><summary>inventory-missing</summary><pre>{
+  &quot;name&quot;: &quot;inventory-missing&quot;,
+  &quot;mode&quot;: &quot;hmac&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:16:47.211Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:16:48.235Z&quot;,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Inventory&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;credential&quot;: &quot;none&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 2
+      },
+      &quot;status&quot;: 401,
+      &quot;requestId&quot;: &quot;fa606c52-cb61-4865-ad3c-3e8d0db5698f&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;example&quot;: {
+    &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037808\nD3id3ZqAlY0ZKat6dfeHpQZ1mXsDyqve9rvPHvxk39w\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+    &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+    &quot;keyLabel&quot;: &quot;hmac-1&quot;,
+    &quot;signature&quot;: &quot;ab64HmQmRyPnNsOfEruIgUrLqdjrtcUEzNOIS41LuIA&quot;
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:47.694Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;hmac&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:48.199Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;hmac&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:48.217Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;fa606c52-cb61-4865-ad3c-3e8d0db5698f&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;canonical&quot;: &quot;v1\n\n\nPOST\n/inventory/reservations\n\n\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;status&quot;: 401,
+      &quot;reason&quot;: &quot;missing_signature&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;sequence&quot;: 3
+    }
+  ]
+}</pre></details><details><summary>inventory-bad-signature</summary><pre>{
+  &quot;name&quot;: &quot;inventory-bad-signature&quot;,
+  &quot;mode&quot;: &quot;hmac&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:16:48.236Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:16:49.212Z&quot;,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Inventory&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;credential&quot;: &quot;signed request A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 2
+      },
+      &quot;status&quot;: 401,
+      &quot;requestId&quot;: &quot;1106afaa-ba0e-435b-857f-bf6bd370d9dd&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;example&quot;: {
+    &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037809\nRPMaj-v45hNHvxxmlU4Z1XRlvV87iRNZUxhlwT4lfz4\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+    &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+    &quot;keyLabel&quot;: &quot;hmac-1&quot;,
+    &quot;signature&quot;: &quot;FdCb8prFPXioYAWumvoj8YShxPsCY4NE9k8klBSm7s0&quot;
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:48.671Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;hmac&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:49.163Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;hmac&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:49.190Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;1106afaa-ba0e-435b-857f-bf6bd370d9dd&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;kid&quot;: &quot;hmac-1&quot;,
+      &quot;algorithm&quot;: &quot;hmac-sha256&quot;,
+      &quot;nonce&quot;: &quot;RPMaj-v45hNHvxxmlU4Z1XRlvV87iRNZUxhlwT4lfz4&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037809&quot;,
+      &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037809\nRPMaj-v45hNHvxxmlU4Z1XRlvV87iRNZUxhlwT4lfz4\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;status&quot;: 401,
+      &quot;reason&quot;: &quot;bad_signature&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;sequence&quot;: 3
+    }
+  ]
+}</pre></details><details><summary>inventory-tamper</summary><pre>{
+  &quot;name&quot;: &quot;inventory-tamper&quot;,
+  &quot;mode&quot;: &quot;hmac&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:16:49.212Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:16:50.210Z&quot;,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Inventory&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;credential&quot;: &quot;signed request A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 3
+      },
+      &quot;status&quot;: 401,
+      &quot;requestId&quot;: &quot;669b8504-7f54-4e14-8858-60f10258fb07&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;example&quot;: {
+    &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037810\nwWOFfzlEMHTJdeOuBNZjPJsh6RdOsOKuPwbPmrbHBPc\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+    &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+    &quot;keyLabel&quot;: &quot;hmac-1&quot;,
+    &quot;signature&quot;: &quot;d3ORLdPWxHBxjC6Ui3QOJiYyNaliFeQ4I0NfVm4tpMA&quot;
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:49.693Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;hmac&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:50.175Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;hmac&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:50.194Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;669b8504-7f54-4e14-8858-60f10258fb07&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;cb1fe1025838c7fb0527bea6a19fbc3e6d880b30afb0b6dbfba1f2e283c23004&quot;,
+      &quot;kid&quot;: &quot;hmac-1&quot;,
+      &quot;algorithm&quot;: &quot;hmac-sha256&quot;,
+      &quot;nonce&quot;: &quot;wWOFfzlEMHTJdeOuBNZjPJsh6RdOsOKuPwbPmrbHBPc&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037810&quot;,
+      &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037810\nwWOFfzlEMHTJdeOuBNZjPJsh6RdOsOKuPwbPmrbHBPc\ncb1fe1025838c7fb0527bea6a19fbc3e6d880b30afb0b6dbfba1f2e283c23004&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;status&quot;: 401,
+      &quot;reason&quot;: &quot;bad_signature&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;sequence&quot;: 3
+    }
+  ]
+}</pre></details><details><summary>inventory-replay</summary><pre>{
+  &quot;name&quot;: &quot;inventory-replay&quot;,
+  &quot;mode&quot;: &quot;hmac&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:16:50.210Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:16:51.269Z&quot;,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Inventory&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;credential&quot;: &quot;signed request A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 2
+      },
+      &quot;status&quot;: 200,
+      &quot;requestId&quot;: &quot;62ac27f9-45d5-4882-bac9-a28d70ad580a&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Inventory&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;credential&quot;: &quot;signed request A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 2
+      },
+      &quot;status&quot;: 401,
+      &quot;requestId&quot;: &quot;587ebe14-276e-45e7-ba28-20dcc17b90fc&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 8,
+    &quot;reservations&quot;: 1,
+    &quot;orders&quot;: 0
+  },
+  &quot;example&quot;: {
+    &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037811\nGJXLe6lo8FgX_JMokI9h6djvuHHsa9QbmK2ZPAQDUao\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+    &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+    &quot;keyLabel&quot;: &quot;hmac-1&quot;,
+    &quot;signature&quot;: &quot;rZqtYfuke-w97bto6N19XLE92dvlIRzdA2m9hYq1img&quot;
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:50.671Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;hmac&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:51.219Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;hmac&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:51.246Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;62ac27f9-45d5-4882-bac9-a28d70ad580a&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;kid&quot;: &quot;hmac-1&quot;,
+      &quot;algorithm&quot;: &quot;hmac-sha256&quot;,
+      &quot;nonce&quot;: &quot;GJXLe6lo8FgX_JMokI9h6djvuHHsa9QbmK2ZPAQDUao&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037811&quot;,
+      &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037811\nGJXLe6lo8FgX_JMokI9h6djvuHHsa9QbmK2ZPAQDUao\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;status&quot;: 200,
+      &quot;reason&quot;: &quot;reserved&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 8,
+        &quot;reservations&quot;: 1
+      },
+      &quot;sequence&quot;: 3
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:51.253Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;587ebe14-276e-45e7-ba28-20dcc17b90fc&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;kid&quot;: &quot;hmac-1&quot;,
+      &quot;algorithm&quot;: &quot;hmac-sha256&quot;,
+      &quot;nonce&quot;: &quot;GJXLe6lo8FgX_JMokI9h6djvuHHsa9QbmK2ZPAQDUao&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037811&quot;,
+      &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037811\nGJXLe6lo8FgX_JMokI9h6djvuHHsa9QbmK2ZPAQDUao\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 8,
+        &quot;reservations&quot;: 1
+      },
+      &quot;status&quot;: 401,
+      &quot;reason&quot;: &quot;replay&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 8,
+        &quot;reservations&quot;: 1
+      },
+      &quot;sequence&quot;: 4
+    }
+  ]
+}</pre></details><details><summary>inventory-concurrent-replay</summary><pre>{
+  &quot;name&quot;: &quot;inventory-concurrent-replay&quot;,
+  &quot;mode&quot;: &quot;hmac&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:16:51.269Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:16:52.283Z&quot;,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Inventory&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;credential&quot;: &quot;signed request A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 2
+      },
+      &quot;status&quot;: 200,
+      &quot;requestId&quot;: &quot;2f68ea37-8ac4-4326-9a12-e330a29a417d&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Inventory&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;credential&quot;: &quot;signed request A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 2
+      },
+      &quot;status&quot;: 401,
+      &quot;requestId&quot;: &quot;a117a9db-fcb9-4219-958e-b6aaec057c61&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 8,
+    &quot;reservations&quot;: 1,
+    &quot;orders&quot;: 0
+  },
+  &quot;example&quot;: {
+    &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037812\nj_ZdGZwtBPmb6FG6Sm__JWf5KSkIwbASTChQVjWQx3I\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+    &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+    &quot;keyLabel&quot;: &quot;hmac-1&quot;,
+    &quot;signature&quot;: &quot;rfsBVxaeulB5t9AiXVCp-DL2Y9huOlCWUoP_HuQDG5g&quot;
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:51.706Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;hmac&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:52.245Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;hmac&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:52.267Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;2f68ea37-8ac4-4326-9a12-e330a29a417d&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;kid&quot;: &quot;hmac-1&quot;,
+      &quot;algorithm&quot;: &quot;hmac-sha256&quot;,
+      &quot;nonce&quot;: &quot;j_ZdGZwtBPmb6FG6Sm__JWf5KSkIwbASTChQVjWQx3I&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037812&quot;,
+      &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037812\nj_ZdGZwtBPmb6FG6Sm__JWf5KSkIwbASTChQVjWQx3I\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;status&quot;: 200,
+      &quot;reason&quot;: &quot;reserved&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 8,
+        &quot;reservations&quot;: 1
+      },
+      &quot;sequence&quot;: 3
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:52.270Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;a117a9db-fcb9-4219-958e-b6aaec057c61&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;kid&quot;: &quot;hmac-1&quot;,
+      &quot;algorithm&quot;: &quot;hmac-sha256&quot;,
+      &quot;nonce&quot;: &quot;j_ZdGZwtBPmb6FG6Sm__JWf5KSkIwbASTChQVjWQx3I&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037812&quot;,
+      &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037812\nj_ZdGZwtBPmb6FG6Sm__JWf5KSkIwbASTChQVjWQx3I\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 8,
+        &quot;reservations&quot;: 1
+      },
+      &quot;status&quot;: 401,
+      &quot;reason&quot;: &quot;replay&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 8,
+        &quot;reservations&quot;: 1
+      },
+      &quot;sequence&quot;: 4
+    }
+  ]
+}</pre></details><details><summary>inventory-stale</summary><pre>{
+  &quot;name&quot;: &quot;inventory-stale&quot;,
+  &quot;mode&quot;: &quot;hmac&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:16:52.283Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:16:53.195Z&quot;,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Inventory&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;credential&quot;: &quot;signed request A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 2
+      },
+      &quot;status&quot;: 401,
+      &quot;requestId&quot;: &quot;d5f41dad-cc76-4c64-85a8-4aae8ceb1e79&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;example&quot;: {
+    &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037813\nR6xjoJSw6BZl8lSDVSDZOnZ5tCbWbNJ46MAdjS2wzuM\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+    &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+    &quot;keyLabel&quot;: &quot;hmac-1&quot;,
+    &quot;signature&quot;: &quot;f7Hg2o51emeRVtZxyBkexipZ6Ka-g5M9ZmTIZciQ_6s&quot;
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:52.691Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;hmac&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:53.164Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;hmac&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:53.178Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;d5f41dad-cc76-4c64-85a8-4aae8ceb1e79&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;kid&quot;: &quot;hmac-1&quot;,
+      &quot;algorithm&quot;: &quot;hmac-sha256&quot;,
+      &quot;nonce&quot;: &quot;42HJf7Xzfe-jAE4_saFIqO7mtJSMLm4d5E33Dqpc_M4&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037752&quot;,
+      &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037752\n42HJf7Xzfe-jAE4_saFIqO7mtJSMLm4d5E33Dqpc_M4\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;status&quot;: 401,
+      &quot;reason&quot;: &quot;timestamp_outside_window&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;sequence&quot;: 3
+    }
+  ]
+}</pre></details><details><summary>inventory-future</summary><pre>{
+  &quot;name&quot;: &quot;inventory-future&quot;,
+  &quot;mode&quot;: &quot;hmac&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:16:53.196Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:16:54.132Z&quot;,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Inventory&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;credential&quot;: &quot;signed request A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 2
+      },
+      &quot;status&quot;: 401,
+      &quot;requestId&quot;: &quot;17743f2e-b758-4454-82c8-1bacdd238c03&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;example&quot;: {
+    &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037814\nwj3sqWtt732OTOMeaTM7uM0yU98sGoH92wdEpAEShOs\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+    &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+    &quot;keyLabel&quot;: &quot;hmac-1&quot;,
+    &quot;signature&quot;: &quot;47gJ-ej2sdnioXzUb4h6jZEDFViFD7khf1giKcusHQg&quot;
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:53.626Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;hmac&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:54.095Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;hmac&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:54.116Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;17743f2e-b758-4454-82c8-1bacdd238c03&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;kid&quot;: &quot;hmac-1&quot;,
+      &quot;algorithm&quot;: &quot;hmac-sha256&quot;,
+      &quot;nonce&quot;: &quot;LQ_J_b6HZdU6PTHvTTBoHUROqkITfJcnYSjDO1XKlaw&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037875&quot;,
+      &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037875\nLQ_J_b6HZdU6PTHvTTBoHUROqkITfJcnYSjDO1XKlaw\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;status&quot;: 401,
+      &quot;reason&quot;: &quot;timestamp_outside_window&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;sequence&quot;: 3
+    }
+  ]
+}</pre></details><details><summary>inventory-unknown-kid</summary><pre>{
+  &quot;name&quot;: &quot;inventory-unknown-kid&quot;,
+  &quot;mode&quot;: &quot;asymmetric&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:16:54.132Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:16:55.602Z&quot;,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Inventory&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;credential&quot;: &quot;signed request A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 2
+      },
+      &quot;status&quot;: 401,
+      &quot;requestId&quot;: &quot;afe3efeb-8b9d-4301-a753-8676871ffa0e&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;example&quot;: {
+    &quot;canonical&quot;: &quot;v1\ned25519\ns2s-k1\nPOST\n/inventory/reservations\n1792037815\nwkriY6jk6eocdX9Q0kS7IqiVAuEtO-7i6PVYefJW-NA\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+    &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+    &quot;keyLabel&quot;: &quot;s2s-k1&quot;,
+    &quot;signature&quot;: &quot;C3J128imL5tY5oOiGT6tjbctrqjXt8TyXEYP1C_fKQclIqthmhgeggp3YMTF3qiCAKk5i_Z9mui1IGfT6JckAw&quot;
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:54.541Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;asymmetric&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:55.569Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;asymmetric&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:55.584Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;afe3efeb-8b9d-4301-a753-8676871ffa0e&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;kid&quot;: &quot;unknown&quot;,
+      &quot;algorithm&quot;: &quot;ed25519&quot;,
+      &quot;nonce&quot;: &quot;wkriY6jk6eocdX9Q0kS7IqiVAuEtO-7i6PVYefJW-NA&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037815&quot;,
+      &quot;canonical&quot;: &quot;v1\ned25519\nunknown\nPOST\n/inventory/reservations\n1792037815\nwkriY6jk6eocdX9Q0kS7IqiVAuEtO-7i6PVYefJW-NA\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;status&quot;: 401,
+      &quot;reason&quot;: &quot;unknown_kid&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;sequence&quot;: 3
+    }
+  ]
+}</pre></details><details><summary>inventory-wrong-key</summary><pre>{
+  &quot;name&quot;: &quot;inventory-wrong-key&quot;,
+  &quot;mode&quot;: &quot;hmac&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:16:55.602Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:16:56.496Z&quot;,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Inventory&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;credential&quot;: &quot;signed request A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 2
+      },
+      &quot;status&quot;: 401,
+      &quot;requestId&quot;: &quot;f6b42aec-9e0c-4485-94bc-dd100a86f3f4&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;example&quot;: {
+    &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037816\n2H2Ctu_m4P9PbC2FSPzbRYQzuRJLSIG0hxHasHqlxjY\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+    &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+    &quot;keyLabel&quot;: &quot;hmac-1&quot;,
+    &quot;signature&quot;: &quot;hKeyGYZa7rO7CIP4b5gQz_tGpL3ob5iEV6P-Ouho-Ns&quot;
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:56.004Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;hmac&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:56.464Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;hmac&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:56.479Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;f6b42aec-9e0c-4485-94bc-dd100a86f3f4&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;kid&quot;: &quot;hmac-1&quot;,
+      &quot;algorithm&quot;: &quot;hmac-sha256&quot;,
+      &quot;nonce&quot;: &quot;ZBTdvVBMl2OgsqkOheD0UW3MDHuHQl-ZPHJAAMEclRs&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037816&quot;,
+      &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037816\nZBTdvVBMl2OgsqkOheD0UW3MDHuHQl-ZPHJAAMEclRs\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;status&quot;: 401,
+      &quot;reason&quot;: &quot;bad_signature&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;sequence&quot;: 3
+    }
+  ]
+}</pre></details><details><summary>inventory-wrong-method</summary><pre>{
+  &quot;name&quot;: &quot;inventory-wrong-method&quot;,
+  &quot;mode&quot;: &quot;hmac&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:16:56.496Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:16:57.405Z&quot;,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Inventory&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;credential&quot;: &quot;signed request A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 2
+      },
+      &quot;status&quot;: 401,
+      &quot;requestId&quot;: &quot;a132f95a-d599-402d-b79c-1f99a46fab82&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;example&quot;: {
+    &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037817\nS-D4RJHBNxR2APHd9t93WuPJyzPZj3JcrfmQ52n7U6E\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+    &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+    &quot;keyLabel&quot;: &quot;hmac-1&quot;,
+    &quot;signature&quot;: &quot;5v3y98swpwtX9EiJlZ7BhTnSQE8bIr7-5AKo-uzYFJk&quot;
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:56.875Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;hmac&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:57.370Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;hmac&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:57.378Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;a132f95a-d599-402d-b79c-1f99a46fab82&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;kid&quot;: &quot;hmac-1&quot;,
+      &quot;algorithm&quot;: &quot;hmac-sha256&quot;,
+      &quot;nonce&quot;: &quot;VHbFIvGSd4uoFGyPUyUNol1CocMfPlzr1ELfzg8ctuw&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037817&quot;,
+      &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037817\nVHbFIvGSd4uoFGyPUyUNol1CocMfPlzr1ELfzg8ctuw\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;status&quot;: 401,
+      &quot;reason&quot;: &quot;bad_signature&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;sequence&quot;: 3
+    }
+  ]
+}</pre></details><details><summary>inventory-wrong-path</summary><pre>{
+  &quot;name&quot;: &quot;inventory-wrong-path&quot;,
+  &quot;mode&quot;: &quot;hmac&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:16:57.405Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:16:58.293Z&quot;,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Inventory&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;credential&quot;: &quot;signed request A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 2
+      },
+      &quot;status&quot;: 401,
+      &quot;requestId&quot;: &quot;f9ee69a3-78ab-4c81-a2f5-065e96374e4f&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;example&quot;: {
+    &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037818\n6oNVgfv6nxnvrn1uDoeqPB0IgVD0BckrotdDXImq1s4\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+    &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+    &quot;keyLabel&quot;: &quot;hmac-1&quot;,
+    &quot;signature&quot;: &quot;h65amP2fRQNEj1loi1vWUvLa1uCQpv-LaHNryNgQFUw&quot;
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:57.798Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;hmac&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:58.257Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;hmac&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:58.278Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;f9ee69a3-78ab-4c81-a2f5-065e96374e4f&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;kid&quot;: &quot;hmac-1&quot;,
+      &quot;algorithm&quot;: &quot;hmac-sha256&quot;,
+      &quot;nonce&quot;: &quot;3oK0NBcQnbGcs6kakW2u8OTBx-9kD2Ts4MxZnL1kWMY&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037818&quot;,
+      &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037818\n3oK0NBcQnbGcs6kakW2u8OTBx-9kD2Ts4MxZnL1kWMY\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;status&quot;: 401,
+      &quot;reason&quot;: &quot;bad_signature&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;sequence&quot;: 3
+    }
+  ]
+}</pre></details><details><summary>inventory-ed25519</summary><pre>{
+  &quot;name&quot;: &quot;inventory-ed25519&quot;,
+  &quot;mode&quot;: &quot;asymmetric&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:16:58.293Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:16:59.823Z&quot;,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Inventory&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;credential&quot;: &quot;signed request A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 2
+      },
+      &quot;status&quot;: 200,
+      &quot;requestId&quot;: &quot;524e53d3-5b0b-4347-b989-4232c5f79fae&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 8,
+    &quot;reservations&quot;: 1,
+    &quot;orders&quot;: 0
+  },
+  &quot;example&quot;: {
+    &quot;canonical&quot;: &quot;v1\ned25519\ns2s-k1\nPOST\n/inventory/reservations\n1792037819\nW_CqQXmim1nkR7R90_2OYqyTz7YiCOPQEAqGEjf5Rcg\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+    &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+    &quot;keyLabel&quot;: &quot;s2s-k1&quot;,
+    &quot;signature&quot;: &quot;u4whIDUHhxFZNrLqCMNFkr_uHqG0P_GdbmrFShpsFuBhHp4l4stxurHAH4XTs2bhgIIevY_Bv4JWd1a7DjP7AA&quot;
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:58.705Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;asymmetric&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:59.787Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;asymmetric&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:16:59.806Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;524e53d3-5b0b-4347-b989-4232c5f79fae&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;kid&quot;: &quot;s2s-k1&quot;,
+      &quot;algorithm&quot;: &quot;ed25519&quot;,
+      &quot;nonce&quot;: &quot;W_CqQXmim1nkR7R90_2OYqyTz7YiCOPQEAqGEjf5Rcg&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037819&quot;,
+      &quot;canonical&quot;: &quot;v1\ned25519\ns2s-k1\nPOST\n/inventory/reservations\n1792037819\nW_CqQXmim1nkR7R90_2OYqyTz7YiCOPQEAqGEjf5Rcg\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;status&quot;: 200,
+      &quot;reason&quot;: &quot;reserved&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 8,
+        &quot;reservations&quot;: 1
+      },
+      &quot;sequence&quot;: 3
+    }
+  ]
+}</pre></details><details><summary>inventory-ed25519-wrong-key</summary><pre>{
+  &quot;name&quot;: &quot;inventory-ed25519-wrong-key&quot;,
+  &quot;mode&quot;: &quot;asymmetric&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:16:59.823Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:17:01.468Z&quot;,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Inventory&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;credential&quot;: &quot;signed request A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 2
+      },
+      &quot;status&quot;: 401,
+      &quot;requestId&quot;: &quot;43555ab7-5d16-4a2c-b993-0386285c6e62&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;example&quot;: {
+    &quot;canonical&quot;: &quot;v1\ned25519\ns2s-k1\nPOST\n/inventory/reservations\n1792037821\nRToXN80plLondQ6pNFJOvZo70cr7by8m5UVtT6x7UGE\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+    &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+    &quot;keyLabel&quot;: &quot;s2s-k1&quot;,
+    &quot;signature&quot;: &quot;3QFf9ezrsYlGQCnMyO-ylGOuIyikzpQb4Q6ZZpsoc0bzn1H8pQym1sn1wpIcVK9t3ZDv7yMV8G2lE476taCgBA&quot;
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:00.220Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;asymmetric&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:01.433Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;asymmetric&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:01.448Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;43555ab7-5d16-4a2c-b993-0386285c6e62&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;kid&quot;: &quot;s2s-k1&quot;,
+      &quot;algorithm&quot;: &quot;ed25519&quot;,
+      &quot;nonce&quot;: &quot;Gs9ykHARNx8Nfw0ZtRYvvtiNT3W3cYmwDjqC6RD2oek&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037821&quot;,
+      &quot;canonical&quot;: &quot;v1\ned25519\ns2s-k1\nPOST\n/inventory/reservations\n1792037821\nGs9ykHARNx8Nfw0ZtRYvvtiNT3W3cYmwDjqC6RD2oek\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;status&quot;: 401,
+      &quot;reason&quot;: &quot;bad_signature&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;sequence&quot;: 3
+    }
+  ]
+}</pre></details><details><summary>inventory-persistence</summary><pre>{
+  &quot;name&quot;: &quot;inventory-persistence&quot;,
+  &quot;mode&quot;: &quot;hmac&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:17:01.468Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:17:03.364Z&quot;,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Inventory&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;credential&quot;: &quot;signed request A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 2
+      },
+      &quot;status&quot;: 200,
+      &quot;requestId&quot;: &quot;ce2a8cde-8633-4d3a-abd5-041d7e4fc970&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Inventory&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;credential&quot;: &quot;signed request A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 2
+      },
+      &quot;status&quot;: 401,
+      &quot;requestId&quot;: &quot;f803b6f8-18a1-4adb-936e-a18f14a5f5a2&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 8,
+    &quot;reservations&quot;: 1,
+    &quot;orders&quot;: 0
+  },
+  &quot;example&quot;: {
+    &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037822\nqcN9Ewll07LTJ1muz3T0f1kDRT1mJ9vlb9FQs9EV1-8\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+    &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+    &quot;keyLabel&quot;: &quot;hmac-1&quot;,
+    &quot;signature&quot;: &quot;keGhxOStomuQCAMbqnA6ghbOGCK4IeuJyEk_Fv1KrzA&quot;
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:01.940Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;hmac&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:02.410Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;hmac&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:02.429Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;ce2a8cde-8633-4d3a-abd5-041d7e4fc970&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;kid&quot;: &quot;hmac-1&quot;,
+      &quot;algorithm&quot;: &quot;hmac-sha256&quot;,
+      &quot;nonce&quot;: &quot;qcN9Ewll07LTJ1muz3T0f1kDRT1mJ9vlb9FQs9EV1-8&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037822&quot;,
+      &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037822\nqcN9Ewll07LTJ1muz3T0f1kDRT1mJ9vlb9FQs9EV1-8\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;status&quot;: 200,
+      &quot;reason&quot;: &quot;reserved&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 8,
+        &quot;reservations&quot;: 1
+      },
+      &quot;sequence&quot;: 3
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:02.861Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;hmac&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:03.332Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;hmac&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:03.349Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;f803b6f8-18a1-4adb-936e-a18f14a5f5a2&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;kid&quot;: &quot;hmac-1&quot;,
+      &quot;algorithm&quot;: &quot;hmac-sha256&quot;,
+      &quot;nonce&quot;: &quot;qcN9Ewll07LTJ1muz3T0f1kDRT1mJ9vlb9FQs9EV1-8&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037822&quot;,
+      &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037822\nqcN9Ewll07LTJ1muz3T0f1kDRT1mJ9vlb9FQs9EV1-8\n293528338d66a4ec6cbed0bb8aa141b2a99fbb58ede6be81ea94d8e8b81ba8e9&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 8,
+        &quot;reservations&quot;: 1
+      },
+      &quot;status&quot;: 401,
+      &quot;reason&quot;: &quot;replay&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 8,
+        &quot;reservations&quot;: 1
+      },
+      &quot;sequence&quot;: 3
+    }
+  ]
+}</pre></details><details><summary>login-invalid</summary><pre>{
+  &quot;name&quot;: &quot;login-invalid&quot;,
+  &quot;mode&quot;: &quot;refresh&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:17:03.364Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:17:05.418Z&quot;,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/login&quot;,
+      &quot;credential&quot;: &quot;none&quot;,
+      &quot;status&quot;: 401,
+      &quot;requestId&quot;: &quot;13ae24eb-1551-40b0-9756-12616e05093b&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/login&quot;,
+      &quot;credential&quot;: &quot;none&quot;,
+      &quot;status&quot;: 401,
+      &quot;requestId&quot;: &quot;cf2aac61-971b-4d4d-8bb5-17dbea8caca9&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:03.761Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:04.812Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:05.116Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;auth-rejected&quot;,
+      &quot;requestId&quot;: &quot;13ae24eb-1551-40b0-9756-12616e05093b&quot;,
+      &quot;status&quot;: 401,
+      &quot;reason&quot;: &quot;invalid_credentials&quot;,
+      &quot;sequence&quot;: 3
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:05.402Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;auth-rejected&quot;,
+      &quot;requestId&quot;: &quot;cf2aac61-971b-4d4d-8bb5-17dbea8caca9&quot;,
+      &quot;status&quot;: 401,
+      &quot;reason&quot;: &quot;invalid_credentials&quot;,
+      &quot;sequence&quot;: 4
+    }
+  ]
+}</pre></details><details><summary>jwt-missing</summary><pre>{
+  &quot;name&quot;: &quot;jwt-missing&quot;,
+  &quot;mode&quot;: &quot;refresh&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:17:05.418Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:17:07.026Z&quot;,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/orders&quot;,
+      &quot;credential&quot;: &quot;none&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;status&quot;: 401,
+      &quot;requestId&quot;: &quot;3887efbb-b9ce-499d-9b74-efa3816343de&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:05.833Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:06.995Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:07.009Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;auth-rejected&quot;,
+      &quot;requestId&quot;: &quot;3887efbb-b9ce-499d-9b74-efa3816343de&quot;,
+      &quot;status&quot;: 401,
+      &quot;reason&quot;: &quot;missing_or_malformed_token&quot;,
+      &quot;sequence&quot;: 3
+    }
+  ]
+}</pre></details><details><summary>jwt-bad-signature</summary><pre>{
+  &quot;name&quot;: &quot;jwt-bad-signature&quot;,
+  &quot;mode&quot;: &quot;refresh&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:17:07.026Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:17:08.808Z&quot;,
+  &quot;exp&quot;: 1792037948,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/login&quot;,
+      &quot;credential&quot;: &quot;demo credentials&quot;,
+      &quot;status&quot;: 200,
+      &quot;requestId&quot;: &quot;0c10f7bb-ae20-406d-8d52-8fa26a32070b&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/orders&quot;,
+      &quot;credential&quot;: &quot;access A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;status&quot;: 401,
+      &quot;requestId&quot;: &quot;62efad42-0ec1-4d33-bc80-f94a1a25410e&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:07.439Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:08.481Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:08.785Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;login&quot;,
+      &quot;requestId&quot;: &quot;0c10f7bb-ae20-406d-8d52-8fa26a32070b&quot;,
+      &quot;status&quot;: 200,
+      &quot;subject&quot;: &quot;user-student&quot;,
+      &quot;exp&quot;: 1792037948,
+      &quot;sequence&quot;: 3
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:08.793Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;auth-rejected&quot;,
+      &quot;requestId&quot;: &quot;62efad42-0ec1-4d33-bc80-f94a1a25410e&quot;,
+      &quot;status&quot;: 401,
+      &quot;reason&quot;: &quot;ERR_JWS_SIGNATURE_VERIFICATION_FAILED&quot;,
+      &quot;sequence&quot;: 4
+    }
+  ]
+}</pre></details><details><summary>jwt-none</summary><pre>{
+  &quot;name&quot;: &quot;jwt-none&quot;,
+  &quot;mode&quot;: &quot;refresh&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:17:08.808Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:17:10.602Z&quot;,
+  &quot;exp&quot;: 1792037950,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/login&quot;,
+      &quot;credential&quot;: &quot;demo credentials&quot;,
+      &quot;status&quot;: 200,
+      &quot;requestId&quot;: &quot;c63db7ef-8187-4ebf-8d4d-ba087c99ded0&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/orders&quot;,
+      &quot;credential&quot;: &quot;access A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;status&quot;: 401,
+      &quot;requestId&quot;: &quot;0ace1745-36a8-4991-bf59-67fdd71d0844&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:09.211Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:10.276Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:10.584Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;login&quot;,
+      &quot;requestId&quot;: &quot;c63db7ef-8187-4ebf-8d4d-ba087c99ded0&quot;,
+      &quot;status&quot;: 200,
+      &quot;subject&quot;: &quot;user-student&quot;,
+      &quot;exp&quot;: 1792037950,
+      &quot;sequence&quot;: 3
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:10.588Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;auth-rejected&quot;,
+      &quot;requestId&quot;: &quot;0ace1745-36a8-4991-bf59-67fdd71d0844&quot;,
+      &quot;status&quot;: 401,
+      &quot;reason&quot;: &quot;ERR_JOSE_ALG_NOT_ALLOWED&quot;,
+      &quot;sequence&quot;: 4
+    }
+  ]
+}</pre></details><details><summary>jwt-expired</summary><pre>{
+  &quot;name&quot;: &quot;jwt-expired&quot;,
+  &quot;mode&quot;: &quot;refresh&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:17:10.602Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:17:13.801Z&quot;,
+  &quot;exp&quot;: 1792037833,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/login&quot;,
+      &quot;credential&quot;: &quot;demo credentials&quot;,
+      &quot;status&quot;: 200,
+      &quot;requestId&quot;: &quot;a673e08d-ff7f-4a73-80eb-f0270d7ac761&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/orders&quot;,
+      &quot;credential&quot;: &quot;access A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;status&quot;: 401,
+      &quot;requestId&quot;: &quot;894bfa75-93fa-46f3-aef4-c13b813b2d5f&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:11.000Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:12.072Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:12.374Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;login&quot;,
+      &quot;requestId&quot;: &quot;a673e08d-ff7f-4a73-80eb-f0270d7ac761&quot;,
+      &quot;status&quot;: 200,
+      &quot;subject&quot;: &quot;user-student&quot;,
+      &quot;exp&quot;: 1792037833,
+      &quot;sequence&quot;: 3
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:13.785Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;auth-rejected&quot;,
+      &quot;requestId&quot;: &quot;894bfa75-93fa-46f3-aef4-c13b813b2d5f&quot;,
+      &quot;status&quot;: 401,
+      &quot;reason&quot;: &quot;ERR_JWT_EXPIRED&quot;,
+      &quot;sequence&quot;: 4
+    }
+  ]
+}</pre></details><details><summary>jwt-issuer</summary><pre>{
+  &quot;name&quot;: &quot;jwt-issuer&quot;,
+  &quot;mode&quot;: &quot;refresh&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:17:13.801Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:17:15.678Z&quot;,
+  &quot;exp&quot;: 1792037955,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/login&quot;,
+      &quot;credential&quot;: &quot;demo credentials&quot;,
+      &quot;status&quot;: 200,
+      &quot;requestId&quot;: &quot;7d79622c-3d01-4c53-843b-fea2972ac62c&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/orders&quot;,
+      &quot;credential&quot;: &quot;access A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;status&quot;: 401,
+      &quot;requestId&quot;: &quot;7e1c8bd9-200f-4fce-94fb-9676793854c9&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:14.192Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:15.350Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:15.648Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;login&quot;,
+      &quot;requestId&quot;: &quot;7d79622c-3d01-4c53-843b-fea2972ac62c&quot;,
+      &quot;status&quot;: 200,
+      &quot;subject&quot;: &quot;user-student&quot;,
+      &quot;exp&quot;: 1792037955,
+      &quot;sequence&quot;: 3
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:15.654Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;auth-rejected&quot;,
+      &quot;requestId&quot;: &quot;7e1c8bd9-200f-4fce-94fb-9676793854c9&quot;,
+      &quot;status&quot;: 401,
+      &quot;reason&quot;: &quot;ERR_JWT_CLAIM_VALIDATION_FAILED&quot;,
+      &quot;sequence&quot;: 4
+    }
+  ]
+}</pre></details><details><summary>jwt-audience</summary><pre>{
+  &quot;name&quot;: &quot;jwt-audience&quot;,
+  &quot;mode&quot;: &quot;refresh&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:17:15.678Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:17:17.471Z&quot;,
+  &quot;exp&quot;: 1792037957,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/login&quot;,
+      &quot;credential&quot;: &quot;demo credentials&quot;,
+      &quot;status&quot;: 200,
+      &quot;requestId&quot;: &quot;6f543f0f-dd09-4365-8435-8c98a5affcee&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/orders&quot;,
+      &quot;credential&quot;: &quot;access A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;status&quot;: 401,
+      &quot;requestId&quot;: &quot;a965bb2e-b25a-4d57-95ae-e06bf33af9b2&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:16.087Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:17.143Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:17.450Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;login&quot;,
+      &quot;requestId&quot;: &quot;6f543f0f-dd09-4365-8435-8c98a5affcee&quot;,
+      &quot;status&quot;: 200,
+      &quot;subject&quot;: &quot;user-student&quot;,
+      &quot;exp&quot;: 1792037957,
+      &quot;sequence&quot;: 3
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:17.456Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;auth-rejected&quot;,
+      &quot;requestId&quot;: &quot;a965bb2e-b25a-4d57-95ae-e06bf33af9b2&quot;,
+      &quot;status&quot;: 401,
+      &quot;reason&quot;: &quot;ERR_JWT_CLAIM_VALIDATION_FAILED&quot;,
+      &quot;sequence&quot;: 4
+    }
+  ]
+}</pre></details><details><summary>refresh-rotation</summary><pre>{
+  &quot;name&quot;: &quot;refresh-rotation&quot;,
+  &quot;mode&quot;: &quot;refresh&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:17:17.471Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:17:19.309Z&quot;,
+  &quot;exp&quot;: 1792037959,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/login&quot;,
+      &quot;credential&quot;: &quot;demo credentials&quot;,
+      &quot;status&quot;: 200,
+      &quot;requestId&quot;: &quot;f725a90f-f236-4d61-a90c-bdd8de5d62a6&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/refresh&quot;,
+      &quot;credential&quot;: &quot;refresh A&quot;,
+      &quot;status&quot;: 200,
+      &quot;requestId&quot;: &quot;4f57be75-5d3d-427a-b8bf-ae45da00c592&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/orders&quot;,
+      &quot;credential&quot;: &quot;access A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;status&quot;: 201,
+      &quot;requestId&quot;: &quot;85583eb1-7c1b-4880-b14e-1b400be2907c&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 9,
+    &quot;reservations&quot;: 1,
+    &quot;orders&quot;: 1
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:17.870Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:18.911Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:19.218Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;login&quot;,
+      &quot;requestId&quot;: &quot;f725a90f-f236-4d61-a90c-bdd8de5d62a6&quot;,
+      &quot;status&quot;: 200,
+      &quot;subject&quot;: &quot;user-student&quot;,
+      &quot;exp&quot;: 1792037959,
+      &quot;sequence&quot;: 3
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:19.226Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;refresh&quot;,
+      &quot;requestId&quot;: &quot;4f57be75-5d3d-427a-b8bf-ae45da00c592&quot;,
+      &quot;status&quot;: 200,
+      &quot;exp&quot;: 1792037959,
+      &quot;sequence&quot;: 4
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:19.230Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;jwt-accepted&quot;,
+      &quot;requestId&quot;: &quot;85583eb1-7c1b-4880-b14e-1b400be2907c&quot;,
+      &quot;exp&quot;: 1792037959,
+      &quot;sequence&quot;: 5
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:19.280Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;85583eb1-7c1b-4880-b14e-1b400be2907c&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;beb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4&quot;,
+      &quot;kid&quot;: &quot;hmac-1&quot;,
+      &quot;algorithm&quot;: &quot;hmac-sha256&quot;,
+      &quot;nonce&quot;: &quot;l7L_dg5Qc3pTozxjk5cljptnMkG7BhigIQi4SUBAkEU&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037839&quot;,
+      &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037839\nl7L_dg5Qc3pTozxjk5cljptnMkG7BhigIQi4SUBAkEU\nbeb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;status&quot;: 200,
+      &quot;reason&quot;: &quot;reserved&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 9,
+        &quot;reservations&quot;: 1
+      },
+      &quot;sequence&quot;: 6
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:19.290Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;requestId&quot;: &quot;85583eb1-7c1b-4880-b14e-1b400be2907c&quot;,
+      &quot;event&quot;: &quot;inventory-call&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;body&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;bodyHash&quot;: &quot;beb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4&quot;,
+      &quot;kid&quot;: &quot;hmac-1&quot;,
+      &quot;algorithm&quot;: &quot;hmac-sha256&quot;,
+      &quot;nonce&quot;: &quot;l7L_dg5Qc3pTozxjk5cljptnMkG7BhigIQi4SUBAkEU&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037839&quot;,
+      &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037839\nl7L_dg5Qc3pTozxjk5cljptnMkG7BhigIQi4SUBAkEU\nbeb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4&quot;,
+      &quot;status&quot;: 200,
+      &quot;result&quot;: {
+        &quot;reserved&quot;: true,
+        &quot;reservationId&quot;: &quot;ed5deb12-9bd8-478e-951d-84ee6081e0b6&quot;,
+        &quot;available&quot;: 9
+      },
+      &quot;sequence&quot;: 7
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:19.291Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;order-response&quot;,
+      &quot;requestId&quot;: &quot;85583eb1-7c1b-4880-b14e-1b400be2907c&quot;,
+      &quot;status&quot;: 201,
+      &quot;orderId&quot;: &quot;255b7f9d-f5f4-4b0d-9093-5617d9a65fa4&quot;,
+      &quot;sequence&quot;: 8
+    }
+  ]
+}</pre></details><details><summary>refresh-reuse</summary><pre>{
+  &quot;name&quot;: &quot;refresh-reuse&quot;,
+  &quot;mode&quot;: &quot;refresh&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:17:19.309Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:17:21.110Z&quot;,
+  &quot;exp&quot;: 1792037961,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/login&quot;,
+      &quot;credential&quot;: &quot;demo credentials&quot;,
+      &quot;status&quot;: 200,
+      &quot;requestId&quot;: &quot;02725135-da90-4682-991a-5b7e9e062e27&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/refresh&quot;,
+      &quot;credential&quot;: &quot;refresh A&quot;,
+      &quot;status&quot;: 200,
+      &quot;requestId&quot;: &quot;cd5c8f44-d228-4fe4-a676-88c809914c6e&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/refresh&quot;,
+      &quot;credential&quot;: &quot;refresh A&quot;,
+      &quot;status&quot;: 401,
+      &quot;requestId&quot;: &quot;b3eb0acf-016b-4214-9f16-5c094f2c9e81&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/refresh&quot;,
+      &quot;credential&quot;: &quot;refresh B&quot;,
+      &quot;status&quot;: 401,
+      &quot;requestId&quot;: &quot;7f9185d4-6250-4b5a-80c8-cbe4957e65d8&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:19.713Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:20.783Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:21.082Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;login&quot;,
+      &quot;requestId&quot;: &quot;02725135-da90-4682-991a-5b7e9e062e27&quot;,
+      &quot;status&quot;: 200,
+      &quot;subject&quot;: &quot;user-student&quot;,
+      &quot;exp&quot;: 1792037961,
+      &quot;sequence&quot;: 3
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:21.088Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;refresh&quot;,
+      &quot;requestId&quot;: &quot;cd5c8f44-d228-4fe4-a676-88c809914c6e&quot;,
+      &quot;status&quot;: 200,
+      &quot;exp&quot;: 1792037961,
+      &quot;sequence&quot;: 4
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:21.090Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;auth-rejected&quot;,
+      &quot;requestId&quot;: &quot;b3eb0acf-016b-4214-9f16-5c094f2c9e81&quot;,
+      &quot;status&quot;: 401,
+      &quot;reason&quot;: &quot;refresh_reuse&quot;,
+      &quot;sequence&quot;: 5
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:21.092Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;auth-rejected&quot;,
+      &quot;requestId&quot;: &quot;7f9185d4-6250-4b5a-80c8-cbe4957e65d8&quot;,
+      &quot;status&quot;: 401,
+      &quot;reason&quot;: &quot;refresh_reuse&quot;,
+      &quot;sequence&quot;: 6
+    }
+  ]
+}</pre></details><details><summary>refresh-logout</summary><pre>{
+  &quot;name&quot;: &quot;refresh-logout&quot;,
+  &quot;mode&quot;: &quot;refresh&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:17:21.111Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:17:22.908Z&quot;,
+  &quot;exp&quot;: 1792037962,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/login&quot;,
+      &quot;credential&quot;: &quot;demo credentials&quot;,
+      &quot;status&quot;: 200,
+      &quot;requestId&quot;: &quot;8357140b-dc99-4bb5-8b60-c58a211b1d93&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/logout&quot;,
+      &quot;credential&quot;: &quot;refresh A&quot;,
+      &quot;status&quot;: 204,
+      &quot;requestId&quot;: &quot;c273219b-e01e-4650-8cf0-f4081b49ba1e&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/refresh&quot;,
+      &quot;credential&quot;: &quot;refresh A&quot;,
+      &quot;status&quot;: 401,
+      &quot;requestId&quot;: &quot;b8badd6a-d00f-47a2-b179-2be6669658b8&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:21.517Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:22.569Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:22.884Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;login&quot;,
+      &quot;requestId&quot;: &quot;8357140b-dc99-4bb5-8b60-c58a211b1d93&quot;,
+      &quot;status&quot;: 200,
+      &quot;subject&quot;: &quot;user-student&quot;,
+      &quot;exp&quot;: 1792037962,
+      &quot;sequence&quot;: 3
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:22.889Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;logout&quot;,
+      &quot;requestId&quot;: &quot;c273219b-e01e-4650-8cf0-f4081b49ba1e&quot;,
+      &quot;status&quot;: 204,
+      &quot;sequence&quot;: 4
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:22.891Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;auth-rejected&quot;,
+      &quot;requestId&quot;: &quot;b8badd6a-d00f-47a2-b179-2be6669658b8&quot;,
+      &quot;status&quot;: 401,
+      &quot;reason&quot;: &quot;refresh_reuse&quot;,
+      &quot;sequence&quot;: 5
+    }
+  ]
+}</pre></details><details><summary>refresh-expired</summary><pre>{
+  &quot;name&quot;: &quot;refresh-expired&quot;,
+  &quot;mode&quot;: &quot;refresh&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:17:22.909Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:17:26.214Z&quot;,
+  &quot;exp&quot;: 1792037964,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/login&quot;,
+      &quot;credential&quot;: &quot;demo credentials&quot;,
+      &quot;status&quot;: 200,
+      &quot;requestId&quot;: &quot;33f36715-83f1-4ba5-9ff8-9ee47c00a69d&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/refresh&quot;,
+      &quot;credential&quot;: &quot;refresh A&quot;,
+      &quot;status&quot;: 401,
+      &quot;requestId&quot;: &quot;44f04fa1-6442-4217-bda6-3f56430cf351&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:23.323Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:24.449Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:24.786Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;login&quot;,
+      &quot;requestId&quot;: &quot;33f36715-83f1-4ba5-9ff8-9ee47c00a69d&quot;,
+      &quot;status&quot;: 200,
+      &quot;subject&quot;: &quot;user-student&quot;,
+      &quot;exp&quot;: 1792037964,
+      &quot;sequence&quot;: 3
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:26.199Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;auth-rejected&quot;,
+      &quot;requestId&quot;: &quot;44f04fa1-6442-4217-bda6-3f56430cf351&quot;,
+      &quot;status&quot;: 401,
+      &quot;reason&quot;: &quot;refresh_expired&quot;,
+      &quot;sequence&quot;: 4
+    }
+  ]
+}</pre></details><details><summary>refresh-concurrent</summary><pre>{
+  &quot;name&quot;: &quot;refresh-concurrent&quot;,
+  &quot;mode&quot;: &quot;refresh&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:17:26.215Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:17:28.006Z&quot;,
+  &quot;exp&quot;: 1792037967,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/login&quot;,
+      &quot;credential&quot;: &quot;demo credentials&quot;,
+      &quot;status&quot;: 200,
+      &quot;requestId&quot;: &quot;18301a1a-ad94-4cb3-9512-e7fcc92182ce&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/refresh&quot;,
+      &quot;credential&quot;: &quot;refresh A&quot;,
+      &quot;status&quot;: 401,
+      &quot;requestId&quot;: &quot;dccfcc31-c2ee-4b97-97db-36846831b040&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/refresh&quot;,
+      &quot;credential&quot;: &quot;refresh A&quot;,
+      &quot;status&quot;: 200,
+      &quot;requestId&quot;: &quot;a5bd9129-576b-457e-b0f7-7702cbcdaf43&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/refresh&quot;,
+      &quot;credential&quot;: &quot;refresh B&quot;,
+      &quot;status&quot;: 401,
+      &quot;requestId&quot;: &quot;efdffe6f-20ac-4d96-b409-fec2e03dc683&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:26.612Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:27.678Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:27.978Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;login&quot;,
+      &quot;requestId&quot;: &quot;18301a1a-ad94-4cb3-9512-e7fcc92182ce&quot;,
+      &quot;status&quot;: 200,
+      &quot;subject&quot;: &quot;user-student&quot;,
+      &quot;exp&quot;: 1792037967,
+      &quot;sequence&quot;: 3
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:27.986Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;auth-rejected&quot;,
+      &quot;requestId&quot;: &quot;dccfcc31-c2ee-4b97-97db-36846831b040&quot;,
+      &quot;status&quot;: 401,
+      &quot;reason&quot;: &quot;refresh_reuse&quot;,
+      &quot;sequence&quot;: 4
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:27.987Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;refresh&quot;,
+      &quot;requestId&quot;: &quot;a5bd9129-576b-457e-b0f7-7702cbcdaf43&quot;,
+      &quot;status&quot;: 200,
+      &quot;exp&quot;: 1792037967,
+      &quot;sequence&quot;: 5
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:27.989Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;auth-rejected&quot;,
+      &quot;requestId&quot;: &quot;efdffe6f-20ac-4d96-b409-fec2e03dc683&quot;,
+      &quot;status&quot;: 401,
+      &quot;reason&quot;: &quot;refresh_reuse&quot;,
+      &quot;sequence&quot;: 6
+    }
+  ]
+}</pre></details><details><summary>refresh-persistence</summary><pre>{
+  &quot;name&quot;: &quot;refresh-persistence&quot;,
+  &quot;mode&quot;: &quot;refresh&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:17:28.006Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:17:31.005Z&quot;,
+  &quot;exp&quot;: 1792037969,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/login&quot;,
+      &quot;credential&quot;: &quot;demo credentials&quot;,
+      &quot;status&quot;: 200,
+      &quot;requestId&quot;: &quot;b9d03263-e386-4400-9b1b-3d94cde052e8&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/refresh&quot;,
+      &quot;credential&quot;: &quot;refresh A&quot;,
+      &quot;status&quot;: 200,
+      &quot;requestId&quot;: &quot;34b9ccd7-fc46-49c7-9a71-09823a29c145&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/refresh&quot;,
+      &quot;credential&quot;: &quot;refresh A&quot;,
+      &quot;status&quot;: 401,
+      &quot;requestId&quot;: &quot;b5a1b566-70be-482c-bea3-9482c1496eeb&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/refresh&quot;,
+      &quot;credential&quot;: &quot;refresh B&quot;,
+      &quot;status&quot;: 401,
+      &quot;requestId&quot;: &quot;c9e3f633-8dc5-4591-af92-13a2596e88d5&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:28.413Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:29.502Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:29.805Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;login&quot;,
+      &quot;requestId&quot;: &quot;b9d03263-e386-4400-9b1b-3d94cde052e8&quot;,
+      &quot;status&quot;: 200,
+      &quot;subject&quot;: &quot;user-student&quot;,
+      &quot;exp&quot;: 1792037969,
+      &quot;sequence&quot;: 3
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:29.812Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;refresh&quot;,
+      &quot;requestId&quot;: &quot;34b9ccd7-fc46-49c7-9a71-09823a29c145&quot;,
+      &quot;status&quot;: 200,
+      &quot;exp&quot;: 1792037969,
+      &quot;sequence&quot;: 4
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:29.815Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;auth-rejected&quot;,
+      &quot;requestId&quot;: &quot;b5a1b566-70be-482c-bea3-9482c1496eeb&quot;,
+      &quot;status&quot;: 401,
+      &quot;reason&quot;: &quot;refresh_reuse&quot;,
+      &quot;sequence&quot;: 5
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:30.218Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:30.971Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:30.986Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;auth-rejected&quot;,
+      &quot;requestId&quot;: &quot;c9e3f633-8dc5-4591-af92-13a2596e88d5&quot;,
+      &quot;status&quot;: 401,
+      &quot;reason&quot;: &quot;refresh_reuse&quot;,
+      &quot;sequence&quot;: 3
+    }
+  ]
+}</pre></details><details><summary>logout-access-valid</summary><pre>{
+  &quot;name&quot;: &quot;logout-access-valid&quot;,
+  &quot;mode&quot;: &quot;refresh&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:17:31.005Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:17:32.884Z&quot;,
+  &quot;exp&quot;: 1792037972,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/login&quot;,
+      &quot;credential&quot;: &quot;demo credentials&quot;,
+      &quot;status&quot;: 200,
+      &quot;requestId&quot;: &quot;b5fadebf-d4d4-46bf-a775-94bdaedeac38&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/logout&quot;,
+      &quot;credential&quot;: &quot;refresh A&quot;,
+      &quot;status&quot;: 204,
+      &quot;requestId&quot;: &quot;ca87e5fc-c9a2-418e-bc2c-ba43083f84c2&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/refresh&quot;,
+      &quot;credential&quot;: &quot;refresh A&quot;,
+      &quot;status&quot;: 401,
+      &quot;requestId&quot;: &quot;115d32ee-9ca0-46d4-8250-333b52aacad0&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/orders&quot;,
+      &quot;credential&quot;: &quot;access A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;status&quot;: 201,
+      &quot;requestId&quot;: &quot;971fa65f-65a5-432f-bdcf-99edf7235f5c&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 9,
+    &quot;reservations&quot;: 1,
+    &quot;orders&quot;: 1
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:31.419Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:32.488Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:32.803Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;login&quot;,
+      &quot;requestId&quot;: &quot;b5fadebf-d4d4-46bf-a775-94bdaedeac38&quot;,
+      &quot;status&quot;: 200,
+      &quot;subject&quot;: &quot;user-student&quot;,
+      &quot;exp&quot;: 1792037972,
+      &quot;sequence&quot;: 3
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:32.809Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;logout&quot;,
+      &quot;requestId&quot;: &quot;ca87e5fc-c9a2-418e-bc2c-ba43083f84c2&quot;,
+      &quot;status&quot;: 204,
+      &quot;sequence&quot;: 4
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:32.811Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;auth-rejected&quot;,
+      &quot;requestId&quot;: &quot;115d32ee-9ca0-46d4-8250-333b52aacad0&quot;,
+      &quot;status&quot;: 401,
+      &quot;reason&quot;: &quot;refresh_reuse&quot;,
+      &quot;sequence&quot;: 5
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:32.815Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;jwt-accepted&quot;,
+      &quot;requestId&quot;: &quot;971fa65f-65a5-432f-bdcf-99edf7235f5c&quot;,
+      &quot;exp&quot;: 1792037972,
+      &quot;sequence&quot;: 6
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:32.857Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;971fa65f-65a5-432f-bdcf-99edf7235f5c&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;beb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4&quot;,
+      &quot;kid&quot;: &quot;hmac-1&quot;,
+      &quot;algorithm&quot;: &quot;hmac-sha256&quot;,
+      &quot;nonce&quot;: &quot;-hW1xDg5EKZW272ed_Xh39o8o2OmOK0Pl3nSir6gEZY&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037852&quot;,
+      &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037852\n-hW1xDg5EKZW272ed_Xh39o8o2OmOK0Pl3nSir6gEZY\nbeb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;status&quot;: 200,
+      &quot;reason&quot;: &quot;reserved&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 9,
+        &quot;reservations&quot;: 1
+      },
+      &quot;sequence&quot;: 7
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:32.866Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;requestId&quot;: &quot;971fa65f-65a5-432f-bdcf-99edf7235f5c&quot;,
+      &quot;event&quot;: &quot;inventory-call&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;body&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;bodyHash&quot;: &quot;beb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4&quot;,
+      &quot;kid&quot;: &quot;hmac-1&quot;,
+      &quot;algorithm&quot;: &quot;hmac-sha256&quot;,
+      &quot;nonce&quot;: &quot;-hW1xDg5EKZW272ed_Xh39o8o2OmOK0Pl3nSir6gEZY&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037852&quot;,
+      &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037852\n-hW1xDg5EKZW272ed_Xh39o8o2OmOK0Pl3nSir6gEZY\nbeb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4&quot;,
+      &quot;status&quot;: 200,
+      &quot;result&quot;: {
+        &quot;reserved&quot;: true,
+        &quot;reservationId&quot;: &quot;9bd39c24-8d0b-470a-a9d6-520b2c325806&quot;,
+        &quot;available&quot;: 9
+      },
+      &quot;sequence&quot;: 8
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:32.867Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;order-response&quot;,
+      &quot;requestId&quot;: &quot;971fa65f-65a5-432f-bdcf-99edf7235f5c&quot;,
+      &quot;status&quot;: 201,
+      &quot;orderId&quot;: &quot;e54a859c-5447-4c4c-abc0-babe78b1ae10&quot;,
+      &quot;sequence&quot;: 9
+    }
+  ]
+}</pre></details><details><summary>key-rotation</summary><pre>{
+  &quot;name&quot;: &quot;key-rotation&quot;,
+  &quot;mode&quot;: &quot;asymmetric&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:17:32.884Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:17:35.067Z&quot;,
+  &quot;exp&quot;: 1792037974,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/login&quot;,
+      &quot;credential&quot;: &quot;demo credentials&quot;,
+      &quot;status&quot;: 200,
+      &quot;requestId&quot;: &quot;d443b51e-2e82-4581-8e93-5caa22dc2ecf&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/orders&quot;,
+      &quot;credential&quot;: &quot;access A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;NOT-IN-STOCK&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;status&quot;: 409,
+      &quot;requestId&quot;: &quot;41af7490-d0b5-4c6f-ae3f-590af927aa03&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/orders&quot;,
+      &quot;credential&quot;: &quot;access A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;NOT-IN-STOCK&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;status&quot;: 409,
+      &quot;requestId&quot;: &quot;7eb51a7b-b6c0-48ac-84b6-21a80999b40e&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/orders&quot;,
+      &quot;credential&quot;: &quot;access A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;NOT-IN-STOCK&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;status&quot;: 409,
+      &quot;requestId&quot;: &quot;fd7e3c31-20c9-48cb-b4a5-c6e94a9177fc&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/orders&quot;,
+      &quot;credential&quot;: &quot;access A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;NOT-IN-STOCK&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;status&quot;: 409,
+      &quot;requestId&quot;: &quot;90b2bbec-31cf-4848-80d1-14ccd23bbe40&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/orders&quot;,
+      &quot;credential&quot;: &quot;access A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;NOT-IN-STOCK&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;status&quot;: 409,
+      &quot;requestId&quot;: &quot;447b2830-9e9f-4531-9362-40704de8feed&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/orders&quot;,
+      &quot;credential&quot;: &quot;access A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;NOT-IN-STOCK&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;status&quot;: 409,
+      &quot;requestId&quot;: &quot;d075118d-8f6f-467b-901c-f0ec1eaec945&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/orders&quot;,
+      &quot;credential&quot;: &quot;access A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;NOT-IN-STOCK&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;status&quot;: 409,
+      &quot;requestId&quot;: &quot;2932d1f4-a9a1-4662-b496-677b3408d504&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/orders&quot;,
+      &quot;credential&quot;: &quot;access A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;NOT-IN-STOCK&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;status&quot;: 409,
+      &quot;requestId&quot;: &quot;bb2d9f49-07c6-4101-bb34-d37bde51a78e&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/orders&quot;,
+      &quot;credential&quot;: &quot;access A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;NOT-IN-STOCK&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;status&quot;: 409,
+      &quot;requestId&quot;: &quot;8ae7225f-ee57-4f85-b4cc-67d603783288&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Inventory&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;credential&quot;: &quot;new request signed K1&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;status&quot;: 401,
+      &quot;requestId&quot;: &quot;8fb6c6a2-9c49-4bbf-9321-b35b23c86289&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/orders&quot;,
+      &quot;credential&quot;: &quot;access A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;status&quot;: 201,
+      &quot;requestId&quot;: &quot;189f8509-53f8-467f-a7ec-4f7f9103772f&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 9,
+    &quot;reservations&quot;: 1,
+    &quot;orders&quot;: 1
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:33.291Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;asymmetric&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.356Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;asymmetric&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.682Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;login&quot;,
+      &quot;requestId&quot;: &quot;d443b51e-2e82-4581-8e93-5caa22dc2ecf&quot;,
+      &quot;status&quot;: 200,
+      &quot;subject&quot;: &quot;user-student&quot;,
+      &quot;exp&quot;: 1792037974,
+      &quot;sequence&quot;: 3
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.687Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;jwt-accepted&quot;,
+      &quot;requestId&quot;: &quot;41af7490-d0b5-4c6f-ae3f-590af927aa03&quot;,
+      &quot;exp&quot;: 1792037974,
+      &quot;sequence&quot;: 4
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.741Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;41af7490-d0b5-4c6f-ae3f-590af927aa03&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;kid&quot;: &quot;s2s-k1&quot;,
+      &quot;algorithm&quot;: &quot;ed25519&quot;,
+      &quot;nonce&quot;: &quot;9jphkrC-9ld6fREWJCiPhijj238Q_cozmxHAfdBIQno&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037854&quot;,
+      &quot;canonical&quot;: &quot;v1\ned25519\ns2s-k1\nPOST\n/inventory/reservations\n1792037854\n9jphkrC-9ld6fREWJCiPhijj238Q_cozmxHAfdBIQno\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;status&quot;: 200,
+      &quot;reason&quot;: &quot;insufficient&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;sequence&quot;: 5
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.749Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;requestId&quot;: &quot;41af7490-d0b5-4c6f-ae3f-590af927aa03&quot;,
+      &quot;event&quot;: &quot;inventory-call&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;body&quot;: {
+        &quot;sku&quot;: &quot;NOT-IN-STOCK&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;bodyHash&quot;: &quot;6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;kid&quot;: &quot;s2s-k1&quot;,
+      &quot;algorithm&quot;: &quot;ed25519&quot;,
+      &quot;nonce&quot;: &quot;9jphkrC-9ld6fREWJCiPhijj238Q_cozmxHAfdBIQno&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037854&quot;,
+      &quot;canonical&quot;: &quot;v1\ned25519\ns2s-k1\nPOST\n/inventory/reservations\n1792037854\n9jphkrC-9ld6fREWJCiPhijj238Q_cozmxHAfdBIQno\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;status&quot;: 200,
+      &quot;result&quot;: {
+        &quot;reserved&quot;: false,
+        &quot;reservationId&quot;: &quot;&quot;,
+        &quot;available&quot;: 0
+      },
+      &quot;sequence&quot;: 6
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.749Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;order-response&quot;,
+      &quot;requestId&quot;: &quot;41af7490-d0b5-4c6f-ae3f-590af927aa03&quot;,
+      &quot;status&quot;: 409,
+      &quot;reason&quot;: &quot;insufficient_stock&quot;,
+      &quot;sequence&quot;: 7
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.775Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;trust-updated&quot;,
+      &quot;trustedKids&quot;: [
+        &quot;s2s-k1&quot;,
+        &quot;s2s-k2&quot;
+      ],
+      &quot;sequence&quot;: 8
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.778Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;jwt-accepted&quot;,
+      &quot;requestId&quot;: &quot;7eb51a7b-b6c0-48ac-84b6-21a80999b40e&quot;,
+      &quot;exp&quot;: 1792037974,
+      &quot;sequence&quot;: 9
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.782Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;7eb51a7b-b6c0-48ac-84b6-21a80999b40e&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;kid&quot;: &quot;s2s-k1&quot;,
+      &quot;algorithm&quot;: &quot;ed25519&quot;,
+      &quot;nonce&quot;: &quot;g2RI7atQM3QODsYmvWwXeFeOYFpY_2LQeAkmVi0gEqs&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037854&quot;,
+      &quot;canonical&quot;: &quot;v1\ned25519\ns2s-k1\nPOST\n/inventory/reservations\n1792037854\ng2RI7atQM3QODsYmvWwXeFeOYFpY_2LQeAkmVi0gEqs\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;status&quot;: 200,
+      &quot;reason&quot;: &quot;insufficient&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;sequence&quot;: 10
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.784Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;requestId&quot;: &quot;7eb51a7b-b6c0-48ac-84b6-21a80999b40e&quot;,
+      &quot;event&quot;: &quot;inventory-call&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;body&quot;: {
+        &quot;sku&quot;: &quot;NOT-IN-STOCK&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;bodyHash&quot;: &quot;6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;kid&quot;: &quot;s2s-k1&quot;,
+      &quot;algorithm&quot;: &quot;ed25519&quot;,
+      &quot;nonce&quot;: &quot;g2RI7atQM3QODsYmvWwXeFeOYFpY_2LQeAkmVi0gEqs&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037854&quot;,
+      &quot;canonical&quot;: &quot;v1\ned25519\ns2s-k1\nPOST\n/inventory/reservations\n1792037854\ng2RI7atQM3QODsYmvWwXeFeOYFpY_2LQeAkmVi0gEqs\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;status&quot;: 200,
+      &quot;result&quot;: {
+        &quot;reserved&quot;: false,
+        &quot;reservationId&quot;: &quot;&quot;,
+        &quot;available&quot;: 0
+      },
+      &quot;sequence&quot;: 11
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.784Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;order-response&quot;,
+      &quot;requestId&quot;: &quot;7eb51a7b-b6c0-48ac-84b6-21a80999b40e&quot;,
+      &quot;status&quot;: 409,
+      &quot;reason&quot;: &quot;insufficient_stock&quot;,
+      &quot;sequence&quot;: 12
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.812Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;jwt-accepted&quot;,
+      &quot;requestId&quot;: &quot;fd7e3c31-20c9-48cb-b4a5-c6e94a9177fc&quot;,
+      &quot;exp&quot;: 1792037974,
+      &quot;sequence&quot;: 13
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.816Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;fd7e3c31-20c9-48cb-b4a5-c6e94a9177fc&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;kid&quot;: &quot;s2s-k1&quot;,
+      &quot;algorithm&quot;: &quot;ed25519&quot;,
+      &quot;nonce&quot;: &quot;kk1U88Hb0zYTITBq0FzejWPi1Duwr9mijRTNW9val1Q&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037854&quot;,
+      &quot;canonical&quot;: &quot;v1\ned25519\ns2s-k1\nPOST\n/inventory/reservations\n1792037854\nkk1U88Hb0zYTITBq0FzejWPi1Duwr9mijRTNW9val1Q\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;status&quot;: 200,
+      &quot;reason&quot;: &quot;insufficient&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;sequence&quot;: 14
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.818Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;requestId&quot;: &quot;fd7e3c31-20c9-48cb-b4a5-c6e94a9177fc&quot;,
+      &quot;event&quot;: &quot;inventory-call&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;body&quot;: {
+        &quot;sku&quot;: &quot;NOT-IN-STOCK&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;bodyHash&quot;: &quot;6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;kid&quot;: &quot;s2s-k1&quot;,
+      &quot;algorithm&quot;: &quot;ed25519&quot;,
+      &quot;nonce&quot;: &quot;kk1U88Hb0zYTITBq0FzejWPi1Duwr9mijRTNW9val1Q&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037854&quot;,
+      &quot;canonical&quot;: &quot;v1\ned25519\ns2s-k1\nPOST\n/inventory/reservations\n1792037854\nkk1U88Hb0zYTITBq0FzejWPi1Duwr9mijRTNW9val1Q\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;status&quot;: 200,
+      &quot;result&quot;: {
+        &quot;reserved&quot;: false,
+        &quot;reservationId&quot;: &quot;&quot;,
+        &quot;available&quot;: 0
+      },
+      &quot;sequence&quot;: 15
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.818Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;order-response&quot;,
+      &quot;requestId&quot;: &quot;fd7e3c31-20c9-48cb-b4a5-c6e94a9177fc&quot;,
+      &quot;status&quot;: 409,
+      &quot;reason&quot;: &quot;insufficient_stock&quot;,
+      &quot;sequence&quot;: 16
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.843Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;jwt-accepted&quot;,
+      &quot;requestId&quot;: &quot;90b2bbec-31cf-4848-80d1-14ccd23bbe40&quot;,
+      &quot;exp&quot;: 1792037974,
+      &quot;sequence&quot;: 17
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.848Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;90b2bbec-31cf-4848-80d1-14ccd23bbe40&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;kid&quot;: &quot;s2s-k1&quot;,
+      &quot;algorithm&quot;: &quot;ed25519&quot;,
+      &quot;nonce&quot;: &quot;4yiggt6_iy1wmShRsQjvlXj5-xhWh7WGpDYJ3jJeToc&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037854&quot;,
+      &quot;canonical&quot;: &quot;v1\ned25519\ns2s-k1\nPOST\n/inventory/reservations\n1792037854\n4yiggt6_iy1wmShRsQjvlXj5-xhWh7WGpDYJ3jJeToc\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;status&quot;: 200,
+      &quot;reason&quot;: &quot;insufficient&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;sequence&quot;: 18
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.850Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;requestId&quot;: &quot;90b2bbec-31cf-4848-80d1-14ccd23bbe40&quot;,
+      &quot;event&quot;: &quot;inventory-call&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;body&quot;: {
+        &quot;sku&quot;: &quot;NOT-IN-STOCK&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;bodyHash&quot;: &quot;6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;kid&quot;: &quot;s2s-k1&quot;,
+      &quot;algorithm&quot;: &quot;ed25519&quot;,
+      &quot;nonce&quot;: &quot;4yiggt6_iy1wmShRsQjvlXj5-xhWh7WGpDYJ3jJeToc&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037854&quot;,
+      &quot;canonical&quot;: &quot;v1\ned25519\ns2s-k1\nPOST\n/inventory/reservations\n1792037854\n4yiggt6_iy1wmShRsQjvlXj5-xhWh7WGpDYJ3jJeToc\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;status&quot;: 200,
+      &quot;result&quot;: {
+        &quot;reserved&quot;: false,
+        &quot;reservationId&quot;: &quot;&quot;,
+        &quot;available&quot;: 0
+      },
+      &quot;sequence&quot;: 19
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.850Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;order-response&quot;,
+      &quot;requestId&quot;: &quot;90b2bbec-31cf-4848-80d1-14ccd23bbe40&quot;,
+      &quot;status&quot;: 409,
+      &quot;reason&quot;: &quot;insufficient_stock&quot;,
+      &quot;sequence&quot;: 20
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.861Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;signer-updated&quot;,
+      &quot;kid&quot;: &quot;s2s-k2&quot;,
+      &quot;sequence&quot;: 21
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.877Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;jwt-accepted&quot;,
+      &quot;requestId&quot;: &quot;447b2830-9e9f-4531-9362-40704de8feed&quot;,
+      &quot;exp&quot;: 1792037974,
+      &quot;sequence&quot;: 22
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.882Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;447b2830-9e9f-4531-9362-40704de8feed&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;kid&quot;: &quot;s2s-k2&quot;,
+      &quot;algorithm&quot;: &quot;ed25519&quot;,
+      &quot;nonce&quot;: &quot;nQtQkySpVSeAk7sOWRXwlu0wpPjJdX9--AIy3cmXzdY&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037854&quot;,
+      &quot;canonical&quot;: &quot;v1\ned25519\ns2s-k2\nPOST\n/inventory/reservations\n1792037854\nnQtQkySpVSeAk7sOWRXwlu0wpPjJdX9--AIy3cmXzdY\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;status&quot;: 200,
+      &quot;reason&quot;: &quot;insufficient&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;sequence&quot;: 23
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.883Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;requestId&quot;: &quot;447b2830-9e9f-4531-9362-40704de8feed&quot;,
+      &quot;event&quot;: &quot;inventory-call&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;body&quot;: {
+        &quot;sku&quot;: &quot;NOT-IN-STOCK&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;bodyHash&quot;: &quot;6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;kid&quot;: &quot;s2s-k2&quot;,
+      &quot;algorithm&quot;: &quot;ed25519&quot;,
+      &quot;nonce&quot;: &quot;nQtQkySpVSeAk7sOWRXwlu0wpPjJdX9--AIy3cmXzdY&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037854&quot;,
+      &quot;canonical&quot;: &quot;v1\ned25519\ns2s-k2\nPOST\n/inventory/reservations\n1792037854\nnQtQkySpVSeAk7sOWRXwlu0wpPjJdX9--AIy3cmXzdY\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;status&quot;: 200,
+      &quot;result&quot;: {
+        &quot;reserved&quot;: false,
+        &quot;reservationId&quot;: &quot;&quot;,
+        &quot;available&quot;: 0
+      },
+      &quot;sequence&quot;: 24
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.883Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;order-response&quot;,
+      &quot;requestId&quot;: &quot;447b2830-9e9f-4531-9362-40704de8feed&quot;,
+      &quot;status&quot;: 409,
+      &quot;reason&quot;: &quot;insufficient_stock&quot;,
+      &quot;sequence&quot;: 25
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.911Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;jwt-accepted&quot;,
+      &quot;requestId&quot;: &quot;d075118d-8f6f-467b-901c-f0ec1eaec945&quot;,
+      &quot;exp&quot;: 1792037974,
+      &quot;sequence&quot;: 26
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.915Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;d075118d-8f6f-467b-901c-f0ec1eaec945&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;kid&quot;: &quot;s2s-k2&quot;,
+      &quot;algorithm&quot;: &quot;ed25519&quot;,
+      &quot;nonce&quot;: &quot;xJtAHLEczAvYvDyCLu5pwd5mFWlNIEC-qiomaN8Dk38&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037854&quot;,
+      &quot;canonical&quot;: &quot;v1\ned25519\ns2s-k2\nPOST\n/inventory/reservations\n1792037854\nxJtAHLEczAvYvDyCLu5pwd5mFWlNIEC-qiomaN8Dk38\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;status&quot;: 200,
+      &quot;reason&quot;: &quot;insufficient&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;sequence&quot;: 27
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.917Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;requestId&quot;: &quot;d075118d-8f6f-467b-901c-f0ec1eaec945&quot;,
+      &quot;event&quot;: &quot;inventory-call&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;body&quot;: {
+        &quot;sku&quot;: &quot;NOT-IN-STOCK&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;bodyHash&quot;: &quot;6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;kid&quot;: &quot;s2s-k2&quot;,
+      &quot;algorithm&quot;: &quot;ed25519&quot;,
+      &quot;nonce&quot;: &quot;xJtAHLEczAvYvDyCLu5pwd5mFWlNIEC-qiomaN8Dk38&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037854&quot;,
+      &quot;canonical&quot;: &quot;v1\ned25519\ns2s-k2\nPOST\n/inventory/reservations\n1792037854\nxJtAHLEczAvYvDyCLu5pwd5mFWlNIEC-qiomaN8Dk38\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;status&quot;: 200,
+      &quot;result&quot;: {
+        &quot;reserved&quot;: false,
+        &quot;reservationId&quot;: &quot;&quot;,
+        &quot;available&quot;: 0
+      },
+      &quot;sequence&quot;: 28
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.917Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;order-response&quot;,
+      &quot;requestId&quot;: &quot;d075118d-8f6f-467b-901c-f0ec1eaec945&quot;,
+      &quot;status&quot;: 409,
+      &quot;reason&quot;: &quot;insufficient_stock&quot;,
+      &quot;sequence&quot;: 29
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.943Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;trust-updated&quot;,
+      &quot;trustedKids&quot;: [
+        &quot;s2s-k2&quot;
+      ],
+      &quot;sequence&quot;: 30
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.944Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;jwt-accepted&quot;,
+      &quot;requestId&quot;: &quot;2932d1f4-a9a1-4662-b496-677b3408d504&quot;,
+      &quot;exp&quot;: 1792037974,
+      &quot;sequence&quot;: 31
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.948Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;2932d1f4-a9a1-4662-b496-677b3408d504&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;kid&quot;: &quot;s2s-k2&quot;,
+      &quot;algorithm&quot;: &quot;ed25519&quot;,
+      &quot;nonce&quot;: &quot;B4Mdys997tK0ALxveN6bl3pPAbunxGM9hr7cXIosqE8&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037854&quot;,
+      &quot;canonical&quot;: &quot;v1\ned25519\ns2s-k2\nPOST\n/inventory/reservations\n1792037854\nB4Mdys997tK0ALxveN6bl3pPAbunxGM9hr7cXIosqE8\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;status&quot;: 200,
+      &quot;reason&quot;: &quot;insufficient&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;sequence&quot;: 32
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.949Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;requestId&quot;: &quot;2932d1f4-a9a1-4662-b496-677b3408d504&quot;,
+      &quot;event&quot;: &quot;inventory-call&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;body&quot;: {
+        &quot;sku&quot;: &quot;NOT-IN-STOCK&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;bodyHash&quot;: &quot;6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;kid&quot;: &quot;s2s-k2&quot;,
+      &quot;algorithm&quot;: &quot;ed25519&quot;,
+      &quot;nonce&quot;: &quot;B4Mdys997tK0ALxveN6bl3pPAbunxGM9hr7cXIosqE8&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037854&quot;,
+      &quot;canonical&quot;: &quot;v1\ned25519\ns2s-k2\nPOST\n/inventory/reservations\n1792037854\nB4Mdys997tK0ALxveN6bl3pPAbunxGM9hr7cXIosqE8\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;status&quot;: 200,
+      &quot;result&quot;: {
+        &quot;reserved&quot;: false,
+        &quot;reservationId&quot;: &quot;&quot;,
+        &quot;available&quot;: 0
+      },
+      &quot;sequence&quot;: 33
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.949Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;order-response&quot;,
+      &quot;requestId&quot;: &quot;2932d1f4-a9a1-4662-b496-677b3408d504&quot;,
+      &quot;status&quot;: 409,
+      &quot;reason&quot;: &quot;insufficient_stock&quot;,
+      &quot;sequence&quot;: 34
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.978Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;jwt-accepted&quot;,
+      &quot;requestId&quot;: &quot;bb2d9f49-07c6-4101-bb34-d37bde51a78e&quot;,
+      &quot;exp&quot;: 1792037974,
+      &quot;sequence&quot;: 35
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.982Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;bb2d9f49-07c6-4101-bb34-d37bde51a78e&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;kid&quot;: &quot;s2s-k2&quot;,
+      &quot;algorithm&quot;: &quot;ed25519&quot;,
+      &quot;nonce&quot;: &quot;l7vlZCRt0450C_6tNkreNJzv4_ck0H6nEzFT_UzclWY&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037854&quot;,
+      &quot;canonical&quot;: &quot;v1\ned25519\ns2s-k2\nPOST\n/inventory/reservations\n1792037854\nl7vlZCRt0450C_6tNkreNJzv4_ck0H6nEzFT_UzclWY\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;status&quot;: 200,
+      &quot;reason&quot;: &quot;insufficient&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;sequence&quot;: 36
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.983Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;requestId&quot;: &quot;bb2d9f49-07c6-4101-bb34-d37bde51a78e&quot;,
+      &quot;event&quot;: &quot;inventory-call&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;body&quot;: {
+        &quot;sku&quot;: &quot;NOT-IN-STOCK&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;bodyHash&quot;: &quot;6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;kid&quot;: &quot;s2s-k2&quot;,
+      &quot;algorithm&quot;: &quot;ed25519&quot;,
+      &quot;nonce&quot;: &quot;l7vlZCRt0450C_6tNkreNJzv4_ck0H6nEzFT_UzclWY&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037854&quot;,
+      &quot;canonical&quot;: &quot;v1\ned25519\ns2s-k2\nPOST\n/inventory/reservations\n1792037854\nl7vlZCRt0450C_6tNkreNJzv4_ck0H6nEzFT_UzclWY\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;status&quot;: 200,
+      &quot;result&quot;: {
+        &quot;reserved&quot;: false,
+        &quot;reservationId&quot;: &quot;&quot;,
+        &quot;available&quot;: 0
+      },
+      &quot;sequence&quot;: 37
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:34.984Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;order-response&quot;,
+      &quot;requestId&quot;: &quot;bb2d9f49-07c6-4101-bb34-d37bde51a78e&quot;,
+      &quot;status&quot;: 409,
+      &quot;reason&quot;: &quot;insufficient_stock&quot;,
+      &quot;sequence&quot;: 38
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:35.012Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;jwt-accepted&quot;,
+      &quot;requestId&quot;: &quot;8ae7225f-ee57-4f85-b4cc-67d603783288&quot;,
+      &quot;exp&quot;: 1792037974,
+      &quot;sequence&quot;: 39
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:35.017Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;8ae7225f-ee57-4f85-b4cc-67d603783288&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;kid&quot;: &quot;s2s-k2&quot;,
+      &quot;algorithm&quot;: &quot;ed25519&quot;,
+      &quot;nonce&quot;: &quot;j1jkSVOK9UFQorLTxcTTpyhCiHHDL3K-flj8mMeIuO4&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037855&quot;,
+      &quot;canonical&quot;: &quot;v1\ned25519\ns2s-k2\nPOST\n/inventory/reservations\n1792037855\nj1jkSVOK9UFQorLTxcTTpyhCiHHDL3K-flj8mMeIuO4\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;status&quot;: 200,
+      &quot;reason&quot;: &quot;insufficient&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;sequence&quot;: 40
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:35.019Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;requestId&quot;: &quot;8ae7225f-ee57-4f85-b4cc-67d603783288&quot;,
+      &quot;event&quot;: &quot;inventory-call&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;body&quot;: {
+        &quot;sku&quot;: &quot;NOT-IN-STOCK&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;bodyHash&quot;: &quot;6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;kid&quot;: &quot;s2s-k2&quot;,
+      &quot;algorithm&quot;: &quot;ed25519&quot;,
+      &quot;nonce&quot;: &quot;j1jkSVOK9UFQorLTxcTTpyhCiHHDL3K-flj8mMeIuO4&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037855&quot;,
+      &quot;canonical&quot;: &quot;v1\ned25519\ns2s-k2\nPOST\n/inventory/reservations\n1792037855\nj1jkSVOK9UFQorLTxcTTpyhCiHHDL3K-flj8mMeIuO4\n6c464c3d6791a639adda6054a05d9e242abee9d56bdd16599455e09a6634ecbe&quot;,
+      &quot;status&quot;: 200,
+      &quot;result&quot;: {
+        &quot;reserved&quot;: false,
+        &quot;reservationId&quot;: &quot;&quot;,
+        &quot;available&quot;: 0
+      },
+      &quot;sequence&quot;: 41
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:35.019Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;order-response&quot;,
+      &quot;requestId&quot;: &quot;8ae7225f-ee57-4f85-b4cc-67d603783288&quot;,
+      &quot;status&quot;: 409,
+      &quot;reason&quot;: &quot;insufficient_stock&quot;,
+      &quot;sequence&quot;: 42
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:35.043Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;8fb6c6a2-9c49-4bbf-9321-b35b23c86289&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;beb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4&quot;,
+      &quot;kid&quot;: &quot;s2s-k1&quot;,
+      &quot;algorithm&quot;: &quot;ed25519&quot;,
+      &quot;nonce&quot;: &quot;18YAOjwDBLO1MYWhxBxI7lbcyblwwO1pwb2yIoBQVww&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037855&quot;,
+      &quot;canonical&quot;: &quot;v1\ned25519\ns2s-k1\nPOST\n/inventory/reservations\n1792037855\n18YAOjwDBLO1MYWhxBxI7lbcyblwwO1pwb2yIoBQVww\nbeb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;status&quot;: 401,
+      &quot;reason&quot;: &quot;unknown_kid&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;sequence&quot;: 43
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:35.047Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;jwt-accepted&quot;,
+      &quot;requestId&quot;: &quot;189f8509-53f8-467f-a7ec-4f7f9103772f&quot;,
+      &quot;exp&quot;: 1792037974,
+      &quot;sequence&quot;: 44
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:35.050Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;189f8509-53f8-467f-a7ec-4f7f9103772f&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;beb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4&quot;,
+      &quot;kid&quot;: &quot;s2s-k2&quot;,
+      &quot;algorithm&quot;: &quot;ed25519&quot;,
+      &quot;nonce&quot;: &quot;HEclxTgCvC5pq1HN2sQAcPeq8WKBIAeSl3rpGZno4Ik&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037855&quot;,
+      &quot;canonical&quot;: &quot;v1\ned25519\ns2s-k2\nPOST\n/inventory/reservations\n1792037855\nHEclxTgCvC5pq1HN2sQAcPeq8WKBIAeSl3rpGZno4Ik\nbeb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;status&quot;: 200,
+      &quot;reason&quot;: &quot;reserved&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 9,
+        &quot;reservations&quot;: 1
+      },
+      &quot;sequence&quot;: 45
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:35.051Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;requestId&quot;: &quot;189f8509-53f8-467f-a7ec-4f7f9103772f&quot;,
+      &quot;event&quot;: &quot;inventory-call&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;body&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;bodyHash&quot;: &quot;beb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4&quot;,
+      &quot;kid&quot;: &quot;s2s-k2&quot;,
+      &quot;algorithm&quot;: &quot;ed25519&quot;,
+      &quot;nonce&quot;: &quot;HEclxTgCvC5pq1HN2sQAcPeq8WKBIAeSl3rpGZno4Ik&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037855&quot;,
+      &quot;canonical&quot;: &quot;v1\ned25519\ns2s-k2\nPOST\n/inventory/reservations\n1792037855\nHEclxTgCvC5pq1HN2sQAcPeq8WKBIAeSl3rpGZno4Ik\nbeb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4&quot;,
+      &quot;status&quot;: 200,
+      &quot;result&quot;: {
+        &quot;reserved&quot;: true,
+        &quot;reservationId&quot;: &quot;0b2ac50f-e226-4aa1-9ff4-3d21def7e770&quot;,
+        &quot;available&quot;: 9
+      },
+      &quot;sequence&quot;: 46
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:35.052Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;order-response&quot;,
+      &quot;requestId&quot;: &quot;189f8509-53f8-467f-a7ec-4f7f9103772f&quot;,
+      &quot;status&quot;: 201,
+      &quot;orderId&quot;: &quot;8e51efea-d873-4dd9-a841-b0919435cf06&quot;,
+      &quot;sequence&quot;: 47
+    }
+  ]
+}</pre></details><details><summary>inventory-unavailable</summary><pre>{
+  &quot;name&quot;: &quot;inventory-unavailable&quot;,
+  &quot;mode&quot;: &quot;refresh&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:17:35.067Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:17:40.156Z&quot;,
+  &quot;exp&quot;: 1792037977,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/login&quot;,
+      &quot;credential&quot;: &quot;demo credentials&quot;,
+      &quot;status&quot;: 200,
+      &quot;requestId&quot;: &quot;5f993459-4d19-4b11-b84d-878fcc1bcb13&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/orders&quot;,
+      &quot;credential&quot;: &quot;access A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;status&quot;: 503,
+      &quot;requestId&quot;: &quot;7a5c0fe2-d78d-4858-bec7-0438a15bf70a&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;unavailable&quot;: true
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:35.473Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:36.726Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:37.091Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;login&quot;,
+      &quot;requestId&quot;: &quot;5f993459-4d19-4b11-b84d-878fcc1bcb13&quot;,
+      &quot;status&quot;: 200,
+      &quot;subject&quot;: &quot;user-student&quot;,
+      &quot;exp&quot;: 1792037977,
+      &quot;sequence&quot;: 3
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:37.108Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;jwt-accepted&quot;,
+      &quot;requestId&quot;: &quot;7a5c0fe2-d78d-4858-bec7-0438a15bf70a&quot;,
+      &quot;exp&quot;: 1792037977,
+      &quot;sequence&quot;: 4
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:37.135Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;requestId&quot;: &quot;7a5c0fe2-d78d-4858-bec7-0438a15bf70a&quot;,
+      &quot;event&quot;: &quot;inventory-call&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;body&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;bodyHash&quot;: &quot;beb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4&quot;,
+      &quot;kid&quot;: &quot;hmac-1&quot;,
+      &quot;algorithm&quot;: &quot;hmac-sha256&quot;,
+      &quot;nonce&quot;: &quot;R_EBPBFxTRLRlZ02VO9daXtbscKlF-X3_Q4WMUguoPA&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037857&quot;,
+      &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037857\nR_EBPBFxTRLRlZ02VO9daXtbscKlF-X3_Q4WMUguoPA\nbeb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4&quot;,
+      &quot;status&quot;: 503,
+      &quot;reason&quot;: &quot;inventory_unavailable&quot;,
+      &quot;sequence&quot;: 5
+    }
+  ]
+}</pre></details><details><summary>inventory-timeout</summary><pre>{
+  &quot;name&quot;: &quot;inventory-timeout&quot;,
+  &quot;mode&quot;: &quot;refresh&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:17:40.156Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:17:44.672Z&quot;,
+  &quot;exp&quot;: 1792037981,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/login&quot;,
+      &quot;credential&quot;: &quot;demo credentials&quot;,
+      &quot;status&quot;: 200,
+      &quot;requestId&quot;: &quot;4c7d58d8-a1c2-47a3-a6e8-bd7dc96cf124&quot;
+    },
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/orders&quot;,
+      &quot;credential&quot;: &quot;access A&quot;,
+      &quot;input&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;status&quot;: 504,
+      &quot;requestId&quot;: &quot;0d9e9c4b-8ac4-44ea-8d5c-d16c9b858e13&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:40.552Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:41.621Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 2
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:41.920Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;login&quot;,
+      &quot;requestId&quot;: &quot;4c7d58d8-a1c2-47a3-a6e8-bd7dc96cf124&quot;,
+      &quot;status&quot;: 200,
+      &quot;subject&quot;: &quot;user-student&quot;,
+      &quot;exp&quot;: 1792037981,
+      &quot;sequence&quot;: 3
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:41.926Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;jwt-accepted&quot;,
+      &quot;requestId&quot;: &quot;0d9e9c4b-8ac4-44ea-8d5c-d16c9b858e13&quot;,
+      &quot;exp&quot;: 1792037981,
+      &quot;sequence&quot;: 4
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:43.943Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;requestId&quot;: &quot;0d9e9c4b-8ac4-44ea-8d5c-d16c9b858e13&quot;,
+      &quot;event&quot;: &quot;inventory-call&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;body&quot;: {
+        &quot;sku&quot;: &quot;A1&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;bodyHash&quot;: &quot;beb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4&quot;,
+      &quot;kid&quot;: &quot;hmac-1&quot;,
+      &quot;algorithm&quot;: &quot;hmac-sha256&quot;,
+      &quot;nonce&quot;: &quot;Gp4bIY_OhK7kjgL9R5USZYSgdbV3pl3BPSCtQ0I6vlk&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037861&quot;,
+      &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037861\nGp4bIY_OhK7kjgL9R5USZYSgdbV3pl3BPSCtQ0I6vlk\nbeb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4&quot;,
+      &quot;status&quot;: 504,
+      &quot;reason&quot;: &quot;inventory_timeout&quot;,
+      &quot;sequence&quot;: 5
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:44.472Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;requestId&quot;: &quot;0d9e9c4b-8ac4-44ea-8d5c-d16c9b858e13&quot;,
+      &quot;event&quot;: &quot;reservation&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/inventory/reservations&quot;,
+      &quot;bodyHash&quot;: &quot;beb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4&quot;,
+      &quot;kid&quot;: &quot;hmac-1&quot;,
+      &quot;algorithm&quot;: &quot;hmac-sha256&quot;,
+      &quot;nonce&quot;: &quot;Gp4bIY_OhK7kjgL9R5USZYSgdbV3pl3BPSCtQ0I6vlk&quot;,
+      &quot;signedTimestamp&quot;: &quot;1792037861&quot;,
+      &quot;canonical&quot;: &quot;v1\nhmac-sha256\nhmac-1\nPOST\n/inventory/reservations\n1792037861\nGp4bIY_OhK7kjgL9R5USZYSgdbV3pl3BPSCtQ0I6vlk\nbeb445c106fa1bd753a35c030f71ff697d61a1048443b4a35bdf5f04613a2aa4&quot;,
+      &quot;before&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;status&quot;: 499,
+      &quot;reason&quot;: &quot;cancelled&quot;,
+      &quot;after&quot;: {
+        &quot;stock&quot;: 10,
+        &quot;reservations&quot;: 0
+      },
+      &quot;sequence&quot;: 6
+    }
+  ]
+}</pre></details><details><summary>origin-rejected</summary><pre>{
+  &quot;name&quot;: &quot;origin-rejected&quot;,
+  &quot;mode&quot;: &quot;refresh&quot;,
+  &quot;passed&quot;: true,
+  &quot;startedAt&quot;: &quot;2026-10-15T04:17:44.672Z&quot;,
+  &quot;completedAt&quot;: &quot;2026-10-15T04:17:46.309Z&quot;,
+  &quot;requests&quot;: [
+    {
+      &quot;target&quot;: &quot;Order&quot;,
+      &quot;method&quot;: &quot;POST&quot;,
+      &quot;path&quot;: &quot;/login&quot;,
+      &quot;credential&quot;: &quot;none&quot;,
+      &quot;status&quot;: 403,
+      &quot;requestId&quot;: &quot;60b67a01-6376-4984-bed8-f0dcbf93e312&quot;
+    }
+  ],
+  &quot;before&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;after&quot;: {
+    &quot;stock&quot;: 10,
+    &quot;reservations&quot;: 0,
+    &quot;orders&quot;: 0
+  },
+  &quot;events&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:45.124Z&quot;,
+      &quot;service&quot;: &quot;inventory&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 1
+    },
+    {
+      &quot;timestamp&quot;: &quot;2026-10-15T04:17:46.286Z&quot;,
+      &quot;service&quot;: &quot;order&quot;,
+      &quot;event&quot;: &quot;ready&quot;,
+      &quot;mode&quot;: &quot;refresh&quot;,
+      &quot;sequence&quot;: 2
+    }
+  ]
+}</pre></details><p>Giới hạn: HTTP localhost, single instance SQLite; không phải benchmark hay bằng chứng production.</p></html>

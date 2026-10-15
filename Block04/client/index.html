@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Block04 · Identity Lab</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/">B04<span>IDENTITY LAB</span></a
+      ><span class="tag">WEB NÂNG CAO / HCMUS</span
+      ><span id="connection" class="online">Đang kết nối…</span>
+    </header>
+    <main>
+      <section class="hero compact-hero">
+        <div>
+          <p class="eyebrow">SERVER TO SERVER · JWT · TOKEN ROTATION</p>
+          <h1>Thao tác thật.<br />Bằng chứng thật.</h1>
+          <p class="intro">
+            Gửi một request, quan sát services xử lý và đối chiếu dữ liệu SQLite ngay trên cùng một
+            màn hình.
+          </p>
+        </div>
+        <aside class="mode-panel">
+          <label for="mode">MỐC THỰC HÀNH</label>
+          <div class="mode-row">
+            <select id="mode">
+              <option value="baseline">01 · Baseline — chưa bảo vệ</option>
+              <option value="hmac">02 · Chữ ký HMAC</option>
+              <option value="jwt">03 · Login + access JWT</option>
+              <option value="refresh" selected>04 · Refresh + logout</option>
+              <option value="asymmetric">05 · Ed25519 + xoay khóa</option></select
+            ><button id="apply-mode" class="secondary">Chuyển mốc</button>
+          </div>
+          <p>
+            Chuyển mốc tạo database mới. Các nút trong Demo tương tác dùng chính database đang hiển
+            thị bên dưới.
+          </p>
+          <div class="reset-toolbar">
+            <button id="reset-database" class="reset-button" type="button">
+              ↺ Reset database demo</button
+            ><span>Tồn kho 10 · xóa đơn/giữ hàng/nonce và phiên đăng nhập · giữ mốc đang chạy</span>
+          </div>
+          <div class="stats">
+            <div><strong id="stock">—</strong><span>TỒN KHO A1</span></div>
+            <div><strong id="reservations">—</strong><span>RESERVATIONS</span></div>
+            <div><strong id="orders">—</strong><span>ĐƠN HÀNG</span></div>
+          </div>
+          <div id="reset-result" hidden>
+            <p id="reset-summary" role="status"></p>
+            <details>
+              <summary>Đối chiếu database trước / sau reset</summary>
+              <div id="reset-details"></div>
+            </details>
+          </div>
+        </aside>
+      </section>
+      <nav class="page-tabs" role="tablist" aria-label="Chế độ xem">
+        <button id="tab-demo" role="tab" aria-selected="true" aria-controls="demo-panel">
+          01 · Demo tương tác <small>Database hiện hành</small></button
+        ><button id="tab-checks" role="tab" aria-selected="false" aria-controls="checks-panel">
+          02 · Kiểm chứng cách ly <small>35 scenario tự động</small>
+        </button>
+      </nav>
+      <div id="notice" role="status" aria-live="polite">
+        Chọn một thao tác để bắt đầu. Kết quả quan sát lấy từ HTTP, log server và SQLite.
+      </div>
+      <section id="demo-panel" role="tabpanel" aria-labelledby="tab-demo">
+        <section class="boundary">
+          <div>
+            <span class="step">01</span><strong>Browser</strong><small>Danh tính người dùng</small>
+          </div>
+          <div class="connector"><span id="client-credential">Bearer access JWT</span><i>→</i></div>
+          <div>
+            <span class="step">02</span><strong>Order API</strong
+            ><small>Kiểm JWT · gọi Inventory</small>
+          </div>
+          <div class="connector"><span id="service-credential">HMAC-SHA256</span><i>→</i></div>
+          <div>
+            <span class="step">03</span><strong>Inventory</strong
+            ><small>Kiểm chữ ký · nonce · giữ hàng</small>
+          </div>
+        </section>
+        <div class="workspace live-workspace">
+          <div class="actions">
+            <fieldset id="user-actions">
+              <section class="panel">
+                <div class="section-heading">
+                  <span class="eyebrow">01 / NGƯỜI DÙNG</span
+                  ><span id="session-state" class="pill">Chưa đăng nhập</span>
+                </div>
+                <h2>Đăng nhập & phiên</h2>
+                <form id="login-form">
+                  <label for="username">Tên đăng nhập</label
+                  ><input id="username" autocomplete="username" value="student" required /><label
+                    for="password"
+                    >Mật khẩu demo</label
+                  ><input
+                    id="password"
+                    type="password"
+                    autocomplete="current-password"
+                    value="Block04-demo-123!"
+                    required
+                  /><button id="login" type="submit" data-requires="jwt">
+                    Đăng nhập bằng input
+                  </button>
+                </form>
+                <div class="quick-grid">
+                  <button
+                    type="button"
+                    class="secondary"
+                    data-action="login-correct"
+                    data-requires="jwt"
+                  >
+                    Đúng tài khoản → gửi
+                  </button>
+                  <button
+                    type="button"
+                    class="secondary"
+                    data-action="login-wrong"
+                    data-requires="jwt"
+                  >
+                    Sai mật khẩu → gửi</button
+                  ><button
+                    type="button"
+                    class="secondary"
+                    data-action="login-unknown"
+                    data-requires="jwt"
+                  >
+                    User không tồn tại → gửi
+                  </button>
+                </div>
+                <div class="token-life">
+                  <span id="token-label">Chưa có access token</span
+                  ><strong id="countdown">—</strong>
+                </div>
+                <p id="expiry" class="muted">Access JWT mặc định sống 120 giây.</p>
+                <div class="button-row">
+                  <button id="refresh" type="button" class="secondary" data-requires="refresh">
+                    Refresh token</button
+                  ><button id="logout" type="button" class="ghost" data-requires="refresh">
+                    Đăng xuất
+                  </button>
+                </div>
+                <label class="checkbox"
+                  ><input type="checkbox" id="auto-refresh" data-requires="refresh" />Tự refresh một
+                  lần khi access JWT bị 401</label
+                >
+                <details>
+                  <summary>JWT đang giữ trong browser</summary>
+                  <p class="muted">
+                    Chỉ decode để quan sát, chưa phải kết quả xác minh. Xem log Order để biết JWT có
+                    được chấp nhận.
+                  </p>
+                  <div id="jwt-info"></div>
+                </details>
+                <div class="ttl-setting">
+                  <label for="ttl">TTL của token sẽ cấp tiếp theo</label
+                  ><select id="ttl">
+                    <option value="120">120 giây · cấu hình đề bài</option>
+                    <option value="5">5 giây · demo hết hạn nhanh</option>
+                    <option value="15">15 giây</option></select
+                  ><button type="button" id="apply-ttl" class="secondary" data-requires="jwt">
+                    Áp dụng TTL
+                  </button>
+                </div>
+                <p class="note">
+                  Access token chỉ ở bộ nhớ. Refresh trong cookie HttpOnly; database chỉ lưu hash.
+                  Logout không vô hiệu access JWT offline trước exp.
+                </p>
+              </section>
+              <section class="panel">
+                <p class="eyebrow">02 / ĐẶT HÀNG</p>
+                <h2>Chọn tình huống, gửi ngay</h2>
+                <form id="order-form">
+                  <div class="fields">
+                    <div><label for="sku">SKU</label><input id="sku" value="A1" required /></div>
+                    <div>
+                      <label for="quantity">Số lượng</label
+                      ><input id="quantity" type="number" step="any" value="2" required />
+                    </div>
+                  </div>
+                  <button id="submit-order" type="submit">Gửi input hiện tại <span>→</span></button>
+                </form>
+                <div class="quick-grid order-presets">
+                  <button type="button" data-quantity="2">Đặt A1 · gửi 2</button
+                  ><button type="button" data-quantity="20">Vượt tồn kho · gửi 20</button
+                  ><button type="button" data-quantity="0">Không hợp lệ · gửi 0</button
+                  ><button type="button" data-quantity="-1">Số âm · gửi -1</button
+                  ><button type="button" data-quantity="1.5">Số lẻ · gửi 1.5</button
+                  ><button type="button" data-action="sku-unknown">SKU không tồn tại → gửi</button>
+                </div>
+                <div id="order-result" class="inline-result">Chưa gửi request.</div>
+              </section>
+              <section class="panel">
+                <p class="eyebrow">03 / ACCESS JWT</p>
+                <h2>Gửi credential khác nhau</h2>
+                <div class="quick-grid">
+                  <button type="button" data-action="jwt-missing" data-requires="jwt">
+                    Không gửi JWT</button
+                  ><button type="button" data-action="jwt-bad" data-requires="jwt">
+                    JWT sai chữ ký</button
+                  ><button type="button" data-action="jwt-none" data-requires="jwt">
+                    JWT alg=none</button
+                  ><button type="button" data-action="jwt-expired" data-requires="jwt">
+                    Gửi JWT đã hết hạn</button
+                  ><button type="button" data-action="old-access" data-requires="refresh">
+                    JWT cũ sau logout</button
+                  ><button type="button" data-action="refresh-reuse" data-requires="refresh">
+                    Dùng lại refresh A cũ
+                  </button>
+                </div>
+                <p class="note">
+                  Demo hết hạn: chọn TTL 5 giây → đăng nhập lại → đợi 0s → gửi JWT đã hết hạn. Nút
+                  reuse A dùng bản A được giữ ở server lab sau khi bạn đã bấm Refresh.
+                </p>
+              </section>
+              <details class="panel advanced">
+                <summary>04 / Gọi thẳng Inventory & xoay khóa</summary>
+                <p class="muted">
+                  Gọi thật vào Inventory hiện hành. Request hợp lệ sẽ trừ kho và tạo reservation,
+                  không tạo order.
+                </p>
+                <div class="quick-grid">
+                  <button type="button" data-live="unsigned">Không chữ ký</button
+                  ><button type="button" data-live="signed">Chữ ký hợp lệ</button
+                  ><button type="button" data-live="tamper">Sửa body sau ký</button
+                  ><button type="button" data-live="replay">Gửi rồi replay</button
+                  ><button type="button" data-live="concurrent">Replay đồng thời</button
+                  ><button type="button" data-live="bad-signature">Chữ ký ngẫu nhiên</button
+                  ><button type="button" data-live="stale">Timestamp quá cũ</button
+                  ><button type="button" data-live="future">Timestamp tương lai</button
+                  ><button type="button" data-live="unknown-kid">kid lạ</button
+                  ><button type="button" data-live="wrong-key">Khóa sai</button
+                  ><button type="button" data-live="wrong-method">Ký sai method</button
+                  ><button type="button" data-live="wrong-path">Ký sai path</button>
+                </div>
+                <h3>Xoay khóa từng bước</h3>
+                <div class="key-steps">
+                  <button type="button" data-live="key-add" data-requires="asymmetric">
+                    1. Thêm public K2</button
+                  ><button type="button" data-live="key-sign" data-requires="asymmetric">
+                    2. Order ký K2</button
+                  ><button type="button" data-live="key-remove" data-requires="asymmetric">
+                    3. Gỡ trust K1</button
+                  ><button type="button" data-live="old-key" data-requires="asymmetric">
+                    Thử request K1 mới
+                  </button>
+                </div>
+                <p class="note">
+                  Giữa các bước, gửi order để kiểm tra dịch vụ vẫn hoạt động. Xem signer và trust
+                  set trong bảng database/keys. Các ca restart, dịch vụ dừng và traffic xoay khóa tự
+                  động nằm ở tab Kiểm chứng cách ly.
+                </p>
+              </details>
+            </fieldset>
+          </div>
+          <section class="panel evidence-panel">
+            <div class="section-heading">
+              <p class="eyebrow">QUAN SÁT TỪ PROXY · SERVICES · SQLITE</p>
+              <button id="live-trace" class="ghost">Xem lời gọi mới nhất</button>
+            </div>
+            <h2 id="trace-title">Lần chạy thực tế</h2>
+            <label for="call-history">Lịch sử request trên database hiện hành</label
+            ><select id="call-history">
+              <option value="">Chưa có request</option>
+            </select>
+            <div id="live-status" class="live-status">Chưa có request để quan sát.</div>
+            <p id="trace-request" class="muted">
+              Mỗi request có ID nối browser, Order và Inventory.
+            </p>
+            <div id="flow-evidence" class="flow-evidence"></div>
+            <div class="wire-grid">
+              <section>
+                <h3>Đã gửi gì?</h3>
+                <div id="sent-request" class="data-view"></div>
+                <div id="request-jwt-observed"></div>
+                <details>
+                  <summary>Headers gửi đi (credential đã che)</summary>
+                  <div id="sent-headers"></div>
+                </details>
+              </section>
+              <section>
+                <h3>Nhận lại gì?</h3>
+                <div id="received-response" class="data-view"></div>
+                <div id="issued-jwt-observed"></div>
+                <details>
+                  <summary>Response headers</summary>
+                  <div id="response-headers"></div>
+                </details>
+              </section>
+            </div>
+            <section id="signing-proof" class="signature-proof" hidden></section>
+            <section class="call-database">
+              <h3>SQLite trước / sau lời gọi này</h3>
+              <div id="live-snapshot"></div>
+            </section>
+            <h3>Services thực sự đã xử lý thế nào?</h3>
+            <p class="muted">
+              Các dòng dưới là event do server phát; không tự thêm bước xác thực chưa chạy.
+            </p>
+            <div id="trace" class="trace-list"></div>
+            <details>
+              <summary>Chuỗi chuẩn hóa / raw body cần đối chiếu</summary>
+              <pre id="canonical">Chưa có lời gọi nội bộ.</pre>
+            </details>
+            <details>
+              <summary>Log gốc đã che credential</summary>
+              <pre id="events">Chưa có log.</pre>
+            </details>
+            <details>
+              <summary>Request / response gốc đã che credential</summary>
+              <pre id="wire-json">Chưa có dữ liệu.</pre>
+            </details>
+          </section>
+        </div>
+        <section class="panel database-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">ĐỌC TRỰC TIẾP TỪ SQLITE CỦA HAI SERVICES</p>
+              <h2>Database & cấu hình hiện hành</h2>
+            </div>
+            <span id="database-label" class="pill">—</span>
+          </div>
+          <p class="muted">
+            Các bảng phản ánh lần đọc hiện tại, còn snapshot phía trên gắn với request đã chọn. Chỉ
+            hiển thị hash label, không có token hay private key.
+          </p>
+          <div id="db-evidence"></div>
+        </section>
+      </section>
+      <section id="checks-panel" role="tabpanel" aria-labelledby="tab-checks" hidden>
+        <section class="panel scenarios">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">ATTACK → REJECT → VERIFY</p>
+              <h2>Kiểm chứng thay vì phỏng đoán.</h2>
+            </div>
+            <span class="pill">Cặp services riêng · dữ liệu độc lập</span>
+          </div>
+          <p class="muted">
+            Mỗi kịch bản gửi request thật tới cặp services cách ly, kiểm tra status và trạng thái dữ
+            liệu. Kết quả không thay đổi tồn kho của luồng chính.
+          </p>
+          <div class="scenario-controls">
+            <label for="scenario">Kịch bản</label
+            ><select id="scenario"></select
+            ><button id="run-scenario">Chạy kiểm chứng</button>
+          </div>
+          <div id="scenario-summary" role="status">Chưa chạy kịch bản.</div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Đích</th>
+                  <th>Request</th>
+                  <th>Thử điều gì?</th>
+                  <th>Credential</th>
+                  <th>HTTP</th>
+                </tr>
+              </thead>
+              <tbody id="scenario-rows"></tbody>
+            </table>
+          </div>
+          <details>
+            <summary>Snapshot và kết quả assertions</summary>
+            <div id="scenario-detail" class="snapshot-report">Chưa có dữ liệu.</div>
+            <details>
+              <summary>Dữ liệu JSON để đối chiếu</summary>
+              <pre id="scenario-json">Chưa có dữ liệu.</pre>
+            </details>
+          </details>
+        </section>
+        <section class="panel isolated-logs">
+          <h2 id="scenario-log-title">Log services của scenario cách ly</h2>
+          <div id="scenario-events"></div>
+          <details>
+            <summary>Log gốc đã che credential</summary>
+            <pre id="scenario-raw-events">Chưa có dữ liệu.</pre>
+          </details>
+        </section>
+      </section>
+      <footer>
+        <span>BLOCK04 / IDENTITY LAB</span
+        ><span>HTTP localhost · services thật · SQLite thật · dữ liệu giả</span>
+      </footer>
+    </main>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

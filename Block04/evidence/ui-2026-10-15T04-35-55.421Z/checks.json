@@ -1,0 +1,15 @@
+{
+  "passed": false,
+  "checks": [
+    "login",
+    "HttpOnly/SameSite cookie",
+    "order201 and real canonical trace",
+    "insufficient409",
+    "refresh rotation",
+    "no tokens in web storage",
+    "mobile390 layout",
+    "isolated replay scenario200/401"
+  ],
+  "errors": [],
+  "failure": "The input did not match the regular expression /lượt giữ hàng: +1/. Input:\n\n'PASS · Tất cả điều kiện kiểm tra của kịch bản đã đạt.\\n' +\n  '\\n' +\n  'Kho A1, số reservation và số order của cặp services cách ly; không bao gồm trạng thái token.\\n' +\n  '\\n' +\n  'Đầu và cuối toàn kịch bản\\n' +\n  'MỐC QUAN SÁT\\tTỒN KHO A1\\tLƯỢT GIỮ HÀNG\\tĐƠN HÀNG\\n' +\n  'Trước khi gửi lời gọi #1; services đã khởi động, chưa có request kiểm chứng.\\t10\\t0\\t0\\n' +\n  'Sau lời gọi #2 và các bước điều phối của toàn kịch bản (nếu có).\\t8\\t1\\t0\\n' +\n  '\\n' +\n  'Thay đổi quan sát được — tồn kho: -2; lượt giữ hàng: +1; đơn hàng: không đổi.\\n' +\n  '\\n' +\n  'Trước / sau từng lời gọi\\n' +\n  '#1 · POST /inventory/reservations → HTTP 200\\n' +\n  '\\n' +\n  'Gửi request ký hợp lệ lần đầu; mong đợi giữ hàng thành công.\\n' +\n  '\\n' +\n  'MỐC QUAN SÁT\\tTỒN KHO A1\\tLƯỢT GIỮ HÀNG\\tĐƠN HÀNG\\n' +\n  'Trước khi gửi #1 · 11:36:01\\t10\\t0\\t0\\n' +\n  'Sau khi nhận response #1 · 11:36:01\\t8\\t1\\t0\\n' +\n  '\\n' +\n  'Thay đổi quan sát được — tồn kho: -2; lượt giữ hàng: +1; đơn hàng: không đổi.\\n' +\n  '\\n' +\n  '#2 · POST /inventory/reservations → HTTP 401\\n' +\n  '\\n' +\n  'Phát lại nguyên request lần đầu; nonce trùng phải bị từ chối, không trừ kho thêm.\\n' +\n  '\\n' +\n  'MỐC QUAN SÁT\\tTỒN KHO A1\\tLƯỢT GIỮ HÀNG\\tĐƠN HÀNG\\n' +\n  'Trước khi gửi #2 · 11:36:01\\t8\\t1\\t0\\n' +\n  'Sau khi nhận response #2 · 11:36:01\\t8\\t1\\t0\\n' +\n  '\\n' +\n  'Thay đổi quan sát được — tồn kho: không đổi; lượt giữ hàng: không đổi; đơn hàng: không đổi.'\n"
+}
