@@ -1,9 +1,0 @@
-node_modules/
-.local/
-*.db*
-*.sqlite*
-.env
-.env.*
-!.env.example
-playwright-report/
-test-results/

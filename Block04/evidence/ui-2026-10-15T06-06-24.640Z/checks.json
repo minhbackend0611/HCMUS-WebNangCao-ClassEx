@@ -1,8 +1,0 @@
-{
-  "passed": false,
-  "checks": [],
-  "errors": [
-    "Unexpected end of input"
-  ],
-  "failure": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#connection').filter({ hasText: 'SERVICES ĐANG CHẠY' }) to be visible\u001b[22m\n"
-}
