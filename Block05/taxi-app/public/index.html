@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Taxi & Wallet OAuth2 Demo Dashboard | Block 5</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #090d16;
+      --bg-surface: #0f172a;
+      --bg-card: rgba(30, 41, 59, 0.7);
+      --bg-card-hover: rgba(51, 65, 85, 0.8);
+      --border: rgba(148, 163, 184, 0.15);
+      --border-accent: rgba(56, 189, 248, 0.4);
+      --primary: #0284c7;
+      --primary-light: #38bdf8;
+      --accent: #6366f1;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-sub: #64748b;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      background: radial-gradient(circle at 15% 15%, #131d36 0%, var(--bg-base) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Top Navbar */
+    header {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+    }
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      background: linear-gradient(to right, #ffffff, #94a3b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand-badge {
+      font-size: 11px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--primary-light);
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: 600;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 4px 10px;
+      border-radius: 30px;
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .btn:active { transform: scale(0.97); }
+
+    .btn-reset {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.3);
+    }
+    .btn-reset:hover {
+      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.45);
+      filter: brightness(1.1);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: white;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.3);
+    }
+    .btn-primary:hover {
+      filter: brightness(1.1);
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.45);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+    }
+    .btn-warning {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: white;
+    }
+
+    /* Main Container (2 Columns) */
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 460px 1fr;
+      gap: 20px;
+      padding: 20px 24px;
+      max-width: 1700px;
+      margin: 0 auto;
+      width: 100%;
+      align-items: start;
+    }
+
+    /* Left Column: Taxi App Simulator (Sticky tiện thao tác khi cuộn trang) */
+    .app-simulator {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: sticky;
+      top: 80px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      position: relative;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #f1f5f9;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Phone Frame Mockup */
+    .phone-screen {
+      background: #020617;
+      border: 2px solid #334155;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .user-name { font-size: 15px; font-weight: 700; }
+    .user-email { font-size: 12px; color: var(--text-muted); }
+
+    .session-badge {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .session-badge.online {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    .session-badge.offline {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    /* Wallet Link Widget */
+    .wallet-widget {
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .wallet-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+    .balance-display {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #38bdf8;
+    }
+    .balance-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Controller Panel */
+    .ttl-control-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .ttl-box {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+    .ttl-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+    .ttl-val { font-size: 15px; font-weight: 700; color: #f8fafc; font-family: 'JetBrains Mono', monospace; }
+
+    /* Right Column: Live Protocol Inspector (Co giãn tự nhiên theo danh sách log) */
+    .inspector {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: visible;
+      height: auto;
+      min-height: 480px;
+    }
+
+    .inspector-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(15, 23, 42, 0.7);
+      border-top-left-radius: var(--radius-md);
+      border-top-right-radius: var(--radius-md);
+      position: sticky;
+      top: 65px;
+      z-index: 20;
+      backdrop-filter: blur(16px);
+    }
+    .inspector-tabs {
+      display: flex;
+      gap: 8px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: rgba(56, 189, 248, 0.3);
+      color: var(--primary-light);
+    }
+
+    .inspector-feed {
+      flex: 1;
+      overflow-y: visible;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Event Card in Inspector */
+    .event-card {
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      transition: all 0.2s;
+    }
+    .event-card:hover {
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+    .event-card.front {
+      border-left: 4px dashed #f59e0b;
+    }
+    .event-card.back {
+      border-left: 4px solid #38bdf8;
+    }
+    .event-card.error {
+      border-left: 4px solid #ef4444;
+    }
+
+    .event-header {
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+      background: rgba(255, 255, 255, 0.02);
+      flex-wrap: wrap;
+    }
+    .event-main-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      flex-wrap: wrap;
+      word-break: break-all;
+    }
+    .method-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #334155;
+    }
+    .status-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .status-200 { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .status-302 { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .status-400 { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .status-401 { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .status-403 { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+
+    .channel-tag {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+    .tag-front { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .tag-back { background: rgba(56, 189, 248, 0.15); color: #38bdf8; }
+
+    .event-note {
+      font-size: 12px;
+      color: #cbd5e1;
+      padding: 0 14px 10px;
+    }
+
+    .event-details {
+      display: none;
+      padding: 12px 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      background: #020617;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+    }
+    .event-card.expanded .event-details { display: block; }
+    .json-dump {
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: #93c5fd;
+      max-height: none;
+      overflow: visible;
+      background: #090d16;
+      padding: 8px;
+      border-radius: 4px;
+      margin-top: 6px;
+    }
+
+    /* Toast Notification */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1e293b;
+      border: 1px solid #38bdf8;
+      color: #f8fafc;
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      gap: 10px;
+      z-index: 100;
+      animation: slideIn 0.3s ease;
+    }
+    @keyframes slideIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navbar -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">🚖</div>
+      <div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span class="brand-title">Taxi & Wallet OAuth2 Lab</span>
+          <span class="brand-badge">Block 5</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <!-- Port Status -->
+      <div class="status-group">
+        <div class="status-dot"></div>
+        <span>AS :4000</span>
+        <span style="color: #475569;">|</span>
+        <span>API :4001</span>
+        <span style="color: #475569;">|</span>
+        <span>Taxi :4002</span>
+      </div>
+
+      <!-- Reset Demo Button -->
+      <button id="btn-reset-demo" class="btn btn-reset">
+        <span>🔄 Reset Dữ Liệu Demo</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left Column: Taxi App Simulator -->
+    <section class="app-simulator">
+      
+      <!-- Phone Mockup -->
+      <div class="phone-screen">
+        <!-- User Profile & Session State -->
+        <div class="user-profile">
+          <div class="user-info">
+            <div class="avatar">A</div>
+            <div>
+              <div class="user-name">Alice Nguyen</div>
+              <div class="user-email">alice@wallet.example</div>
+            </div>
+          </div>
+          <button id="btn-toggle-session" class="session-badge online">
+            ● Đang mở app (Online)
+          </button>
+        </div>
+
+        <!-- Wallet Card Widget -->
+        <div class="wallet-widget">
+          <div class="wallet-status">
+            <span style="font-weight: 600; color: #cbd5e1;">Ví Điện Tử Wallet</span>
+            <span id="wallet-badge" class="brand-badge" style="background: rgba(239, 68, 68, 0.15); color: #f87171; border-color: rgba(239,68,68,0.3);">
+              Chưa liên kết
+            </span>
+          </div>
+
+          <div>
+            <div class="balance-sub">SỐ DƯ KHẢ DỤNG</div>
+            <div id="balance-val" class="balance-display">-- đ</div>
+          </div>
+
+          <div style="display: flex; gap: 8px;">
+            <button id="btn-link-wallet" class="btn btn-primary" style="flex: 1; justify-content: center;">
+              🔗 Liên Kết Ví Wallet (OAuth2)
+            </button>
+            <button id="btn-refresh-balance" class="btn btn-outline" style="display: none;">
+              🔄 Xem Số Dư
+            </button>
+          </div>
+        </div>
+
+        <!-- Ride Booking & Background Billing -->
+        <div class="card" style="background: rgba(15, 23, 42, 0.6); padding: 16px;">
+          <div class="card-title" style="font-size: 14px; margin-bottom: 12px;">
+            <span>🚕 Chuyến Đi & Thanh Toán Tự Động</span>
+          </div>
+          <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
+            Chuyến đi vừa hoàn thành: <strong>Quận 1 → Sân bay Tân Sơn Nhất</strong> (Cước phí: <strong>85.000 đ</strong>).
+          </p>
+
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <button id="btn-charge-job" class="btn btn-success" style="justify-content: center;">
+              ⚡ Chạy Job Thanh Toán (85.000 đ)
+            </button>
+            <button id="btn-idempotent-replay" class="btn btn-warning" style="justify-content: center;">
+              🔁 Gửi Lại Cùng Idempotency-Key
+            </button>
+            <button id="btn-force-expire-charge" class="btn btn-outline" style="justify-content: center; font-size: 12px;">
+              ⏳ Ép Hết Hạn Token & Kích Hoạt Refresh
+            </button>
+          </div>
+
+          <div style="margin-top: 12px; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 6px; font-size: 11px; color: #94a3b8;">
+            Bộ đếm trừ tiền Wallet API: <strong id="charge-counter" style="color: #38bdf8;">0</strong> lần trừ thành công.
+          </div>
+        </div>
+
+      </div>
+
+      <!-- TTL Controller Panel -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">⏱️ Bộ Điều Khiển TTL Phục Vụ Demo</div>
+          <span style="font-size: 11px; color: var(--text-muted);">AS /admin/config</span>
+        </div>
+
+        <div class="ttl-control-grid">
+          <div class="ttl-box">
+            <div class="ttl-label">Code TTL:</div>
+            <div id="ttl-code-display" class="ttl-val">60s</div>
+            <div style="margin-top: 6px; display: flex; gap: 4px;">
+              <button class="btn btn-outline" style="padding: 2px 6px; font-size: 10px;" onclick="setTtl('code', 60)">60s (Chuẩn)</button>
+              <button class="btn btn-outline" style="padding: 2px 6px; font-size: 10px; color: #f59e0b;" onclick="setTtl('code', 3)">3s (Hết hạn ngay)</button>
+            </div>
+          </div>
+
+          <div class="ttl-box">
+            <div class="ttl-label">Access Token TTL:</div>
+            <div id="ttl-token-display" class="ttl-val">120s</div>
+            <div style="margin-top: 6px; display: flex; gap: 4px;">
+              <button class="btn btn-outline" style="padding: 2px 6px; font-size: 10px;" onclick="setTtl('token', 120)">120s (Chuẩn)</button>
+              <button class="btn btn-outline" style="padding: 2px 6px; font-size: 10px; color: #38bdf8;" onclick="setTtl('token', 5)">5s (Demo refresh)</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 12px; padding: 10px; background: rgba(56, 189, 248, 0.08); border-radius: 6px; font-size: 12px; display: flex; justify-content: space-between; align-items: center;">
+          <span>Đồng hồ đếm ngược Access Token:</span>
+          <strong id="token-countdown" style="font-family: monospace; color: #38bdf8; font-size: 14px;">0s (Chưa có)</strong>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Right Column: Live Protocol Inspector -->
+    <section class="inspector">
+      <div class="inspector-header">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <strong style="font-size: 15px;">📡 Live Protocol & Traffic Inspector</strong>
+          <span style="font-size: 12px; color: var(--text-muted);">(Real-time SSE)</span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div class="inspector-tabs">
+            <button class="tab-btn active" onclick="filterTraffic('all')">Tất cả</button>
+            <button class="tab-btn" onclick="filterTraffic('front')">Front-channel</button>
+            <button class="tab-btn" onclick="filterTraffic('back')">Back-channel</button>
+          </div>
+          <button class="btn btn-outline" style="padding: 4px 8px; font-size: 11px;" onclick="clearLogs()">
+            Xóa log
+          </button>
+        </div>
+      </div>
+
+      <!-- Feed Container -->
+      <div id="inspector-feed" class="inspector-feed">
+        <!-- Event items will be appended here dynamically -->
+        <div style="text-align: center; color: var(--text-muted); font-size: 13px; margin-top: 40px;">
+          Đang kết nối lắng nghe luồng giao tiếp thời gian thực...
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast">Thông báo</div>
+
+  <script>
+    const TAXI_SERVER = 'http://localhost:4002';
+    const WALLET_AS = 'http://localhost:4000';
+    const WALLET_API = 'http://localhost:4001';
+
+    let currentFilter = 'all';
+    let lastIdempotencyKey = null;
+
+    // Toast helper
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      toast.innerText = msg;
+      toast.style.borderColor = isError ? '#ef4444' : '#38bdf8';
+      toast.style.display = 'flex';
+      setTimeout(() => { toast.style.display = 'none'; }, 3500);
+    }
+
+    // Polling App Status
+    async function updateStatus() {
+      try {
+        const res = await fetch(`${TAXI_SERVER}/api/status`, { credentials: 'include' });
+        if (!res.ok) return;
+        const data = await res.json();
+
+        // Update session
+        const sessionBtn = document.getElementById('btn-toggle-session');
+        if (data.hasSession) {
+          sessionBtn.className = 'session-badge online';
+          sessionBtn.innerText = '● Đang mở app (Online)';
+        } else {
+          sessionBtn.className = 'session-badge offline';
+          sessionBtn.innerText = '○ Đã thoát app (Offline)';
+        }
+
+        // Update Wallet Link status
+        const walletBadge = document.getElementById('wallet-badge');
+        const balanceVal = document.getElementById('balance-val');
+        const linkBtn = document.getElementById('btn-link-wallet');
+        const refreshBalBtn = document.getElementById('btn-refresh-balance');
+
+        if (data.isLinked) {
+          walletBadge.innerText = 'Đã liên kết (Bearer)';
+          walletBadge.style.background = 'rgba(16, 185, 129, 0.15)';
+          walletBadge.style.color = '#34d399';
+          walletBadge.style.borderColor = 'rgba(16, 185, 129, 0.3)';
+
+          balanceVal.innerText = (data.balance !== null ? data.balance : data.walletApiBalance).toLocaleString('vi-VN') + ' đ';
+          linkBtn.style.display = 'none';
+          refreshBalBtn.style.display = 'inline-flex';
+        } else {
+          walletBadge.innerText = 'Chưa liên kết';
+          walletBadge.style.background = 'rgba(239, 68, 68, 0.15)';
+          walletBadge.style.color = '#f87171';
+          walletBadge.style.borderColor = 'rgba(239, 68, 68, 0.3)';
+
+          balanceVal.innerText = '-- đ';
+          linkBtn.style.display = 'inline-flex';
+          refreshBalBtn.style.display = 'none';
+        }
+
+        // Update Charge Counter
+        document.getElementById('charge-counter').innerText = data.chargeCount || 0;
+
+        // Cập nhật biến đếm ngược cục bộ phía client (Không tốn network request)
+        isWalletLinked = Boolean(data.isLinked);
+        localTokenExpiresIn = data.tokenExpiresIn || 0;
+        renderCountdown();
+
+      } catch (err) {
+        console.error('Status fetch error:', err);
+      }
+    }
+
+    let localTokenExpiresIn = 0;
+    let isWalletLinked = false;
+
+    function renderCountdown() {
+      const countdownEl = document.getElementById('token-countdown');
+      if (localTokenExpiresIn > 0) {
+        countdownEl.innerText = `${localTokenExpiresIn}s (Còn hiệu lực)`;
+        countdownEl.style.color = '#34d399';
+      } else if (isWalletLinked) {
+        countdownEl.innerText = 'Hết hạn (Sẵn sàng Refresh)';
+        countdownEl.style.color = '#f59e0b';
+      } else {
+        countdownEl.innerText = '0s (Chưa có token)';
+        countdownEl.style.color = '#94a3b8';
+      }
+    }
+
+    // Đếm ngược 1s hoàn toàn ở phía client (KHÔNG gửi bất kỳ HTTP request nào)
+    setInterval(() => {
+      if (localTokenExpiresIn > 0) {
+        localTokenExpiresIn--;
+        renderCountdown();
+      }
+    }, 1000);
+
+    // Toggle Online/Offline Session
+    document.getElementById('btn-toggle-session').addEventListener('click', async () => {
+      await fetch(`${TAXI_SERVER}/api/session/toggle`, { method: 'POST', credentials: 'include' });
+      showToast('Đã đổi trạng thái phiên làm việc của Alice');
+      updateStatus();
+    });
+
+    // Link Wallet Click
+    document.getElementById('btn-link-wallet').addEventListener('click', () => {
+      window.location.href = `${TAXI_SERVER}/auth/start`;
+    });
+
+    // Refresh Balance Click
+    document.getElementById('btn-refresh-balance').addEventListener('click', async () => {
+      await updateStatus();
+      showToast('Đã cập nhật số dư ví');
+    });
+
+    // Background Charge Job Click
+    document.getElementById('btn-charge-job').addEventListener('click', async () => {
+      lastIdempotencyKey = 'trip_alice_' + Date.now();
+      try {
+        const res = await fetch(`${TAXI_SERVER}/jobs/charge`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ amount: 85000, idempotencyKey: lastIdempotencyKey }),
+        });
+        const result = await res.json();
+        if (res.ok) {
+          showToast(`Thanh toán thành công 85.000 đ! Số dư mới: ${result.data.new_balance.toLocaleString('vi-VN')} đ`);
+        } else {
+          showToast(`Lỗi thanh toán: ${result.message || result.error}`, true);
+        }
+      } catch (e) {
+        showToast('Lỗi khi gửi yêu cầu job', true);
+      }
+      updateStatus();
+    });
+
+    // Idempotent Replay Click
+    document.getElementById('btn-idempotent-replay').addEventListener('click', async () => {
+      if (!lastIdempotencyKey) {
+        showToast('Vui lòng chạy thanh toán ít nhất 1 lần để có Idempotency-Key', true);
+        return;
+      }
+      try {
+        const res = await fetch(`${TAXI_SERVER}/jobs/charge`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ amount: 85000, idempotencyKey: lastIdempotencyKey }),
+        });
+        const result = await res.json();
+        if (res.ok && result.data.idempotency_replayed) {
+          showToast(`Idempotency Replay: Giao dịch cũ đã trả về, KHÔNG trừ tiền lần 2!`);
+        } else {
+          showToast('Kết quả giao dịch: ' + JSON.stringify(result.data));
+        }
+      } catch (e) {
+        showToast('Lỗi gửi lại idempotency', true);
+      }
+      updateStatus();
+    });
+
+    // Force Expire & Charge
+    document.getElementById('btn-force-expire-charge').addEventListener('click', async () => {
+      lastIdempotencyKey = 'trip_alice_expired_' + Date.now();
+      showToast('Đang kích hoạt refresh token và thanh toán...');
+      try {
+        const res = await fetch(`${TAXI_SERVER}/jobs/charge`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ amount: 85000, idempotencyKey: lastIdempotencyKey, forceExpire: true }),
+        });
+        const result = await res.json();
+        if (res.ok) {
+          showToast(`Đã xoay vòng token thành công và trừ tiền 85.000 đ!`);
+        } else {
+          showToast(`Lỗi: ${result.message || result.error}`, true);
+        }
+      } catch (e) {
+        showToast('Lỗi kết nối', true);
+      }
+      updateStatus();
+    });
+
+    // 1-Click Reset Demo
+    document.getElementById('btn-reset-demo').addEventListener('click', async () => {
+      if (!confirm('Bạn có chắc chắn muốn Reset toàn bộ dữ liệu demo (xóa token, khôi phục số dư 500k và bộ đếm về 0)?')) return;
+      try {
+        const res = await fetch(`${TAXI_SERVER}/api/demo/reset`, { method: 'POST', credentials: 'include' });
+        if (res.ok) {
+          showToast('Đã reset toàn bộ hệ thống sẵn sàng cho lượt chạy mới!');
+          updateStatus();
+        }
+      } catch (e) {
+        showToast('Lỗi khi gọi reset', true);
+      }
+    });
+
+    // Change TTL API
+    async function setTtl(type, val) {
+      const payload = type === 'code' ? { authCodeTtl: val } : { accessTokenTtl: val };
+      await fetch(`${WALLET_AS}/admin/config`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      document.getElementById(type === 'code' ? 'ttl-code-display' : 'ttl-token-display').innerText = val + 's';
+      showToast(`Đã đổi TTL của ${type} sang ${val} giây`);
+    }
+
+    // Connect Server-Sent Events (SSE) for Live Protocol Inspector
+    function connectSSE() {
+      const feed = document.getElementById('inspector-feed');
+      const eventSource = new EventSource('/events');
+
+      eventSource.onmessage = (e) => {
+        const data = JSON.parse(e.data);
+        if (data.type === 'CLEAR') {
+          feed.innerHTML = '';
+          updateStatus();
+          return;
+        }
+        appendEventCard(data);
+        // Tự động đồng bộ số dư & trạng thái khi có sự kiện nghiệp vụ mà KHÔNG cần polling liên tục
+        if (data.path && (data.path.includes('/charges') || data.path.includes('/cb') || data.path.includes('/reset'))) {
+          updateStatus();
+        }
+      };
+
+      eventSource.onerror = () => {
+        console.warn('SSE disconnected, reconnecting in 3s...');
+      };
+    }
+
+    function appendEventCard(ev) {
+      const feed = document.getElementById('inspector-feed');
+      if (feed.children.length === 1 && feed.innerText.includes('Đang kết nối')) {
+        feed.innerHTML = '';
+      }
+
+      const card = document.createElement('div');
+      const isFront = ev.channel === 'Front-channel';
+      const isError = ev.status >= 400;
+
+      card.className = `event-card ${isFront ? 'front' : 'back'} ${isError ? 'error' : ''}`;
+      card.dataset.channel = isFront ? 'front' : 'back';
+
+      const statusClass = `status-${ev.status}`;
+
+      card.innerHTML = `
+        <div class="event-header" onclick="this.parentElement.classList.toggle('expanded')">
+          <div class="event-main-info">
+            <span class="channel-tag ${isFront ? 'tag-front' : 'tag-back'}">${ev.channel}</span>
+            <span class="method-badge">${ev.method}</span>
+            <span style="font-weight: 600;">${ev.direction}</span>
+            <span style="color: #64748b; font-size: 11px;">${ev.path}</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="status-pill ${statusClass}">${ev.status}</span>
+            <span style="color: #64748b; font-size: 11px;">${new Date(ev.timestamp).toLocaleTimeString()}</span>
+          </div>
+        </div>
+        ${ev.note ? `<div class="event-note">💡 ${ev.note}</div>` : ''}
+        <div class="event-details">
+          ${ev.reqBody ? `<div><strong>Request Body:</strong><div class="json-dump">${JSON.stringify(ev.reqBody, null, 2)}</div></div>` : ''}
+          ${ev.resBody ? `<div style="margin-top: 8px;"><strong>Response Body:</strong><div class="json-dump">${JSON.stringify(ev.resBody, null, 2)}</div></div>` : ''}
+        </div>
+      `;
+
+      feed.prepend(card);
+      applyFilter();
+    }
+
+    function filterTraffic(type) {
+      currentFilter = type;
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      applyFilter();
+    }
+
+    function applyFilter() {
+      document.querySelectorAll('.event-card').forEach(card => {
+        if (currentFilter === 'all') {
+          card.style.display = 'block';
+        } else if (currentFilter === 'front' && card.dataset.channel === 'front') {
+          card.style.display = 'block';
+        } else if (currentFilter === 'back' && card.dataset.channel === 'back') {
+          card.style.display = 'block';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    function clearLogs() {
+      document.getElementById('inspector-feed').innerHTML = '';
+    }
+
+    // Init: Chỉ gọi 1 lần khi load trang và kết nối luồng sự kiện SSE
+    connectSSE();
+    updateStatus();
+  </script>
+</body>
+</html>

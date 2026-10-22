@@ -1,0 +1,13 @@
+{
+  "keys": [
+    {
+      "kty": "EC",
+      "x": "7j831yf2LUX-vyExtwii1T4TsZkY5dxBvXFOkIfor_8",
+      "y": "oly2S3uitwNYFpt7O97N5QGW2Z7ypalFUDbX_lEbC_M",
+      "crv": "P-256",
+      "kid": "wallet-as-key-64e50a95",
+      "alg": "ES256",
+      "use": "sig"
+    }
+  ]
+}
