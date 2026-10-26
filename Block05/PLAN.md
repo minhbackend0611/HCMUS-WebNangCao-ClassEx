@@ -14,15 +14,16 @@ Tài liệu này tổng hợp toàn bộ quyết định thiết kế đã chố
   - `bcryptjs` (hoặc `argon2`): Băm mật khẩu người dùng (`Alice`, `Bob`) và `client_secret`.
   - `openid-client`: Thư viện OAuth2 client chuẩn trên **Taxi Server** để sinh `state`, `code_verifier`, `code_challenge` (`S256`) và gọi `/token` chuẩn giao thức.
 - **Phạm vi thực hiện**:
-  - Tập trung hoàn thiện **phần cốt lõi** (Dựng khung & Baseline, `/authorize` + PKCE + Consent, `/token` đổi code với atomic transaction, Refresh token rotation + Reuse detection + Job thanh toán nền, Script tấn công trước/sau, Bảng Grant).
-  - **Không làm phần mở rộng** (bỏ qua chức năng Gỡ quyền trên trang tài khoản AS và bỏ qua luồng cấp token `client_credentials`; tuy nhiên vẫn khởi tạo bản ghi `taxi-m2m` trong bảng `clients` theo đúng bối cảnh đề bài để phục vụ kịch bản tấn công *"đổi code bằng client khác"* và *"refresh bằng client khác"*).
+  - Hiện thực phần cốt lõi: dựng khung & baseline, `/authorize` + PKCE + Consent, `/token` đổi code với atomic transaction, refresh-token rotation + reuse detection + job thanh toán nền, script tấn công trước/sau và bảng grant.
+  - Đã làm thêm Client Credentials cho `taxi-m2m`: chỉ cấp scope `rates:read`, không cấp refresh token; Wallet API kiểm tra scope tại `GET /public/rates` và không cho client token trừ tiền.
+  - Chưa làm phần gỡ quyền trên trang tài khoản AS; đây là phần mở rộng tùy chọn trong đề bài.
 
 ### Phân tách 5 Thành phần độc lập
 
 | Thành phần | Vai trò | Port | Trách nhiệm chính |
 |---|---|---|---|
 | **Wallet AS** | Authorization Server | `http://localhost:4000` | Xác thực user (`Alice`, `Bob`), hiển thị trang login/consent, kiểm tra và cấp/xoay/thu hồi code & token tại `/authorize`, `/token`, công bố JWKS tại `/.well-known/jwks.json`, hỗ trợ API cấu hình nhanh TTL phục vụ demo. |
-| **Wallet API** | Resource Server | `http://localhost:4001` | Kiểm chứng JWT access token offline qua JWKS của Wallet AS; phục vụ `GET /wallet/balance` (`wallet:read`) và `POST /wallet/charges` (`wallet:charge` + `principal_type=user`, kèm `Idempotency-Key` và bộ đếm số lần trừ tiền). |
+| **Wallet API** | Resource Server | `http://localhost:4001` | Kiểm chứng JWT access token offline qua JWKS của Wallet AS; phục vụ `GET /wallet/balance` (`wallet:read`), `POST /wallet/charges` (`wallet:charge` + `principal_type=user`, kèm `Idempotency-Key`) và `GET /public/rates` (`rates:read`, dùng Client Credentials). |
 | **Taxi Server** | Confidential Client (Backend) | `http://localhost:4002` | Giữ `client_secret` và kho `refresh_token` phía server (tách khỏi log), dùng `openid-client` để sinh `state` + PKCE (`S256`), nhận callback `/cb`, gọi Wallet API đọc số dư và chạy job thanh toán nền tuần tự theo từng user (per-user mutex). |
 | **Taxi App** | Demo UI & Inspector (Frontend) | `http://localhost:4003` | Giao diện web trực quan gồm: (1) **Màn hình ứng dụng Taxi của Alice** (trạng thái liên kết ví, số dư, nút Liên kết ví, Thoát phiên, Chạy job thanh toán), (2) **Bảng điều khiển TTL trực tiếp** (sửa nhanh TTL của `code`, `access_token`, `refresh_token` để demo hết hạn tức thì), và (3) **Live Protocol Inspector** hiển thị thời gian thực trạng thái, HTTP Request & Response giữa `Taxi App ↔ Taxi Server ↔ Wallet AS ↔ Wallet API` (đã che/nhãn hóa giá trị nhạy cảm). |
 | **Attack Suite** | Script tấn công CLI / UI | CLI & UI trigger | Gửi HTTP request trực tiếp tới Wallet AS cho 9 kịch bản tấn công bắt buộc, so sánh kết quả **Baseline (Before)** và **Hardened (After)**. |

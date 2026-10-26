@@ -113,6 +113,15 @@ app.post('/wallet/charges', async (req, res) => {
 
   // Kiểm tra scope wallet:charge
   if (!scopes.includes('wallet:charge')) {
+    telemetry.record({
+      sender: payload.client_id || payload.sub || 'Client',
+      receiver: 'Wallet API',
+      method: 'POST',
+      path: '/wallet/charges',
+      status: 403,
+      note: 'Từ chối trừ tiền: access token không có scope wallet:charge',
+      resBody: { error: 'insufficient_scope' },
+    });
     return res.status(403).json({
       error: 'insufficient_scope',
       error_description: 'The access token does not contain wallet:charge scope',
@@ -204,8 +213,43 @@ app.post('/wallet/charges', async (req, res) => {
   return res.json(result);
 });
 
-// 3. GET /public/rates (Public endpoint phục vụ taxi-m2m)
+// 3. GET /public/rates (Client Credentials endpoint; cần rates:read)
 app.get('/public/rates', async (req, res) => {
+  const verification = await verifyAccessToken(req.headers.authorization);
+  if (!verification.ok) {
+    telemetry.record({
+      sender: 'Client',
+      receiver: 'Wallet API',
+      method: 'GET',
+      path: '/public/rates',
+      status: verification.status,
+      note: 'Từ chối bảng giá vì access token không hợp lệ',
+      resBody: { error: verification.error },
+    });
+    return res.status(verification.status).json({
+      error: verification.error,
+      error_description: verification.errorDescription,
+    });
+  }
+
+  const claims = verification.payload;
+  const scopes = (claims.scope || '').split(' ').filter(Boolean);
+  if (!scopes.includes('rates:read')) {
+    telemetry.record({
+      sender: claims.client_id || claims.sub || 'Client',
+      receiver: 'Wallet API',
+      method: 'GET',
+      path: '/public/rates',
+      status: 403,
+      note: 'Từ chối bảng giá: token không có scope rates:read',
+      resBody: { error: 'insufficient_scope' },
+    });
+    return res.status(403).json({
+      error: 'insufficient_scope',
+      error_description: 'The access token does not contain rates:read scope',
+    });
+  }
+
   const rates = {
     base_fare: 15000,
     rate_per_km: 12500,
@@ -215,12 +259,12 @@ app.get('/public/rates', async (req, res) => {
   };
 
   telemetry.record({
-    sender: 'Wallet API',
+    sender: claims.client_id || claims.sub || 'Client',
     receiver: 'Client',
     method: 'GET',
     path: '/public/rates',
     status: 200,
-    note: 'Cung cấp bảng giá cước taxi công khai',
+    note: 'Đã xác minh access token và scope rates:read; trả bảng giá cho client',
     resBody: rates,
   });
 

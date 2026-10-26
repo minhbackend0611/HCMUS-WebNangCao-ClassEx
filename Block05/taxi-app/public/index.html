@@ -466,6 +466,248 @@
       margin-top: 6px;
     }
 
+    /* OAuth2 workflow visualizer */
+    .workflow-panel, .security-panel {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+    }
+    .workflow-panel { grid-column: 1 / -1; }
+    .workflow-heading, .security-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+    }
+    .workflow-heading h2, .security-heading h2 {
+      font-size: 17px;
+      margin: 2px 0 5px;
+    }
+    .workflow-heading p, .security-heading p, .workflow-caption {
+      color: var(--text-muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .eyebrow {
+      color: var(--primary-light);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+    }
+    .workflow-tabs, .security-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .workflow-tab {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 8px 11px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .workflow-tab.active {
+      color: #e0f2fe;
+      background: rgba(14, 165, 233, 0.16);
+      border-color: var(--border-accent);
+    }
+    .workflow-board { margin-top: 14px; }
+    .workflow-board[hidden] { display: none; }
+    .flow-track {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 2px 2px 10px;
+      scrollbar-color: #334155 transparent;
+    }
+    .flow-step {
+      position: relative;
+      flex: 0 0 205px;
+      min-height: 142px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(2, 6, 23, 0.62);
+      transition: border-color 0.2s, background 0.2s, transform 0.2s;
+    }
+    .flow-step::after {
+      content: '→';
+      position: absolute;
+      right: -10px;
+      top: 48%;
+      z-index: 2;
+      color: #64748b;
+      font-size: 16px;
+    }
+    .flow-step:last-child::after { content: ''; }
+    .flow-step.is-active {
+      border-color: var(--primary-light);
+      background: rgba(2, 132, 199, 0.16);
+      transform: translateY(-2px);
+    }
+    .flow-step.is-done { border-color: rgba(16, 185, 129, 0.65); }
+    .flow-step.is-failed { border-color: rgba(239, 68, 68, 0.8); background: rgba(127, 29, 29, 0.2); }
+    .flow-step.is-skipped { border-style: dashed; opacity: 0.72; }
+    .flow-number {
+      color: var(--primary-light);
+      font: 700 11px 'JetBrains Mono', monospace;
+    }
+    .flow-step h3 { font-size: 12px; margin: 8px 0 5px; }
+    .flow-step p { color: var(--text-muted); font-size: 11px; line-height: 1.45; }
+    .flow-step code { color: #bae6fd; font: 10px 'JetBrains Mono', monospace; }
+    .flow-state {
+      display: inline-flex;
+      margin-top: 9px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.12);
+      color: #94a3b8;
+      padding: 3px 7px;
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .is-active .flow-state { color: #7dd3fc; background: rgba(14, 165, 233, 0.16); }
+    .is-done .flow-state { color: #6ee7b7; background: rgba(16, 185, 129, 0.15); }
+    .is-failed .flow-state { color: #fca5a5; background: rgba(239, 68, 68, 0.16); }
+    .is-skipped .flow-state { color: #cbd5e1; }
+    .workflow-caption { margin-top: 4px; }
+
+    /* Web-triggered attack suite */
+    .security-panel {
+      max-width: 1700px;
+      width: calc(100% - 48px);
+      margin: 0 auto 24px;
+    }
+    .security-heading { align-items: center; }
+    .security-actions { flex-shrink: 0; }
+    .attack-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .attack-case {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 58px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: rgba(2, 6, 23, 0.46);
+    }
+    .attack-case strong { display: block; font-size: 11px; line-height: 1.4; }
+    .attack-case small { display: block; color: var(--text-muted); font-size: 10px; margin-top: 3px; }
+    .attack-result {
+      flex: 0 0 auto;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.12);
+      color: #94a3b8;
+      padding: 4px 7px;
+      font-size: 9px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .attack-case[data-result='blocked'] .attack-result {
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.15);
+    }
+    .attack-case[data-result='vulnerable'] .attack-result {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.16);
+    }
+    .attack-case[data-result='running'] .attack-result {
+      color: #7dd3fc;
+      background: rgba(14, 165, 233, 0.16);
+    }
+    .attack-run-state {
+      color: var(--text-muted);
+      font-size: 11px;
+      min-width: 150px;
+      text-align: right;
+    }
+    .attack-output {
+      max-height: 280px;
+      overflow: auto;
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #020617;
+      color: #cbd5e1;
+      font: 10px/1.55 'JetBrains Mono', monospace;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .security-note {
+      margin-top: 10px;
+      color: #fbbf24;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    .m2m-check {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .m2m-check-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .m2m-check-header strong { font-size: 12px; }
+    .m2m-check-header p { margin-top: 4px; color: var(--text-muted); font-size: 10px; }
+    .m2m-result-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .m2m-result {
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(2, 6, 23, 0.46);
+      color: var(--text-muted);
+      font-size: 10px;
+      line-height: 1.45;
+    }
+    .m2m-result strong { display: block; color: #e2e8f0; font-size: 10px; margin-bottom: 3px; }
+    .m2m-result[data-state='ok'] { border-color: rgba(16, 185, 129, 0.55); color: #6ee7b7; }
+    .m2m-result[data-state='error'] { border-color: rgba(239, 68, 68, 0.65); color: #fca5a5; }
+
+    @media (max-width: 1050px) {
+      main { grid-template-columns: minmax(0, 1fr); }
+      .app-simulator { position: static; }
+      .inspector { min-height: 360px; }
+      .attack-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      header { align-items: flex-start; flex-direction: column; gap: 10px; padding: 12px; }
+      .toolbar { width: 100%; justify-content: space-between; gap: 8px; }
+      main { padding: 12px; gap: 12px; }
+      .workflow-panel, .security-panel { padding: 14px; }
+      .workflow-heading, .security-heading { flex-direction: column; }
+      .security-actions { width: 100%; }
+      .security-actions .btn { flex: 1; justify-content: center; }
+      .attack-grid { grid-template-columns: 1fr; }
+      .m2m-check-header { align-items: flex-start; flex-direction: column; }
+      .m2m-result-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .attack-run-state { text-align: left; }
+      .inspector-header { position: static; align-items: flex-start; flex-direction: column; gap: 10px; }
+      .inspector-tabs { flex-wrap: wrap; }
+    }
+
     /* Toast Notification */
     #toast {
       position: fixed;
@@ -519,6 +761,104 @@
   </header>
 
   <main>
+    <section class="workflow-panel" aria-labelledby="workflow-title">
+      <div class="workflow-heading">
+        <div>
+          <div class="eyebrow">Luồng OAuth2 trực quan</div>
+          <h2 id="workflow-title">Theo dõi điều gì xảy ra giữa Taxi và Wallet</h2>
+          <p>Chuyển giữa luồng liên kết ví và thanh toán nền. Các bước được tô sáng từ sự kiện thật trong Protocol Inspector.</p>
+        </div>
+        <div class="workflow-tabs" role="tablist" aria-label="Chọn luồng cần xem">
+          <button class="workflow-tab active" type="button" data-workflow-tab="auth">1. Liên kết ví</button>
+          <button class="workflow-tab" type="button" data-workflow-tab="background">2. Thanh toán nền</button>
+        </div>
+      </div>
+
+      <div class="workflow-board" data-workflow-board="auth">
+        <div class="flow-track">
+          <article class="flow-step" data-flow-step="auth-0">
+            <span class="flow-number">BƯỚC 01</span>
+            <h3>Taxi tạo state + PKCE</h3>
+            <p>Taxi giữ verifier ở server; trình duyệt chỉ đi qua challenge S256.</p>
+            <code>state · code_challenge</code><br><span class="flow-state">Chờ bắt đầu</span>
+          </article>
+          <article class="flow-step" data-flow-step="auth-1">
+            <span class="flow-number">BƯỚC 02</span>
+            <h3>Wallet AS kiểm tra request</h3>
+            <p>Client, redirect URI, response type, PKCE và scope phải hợp lệ.</p>
+            <code>GET /authorize</code><br><span class="flow-state">Chờ yêu cầu</span>
+          </article>
+          <article class="flow-step" data-flow-step="auth-2">
+            <span class="flow-number">BƯỚC 03</span>
+            <h3>Alice đăng nhập và đồng ý</h3>
+            <p>Mật khẩu được nhập tại Wallet; Taxi không nhận mật khẩu ví.</p>
+            <code>login · consent</code><br><span class="flow-state">Chờ người dùng</span>
+          </article>
+          <article class="flow-step" data-flow-step="auth-3">
+            <span class="flow-number">BƯỚC 04</span>
+            <h3>AS trả authorization code</h3>
+            <p>Code ngắn hạn, dùng một lần, đi qua redirect cùng state.</p>
+            <code>302 → Taxi /cb</code><br><span class="flow-state">Chờ cấp code</span>
+          </article>
+          <article class="flow-step" data-flow-step="auth-4">
+            <span class="flow-number">BƯỚC 05</span>
+            <h3>Taxi đổi code ở back-channel</h3>
+            <p>Kiểm state rồi gửi Basic Auth + code_verifier từ server.</p>
+            <code>POST /token</code><br><span class="flow-state">Chờ đổi token</span>
+          </article>
+          <article class="flow-step" data-flow-step="auth-5">
+            <span class="flow-number">BƯỚC 06</span>
+            <h3>Wallet API trả số dư</h3>
+            <p>API xác minh JWT ES256, issuer, audience, hạn dùng và scope.</p>
+            <code>GET /wallet/balance</code><br><span class="flow-state">Chờ xác thực</span>
+          </article>
+        </div>
+        <p id="auth-flow-caption" class="workflow-caption">Front-channel: redirect qua trình duyệt. Back-channel: Taxi server gọi AS/API trực tiếp; token không đưa lên giao diện trình duyệt.</p>
+      </div>
+
+      <div class="workflow-board" data-workflow-board="background" hidden>
+        <div class="flow-track">
+          <article class="flow-step" data-flow-step="background-0">
+            <span class="flow-number">BƯỚC 01</span>
+            <h3>Alice offline, chuyến đi kết thúc</h3>
+            <p>Taxi vẫn cần thanh toán cước 85.000 đ dù Alice đã thoát ứng dụng.</p>
+            <code>session = offline</code><br><span class="flow-state">Chờ job</span>
+          </article>
+          <article class="flow-step" data-flow-step="background-1">
+            <span class="flow-number">BƯỚC 02</span>
+            <h3>Taxi chạy job có khóa theo user</h3>
+            <p>Job lấy token từ kho server, không phụ thuộc phiên trên trình duyệt.</p>
+            <code>per-user mutex</code><br><span class="flow-state">Chờ kích hoạt</span>
+          </article>
+          <article class="flow-step" data-flow-step="background-2">
+            <span class="flow-number">BƯỚC 03</span>
+            <h3>Refresh nếu access token hết hạn</h3>
+            <p>AS đổi RT1 lấy access token mới và RT2; RT1 cũ không dùng lại được.</p>
+            <code>grant_type=refresh_token</code><br><span class="flow-state">Có thể bỏ qua</span>
+          </article>
+          <article class="flow-step" data-flow-step="background-3">
+            <span class="flow-number">BƯỚC 04</span>
+            <h3>Wallet API xác minh quyền</h3>
+            <p>JWT phải có wallet:charge và principal_type=user.</p>
+            <code>ES256 · JWKS · scope</code><br><span class="flow-state">Chờ request</span>
+          </article>
+          <article class="flow-step" data-flow-step="background-4">
+            <span class="flow-number">BƯỚC 05</span>
+            <h3>Trừ tiền đúng một lần</h3>
+            <p>Idempotency-Key trùng sẽ trả kết quả cũ, không trừ tiền lần hai.</p>
+            <code>POST /wallet/charges</code><br><span class="flow-state">Chờ xử lý</span>
+          </article>
+          <article class="flow-step" data-flow-step="background-5">
+            <span class="flow-number">BƯỚC 06</span>
+            <h3>Cập nhật kết quả chuyến đi</h3>
+            <p>Số dư và charge_count cho thấy kết quả của job ở Wallet API.</p>
+            <code>balance · charge_count</code><br><span class="flow-state">Chờ hoàn tất</span>
+          </article>
+        </div>
+        <p id="background-flow-caption" class="workflow-caption">Hãy chuyển Alice sang Offline. Để thấy refresh rotation, bấm nút ép hết hạn token trước khi chạy job.</p>
+      </div>
+    </section>
+
     <!-- Left Column: Taxi App Simulator -->
     <section class="app-simulator">
       
@@ -655,6 +995,51 @@
     </section>
   </main>
 
+  <section class="security-panel" aria-labelledby="security-title">
+    <div class="security-heading">
+      <div>
+        <div class="eyebrow">Kiểm thử bảo mật</div>
+        <h2 id="security-title">Chạy 9 kịch bản tấn công ngay trên web</h2>
+        <p>Chạy cùng attack suite đang dùng ở terminal; kết quả cũng được lưu vào evidence/attack_before.txt hoặc attack_after.txt.</p>
+      </div>
+      <div class="security-actions">
+        <button id="btn-attack-before" class="btn btn-warning" type="button">Chạy baseline (before)</button>
+        <button id="btn-attack-after" class="btn btn-success" type="button">Chạy hardened (after)</button>
+        <span id="attack-run-state" class="attack-run-state" aria-live="polite">Chưa chạy</span>
+      </div>
+    </div>
+
+    <div class="attack-grid" id="attack-grid">
+      <div class="attack-case" data-attack-id="1"><div><strong>01 · Redirect URI lạ</strong><small>GET /authorize · chặn open redirect</small></div><span class="attack-result">Chưa chạy</span></div>
+      <div class="attack-case" data-attack-id="2"><div><strong>02 · Thiếu PKCE challenge</strong><small>GET /authorize · bắt buộc S256</small></div><span class="attack-result">Chưa chạy</span></div>
+      <div class="attack-case" data-attack-id="3"><div><strong>03 · Xin scope ngoài quyền</strong><small>GET /authorize · invalid_scope</small></div><span class="attack-result">Chưa chạy</span></div>
+      <div class="attack-case" data-attack-id="4"><div><strong>04 · Client secret sai</strong><small>POST /token · xác thực client</small></div><span class="attack-result">Chưa chạy</span></div>
+      <div class="attack-case" data-attack-id="5"><div><strong>05 · PKCE verifier sai</strong><small>POST /token · invalid_grant</small></div><span class="attack-result">Chưa chạy</span></div>
+      <div class="attack-case" data-attack-id="6"><div><strong>06 · Client khác đổi code</strong><small>POST /token · kiểm tra ràng buộc client</small></div><span class="attack-result">Chưa chạy</span></div>
+      <div class="attack-case" data-attack-id="7"><div><strong>07 · Authorization code hết hạn</strong><small>POST /token · TTL code</small></div><span class="attack-result">Chưa chạy</span></div>
+      <div class="attack-case" data-attack-id="8"><div><strong>08 · Dùng lại authorization code</strong><small>POST /token · replay và thu hồi family</small></div><span class="attack-result">Chưa chạy</span></div>
+      <div class="attack-case" data-attack-id="9"><div><strong>09 · Replay refresh token cũ</strong><small>POST /token · reuse detection + client binding</small></div><span class="attack-result">Chưa chạy</span></div>
+    </div>
+    <div id="attack-output" class="attack-output" role="log" aria-live="polite">Chọn baseline để xem các kiểm tra trước khi gia cố, hoặc hardened để kiểm tra các biện pháp bảo vệ hiện tại.</div>
+    <p class="security-note">Lưu ý: mỗi lần chạy sẽ reset dữ liệu OAuth của Wallet AS và chuyển cấu hình sang mode đã chọn. Sau khi so sánh, bấm “Reset Dữ Liệu Demo” rồi liên kết ví lại trước khi demo thanh toán.</p>
+
+    <div class="m2m-check">
+      <div class="m2m-check-header">
+        <div>
+          <strong>Kiểm tra thêm: Client Credentials (taxi-m2m)</strong>
+          <p>Secret và access token chỉ được gửi giữa các server; trình duyệt chỉ nhận kết quả đã loại token.</p>
+        </div>
+        <button id="btn-m2m-check" class="btn btn-outline" type="button">Chạy kiểm tra M2M</button>
+      </div>
+      <div class="m2m-result-grid">
+        <div class="m2m-result" id="m2m-token-result"><strong>Token machine</strong><span class="m2m-value">Chưa chạy</span></div>
+        <div class="m2m-result" id="m2m-rates-result"><strong>Đọc rates</strong><span class="m2m-value">Chưa chạy</span></div>
+        <div class="m2m-result" id="m2m-scope-result"><strong>Xin wallet:charge</strong><span class="m2m-value">Chưa chạy</span></div>
+        <div class="m2m-result" id="m2m-charge-result"><strong>Thử trừ tiền</strong><span class="m2m-value">Chưa chạy</span></div>
+      </div>
+    </div>
+  </section>
+
   <!-- Toast Notification -->
   <div id="toast">Thông báo</div>
 
@@ -665,6 +1050,97 @@
 
     let currentFilter = 'all';
     let lastIdempotencyKey = null;
+    let aliceOnline = true;
+    let authFlowActive = false;
+    let backgroundFlowActive = false;
+    let attackRunning = false;
+    let activeAttackCase = null;
+
+    function setFlowStep(flow, index, state, label) {
+      const node = document.querySelector('[data-flow-step="' + flow + '-' + index + '"]');
+      if (!node) return;
+      node.classList.remove('is-active', 'is-done', 'is-failed', 'is-skipped');
+      if (state) node.classList.add('is-' + state);
+      const status = node.querySelector('.flow-state');
+      if (status && label) status.textContent = label;
+    }
+
+    function resetFlow(flow) {
+      document.querySelectorAll('[data-flow-step^="' + flow + '-"]').forEach((node) => {
+        node.classList.remove('is-active', 'is-done', 'is-failed', 'is-skipped');
+        const status = node.querySelector('.flow-state');
+        if (status) status.textContent = flow === 'auth' ? 'Chưa chạy' : 'Chờ xử lý';
+      });
+    }
+
+    function applyWorkflowEvent(ev) {
+      const path = ev.path || '';
+      const sender = ev.sender || '';
+      const note = ev.note || '';
+
+      if (path.includes('/auth/start')) {
+        resetFlow('auth');
+        authFlowActive = true;
+        setFlowStep('auth', 0, 'done', 'Đã tạo state + PKCE');
+      }
+      if (authFlowActive) {
+        if (path === '/authorize') setFlowStep('auth', 1, ev.status >= 400 ? 'failed' : 'done', ev.status >= 400 ? 'Bị từ chối' : 'Request hợp lệ');
+        if (path === '/login') setFlowStep('auth', 2, ev.status >= 400 ? 'failed' : 'done', ev.status >= 400 ? 'Đăng nhập lỗi' : 'Đã đăng nhập');
+        if (path.startsWith('/cb?code=')) setFlowStep('auth', 3, 'done', 'Code đã cấp');
+        if (path === '/token' && sender === 'Taxi Server') setFlowStep('auth', 4, 'active', 'Đang đổi code');
+        if (path === '/token' && sender === 'Wallet AS' && (ev.method || '').includes('response')) {
+          setFlowStep('auth', 4, ev.status >= 400 ? 'failed' : 'done', ev.status >= 400 ? 'Đổi code lỗi' : 'Token đã cấp');
+        }
+        if (path === '/wallet/balance' && sender === 'Wallet API') {
+          setFlowStep('auth', 5, ev.status >= 400 ? 'failed' : 'done', ev.status >= 400 ? 'API từ chối' : 'JWT hợp lệ');
+          if (ev.status < 400) authFlowActive = false;
+        }
+      }
+
+      if (path === '/api/session/toggle' && note.includes('Offline')) {
+        setFlowStep('background', 0, 'done', 'Alice đã offline');
+      }
+      if (path === '/jobs/charge' && sender.includes('Background Job')) {
+        resetFlow('background');
+        backgroundFlowActive = true;
+        setFlowStep('background', 0, 'done', 'Chuyến đi hoàn tất');
+        setFlowStep('background', 1, 'active', 'Job đang chạy');
+      }
+      if (backgroundFlowActive && path === '/token' && note.includes('Access Token đã hết hạn')) {
+        setFlowStep('background', 2, 'active', 'Đang xoay token');
+      }
+      if (backgroundFlowActive && path === '/token' && sender === 'Wallet AS' && (ev.method || '').includes('Refresh')) {
+        setFlowStep('background', 2, 'done', 'RT1 → RT2');
+        setFlowStep('background', 3, 'active', 'Đang xác minh JWT');
+      }
+      if (backgroundFlowActive && path === '/wallet/charges' && sender === 'Taxi Server') {
+        setFlowStep('background', 1, 'done', 'Đã gọi Wallet API');
+        setFlowStep('background', 3, 'active', 'Kiểm JWT + scope');
+      }
+      if (backgroundFlowActive && path === '/wallet/charges' && sender === 'Wallet API') {
+        if (ev.status >= 400) {
+          setFlowStep('background', 3, 'failed', 'API từ chối');
+          setFlowStep('background', 4, 'failed', 'Không trừ tiền');
+        } else {
+          setFlowStep('background', 3, 'done', 'Quyền hợp lệ');
+          setFlowStep('background', 4, 'done', note.includes('Idempotency') ? 'Trả kết quả cũ' : 'Đã trừ một lần');
+          setFlowStep('background', 5, 'done', 'Đã có kết quả');
+        }
+        backgroundFlowActive = false;
+        const caption = document.getElementById('background-flow-caption');
+        if (caption) caption.textContent = note || 'Job thanh toán đã hoàn tất; xem số dư và charge_count ở thẻ Taxi.';
+      }
+    }
+
+    document.querySelectorAll('[data-workflow-tab]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const selected = button.dataset.workflowTab;
+        document.querySelectorAll('[data-workflow-tab]').forEach((tab) => tab.classList.toggle('active', tab === button));
+        document.querySelectorAll('[data-workflow-board]').forEach((board) => {
+          board.hidden = board.dataset.workflowBoard !== selected;
+        });
+      });
+    });
 
     // Toast helper
     function showToast(msg, isError = false) {
@@ -683,6 +1159,7 @@
         const data = await res.json();
 
         // Update session
+        aliceOnline = Boolean(data.hasSession);
         const sessionBtn = document.getElementById('btn-toggle-session');
         if (data.hasSession) {
           sessionBtn.className = 'session-badge online';
@@ -748,6 +1225,43 @@
       }
     }
 
+    function beginBackgroundWorkflow(forceRefresh) {
+      resetFlow('background');
+      backgroundFlowActive = true;
+      setFlowStep('background', 0, 'done', 'Chuyến đi hoàn tất');
+      setFlowStep('background', 1, 'active', 'Job đang chạy');
+      if (forceRefresh) setFlowStep('background', 2, 'active', 'Đang xoay token');
+      const caption = document.getElementById('background-flow-caption');
+      if (caption) caption.textContent = forceRefresh
+        ? 'Job đang chạy: access token được ép hết hạn để quan sát refresh-token rotation.'
+        : 'Job đang chạy với Alice offline; các trạng thái sẽ cập nhật theo event từ các service.';
+    }
+
+    function finishBackgroundWorkflow(result, forceRefresh) {
+      const caption = document.getElementById('background-flow-caption');
+      if (result && result.ok) {
+        setFlowStep('background', 1, 'done', 'Job đã hoàn tất');
+        if (forceRefresh) setFlowStep('background', 2, 'done', 'RT1 → RT2');
+        else setFlowStep('background', 2, 'skipped', 'Token còn hạn');
+        setFlowStep('background', 3, 'done', 'Quyền hợp lệ');
+        setFlowStep('background', 4, 'done', 'Đã trừ một lần');
+        setFlowStep('background', 5, 'done', 'Số dư đã cập nhật');
+        if (caption) {
+          const balance = result.data && result.data.new_balance;
+          caption.textContent = 'Job hoàn tất. Số dư mới: ' +
+            (Number.isFinite(balance) ? balance.toLocaleString('vi-VN') + ' đ' : 'xem thẻ Taxi') +
+            ' · mở Protocol Inspector để xem từng request/response.';
+        }
+      } else {
+        setFlowStep('background', 1, 'failed', 'Job thất bại');
+        if (forceRefresh) setFlowStep('background', 2, 'failed', 'Refresh bị từ chối');
+        else setFlowStep('background', 3, 'failed', 'Xem lỗi trong Inspector');
+        if (caption) caption.textContent = 'Job chưa hoàn tất: ' +
+          ((result && (result.message || result.error)) || 'hãy xem HTTP status và mã lỗi trong Protocol Inspector.');
+      }
+      backgroundFlowActive = false;
+    }
+
     // Đếm ngược 1s hoàn toàn ở phía client (KHÔNG gửi bất kỳ HTTP request nào)
     setInterval(() => {
       if (localTokenExpiresIn > 0) {
@@ -760,7 +1274,8 @@
     document.getElementById('btn-toggle-session').addEventListener('click', async () => {
       await fetch(`${TAXI_SERVER}/api/session/toggle`, { method: 'POST', credentials: 'include' });
       showToast('Đã đổi trạng thái phiên làm việc của Alice');
-      updateStatus();
+      await updateStatus();
+      if (!aliceOnline) setFlowStep('background', 0, 'done', 'Alice đã offline');
     });
 
     // Link Wallet Click
@@ -776,6 +1291,11 @@
 
     // Background Charge Job Click
     document.getElementById('btn-charge-job').addEventListener('click', async () => {
+      if (aliceOnline) {
+        showToast('Hãy chuyển Alice sang Offline trước khi chạy job nền.', true);
+        return;
+      }
+      beginBackgroundWorkflow(false);
       lastIdempotencyKey = 'trip_alice_' + Date.now();
       try {
         const res = await fetch(`${TAXI_SERVER}/jobs/charge`, {
@@ -785,12 +1305,14 @@
           body: JSON.stringify({ amount: 85000, idempotencyKey: lastIdempotencyKey }),
         });
         const result = await res.json();
+        finishBackgroundWorkflow(result, false);
         if (res.ok) {
           showToast(`Thanh toán thành công 85.000 đ! Số dư mới: ${result.data.new_balance.toLocaleString('vi-VN')} đ`);
         } else {
           showToast(`Lỗi thanh toán: ${result.message || result.error}`, true);
         }
       } catch (e) {
+        finishBackgroundWorkflow({ ok: false, message: 'Không kết nối được Taxi Server' }, false);
         showToast('Lỗi khi gửi yêu cầu job', true);
       }
       updateStatus();
@@ -811,6 +1333,8 @@
         });
         const result = await res.json();
         if (res.ok && result.data.idempotency_replayed) {
+          setFlowStep('background', 4, 'done', 'Replay: không trừ lần 2');
+          setFlowStep('background', 5, 'done', 'Số dư giữ nguyên');
           showToast(`Idempotency Replay: Giao dịch cũ đã trả về, KHÔNG trừ tiền lần 2!`);
         } else {
           showToast('Kết quả giao dịch: ' + JSON.stringify(result.data));
@@ -823,6 +1347,11 @@
 
     // Force Expire & Charge
     document.getElementById('btn-force-expire-charge').addEventListener('click', async () => {
+      if (aliceOnline) {
+        showToast('Hãy chuyển Alice sang Offline trước khi chạy job nền.', true);
+        return;
+      }
+      beginBackgroundWorkflow(true);
       lastIdempotencyKey = 'trip_alice_expired_' + Date.now();
       showToast('Đang kích hoạt refresh token và thanh toán...');
       try {
@@ -833,12 +1362,14 @@
           body: JSON.stringify({ amount: 85000, idempotencyKey: lastIdempotencyKey, forceExpire: true }),
         });
         const result = await res.json();
+        finishBackgroundWorkflow(result, true);
         if (res.ok) {
           showToast(`Đã xoay vòng token thành công và trừ tiền 85.000 đ!`);
         } else {
           showToast(`Lỗi: ${result.message || result.error}`, true);
         }
       } catch (e) {
+        finishBackgroundWorkflow({ ok: false, message: 'Không kết nối được Taxi Server' }, true);
         showToast('Lỗi kết nối', true);
       }
       updateStatus();
@@ -879,10 +1410,20 @@
         const data = JSON.parse(e.data);
         if (data.type === 'CLEAR') {
           feed.innerHTML = '';
+          resetFlow('auth');
+          resetFlow('background');
+          authFlowActive = false;
+          backgroundFlowActive = false;
+          document.getElementById('auth-flow-caption').textContent =
+            'Front-channel: redirect qua trình duyệt. Back-channel: Taxi server gọi AS/API trực tiếp; token không đưa lên giao diện trình duyệt.';
+          document.getElementById('background-flow-caption').textContent =
+            'Hãy chuyển Alice sang Offline. Để thấy refresh rotation, bấm nút ép hết hạn token trước khi chạy job.';
           updateStatus();
           return;
         }
         appendEventCard(data);
+        applyWorkflowEvent(data);
+        applyWorkflowEvent(data);
         // Tự động đồng bộ số dư & trạng thái khi có sự kiện nghiệp vụ mà KHÔNG cần polling liên tục
         if (data.path && (data.path.includes('/charges') || data.path.includes('/cb') || data.path.includes('/reset'))) {
           updateStatus();
@@ -957,6 +1498,156 @@
     function clearLogs() {
       document.getElementById('inspector-feed').innerHTML = '';
     }
+
+    function resetAttackResults(mode) {
+      activeAttackCase = null;
+      document.querySelectorAll('.attack-case').forEach((card) => {
+        card.dataset.result = 'idle';
+        const badge = card.querySelector('.attack-result');
+        if (badge) badge.textContent = 'Chờ chạy';
+      });
+      const output = document.getElementById('attack-output');
+      output.textContent = 'Đang khởi động ' + (mode === 'after' ? 'hardened' : 'baseline') + ' attack suite…\n';
+    }
+
+    function handleAttackLine(line) {
+      const scenario = line.match(/\[KỊCH BẢN\s+(\d+)\]/);
+      if (scenario) {
+        activeAttackCase = Number(scenario[1]);
+        const card = document.querySelector('.attack-case[data-attack-id="' + activeAttackCase + '"]');
+        if (card) {
+          card.dataset.result = 'running';
+          card.querySelector('.attack-result').textContent = 'Đang chạy';
+        }
+      }
+      if (activeAttackCase && line.includes('Kết quả:')) {
+        const card = document.querySelector('.attack-case[data-attack-id="' + activeAttackCase + '"]');
+        if (card) {
+          const blocked = line.includes('[CHẶN THÀNH CÔNG');
+          card.dataset.result = blocked ? 'blocked' : 'vulnerable';
+          card.querySelector('.attack-result').textContent = blocked ? 'Bị chặn' : 'Lọt qua';
+        }
+      }
+    }
+
+    function setM2mResult(id, ok, text) {
+      const card = document.getElementById(id);
+      card.dataset.state = ok ? 'ok' : 'error';
+      card.querySelector('.m2m-value').textContent = text;
+    }
+
+    async function runM2mChecks() {
+      if (attackRunning) {
+        showToast('Hãy đợi attack suite chạy xong trước.', true);
+        return;
+      }
+      const button = document.getElementById('btn-m2m-check');
+      button.disabled = true;
+      button.textContent = 'Đang kiểm tra…';
+      document.querySelectorAll('.m2m-result').forEach((card) => {
+        card.dataset.state = 'running';
+        card.querySelector('.m2m-value').textContent = 'Đang chạy';
+      });
+
+      try {
+        const response = await fetch('/api/security-tests/client-credentials', { method: 'POST' });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || ('HTTP ' + response.status));
+
+        const tokenOk = result.grant.status === 200 &&
+          result.grant.principal_type === 'client' &&
+          !result.grant.refresh_token_issued;
+        setM2mResult('m2m-token-result', tokenOk,
+          'HTTP ' + result.grant.status + ' · principal=' + result.grant.principal_type +
+          ' · refresh=' + (result.grant.refresh_token_issued ? 'có' : 'không'));
+        setM2mResult('m2m-rates-result', result.rates.status === 200,
+          'HTTP ' + result.rates.status + ' · scope rates:read');
+        setM2mResult('m2m-scope-result',
+          result.forbidden_scope.status === 400 && result.forbidden_scope.body.error === 'invalid_scope',
+          'HTTP ' + result.forbidden_scope.status + ' · ' + result.forbidden_scope.body.error);
+        setM2mResult('m2m-charge-result',
+          result.charge_attempt.status === 403,
+          'HTTP ' + result.charge_attempt.status + ' · ' +
+          (result.charge_attempt.body.error || result.charge_attempt.body.error_description));
+        showToast('Đã chạy xong Client Credentials và kiểm tra quyền M2M.');
+      } catch (error) {
+        document.querySelectorAll('.m2m-result').forEach((card) => {
+          card.dataset.state = 'error';
+          card.querySelector('.m2m-value').textContent = error.message;
+        });
+        showToast('Kiểm tra M2M thất bại: ' + error.message, true);
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Chạy kiểm tra M2M';
+      }
+    }
+
+    document.getElementById('btn-m2m-check').addEventListener('click', runM2mChecks);
+
+    async function runAttackSuite(mode) {
+      if (attackRunning) return;
+      attackRunning = true;
+      const beforeButton = document.getElementById('btn-attack-before');
+      const afterButton = document.getElementById('btn-attack-after');
+      const runState = document.getElementById('attack-run-state');
+      beforeButton.disabled = true;
+      afterButton.disabled = true;
+      beforeButton.style.opacity = '0.55';
+      afterButton.style.opacity = '0.55';
+      runState.textContent = 'Đang chạy ' + (mode === 'after' ? 'hardened' : 'baseline') + '…';
+      resetAttackResults(mode);
+
+      try {
+        const response = await fetch('/api/security-tests/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode }),
+        });
+        if (!response.ok) {
+          const message = await response.text();
+          throw new Error(message || ('HTTP ' + response.status));
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let pending = '';
+        while (true) {
+          const chunk = await reader.read();
+          if (chunk.done) break;
+          const text = decoder.decode(chunk.value, { stream: true });
+          document.getElementById('attack-output').textContent += text;
+          pending += text;
+          const lines = pending.split(/\r?\n/);
+          pending = lines.pop() || '';
+          lines.forEach(handleAttackLine);
+          const output = document.getElementById('attack-output');
+          output.scrollTop = output.scrollHeight;
+        }
+        const tail = decoder.decode();
+        if (tail) {
+          document.getElementById('attack-output').textContent += tail;
+          pending += tail;
+        }
+        if (pending) handleAttackLine(pending);
+        const finalOutput = document.getElementById('attack-output').textContent;
+        const exit = finalOutput.match(/\[WEB_RUNNER_EXIT\]\s+(\d+)/);
+        if (!exit || exit[1] !== '0') throw new Error('Suite kết thúc không thành công; xem log chi tiết.');
+        runState.textContent = 'Hoàn tất · ' + (mode === 'after' ? 'hardened' : 'baseline');
+      } catch (error) {
+        document.getElementById('attack-output').textContent += '\nLỗi: ' + error.message;
+        runState.textContent = 'Không chạy được';
+        showToast('Không chạy được attack suite: ' + error.message, true);
+      } finally {
+        attackRunning = false;
+        beforeButton.disabled = false;
+        afterButton.disabled = false;
+        beforeButton.style.opacity = '';
+        afterButton.style.opacity = '';
+      }
+    }
+
+    document.getElementById('btn-attack-before').addEventListener('click', () => runAttackSuite('before'));
+    document.getElementById('btn-attack-after').addEventListener('click', () => runAttackSuite('after'));
 
     // Init: Chỉ gọi 1 lần khi load trang và kết nối luồng sự kiện SSE
     connectSSE();

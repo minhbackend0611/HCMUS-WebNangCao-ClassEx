@@ -9,7 +9,7 @@ Dự án hiện thực trọn vẹn mô hình ủy quyền chuẩn **OAuth2 vớ
 | Thành phần | Cổng (Port) | Vai trò OAuth2 | Trách nhiệm chính |
 |---|---|---|---|
 | **Wallet AS** | `http://localhost:4000` | Authorization Server | Quản lý người dùng (`Alice`, `Bob`), trang login/consent, cấp Authorization Code, xác thực Basic Auth và cấp cặp `access_token` (JWT ES256) + `refresh_token`. Công bố JWKS tại `/.well-known/jwks.json`. |
-| **Wallet API** | `http://localhost:4001` | Resource Server | Thẩm định JWT ES256 **offline** qua JWKS của AS. Quản lý số dư (`GET /wallet/balance`) và trừ tiền cước (`POST /wallet/charges`) với `Idempotency-Key` và bộ đếm `charge_count`. |
+| **Wallet API** | `http://localhost:4001` | Resource Server | Thẩm định JWT ES256 **offline** qua JWKS của AS. Quản lý số dư (`GET /wallet/balance`), trừ tiền (`POST /wallet/charges`) và bảng giá (`GET /public/rates`, scope `rates:read`). |
 | **Taxi Server** | `http://localhost:4002` | Confidential Client | Giữ `client_secret` và kho token server (tách biệt khỏi log/session). Sinh PKCE (`code_verifier`, `code_challenge`), nhận callback `/cb`, đổi token và kích hoạt Job thanh toán nền tuần tự (Per-user Mutex Lock). |
 | **Taxi App** | `http://localhost:4003` | Frontend UI & Inspector | Giao diện mô phỏng điện thoại của Alice, Bộ điều khiển TTL phục vụ demo (3s/5s), Nút **"🔄 Reset Dữ Liệu Demo"**, và **Live Protocol Inspector** hiển thị luồng Request/Response thời gian thực (SSE). |
 
@@ -78,6 +78,15 @@ Mở trình duyệt truy cập: **`http://localhost:4003`**
   - Xóa sạch `auth_codes`, `refresh_tokens`, `consents` tại Wallet AS.
   - Khôi phục số dư ví Alice về `500.000 đ`, `charge_count = 0` tại Wallet API.
   - Xóa trắng log inspector, sẵn sàng cho lượt trình diễn mới tức thì.
+
+### Theo dõi luồng và chạy bộ kiểm thử ngay trên web
+- Hai sơ đồ **Liên kết ví** và **Thanh toán nền** ở đầu trang tô sáng theo sự kiện thật từ các service và Protocol Inspector.
+- Phần **Kiểm thử bảo mật** ở cuối trang có hai nút chạy đủ 9 kịch bản:
+  - **Baseline (before)**: chạy trước khi bật các kiểm tra bảo vệ để thấy trường hợp nào bị lọt.
+  - **Hardened (after)**: chạy lại sau khi gia cố; từng kịch bản hiển thị **Bị chặn** hoặc **Lọt qua** và log được stream ngay trên trang.
+- Kết quả vẫn được lưu vào evidence/attack_before.txt hoặc evidence/attack_after.txt, giống khi chạy bằng npm.
+- Bộ kiểm thử reset dữ liệu OAuth của Wallet AS và thay đổi mode bảo vệ. Sau khi so sánh, bấm **Reset Dữ Liệu Demo** rồi liên kết ví lại trước khi demo thanh toán.
+- Nút **Chạy kiểm tra M2M** kiểm tra Client Credentials: taxi-m2m nhận token không có refresh token, đọc được bảng giá với scope rates:read, bị từ chối nếu xin wallet:charge và không thể gọi API trừ tiền. Secret và access token không được gửi về trình duyệt.
 
 ---
 

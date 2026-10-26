@@ -122,6 +122,15 @@ app.get('/authorize', (req, res) => {
     }
   }
 
+  telemetry.record({
+    sender: 'Trình duyệt',
+    receiver: 'Wallet AS',
+    method: 'GET',
+    path: '/authorize',
+    status: 200,
+    note: 'Wallet AS đã kiểm tra client_id, redirect_uri, response_type, PKCE S256 và scope; tiếp tục tới đăng nhập/consent',
+  });
+
   // Kiểm tra phiên đăng nhập của Alice tại AS qua cookie as_user
   const currentUserId = req.cookies.as_user;
   if (!currentUserId) {
