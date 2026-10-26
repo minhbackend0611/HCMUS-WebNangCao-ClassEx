@@ -85,6 +85,22 @@ app.get('/auth/start', (req, res) => {
     note: 'Alice bấm "Liên kết ví": Taxi Server sinh state và PKCE, chuyển hướng sang Wallet AS',
   });
 
+  if (req.headers.accept?.includes('application/json') || req.query.format === 'json') {
+    return res.json({
+      ok: true,
+      authUrl: authUrl.toString(),
+      params: {
+        client_id: CLIENT_ID,
+        redirect_uri: REDIRECT_URI,
+        response_type: 'code',
+        scope,
+        state,
+        code_challenge: codeChallenge,
+        code_challenge_method: 'S256',
+      }
+    });
+  }
+
   return res.redirect(authUrl.toString());
 });
 
@@ -102,6 +118,9 @@ app.get('/cb', async (req, res) => {
       status: 400,
       note: `Nhận lỗi từ AS: ${error} (${error_description})`,
     });
+    if (req.headers.accept?.includes('application/json') || req.query.format === 'json') {
+      return res.status(400).json({ ok: false, error, description: error_description });
+    }
     return res.redirect(`${TAXI_APP_URL}/?error=${encodeURIComponent(error)}&desc=${encodeURIComponent(error_description || '')}`);
   }
 
@@ -116,9 +135,27 @@ app.get('/cb', async (req, res) => {
       note: 'PHÁT HIỆN TẤN CÔNG CSRF Ở CALLBACK: state không khớp với session của Alice!',
     });
     return res.status(400).send(`
-      <h2>Lỗi bảo mật (CSRF Protection)</h2>
-      <p>Giá trị <code>state</code> nhận được không khớp với phiên làm việc của bạn. Yêu cầu liên kết bị từ chối.</p>
-      <a href="${TAXI_APP_URL}">Quay lại ứng dụng</a>
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="utf-8">
+        <title>Lỗi Bảo Mật CSRF - Taxi Server</title>
+        <style>
+          body { font-family: -apple-system, system-ui, sans-serif; background: #f8fafc; color: #0f172a; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
+          .card { background: #ffffff; border: 1px solid #fecaca; border-radius: 12px; padding: 32px; max-width: 480px; box-shadow: 0 10px 25px -5px rgba(220,38,38,0.1); }
+          h2 { color: #dc2626; margin-top: 0; font-size: 18px; }
+          p { color: #475569; font-size: 14px; line-height: 1.5; }
+          a { display: inline-block; margin-top: 16px; background: #0284c7; color: white; padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 13px; }
+        </style>
+      </head>
+      <body>
+        <div class="card">
+          <h2>🛡️ Lỗi bảo mật (CSRF Protection)</h2>
+          <p>Giá trị <code>state</code> nhận được ở callback không khớp với phiên làm việc đã tạo của bạn. Yêu cầu liên kết bị từ chối để bảo vệ tài khoản.</p>
+          <a href="${TAXI_APP_URL}">Quay lại Taxi App</a>
+        </div>
+      </body>
+      </html>
     `);
   }
 
@@ -163,6 +200,13 @@ app.get('/cb', async (req, res) => {
     const tokenData = await tokenRes.json();
 
     if (!tokenRes.ok) {
+      if (req.headers.accept?.includes('application/json') || req.query.format === 'json') {
+        return res.status(tokenRes.status || 400).json({
+          ok: false,
+          error: tokenData.error || 'token_error',
+          description: tokenData.error_description,
+        });
+      }
       return res.redirect(`${TAXI_APP_URL}/?error=${encodeURIComponent(tokenData.error || 'token_error')}`);
     }
 
@@ -190,9 +234,21 @@ app.get('/cb', async (req, res) => {
       console.error('Failed to fetch initial balance:', e);
     }
 
+    if (req.headers.accept?.includes('application/json') || req.query.format === 'json') {
+      return res.json({
+        ok: true,
+        linked: true,
+        balance: initialBalance,
+        scope: tokenData.scope,
+      });
+    }
+
     return res.redirect(`${TAXI_APP_URL}/?linked=true&balance=${initialBalance || ''}`);
   } catch (err) {
     console.error('Error in /cb token exchange:', err);
+    if (req.headers.accept?.includes('application/json') || req.query.format === 'json') {
+      return res.status(500).json({ ok: false, error: 'server_error', message: err.message });
+    }
     return res.redirect(`${TAXI_APP_URL}/?error=server_error`);
   }
 });
@@ -233,16 +289,79 @@ app.get('/api/status', async (req, res) => {
   } catch (e) {}
 
   res.json({
-    userId: 'u_alice',
-    userName: 'Alice Nguyen',
+    userId: session.userId || 'u_alice',
+    userName: session.userName || 'Alice Nguyen',
+    isLoggedIn: session.isLoggedIn !== false,
     hasSession: Boolean(session.hasSession),
     isLinked: Boolean(tokens && tokens.refreshToken),
     balance,
     chargeCount: apiState ? apiState.chargeCount : 0,
-    walletApiBalance: apiState && apiState.balances ? apiState.balances['u_alice'] : 500000,
+    walletApiBalance: apiState && apiState.balances ? (apiState.balances[session.userId || 'u_alice'] ?? 500000) : 500000,
     tokenExpiresIn: tokenRemainingSeconds,
     scope: tokens ? tokens.scope : null,
   });
+});
+
+// Login / Logout Taxi App
+app.post('/api/taxi/login', (req, res) => {
+  const { username } = req.body;
+  const session = sessions.get(req.sessionId) || {};
+  let userId = 'u_alice';
+  let userName = 'Alice Nguyen';
+  if (username && (username.includes('bob') || username === 'bob')) {
+    userId = 'u_bob';
+    userName = 'Bob Tran';
+  }
+  session.userId = userId;
+  session.userName = userName;
+  session.isLoggedIn = true;
+  session.hasSession = true;
+  sessions.set(req.sessionId, session);
+
+  telemetry.record({
+    sender: 'App Taxi (Hành khách)',
+    receiver: 'Taxi Server',
+    method: 'POST',
+    path: '/api/taxi/login',
+    status: 200,
+    note: `Hành khách ${userName} (${userId}) đăng nhập thành công vào App Taxi`,
+  });
+
+  res.json({ ok: true, user: { userId, userName } });
+});
+
+app.post('/api/taxi/logout', (req, res) => {
+  const session = sessions.get(req.sessionId) || {};
+  session.isLoggedIn = false;
+  sessions.set(req.sessionId, session);
+
+  telemetry.record({
+    sender: 'App Taxi (Hành khách)',
+    receiver: 'Taxi Server',
+    method: 'POST',
+    path: '/api/taxi/logout',
+    status: 200,
+    note: `Hành khách ${session.userName || 'Alice'} đã đăng xuất khỏi App Taxi`,
+  });
+
+  res.json({ ok: true });
+});
+
+app.post('/api/taxi/unlink', (req, res) => {
+  const session = sessions.get(req.sessionId) || {};
+  const userId = session.userId || 'u_alice';
+  tokenStore.deleteTokens(userId);
+
+  telemetry.record({
+    sender: 'App Taxi (Hành khách)',
+    receiver: 'Taxi Server',
+    method: 'POST',
+    path: '/api/taxi/unlink',
+    status: 200,
+    note: `Đã hủy liên kết ví cục bộ cho người dùng ${userId}`,
+  });
+
+  res.json({ ok: true });
 });
 
 // 4. Thoát phiên Taxi App (Giả lập Alice Offline)

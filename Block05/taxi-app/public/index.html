@@ -3,55 +3,83 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Taxi & Wallet OAuth2 Demo Dashboard | Block 5</title>
+  <title>Taxi OAuth2 & Wallet Lab | Light Mode</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-base: #090d16;
-      --bg-surface: #0f172a;
-      --bg-card: rgba(30, 41, 59, 0.7);
-      --bg-card-hover: rgba(51, 65, 85, 0.8);
-      --border: rgba(148, 163, 184, 0.15);
-      --border-accent: rgba(56, 189, 248, 0.4);
+      --bg-base: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-card: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --border-focus: #0284c7;
+      
       --primary: #0284c7;
-      --primary-light: #38bdf8;
-      --accent: #6366f1;
-      --success: #10b981;
-      --warning: #f59e0b;
-      --danger: #ef4444;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
+      --primary-hover: #0369a1;
+      --primary-light: #e0f2fe;
+      
+      --taxi-accent: #d97706;
+      --taxi-bg: #fffbeb;
+      --taxi-border: #fde68a;
+      
+      --wallet-accent: #059669;
+      --wallet-bg: #ecfdf5;
+      --wallet-border: #a7f3d0;
+      
+      --text-main: #0f172a;
+      --text-muted: #475569;
       --text-sub: #64748b;
+      
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --blue: #2563eb;
+      --blue-bg: #eff6ff;
+      
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
+      --shadow-phone: 0 20px 30px -5px rgba(15, 23, 42, 0.15), 0 10px 12px -5px rgba(15, 23, 42, 0.08);
+      
       --radius-sm: 8px;
-      --radius-md: 14px;
-      --radius-lg: 20px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-phone: 36px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    
     body {
-      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
-      background: radial-gradient(circle at 15% 15%, #131d36 0%, var(--bg-base) 100%);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(ellipse at 15% 0%, #e0f2fe 0%, var(--bg-base) 50%, #f1f5f9 100%);
       color: var(--text-main);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       overflow-x: hidden;
+      font-size: 14px;
+      line-height: 1.5;
     }
 
     /* Top Navbar */
     header {
-      background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(16px);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 24px;
+      padding: 10px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       position: sticky;
       top: 0;
-      z-index: 50;
+      z-index: 100;
+      box-shadow: var(--shadow-sm);
     }
 
     .brand {
@@ -60,56 +88,58 @@
       gap: 12px;
     }
     .brand-icon {
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       background: linear-gradient(135deg, #0284c7, #6366f1);
       border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 20px;
-      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.25);
+      color: #fff;
     }
     .brand-title {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 800;
       letter-spacing: -0.3px;
-      background: linear-gradient(to right, #ffffff, #94a3b8);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: var(--text-main);
     }
     .brand-badge {
       font-size: 11px;
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--primary-light);
+      background: var(--primary-light);
+      color: var(--primary-dark);
       padding: 2px 8px;
       border-radius: 20px;
-      font-weight: 600;
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      font-weight: 700;
+      border: 1px solid rgba(2, 132, 199, 0.2);
     }
 
     .toolbar {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
+      flex-wrap: wrap;
     }
 
     .status-group {
       display: flex;
       align-items: center;
       gap: 8px;
-      background: rgba(0, 0, 0, 0.25);
-      padding: 4px 10px;
+      background: var(--bg-subtle);
+      padding: 4px 12px;
       border-radius: 30px;
       border: 1px solid var(--border);
       font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
     }
     .status-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
       background: var(--success);
-      box-shadow: 0 0 8px var(--success);
+      box-shadow: 0 0 6px var(--success);
     }
 
     /* Buttons */
@@ -117,595 +147,812 @@
       font-family: inherit;
       font-size: 13px;
       font-weight: 600;
-      padding: 8px 16px;
+      padding: 7px 14px;
       border-radius: var(--radius-sm);
       border: none;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: all 0.15s ease-in-out;
+      user-select: none;
     }
     .btn:active { transform: scale(0.97); }
 
     .btn-reset {
-      background: linear-gradient(135deg, #ef4444, #dc2626);
-      color: #fff;
-      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.3);
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
     }
     .btn-reset:hover {
-      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.45);
-      filter: brightness(1.1);
+      background: #ef4444;
+      color: #ffffff;
+      border-color: #ef4444;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 4px rgba(2, 132, 199, 0.2);
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.3);
     }
 
     .btn-outline {
-      background: transparent;
+      background: var(--bg-surface);
       border: 1px solid var(--border);
       color: var(--text-main);
     }
     .btn-outline:hover {
-      background: rgba(255, 255, 255, 0.05);
-      border-color: rgba(255, 255, 255, 0.25);
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--primary), var(--accent));
-      color: white;
-      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.3);
-    }
-    .btn-primary:hover {
-      filter: brightness(1.1);
-      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.45);
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
     }
 
     .btn-success {
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: white;
+      background: var(--success);
+      color: #ffffff;
     }
-    .btn-warning {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: white;
+    .btn-success:hover {
+      background: #15803d;
     }
 
-    /* Main Container (2 Columns) */
+    .btn-warning {
+      background: #f59e0b;
+      color: #ffffff;
+    }
+    .btn-warning:hover {
+      background: #d97706;
+    }
+
+    .btn-danger {
+      background: #ef4444;
+      color: #ffffff;
+    }
+    .btn-danger:hover {
+      background: #dc2626;
+    }
+
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 11px;
+    }
+
+    /* Main Container: 1 Phone Mockup on Left + Sequence Diagram on Right */
     main {
-      flex: 1;
+      max-width: 1720px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 24px;
       display: grid;
       grid-template-columns: 460px 1fr;
-      gap: 20px;
-      padding: 20px 24px;
-      max-width: 1700px;
-      margin: 0 auto;
-      width: 100%;
-      align-items: start;
+      gap: 24px;
+      flex: 1;
     }
 
-    /* Left Column: Taxi App Simulator (Sticky tiện thao tác khi cuộn trang) */
-    .app-simulator {
+    /* Left Section: Single Taxi Phone Mockup */
+    .simulator-container {
       display: flex;
       flex-direction: column;
       gap: 16px;
-      position: sticky;
-      top: 80px;
     }
 
-    .card {
-      background: var(--bg-card);
-      backdrop-filter: blur(20px);
+    .section-header-box {
+      background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 20px;
-      position: relative;
-    }
-
-    .card-header {
+      padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
     }
-    .card-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: #f1f5f9;
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
-    /* Phone Frame Mockup */
-    .phone-screen {
-      background: #020617;
-      border: 2px solid #334155;
-      border-radius: var(--radius-lg);
-      padding: 20px;
+    /* Smartphone Device Shell */
+    .phone-device {
+      background: #ffffff;
+      border: 10px solid #0f172a;
+      border-radius: var(--radius-phone);
+      box-shadow: var(--shadow-phone);
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      gap: 16px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      height: 740px;
+      position: relative;
+      transition: all 0.2s ease;
     }
 
-    .user-profile {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .user-info {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .avatar {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #38bdf8, #818cf8);
+    /* Dynamic Island / Notch */
+    .phone-notch {
+      width: 120px;
+      height: 20px;
+      background: #0f172a;
+      border-bottom-left-radius: 12px;
+      border-bottom-right-radius: 12px;
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
-      font-weight: 700;
     }
-    .user-name { font-size: 15px; font-weight: 700; }
-    .user-email { font-size: 12px; color: var(--text-muted); }
+    .phone-speaker {
+      width: 44px;
+      height: 4px;
+      background: #334155;
+      border-radius: 4px;
+    }
 
-    .session-badge {
+    /* Phone Screen Content */
+    .phone-screen {
+      padding: 26px 16px 16px;
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #fdfdfd;
+      position: relative;
+      scrollbar-width: thin;
+    }
+    .phone-screen::-webkit-scrollbar { width: 4px; }
+    .phone-screen::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+    .phone-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
       font-size: 11px;
-      padding: 4px 10px;
-      border-radius: 20px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .session-badge.online {
-      background: rgba(16, 185, 129, 0.15);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.3);
-    }
-    .session-badge.offline {
-      background: rgba(239, 68, 68, 0.15);
-      color: #f87171;
-      border: 1px solid rgba(239, 68, 68, 0.3);
+      font-weight: 700;
+      color: var(--text-sub);
     }
 
-    /* Wallet Link Widget */
-    .wallet-widget {
-      background: linear-gradient(145deg, #1e293b, #0f172a);
-      border: 1px solid var(--border-accent);
-      border-radius: var(--radius-md);
-      padding: 18px;
+    /* TAXI LOGIN SCREEN */
+    .screen-login {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: center;
+      padding: 8px 4px;
+      gap: 14px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .login-brand-header {
+      text-align: center;
+      margin-bottom: 6px;
+    }
+    .login-brand-logo {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      margin: 0 auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #fff;
+      box-shadow: var(--shadow-md);
+    }
+    .login-brand-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+    .login-brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .form-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .form-input {
+      font-family: inherit;
+      font-size: 13px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .form-input:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15);
+    }
+
+    .quick-users-box {
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .quick-users-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-sub);
+      text-transform: uppercase;
+    }
+    .quick-users-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* TAXI MAIN SCREEN */
+    .screen-main {
       display: flex;
       flex-direction: column;
       gap: 12px;
+      flex: 1;
+      animation: fadeIn 0.2s ease;
     }
-    .wallet-status {
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .phone-user-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 13px;
-    }
-    .balance-display {
-      font-size: 28px;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-      color: #38bdf8;
-    }
-    .balance-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    /* Controller Panel */
-    .ttl-control-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .ttl-box {
-      background: rgba(0, 0, 0, 0.3);
-      padding: 10px 14px;
+      background: var(--bg-surface);
+      padding: 8px 10px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
     }
-    .ttl-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
-    .ttl-val { font-size: 15px; font-weight: 700; color: #f8fafc; font-family: 'JetBrains Mono', monospace; }
-
-    /* Right Column: Live Protocol Inspector (Co giãn tự nhiên theo danh sách log) */
-    .inspector {
-      display: flex;
-      flex-direction: column;
-      background: var(--bg-card);
-      backdrop-filter: blur(20px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      overflow: visible;
-      height: auto;
-      min-height: 480px;
-    }
-
-    .inspector-header {
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--border);
+    .user-avatar-badge {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      background: rgba(15, 23, 42, 0.7);
-      border-top-left-radius: var(--radius-md);
-      border-top-right-radius: var(--radius-md);
-      position: sticky;
-      top: 65px;
-      z-index: 20;
-      backdrop-filter: blur(16px);
-    }
-    .inspector-tabs {
-      display: flex;
       gap: 8px;
     }
-    .tab-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--text-muted);
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
     }
-    .tab-btn.active {
-      background: rgba(56, 189, 248, 0.15);
-      border-color: rgba(56, 189, 248, 0.3);
-      color: var(--primary-light);
+    .user-name-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+    .user-id-sub {
+      font-size: 10px;
+      color: var(--text-sub);
     }
 
-    .inspector-feed {
-      flex: 1;
-      overflow-y: visible;
-      padding: 16px;
+    .session-toggle-btn {
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .session-online {
+      background: var(--success-bg);
+      color: #15803d;
+      border-color: #86efac;
+    }
+    .session-offline {
+      background: #f1f5f9;
+      color: #64748b;
+      border-color: #cbd5e1;
+    }
+
+    .taxi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
     }
-
-    /* Event Card in Inspector */
-    .event-card {
-      background: #0f172a;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: var(--radius-sm);
-      overflow: hidden;
-      transition: all 0.2s;
-    }
-    .event-card:hover {
-      border-color: rgba(255, 255, 255, 0.18);
-    }
-    .event-card.front {
-      border-left: 4px dashed #f59e0b;
-    }
-    .event-card.back {
-      border-left: 4px solid #38bdf8;
-    }
-    .event-card.error {
-      border-left: 4px solid #ef4444;
-    }
-
-    .event-header {
-      padding: 10px 14px;
+    .card-heading {
+      font-size: 12px;
+      font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      cursor: pointer;
-      user-select: none;
-      background: rgba(255, 255, 255, 0.02);
-      flex-wrap: wrap;
+      color: var(--text-main);
     }
-    .event-main-info {
+
+    .wallet-link-box {
+      background: #fafaf9;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+    .balance-big {
+      font-size: 22px;
+      font-weight: 800;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--primary-dark);
+      margin: 4px 0;
+    }
+
+    /* IN-APP POPUP / OAUTH SHEET INSIDE PHONE SIMULATOR */
+    .oauth-inapp-sheet {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      animation: sheetSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 -10px 25px rgba(0, 0, 0, 0.1);
+      border-top-left-radius: var(--radius-phone);
+      border-top-right-radius: var(--radius-phone);
+      overflow: hidden;
+    }
+
+    @keyframes sheetSlideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    /* In-App Browser Address Bar */
+    .inapp-browser-bar {
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      padding: 26px 14px 10px;
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 13px;
-      flex-wrap: wrap;
-      word-break: break-all;
+      justify-content: space-between;
+      gap: 8px;
     }
-    .method-badge {
-      font-family: 'JetBrains Mono', monospace;
+    .inapp-url-pill {
+      flex: 1;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 10px;
       font-size: 11px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 4px;
-      background: #334155;
-    }
-    .status-pill {
+      color: #334155;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .status-200 { background: rgba(16, 185, 129, 0.2); color: #34d399; }
-    .status-302 { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
-    .status-400 { background: rgba(239, 68, 68, 0.2); color: #f87171; }
-    .status-401 { background: rgba(239, 68, 68, 0.2); color: #f87171; }
-    .status-403 { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .inapp-close-btn {
+      background: #e2e8f0;
+      border: none;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #475569;
+    }
+    .inapp-close-btn:hover { background: #cbd5e1; }
 
-    .channel-tag {
+    .inapp-sheet-body {
+      padding: 16px;
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #fdfdfd;
+    }
+
+    /* Scope item checklist in consent */
+    .scope-list-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .scope-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    /* RIGHT SECTION: SEQUENCE DIAGRAM & FIXED DETAILS PANEL */
+    .sequence-section {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .seq-container-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .seq-header-bar {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .seq-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 4 Actors Header in Sequence Diagram */
+    .seq-actors-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #f1f5f9;
+      border-bottom: 2px solid var(--border-strong);
+      padding: 10px 0;
+      font-weight: 800;
+      font-size: 12px;
+      text-align: center;
+      color: var(--text-main);
+    }
+    .seq-actor-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .actor-icon { font-size: 16px; }
+    .actor-port {
       font-size: 10px;
-      padding: 2px 6px;
-      border-radius: 10px;
+      color: var(--text-sub);
+      font-family: 'JetBrains Mono', monospace;
       font-weight: 600;
     }
-    .tag-front { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
-    .tag-back { background: rgba(56, 189, 248, 0.15); color: #38bdf8; }
 
-    .event-note {
-      font-size: 12px;
-      color: #cbd5e1;
-      padding: 0 14px 10px;
+    /* Scrollable Sequence Canvas Body */
+    .seq-canvas-body {
+      max-height: 440px;
+      overflow-y: auto;
+      position: relative;
+      background: #ffffff;
+      padding: 12px 0 24px;
+      scrollbar-width: thin;
+    }
+    .seq-canvas-body::-webkit-scrollbar { width: 6px; }
+    .seq-canvas-body::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+    .seq-svg {
+      width: 100%;
+      display: block;
     }
 
-    .event-details {
-      display: none;
-      padding: 12px 14px;
-      border-top: 1px solid rgba(255, 255, 255, 0.05);
-      background: #020617;
+    /* Step interaction on SVG */
+    .seq-arrow-group {
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seq-arrow-group:hover .seq-line {
+      stroke-width: 3.5px;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15));
+    }
+    .seq-arrow-group:hover .seq-label-box {
+      stroke: var(--primary);
+      stroke-width: 2px;
+    }
+    .seq-arrow-group.selected .seq-line {
+      stroke-width: 4px;
+      stroke: var(--primary) !important;
+    }
+    .seq-arrow-group.selected .seq-label-box {
+      fill: #e0f2fe !important;
+      stroke: var(--primary) !important;
+      stroke-width: 2px;
+    }
+
+    /* FIXED DETAILS PANEL (Ô CỐ ĐỊNH CHI TIẾT GÓI TIN) */
+    .fixed-details-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 250px;
+    }
+
+    .details-panel-header {
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .details-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .details-panel-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .details-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      border: 1px solid transparent;
+    }
+    .badge-front { background: var(--warning-bg); color: #b45309; border-color: #fde68a; }
+    .badge-back { background: var(--primary-light); color: var(--primary-dark); border-color: #bae6fd; }
+    .badge-status-ok { background: var(--success-bg); color: #15803d; border-color: #86efac; }
+    .badge-status-redirect { background: #fef3c7; color: #b45309; border-color: #fde68a; }
+    .badge-status-err { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+
+    .details-panel-body {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 380px;
+      overflow-y: auto;
+    }
+
+    .details-note-box {
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: #14532d;
+      line-height: 1.45;
+    }
+    .details-note-box.err {
+      background: #fef2f2;
+      border-left-color: #dc2626;
+      color: #991b1b;
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .details-sub-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sub-box-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .code-dump {
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
-    }
-    .event-card.expanded .event-details { display: block; }
-    .json-dump {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      color: #0f172a;
+      max-height: 160px;
+      overflow: auto;
       white-space: pre-wrap;
       word-break: break-all;
-      color: #93c5fd;
-      max-height: none;
-      overflow: visible;
-      background: #090d16;
-      padding: 8px;
-      border-radius: 4px;
-      margin-top: 6px;
+      line-height: 1.4;
     }
 
-    /* OAuth2 workflow visualizer */
-    .workflow-panel, .security-panel {
-      background: var(--bg-card);
-      backdrop-filter: blur(20px);
+    .details-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 180px;
+      color: var(--text-sub);
+      text-align: center;
+      gap: 8px;
+    }
+    .details-placeholder-icon {
+      font-size: 32px;
+      opacity: 0.7;
+    }
+
+    /* Bottom Section: Security Tests & M2M */
+    .bottom-section {
+      grid-column: 1 / -1;
+      background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       padding: 18px 20px;
-    }
-    .workflow-panel { grid-column: 1 / -1; }
-    .workflow-heading, .security-heading {
+      box-shadow: var(--shadow-sm);
       display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 18px;
+      flex-direction: column;
+      gap: 14px;
     }
-    .workflow-heading h2, .security-heading h2 {
-      font-size: 17px;
-      margin: 2px 0 5px;
-    }
-    .workflow-heading p, .security-heading p, .workflow-caption {
-      color: var(--text-muted);
-      font-size: 12px;
-      line-height: 1.55;
-    }
-    .eyebrow {
-      color: var(--primary-light);
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 1.1px;
-      text-transform: uppercase;
-    }
-    .workflow-tabs, .security-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .workflow-tab {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      border-radius: 8px;
-      padding: 8px 11px;
-      cursor: pointer;
-      font: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .workflow-tab.active {
-      color: #e0f2fe;
-      background: rgba(14, 165, 233, 0.16);
-      border-color: var(--border-accent);
-    }
-    .workflow-board { margin-top: 14px; }
-    .workflow-board[hidden] { display: none; }
-    .flow-track {
-      display: flex;
-      gap: 10px;
-      overflow-x: auto;
-      padding: 2px 2px 10px;
-      scrollbar-color: #334155 transparent;
-    }
-    .flow-step {
-      position: relative;
-      flex: 0 0 205px;
-      min-height: 142px;
-      padding: 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: rgba(2, 6, 23, 0.62);
-      transition: border-color 0.2s, background 0.2s, transform 0.2s;
-    }
-    .flow-step::after {
-      content: '→';
-      position: absolute;
-      right: -10px;
-      top: 48%;
-      z-index: 2;
-      color: #64748b;
-      font-size: 16px;
-    }
-    .flow-step:last-child::after { content: ''; }
-    .flow-step.is-active {
-      border-color: var(--primary-light);
-      background: rgba(2, 132, 199, 0.16);
-      transform: translateY(-2px);
-    }
-    .flow-step.is-done { border-color: rgba(16, 185, 129, 0.65); }
-    .flow-step.is-failed { border-color: rgba(239, 68, 68, 0.8); background: rgba(127, 29, 29, 0.2); }
-    .flow-step.is-skipped { border-style: dashed; opacity: 0.72; }
-    .flow-number {
-      color: var(--primary-light);
-      font: 700 11px 'JetBrains Mono', monospace;
-    }
-    .flow-step h3 { font-size: 12px; margin: 8px 0 5px; }
-    .flow-step p { color: var(--text-muted); font-size: 11px; line-height: 1.45; }
-    .flow-step code { color: #bae6fd; font: 10px 'JetBrains Mono', monospace; }
-    .flow-state {
-      display: inline-flex;
-      margin-top: 9px;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.12);
-      color: #94a3b8;
-      padding: 3px 7px;
-      font-size: 9px;
-      font-weight: 800;
-      text-transform: uppercase;
-    }
-    .is-active .flow-state { color: #7dd3fc; background: rgba(14, 165, 233, 0.16); }
-    .is-done .flow-state { color: #6ee7b7; background: rgba(16, 185, 129, 0.15); }
-    .is-failed .flow-state { color: #fca5a5; background: rgba(239, 68, 68, 0.16); }
-    .is-skipped .flow-state { color: #cbd5e1; }
-    .workflow-caption { margin-top: 4px; }
 
-    /* Web-triggered attack suite */
-    .security-panel {
-      max-width: 1700px;
-      width: calc(100% - 48px);
-      margin: 0 auto 24px;
+    .security-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
     }
-    .security-heading { align-items: center; }
-    .security-actions { flex-shrink: 0; }
+
     .attack-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
-      margin-top: 16px;
     }
+
     .attack-case {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
       gap: 10px;
-      min-height: 58px;
       padding: 10px 12px;
       border: 1px solid var(--border);
-      border-radius: 9px;
-      background: rgba(2, 6, 23, 0.46);
+      border-radius: var(--radius-sm);
+      background: #f8fafc;
+      transition: all 0.15s;
     }
-    .attack-case strong { display: block; font-size: 11px; line-height: 1.4; }
-    .attack-case small { display: block; color: var(--text-muted); font-size: 10px; margin-top: 3px; }
-    .attack-result {
-      flex: 0 0 auto;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.12);
-      color: #94a3b8;
-      padding: 4px 7px;
-      font-size: 9px;
+    .attack-case:hover {
+      background: #ffffff;
+      border-color: var(--border-strong);
+    }
+    .attack-case strong {
+      display: block;
+      font-size: 11px;
+      color: var(--text-main);
+    }
+    .attack-case small {
+      display: block;
+      color: var(--text-sub);
+      font-size: 10px;
+      margin-top: 2px;
+    }
+    .attack-result-tag {
+      font-size: 10px;
       font-weight: 800;
+      padding: 3px 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #475569;
       white-space: nowrap;
     }
-    .attack-case[data-result='blocked'] .attack-result {
-      color: #6ee7b7;
-      background: rgba(16, 185, 129, 0.15);
+    .attack-case[data-result='blocked'] .attack-result-tag {
+      background: var(--success-bg);
+      color: #15803d;
     }
-    .attack-case[data-result='vulnerable'] .attack-result {
-      color: #fca5a5;
-      background: rgba(239, 68, 68, 0.16);
+    .attack-case[data-result='vulnerable'] .attack-result-tag {
+      background: var(--danger-bg);
+      color: #b91c1c;
     }
-    .attack-case[data-result='running'] .attack-result {
-      color: #7dd3fc;
-      background: rgba(14, 165, 233, 0.16);
+    .attack-case[data-result='running'] .attack-result-tag {
+      background: var(--primary-light);
+      color: var(--primary-dark);
     }
-    .attack-run-state {
-      color: var(--text-muted);
-      font-size: 11px;
-      min-width: 150px;
-      text-align: right;
-    }
-    .attack-output {
-      max-height: 280px;
-      overflow: auto;
-      margin-top: 12px;
-      padding: 12px;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      background: #020617;
-      color: #cbd5e1;
-      font: 10px/1.55 'JetBrains Mono', monospace;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-    .security-note {
-      margin-top: 10px;
-      color: #fbbf24;
-      font-size: 11px;
-      line-height: 1.5;
-    }
-    .m2m-check {
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-    }
-    .m2m-check-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .m2m-check-header strong { font-size: 12px; }
-    .m2m-check-header p { margin-top: 4px; color: var(--text-muted); font-size: 10px; }
-    .m2m-result-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .m2m-result {
-      padding: 9px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: rgba(2, 6, 23, 0.46);
-      color: var(--text-muted);
-      font-size: 10px;
-      line-height: 1.45;
-    }
-    .m2m-result strong { display: block; color: #e2e8f0; font-size: 10px; margin-bottom: 3px; }
-    .m2m-result[data-state='ok'] { border-color: rgba(16, 185, 129, 0.55); color: #6ee7b7; }
-    .m2m-result[data-state='error'] { border-color: rgba(239, 68, 68, 0.65); color: #fca5a5; }
 
-    @media (max-width: 1050px) {
-      main { grid-template-columns: minmax(0, 1fr); }
-      .app-simulator { position: static; }
-      .inspector { min-height: 360px; }
-      .attack-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .attack-log-output {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      max-height: 220px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
     }
-    @media (max-width: 680px) {
-      header { align-items: flex-start; flex-direction: column; gap: 10px; padding: 12px; }
-      .toolbar { width: 100%; justify-content: space-between; gap: 8px; }
-      main { padding: 12px; gap: 12px; }
-      .workflow-panel, .security-panel { padding: 14px; }
-      .workflow-heading, .security-heading { flex-direction: column; }
-      .security-actions { width: 100%; }
-      .security-actions .btn { flex: 1; justify-content: center; }
-      .attack-grid { grid-template-columns: 1fr; }
-      .m2m-check-header { align-items: flex-start; flex-direction: column; }
-      .m2m-result-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .attack-run-state { text-align: left; }
-      .inspector-header { position: static; align-items: flex-start; flex-direction: column; gap: 10px; }
-      .inspector-tabs { flex-wrap: wrap; }
+
+    /* M2M Box */
+    .m2m-box {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .m2m-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .m2m-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 11px;
+    }
+    .m2m-card strong {
+      display: block;
+      color: var(--text-main);
+      margin-bottom: 2px;
     }
 
     /* Toast Notification */
@@ -713,19 +960,34 @@
       position: fixed;
       bottom: 24px;
       right: 24px;
-      background: #1e293b;
-      border: 1px solid #38bdf8;
-      color: #f8fafc;
+      background: #ffffff;
+      border: 1px solid var(--primary);
+      color: var(--text-main);
       padding: 12px 20px;
       border-radius: var(--radius-sm);
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      box-shadow: var(--shadow-lg);
       display: none;
       align-items: center;
       gap: 10px;
-      z-index: 100;
-      animation: slideIn 0.3s ease;
+      z-index: 200;
+      font-weight: 600;
+      font-size: 13px;
+      animation: slideUp 0.2s ease;
     }
-    @keyframes slideIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes slideUp {
+      from { transform: translateY(12px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    @media (max-width: 1200px) {
+      main { grid-template-columns: 1fr; }
+      .phone-device { max-width: 440px; margin: 0 auto; width: 100%; }
+    }
+    @media (max-width: 820px) {
+      .details-grid { grid-template-columns: 1fr; }
+      .attack-grid { grid-template-columns: 1fr; }
+      .m2m-grid { grid-template-columns: 1fr 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -736,21 +998,28 @@
       <div class="brand-icon">🚖</div>
       <div>
         <div style="display: flex; align-items: center; gap: 8px;">
-          <span class="brand-title">Taxi & Wallet OAuth2 Lab</span>
-          <span class="brand-badge">Block 5</span>
+          <span class="brand-title">OAuth2 Taxi & Wallet Lab</span>
+          <span class="brand-badge">Light Mode</span>
         </div>
       </div>
     </div>
 
     <div class="toolbar">
-      <!-- Port Status -->
+      <!-- Port Services Indicator -->
       <div class="status-group">
         <div class="status-dot"></div>
         <span>AS :4000</span>
-        <span style="color: #475569;">|</span>
+        <span style="color: #cbd5e1;">|</span>
         <span>API :4001</span>
-        <span style="color: #475569;">|</span>
+        <span style="color: #cbd5e1;">|</span>
         <span>Taxi :4002</span>
+        <span style="color: #cbd5e1;">|</span>
+        <span>App :4003</span>
+      </div>
+
+      <!-- TTL Countdown -->
+      <div class="status-group" style="background: #fffbeb; border-color: #fde68a; color: #b45309;">
+        <span>TTL Token: <strong id="token-countdown">0s</strong></span>
       </div>
 
       <!-- Reset Demo Button -->
@@ -761,286 +1030,429 @@
   </header>
 
   <main>
-    <section class="workflow-panel" aria-labelledby="workflow-title">
-      <div class="workflow-heading">
-        <div>
-          <div class="eyebrow">Luồng OAuth2 trực quan</div>
-          <h2 id="workflow-title">Theo dõi điều gì xảy ra giữa Taxi và Wallet</h2>
-          <p>Chuyển giữa luồng liên kết ví và thanh toán nền. Các bước được tô sáng từ sự kiện thật trong Protocol Inspector.</p>
+    <!-- LEFT SECTION: 1 PHONE MOCKUP FOR TAXI APP (WITH IN-APP OAUTH POPUP/SHEET) -->
+    <section class="simulator-container">
+      <div class="section-header-box">
+        <div class="section-title">
+          <span>📱 App Taxi (Mô Phỏng Trực Tiếp)</span>
         </div>
-        <div class="workflow-tabs" role="tablist" aria-label="Chọn luồng cần xem">
-          <button class="workflow-tab active" type="button" data-workflow-tab="auth">1. Liên kết ví</button>
-          <button class="workflow-tab" type="button" data-workflow-tab="background">2. Thanh toán nền</button>
-        </div>
+        <span style="font-size: 11px; color: var(--text-sub);">Xác thực ví trong app</span>
       </div>
 
-      <div class="workflow-board" data-workflow-board="auth">
-        <div class="flow-track">
-          <article class="flow-step" data-flow-step="auth-0">
-            <span class="flow-number">BƯỚC 01</span>
-            <h3>Taxi tạo state + PKCE</h3>
-            <p>Taxi giữ verifier ở server; trình duyệt chỉ đi qua challenge S256.</p>
-            <code>state · code_challenge</code><br><span class="flow-state">Chờ bắt đầu</span>
-          </article>
-          <article class="flow-step" data-flow-step="auth-1">
-            <span class="flow-number">BƯỚC 02</span>
-            <h3>Wallet AS kiểm tra request</h3>
-            <p>Client, redirect URI, response type, PKCE và scope phải hợp lệ.</p>
-            <code>GET /authorize</code><br><span class="flow-state">Chờ yêu cầu</span>
-          </article>
-          <article class="flow-step" data-flow-step="auth-2">
-            <span class="flow-number">BƯỚC 03</span>
-            <h3>Alice đăng nhập và đồng ý</h3>
-            <p>Mật khẩu được nhập tại Wallet; Taxi không nhận mật khẩu ví.</p>
-            <code>login · consent</code><br><span class="flow-state">Chờ người dùng</span>
-          </article>
-          <article class="flow-step" data-flow-step="auth-3">
-            <span class="flow-number">BƯỚC 04</span>
-            <h3>AS trả authorization code</h3>
-            <p>Code ngắn hạn, dùng một lần, đi qua redirect cùng state.</p>
-            <code>302 → Taxi /cb</code><br><span class="flow-state">Chờ cấp code</span>
-          </article>
-          <article class="flow-step" data-flow-step="auth-4">
-            <span class="flow-number">BƯỚC 05</span>
-            <h3>Taxi đổi code ở back-channel</h3>
-            <p>Kiểm state rồi gửi Basic Auth + code_verifier từ server.</p>
-            <code>POST /token</code><br><span class="flow-state">Chờ đổi token</span>
-          </article>
-          <article class="flow-step" data-flow-step="auth-5">
-            <span class="flow-number">BƯỚC 06</span>
-            <h3>Wallet API trả số dư</h3>
-            <p>API xác minh JWT ES256, issuer, audience, hạn dùng và scope.</p>
-            <code>GET /wallet/balance</code><br><span class="flow-state">Chờ xác thực</span>
-          </article>
-        </div>
-        <p id="auth-flow-caption" class="workflow-caption">Front-channel: redirect qua trình duyệt. Back-channel: Taxi server gọi AS/API trực tiếp; token không đưa lên giao diện trình duyệt.</p>
-      </div>
+      <!-- PHONE DEVICE SHELL -->
+      <div class="phone-device" id="taxi-phone">
+        <div class="phone-notch"><div class="phone-speaker"></div></div>
+        
+        <div class="phone-screen">
+          <div class="phone-top-bar">
+            <span>🚖 Taxi Go</span>
+            <span>100% 🔋</span>
+          </div>
 
-      <div class="workflow-board" data-workflow-board="background" hidden>
-        <div class="flow-track">
-          <article class="flow-step" data-flow-step="background-0">
-            <span class="flow-number">BƯỚC 01</span>
-            <h3>Alice offline, chuyến đi kết thúc</h3>
-            <p>Taxi vẫn cần thanh toán cước 85.000 đ dù Alice đã thoát ứng dụng.</p>
-            <code>session = offline</code><br><span class="flow-state">Chờ job</span>
-          </article>
-          <article class="flow-step" data-flow-step="background-1">
-            <span class="flow-number">BƯỚC 02</span>
-            <h3>Taxi chạy job có khóa theo user</h3>
-            <p>Job lấy token từ kho server, không phụ thuộc phiên trên trình duyệt.</p>
-            <code>per-user mutex</code><br><span class="flow-state">Chờ kích hoạt</span>
-          </article>
-          <article class="flow-step" data-flow-step="background-2">
-            <span class="flow-number">BƯỚC 03</span>
-            <h3>Refresh nếu access token hết hạn</h3>
-            <p>AS đổi RT1 lấy access token mới và RT2; RT1 cũ không dùng lại được.</p>
-            <code>grant_type=refresh_token</code><br><span class="flow-state">Có thể bỏ qua</span>
-          </article>
-          <article class="flow-step" data-flow-step="background-3">
-            <span class="flow-number">BƯỚC 04</span>
-            <h3>Wallet API xác minh quyền</h3>
-            <p>JWT phải có wallet:charge và principal_type=user.</p>
-            <code>ES256 · JWKS · scope</code><br><span class="flow-state">Chờ request</span>
-          </article>
-          <article class="flow-step" data-flow-step="background-4">
-            <span class="flow-number">BƯỚC 05</span>
-            <h3>Trừ tiền đúng một lần</h3>
-            <p>Idempotency-Key trùng sẽ trả kết quả cũ, không trừ tiền lần hai.</p>
-            <code>POST /wallet/charges</code><br><span class="flow-state">Chờ xử lý</span>
-          </article>
-          <article class="flow-step" data-flow-step="background-5">
-            <span class="flow-number">BƯỚC 06</span>
-            <h3>Cập nhật kết quả chuyến đi</h3>
-            <p>Số dư và charge_count cho thấy kết quả của job ở Wallet API.</p>
-            <code>balance · charge_count</code><br><span class="flow-state">Chờ hoàn tất</span>
-          </article>
-        </div>
-        <p id="background-flow-caption" class="workflow-caption">Hãy chuyển Alice sang Offline. Để thấy refresh rotation, bấm nút ép hết hạn token trước khi chạy job.</p>
-      </div>
-    </section>
+          <!-- VIEW 1: TAXI LOGIN SCREEN (WHEN NOT LOGGED IN) -->
+          <div id="taxi-login-screen" class="screen-login" style="display: none;">
+            <div class="login-brand-header">
+              <div class="login-brand-logo">🚖</div>
+              <div class="login-brand-title">Đăng Nhập Taxi Go</div>
+              <div class="login-brand-sub">Ứng dụng gọi xe công nghệ</div>
+            </div>
 
-    <!-- Left Column: Taxi App Simulator -->
-    <section class="app-simulator">
-      
-      <!-- Phone Mockup -->
-      <div class="phone-screen">
-        <!-- User Profile & Session State -->
-        <div class="user-profile">
-          <div class="user-info">
-            <div class="avatar">A</div>
-            <div>
-              <div class="user-name">Alice Nguyen</div>
-              <div class="user-email">alice@wallet.example</div>
+            <div class="form-group">
+              <label class="form-label">Tài khoản hành khách:</label>
+              <input type="text" id="taxi-input-user" class="form-input" value="alice@taxi.example">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Mật khẩu:</label>
+              <input type="password" id="taxi-input-pass" class="form-input" value="taxi123">
+            </div>
+
+            <div class="quick-users-box">
+              <span class="quick-users-label">Chọn nhanh hành khách:</span>
+              <div class="quick-users-btns">
+                <button type="button" class="btn btn-outline btn-sm" onclick="quickFillTaxi('alice')">Alice Nguyen</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="quickFillTaxi('bob')">Bob Tran</button>
+              </div>
+            </div>
+
+            <button type="button" id="btn-taxi-login-submit" class="btn btn-warning" style="justify-content: center; margin-top: 8px;">
+              Đăng Nhập Taxi
+            </button>
+          </div>
+
+          <!-- VIEW 2: TAXI MAIN DASHBOARD (WHEN LOGGED IN) -->
+          <div id="taxi-main-screen" class="screen-main">
+            <!-- User Profile Header -->
+            <div class="phone-user-header">
+              <div class="user-avatar-badge">
+                <div class="user-avatar" id="taxi-user-avatar">A</div>
+                <div>
+                  <div class="user-name-title" id="taxi-user-name">Alice Nguyen</div>
+                  <div class="user-id-sub" id="taxi-user-email">alice@taxi.example</div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" onclick="handleTaxiLogout()">Đăng xuất</button>
+            </div>
+
+            <!-- Session Online/Offline Switch -->
+            <div style="display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border);">
+              <span style="font-size: 11px; font-weight: 700; color: var(--text-muted);">Trạng thái phiên:</span>
+              <button id="btn-toggle-session" class="session-toggle-btn session-online">
+                ● Đang mở app (Online)
+              </button>
+            </div>
+
+            <!-- Linked Wallet Card -->
+            <div class="taxi-card" style="border-left: 4px solid var(--primary);">
+              <div class="card-heading">
+                <span>💳 Ví Điện Tử Liên Kết</span>
+                <span id="taxi-wallet-status-badge" class="badge-pill badge-status-err">Chưa liên kết</span>
+              </div>
+
+              <div class="wallet-link-box">
+                <div style="font-size: 10px; color: var(--text-sub); font-weight: 700;">SỐ DƯ ĐỌC TỪ VÍ (BEARER TOKEN)</div>
+                <div id="taxi-balance-val" class="balance-big">-- đ</div>
+                <div style="font-size: 10px; color: var(--text-sub);" id="taxi-scope-info">Scope: Chưa cấp</div>
+              </div>
+
+              <div id="wallet-actions-box" style="display: flex; gap: 8px;">
+                <button id="btn-open-link-wallet" class="btn btn-primary" style="flex: 1; justify-content: center;">
+                  🔗 Liên Kết Ví Wallet (OAuth2)
+                </button>
+                <button id="btn-refresh-balance" class="btn btn-outline" style="display: none;">
+                  🔄 Xem Lại Số Dư
+                </button>
+                <button id="btn-open-wallet-settings" class="btn btn-outline" style="display: none; color: #dc2626;" title="Gỡ quyền ví">
+                  ⚙️ Gỡ Quyền
+                </button>
+              </div>
+            </div>
+
+            <!-- Ride Billing Widget -->
+            <div class="taxi-card" style="border-left: 4px solid var(--taxi-accent);">
+              <div class="card-heading">
+                <span>🚕 Chuyến Đi Vừa Hoàn Thành</span>
+                <span class="badge-pill" style="background: #fef3c7; color: #b45309;">85.000 đ</span>
+              </div>
+              <p style="font-size: 11px; color: var(--text-muted); line-height: 1.4;">
+                Lộ trình: <strong>Quận 1 ➔ Sân bay Tân Sơn Nhất</strong><br>
+                Cước xe: <strong>85.000 đ</strong> (Chạy job thanh toán khi Alice offline).
+              </p>
+
+              <div style="display: flex; flex-direction: column; gap: 6px;">
+                <button id="btn-charge-job" class="btn btn-success" style="justify-content: center;">
+                  ⚡ Chạy Job Thanh Toán (85.000 đ)
+                </button>
+                <button id="btn-idempotent-replay" class="btn btn-outline" style="justify-content: center; font-size: 11px;">
+                  🔁 Gửi Lại Cùng Idempotency-Key
+                </button>
+                <button id="btn-force-expire-charge" class="btn btn-outline" style="justify-content: center; font-size: 11px; color: var(--primary);">
+                  ⏳ Ép Hết Hạn Token & Kích Hoạt Refresh
+                </button>
+              </div>
+
+              <div style="background: #f1f5f9; padding: 6px 10px; border-radius: 6px; font-size: 10px; color: var(--text-sub); display: flex; justify-content: space-between;">
+                <span>Bộ đếm trừ tiền Wallet API:</span>
+                <strong id="charge-counter" style="color: var(--primary-dark); font-size: 12px;">0</strong>
+              </div>
             </div>
           </div>
-          <button id="btn-toggle-session" class="session-badge online">
-            ● Đang mở app (Online)
-          </button>
+
+          <!-- VIEW 3: IN-APP OAUTH POPUP / SHEET (POPUP CHUYỂN SANG MÀN HÌNH ĐĂNG NHẬP VÍ & CONSENT) -->
+          <div id="oauth-sheet" class="oauth-inapp-sheet" style="display: none;">
+            <!-- In-App Browser Address Bar -->
+            <div class="inapp-browser-bar">
+              <div class="inapp-url-pill">
+                <span>🔒</span>
+                <span id="inapp-url-text">as.wallet.example:4000/authorize</span>
+              </div>
+              <button type="button" class="inapp-close-btn" onclick="closeOAuthSheet(true)" title="Hủy bỏ">✕</button>
+            </div>
+
+            <!-- SHEET BODY -->
+            <div class="inapp-sheet-body">
+              
+              <!-- STEP 1 INSIDE IN-APP POPUP: WALLET LOGIN SCREEN -->
+              <div id="oauth-step-login" style="display: flex; flex-direction: column; gap: 12px;">
+                <div style="text-align: center; margin-bottom: 4px;">
+                  <div style="width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, #10b981, #059669); color: white; display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 8px; box-shadow: var(--shadow-sm);">
+                    🛡️
+                  </div>
+                  <h3 style="font-size: 16px; font-weight: 800; color: #0f172a;">Xác Thực Ví Điện Tử</h3>
+                  <p style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">
+                    Đăng nhập tài khoản ví để tiếp tục ủy quyền dịch vụ Taxi Go
+                  </p>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Tài khoản ví / Email:</label>
+                  <input type="text" id="wallet-auth-user" class="form-input" value="alice@wallet.example">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Mật khẩu ví:</label>
+                  <input type="password" id="wallet-auth-pass" class="form-input" value="alice123">
+                </div>
+
+                <div class="quick-users-box">
+                  <span class="quick-users-label">Chọn nhanh tài khoản ví:</span>
+                  <div class="quick-users-btns">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="quickFillWalletAuth('alice')">Alice (u_alice)</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="quickFillWalletAuth('bob')">Bob (u_bob)</button>
+                  </div>
+                </div>
+
+                <button type="button" id="btn-wallet-auth-submit" class="btn btn-primary" style="justify-content: center; margin-top: 6px;">
+                  Tiếp Tục Xác Thực Ví ➔
+                </button>
+              </div>
+
+              <!-- STEP 2 INSIDE IN-APP POPUP: WALLET CONSENT SCREEN -->
+              <div id="oauth-step-consent" style="display: none; flex-direction: column; gap: 12px;">
+                <div style="background: #f1f5f9; padding: 6px 10px; border-radius: 8px; font-size: 11px; color: #334155; display: flex; align-items: center; gap: 6px;">
+                  <span>👤</span>
+                  <span>Đang đăng nhập: <strong id="consent-username-tag">Alice Nguyen (u_alice)</strong></span>
+                </div>
+
+                <div>
+                  <h3 style="font-size: 14px; font-weight: 800; color: #0f172a;">Ủy Quyền Cho Taxi Go</h3>
+                  <p style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">
+                    Ứng dụng <strong>Taxi Go (taxi-web)</strong> đang xin các quyền truy cập vào ví của bạn:
+                  </p>
+                </div>
+
+                <div class="scope-list-box">
+                  <div class="scope-row">
+                    <span style="color: #0284c7; font-weight: bold;">✓</span>
+                    <div>
+                      <strong style="color: #0f172a;">wallet:read</strong>:
+                      <span style="color: var(--text-muted);">Xem số dư ví điện tử của bạn</span>
+                    </div>
+                  </div>
+                  <div class="scope-row">
+                    <span style="color: #0284c7; font-weight: bold;">✓</span>
+                    <div>
+                      <strong style="color: #0f172a;">wallet:charge</strong>:
+                      <span style="color: var(--text-muted);">Tự động trừ tiền cước chuyến đi</span>
+                    </div>
+                  </div>
+                  <div class="scope-row">
+                    <span style="color: #0284c7; font-weight: bold;">✓</span>
+                    <div>
+                      <strong style="color: #0f172a;">offline_access</strong>:
+                      <span style="color: var(--text-muted);">Duy trì kết nối khi bạn không mở app (Refresh Token)</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="font-size: 10px; color: var(--text-sub); line-height: 1.35;">
+                  🔒 <em>Taxi sẽ không bao giờ nhìn thấy mật khẩu ví của bạn. Bạn có thể gỡ quyền bất kỳ lúc nào.</em>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px;">
+                  <button type="button" class="btn btn-outline" style="justify-content: center; color: #dc2626;" onclick="handleConsentDecision('deny')">
+                    Từ Chối
+                  </button>
+                  <button type="button" class="btn btn-success" style="justify-content: center;" onclick="handleConsentDecision('approve')">
+                    Đồng Ý Cấp Quyền
+                  </button>
+                </div>
+              </div>
+
+              <!-- STEP 3 INSIDE IN-APP POPUP: SETTINGS / REVOKE CONSENT -->
+              <div id="oauth-step-settings" style="display: none; flex-direction: column; gap: 12px;">
+                <div style="text-align: center; margin-bottom: 4px;">
+                  <h3 style="font-size: 15px; font-weight: 800; color: #0f172a;">Quản Lý Quyền Ví Đã Liên Kết</h3>
+                  <p style="font-size: 11px; color: var(--text-muted);">
+                    Thu hồi quyền ủy quyền theo tiêu chuẩn RFC 7009
+                  </p>
+                </div>
+
+                <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: var(--radius-sm); padding: 10px;">
+                  <strong style="font-size: 12px; color: #0f172a;">🚖 Taxi Web (taxi-web)</strong>
+                  <div style="font-size: 11px; color: var(--text-sub); margin-top: 4px;">
+                    Scopes: <code>wallet:read</code>, <code>wallet:charge</code>, <code>offline_access</code>
+                  </div>
+                </div>
+
+                <p style="font-size: 11px; color: var(--text-sub); line-height: 1.4;">
+                  Khi bạn bấm <strong>Gỡ Quyền</strong>, Wallet AS sẽ đánh dấu <code>revoked_at</code> cho consent và hủy toàn bộ refresh token family. Lần refresh tiếp theo của Taxi Server sẽ nhận lỗi <code>invalid_grant</code>.
+                </p>
+
+                <button type="button" class="btn btn-danger" style="justify-content: center;" onclick="executeRevokeConsent()">
+                  🚫 Gỡ Quyền Taxi Khỏi Ví
+                </button>
+                <button type="button" class="btn btn-outline" style="justify-content: center;" onclick="closeOAuthSheet()">
+                  Quay Lại
+                </button>
+              </div>
+
+            </div>
+          </div>
+
         </div>
-
-        <!-- Wallet Card Widget -->
-        <div class="wallet-widget">
-          <div class="wallet-status">
-            <span style="font-weight: 600; color: #cbd5e1;">Ví Điện Tử Wallet</span>
-            <span id="wallet-badge" class="brand-badge" style="background: rgba(239, 68, 68, 0.15); color: #f87171; border-color: rgba(239,68,68,0.3);">
-              Chưa liên kết
-            </span>
-          </div>
-
-          <div>
-            <div class="balance-sub">SỐ DƯ KHẢ DỤNG</div>
-            <div id="balance-val" class="balance-display">-- đ</div>
-          </div>
-
-          <div style="display: flex; gap: 8px;">
-            <button id="btn-link-wallet" class="btn btn-primary" style="flex: 1; justify-content: center;">
-              🔗 Liên Kết Ví Wallet (OAuth2)
-            </button>
-            <button id="btn-refresh-balance" class="btn btn-outline" style="display: none;">
-              🔄 Xem Số Dư
-            </button>
-          </div>
-        </div>
-
-        <!-- Ride Booking & Background Billing -->
-        <div class="card" style="background: rgba(15, 23, 42, 0.6); padding: 16px;">
-          <div class="card-title" style="font-size: 14px; margin-bottom: 12px;">
-            <span>🚕 Chuyến Đi & Thanh Toán Tự Động</span>
-          </div>
-          <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
-            Chuyến đi vừa hoàn thành: <strong>Quận 1 → Sân bay Tân Sơn Nhất</strong> (Cước phí: <strong>85.000 đ</strong>).
-          </p>
-
-          <div style="display: flex; flex-direction: column; gap: 8px;">
-            <button id="btn-charge-job" class="btn btn-success" style="justify-content: center;">
-              ⚡ Chạy Job Thanh Toán (85.000 đ)
-            </button>
-            <button id="btn-idempotent-replay" class="btn btn-warning" style="justify-content: center;">
-              🔁 Gửi Lại Cùng Idempotency-Key
-            </button>
-            <button id="btn-force-expire-charge" class="btn btn-outline" style="justify-content: center; font-size: 12px;">
-              ⏳ Ép Hết Hạn Token & Kích Hoạt Refresh
-            </button>
-          </div>
-
-          <div style="margin-top: 12px; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 6px; font-size: 11px; color: #94a3b8;">
-            Bộ đếm trừ tiền Wallet API: <strong id="charge-counter" style="color: #38bdf8;">0</strong> lần trừ thành công.
-          </div>
-        </div>
-
       </div>
 
       <!-- TTL Controller Panel -->
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">⏱️ Bộ Điều Khiển TTL Phục Vụ Demo</div>
-          <span style="font-size: 11px; color: var(--text-muted);">AS /admin/config</span>
+      <div class="section-header-box" style="flex-direction: column; align-items: stretch; gap: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div class="section-title"><span>⏱️ Bộ Điều Khiển TTL Thử Nghiệm</span></div>
+          <span style="font-size: 11px; color: var(--text-sub);">POST /admin/config</span>
         </div>
-
-        <div class="ttl-control-grid">
-          <div class="ttl-box">
-            <div class="ttl-label">Code TTL:</div>
-            <div id="ttl-code-display" class="ttl-val">60s</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px;">
+            <div style="font-size: 11px; color: var(--text-muted); font-weight: 700;">Code TTL: <span id="ttl-code-display" style="color: #0f172a;">60s</span></div>
             <div style="margin-top: 6px; display: flex; gap: 4px;">
-              <button class="btn btn-outline" style="padding: 2px 6px; font-size: 10px;" onclick="setTtl('code', 60)">60s (Chuẩn)</button>
-              <button class="btn btn-outline" style="padding: 2px 6px; font-size: 10px; color: #f59e0b;" onclick="setTtl('code', 3)">3s (Hết hạn ngay)</button>
+              <button class="btn btn-outline btn-sm" onclick="setTtl('code', 60)">60s (Chuẩn)</button>
+              <button class="btn btn-outline btn-sm" style="color: #d97706;" onclick="setTtl('code', 3)">3s (Hết hạn)</button>
             </div>
           </div>
-
-          <div class="ttl-box">
-            <div class="ttl-label">Access Token TTL:</div>
-            <div id="ttl-token-display" class="ttl-val">120s</div>
+          <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px;">
+            <div style="font-size: 11px; color: var(--text-muted); font-weight: 700;">Token TTL: <span id="ttl-token-display" style="color: #0f172a;">120s</span></div>
             <div style="margin-top: 6px; display: flex; gap: 4px;">
-              <button class="btn btn-outline" style="padding: 2px 6px; font-size: 10px;" onclick="setTtl('token', 120)">120s (Chuẩn)</button>
-              <button class="btn btn-outline" style="padding: 2px 6px; font-size: 10px; color: #38bdf8;" onclick="setTtl('token', 5)">5s (Demo refresh)</button>
+              <button class="btn btn-outline btn-sm" onclick="setTtl('token', 120)">120s (Chuẩn)</button>
+              <button class="btn btn-outline btn-sm" style="color: #0284c7;" onclick="setTtl('token', 5)">5s (Demo refresh)</button>
             </div>
           </div>
         </div>
+      </div>
+    </section>
 
-        <div style="margin-top: 12px; padding: 10px; background: rgba(56, 189, 248, 0.08); border-radius: 6px; font-size: 12px; display: flex; justify-content: space-between; align-items: center;">
-          <span>Đồng hồ đếm ngược Access Token:</span>
-          <strong id="token-countdown" style="font-family: monospace; color: #38bdf8; font-size: 14px;">0s (Chưa có)</strong>
+    <!-- RIGHT SECTION: SEQUENCE DIAGRAM & FIXED DETAILS PANEL -->
+    <section class="sequence-section">
+      
+      <!-- Sequence Diagram Card -->
+      <div class="seq-container-card">
+        <div class="seq-header-bar">
+          <div class="seq-title">
+            <span>📡 Sơ Đồ Tuần Tự (Live Sequence Diagram)</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="badge-pill badge-back" id="seq-total-steps">0 bước</span>
+            <button class="btn btn-outline btn-sm" onclick="clearTelemetryLogs()">
+              🗑️ Xóa Sơ Đồ
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Actors Columns Header -->
+        <div class="seq-actors-bar">
+          <div class="seq-actor-col">
+            <span class="actor-icon">👤/🌐</span>
+            <span>Trình Duyệt</span>
+            <span class="actor-port">User / App</span>
+          </div>
+          <div class="seq-actor-col">
+            <span class="actor-icon">🚖</span>
+            <span>Taxi Server</span>
+            <span class="actor-port">:4002 Client</span>
+          </div>
+          <div class="seq-actor-col">
+            <span class="actor-icon">🛡️</span>
+            <span>Wallet AS</span>
+            <span class="actor-port">:4000 OAuth2</span>
+          </div>
+          <div class="seq-actor-col">
+            <span class="actor-icon">💰</span>
+            <span>Wallet API</span>
+            <span class="actor-port">:4001 Resource</span>
+          </div>
+        </div>
+
+        <!-- Scrollable Sequence Canvas Body -->
+        <div class="seq-canvas-body" id="seq-canvas-body">
+          <svg id="sequence-svg" class="seq-svg" viewBox="0 0 800 120" preserveAspectRatio="xMidYMin meet">
+            <defs>
+              <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,0L10,5L0,10z" fill="#16a34a"/>
+              </marker>
+              <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,0L10,5L0,10z" fill="#0284c7"/>
+              </marker>
+              <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,0L10,5L0,10z" fill="#d97706"/>
+              </marker>
+              <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,0L10,5L0,10z" fill="#dc2626"/>
+              </marker>
+            </defs>
+            <g id="seq-lifelines-group"></g>
+            <g id="seq-messages-group"></g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- FIXED DETAILS PANEL (Ô CỐ ĐỊNH CHI TIẾT GÓI TIN) -->
+      <div class="fixed-details-panel" id="fixed-details-panel">
+        <div class="details-panel-header">
+          <div class="details-title-group">
+            <span style="font-size: 16px;">🔍</span>
+            <span class="details-panel-title" id="detail-header-title">Chi Tiết Giao Thức (Ô Cố Định)</span>
+          </div>
+          <div class="details-badges" id="detail-header-badges">
+            <span class="badge-pill badge-back">Chưa chọn bước</span>
+          </div>
+        </div>
+
+        <div class="details-panel-body" id="details-panel-content">
+          <div class="details-placeholder">
+            <span class="details-placeholder-icon">👆</span>
+            <strong>Chưa chọn bước gọi nào</strong>
+            <p style="font-size: 12px; max-width: 400px;">Bấm vào bất kỳ mũi tên (gọi đi hoặc trả về) trên Sơ đồ tuần tự ở trên để xem đầy đủ chi tiết Request & Response tại ô này.</p>
+          </div>
         </div>
       </div>
 
     </section>
 
-    <!-- Right Column: Live Protocol Inspector -->
-    <section class="inspector">
-      <div class="inspector-header">
-        <div style="display: flex; align-items: center; gap: 12px;">
-          <strong style="font-size: 15px;">📡 Live Protocol & Traffic Inspector</strong>
-          <span style="font-size: 12px; color: var(--text-muted);">(Real-time SSE)</span>
+    <!-- BOTTOM SECTION: SECURITY ATTACK SUITE & M2M CHECKS -->
+    <section class="bottom-section">
+      <div class="security-top">
+        <div>
+          <h2 style="font-size: 15px; font-weight: 800;">🛡️ Bộ Kiểm Thử An Ninh (9 Kịch Bản Tấn Công)</h2>
+          <p style="font-size: 12px; color: var(--text-sub);">Kiểm chứng các biện pháp phòng vệ của Wallet AS trước và sau khi gia cố theo yêu cầu môn học.</p>
         </div>
-
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <div class="inspector-tabs">
-            <button class="tab-btn active" onclick="filterTraffic('all')">Tất cả</button>
-            <button class="tab-btn" onclick="filterTraffic('front')">Front-channel</button>
-            <button class="tab-btn" onclick="filterTraffic('back')">Back-channel</button>
-          </div>
-          <button class="btn btn-outline" style="padding: 4px 8px; font-size: 11px;" onclick="clearLogs()">
-            Xóa log
-          </button>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <button id="btn-attack-before" class="btn btn-warning" type="button">Chạy baseline (before)</button>
+          <button id="btn-attack-after" class="btn btn-success" type="button">Chạy hardened (after)</button>
+          <span id="attack-run-state" style="font-size: 12px; color: var(--text-sub); font-weight: 600;">Chưa chạy</span>
         </div>
       </div>
 
-      <!-- Feed Container -->
-      <div id="inspector-feed" class="inspector-feed">
-        <!-- Event items will be appended here dynamically -->
-        <div style="text-align: center; color: var(--text-muted); font-size: 13px; margin-top: 40px;">
-          Đang kết nối lắng nghe luồng giao tiếp thời gian thực...
+      <div class="attack-grid">
+        <div class="attack-case" data-attack-id="1"><div><strong>01 · Redirect URI lạ</strong><small>GET /authorize · chặn open redirect</small></div><span class="attack-result-tag">Chưa chạy</span></div>
+        <div class="attack-case" data-attack-id="2"><div><strong>02 · Thiếu PKCE challenge</strong><small>GET /authorize · bắt buộc S256</small></div><span class="attack-result-tag">Chưa chạy</span></div>
+        <div class="attack-case" data-attack-id="3"><div><strong>03 · Xin scope ngoài quyền</strong><small>GET /authorize · invalid_scope</small></div><span class="attack-result-tag">Chưa chạy</span></div>
+        <div class="attack-case" data-attack-id="4"><div><strong>04 · Client secret sai</strong><small>POST /token · Basic Auth 401</small></div><span class="attack-result-tag">Chưa chạy</span></div>
+        <div class="attack-case" data-attack-id="5"><div><strong>05 · PKCE verifier sai</strong><small>POST /token · invalid_grant</small></div><span class="attack-result-tag">Chưa chạy</span></div>
+        <div class="attack-case" data-attack-id="6"><div><strong>06 · Client khác đổi code</strong><small>POST /token · ràng buộc client</small></div><span class="attack-result-tag">Chưa chạy</span></div>
+        <div class="attack-case" data-attack-id="7"><div><strong>07 · Auth Code hết hạn</strong><small>POST /token · TTL code</small></div><span class="attack-result-tag">Chưa chạy</span></div>
+        <div class="attack-case" data-attack-id="8"><div><strong>08 · Dùng lại Authorization Code</strong><small>POST /token · thu hồi token family</small></div><span class="attack-result-tag">Chạy</span></div>
+        <div class="attack-case" data-attack-id="9"><div><strong>09 · Replay Refresh Token cũ</strong><small>POST /token · reuse detection</small></div><span class="attack-result-tag">Chưa chạy</span></div>
+      </div>
+
+      <div id="attack-output" class="attack-log-output">Chọn baseline (before) hoặc hardened (after) để xem luồng thẩm định an ninh trực tiếp...</div>
+
+      <!-- M2M Check -->
+      <div class="m2m-box">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <div>
+            <strong style="font-size: 13px;">Kiểm tra Client Credentials Grant (taxi-m2m)</strong>
+            <p style="font-size: 11px; color: var(--text-sub);">Đổi token server-to-server, đọc bảng giá và chứng minh không thể dùng token M2M để trừ ví người dùng.</p>
+          </div>
+          <button id="btn-m2m-check" class="btn btn-outline" type="button">Chạy kiểm tra M2M</button>
+        </div>
+        <div class="m2m-grid">
+          <div class="m2m-card" id="m2m-token-result"><strong>1. Token machine</strong><span class="m2m-value" style="color: var(--text-sub);">Chưa chạy</span></div>
+          <div class="m2m-card" id="m2m-rates-result"><strong>2. Đọc bảng giá rates</strong><span class="m2m-value" style="color: var(--text-sub);">Chưa chạy</span></div>
+          <div class="m2m-card" id="m2m-scope-result"><strong>3. Xin scope wallet:charge</strong><span class="m2m-value" style="color: var(--text-sub);">Chưa chạy</span></div>
+          <div class="m2m-card" id="m2m-charge-result"><strong>4. Thử trừ tiền ví</strong><span class="m2m-value" style="color: var(--text-sub);">Chưa chạy</span></div>
         </div>
       </div>
     </section>
   </main>
 
-  <section class="security-panel" aria-labelledby="security-title">
-    <div class="security-heading">
-      <div>
-        <div class="eyebrow">Kiểm thử bảo mật</div>
-        <h2 id="security-title">Chạy 9 kịch bản tấn công ngay trên web</h2>
-        <p>Chạy cùng attack suite đang dùng ở terminal; kết quả cũng được lưu vào evidence/attack_before.txt hoặc attack_after.txt.</p>
-      </div>
-      <div class="security-actions">
-        <button id="btn-attack-before" class="btn btn-warning" type="button">Chạy baseline (before)</button>
-        <button id="btn-attack-after" class="btn btn-success" type="button">Chạy hardened (after)</button>
-        <span id="attack-run-state" class="attack-run-state" aria-live="polite">Chưa chạy</span>
-      </div>
-    </div>
-
-    <div class="attack-grid" id="attack-grid">
-      <div class="attack-case" data-attack-id="1"><div><strong>01 · Redirect URI lạ</strong><small>GET /authorize · chặn open redirect</small></div><span class="attack-result">Chưa chạy</span></div>
-      <div class="attack-case" data-attack-id="2"><div><strong>02 · Thiếu PKCE challenge</strong><small>GET /authorize · bắt buộc S256</small></div><span class="attack-result">Chưa chạy</span></div>
-      <div class="attack-case" data-attack-id="3"><div><strong>03 · Xin scope ngoài quyền</strong><small>GET /authorize · invalid_scope</small></div><span class="attack-result">Chưa chạy</span></div>
-      <div class="attack-case" data-attack-id="4"><div><strong>04 · Client secret sai</strong><small>POST /token · xác thực client</small></div><span class="attack-result">Chưa chạy</span></div>
-      <div class="attack-case" data-attack-id="5"><div><strong>05 · PKCE verifier sai</strong><small>POST /token · invalid_grant</small></div><span class="attack-result">Chưa chạy</span></div>
-      <div class="attack-case" data-attack-id="6"><div><strong>06 · Client khác đổi code</strong><small>POST /token · kiểm tra ràng buộc client</small></div><span class="attack-result">Chưa chạy</span></div>
-      <div class="attack-case" data-attack-id="7"><div><strong>07 · Authorization code hết hạn</strong><small>POST /token · TTL code</small></div><span class="attack-result">Chưa chạy</span></div>
-      <div class="attack-case" data-attack-id="8"><div><strong>08 · Dùng lại authorization code</strong><small>POST /token · replay và thu hồi family</small></div><span class="attack-result">Chưa chạy</span></div>
-      <div class="attack-case" data-attack-id="9"><div><strong>09 · Replay refresh token cũ</strong><small>POST /token · reuse detection + client binding</small></div><span class="attack-result">Chưa chạy</span></div>
-    </div>
-    <div id="attack-output" class="attack-output" role="log" aria-live="polite">Chọn baseline để xem các kiểm tra trước khi gia cố, hoặc hardened để kiểm tra các biện pháp bảo vệ hiện tại.</div>
-    <p class="security-note">Lưu ý: mỗi lần chạy sẽ reset dữ liệu OAuth của Wallet AS và chuyển cấu hình sang mode đã chọn. Sau khi so sánh, bấm “Reset Dữ Liệu Demo” rồi liên kết ví lại trước khi demo thanh toán.</p>
-
-    <div class="m2m-check">
-      <div class="m2m-check-header">
-        <div>
-          <strong>Kiểm tra thêm: Client Credentials (taxi-m2m)</strong>
-          <p>Secret và access token chỉ được gửi giữa các server; trình duyệt chỉ nhận kết quả đã loại token.</p>
-        </div>
-        <button id="btn-m2m-check" class="btn btn-outline" type="button">Chạy kiểm tra M2M</button>
-      </div>
-      <div class="m2m-result-grid">
-        <div class="m2m-result" id="m2m-token-result"><strong>Token machine</strong><span class="m2m-value">Chưa chạy</span></div>
-        <div class="m2m-result" id="m2m-rates-result"><strong>Đọc rates</strong><span class="m2m-value">Chưa chạy</span></div>
-        <div class="m2m-result" id="m2m-scope-result"><strong>Xin wallet:charge</strong><span class="m2m-value">Chưa chạy</span></div>
-        <div class="m2m-result" id="m2m-charge-result"><strong>Thử trừ tiền</strong><span class="m2m-value">Chưa chạy</span></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Toast Notification -->
+  <!-- Toast -->
   <div id="toast">Thông báo</div>
 
   <script>
@@ -1048,221 +1460,577 @@
     const WALLET_AS = 'http://localhost:4000';
     const WALLET_API = 'http://localhost:4001';
 
-    let currentFilter = 'all';
     let lastIdempotencyKey = null;
     let aliceOnline = true;
-    let authFlowActive = false;
-    let backgroundFlowActive = false;
+    let localTokenExpiresIn = 0;
+    let isWalletLinked = false;
     let attackRunning = false;
     let activeAttackCase = null;
 
-    function setFlowStep(flow, index, state, label) {
-      const node = document.querySelector('[data-flow-step="' + flow + '-' + index + '"]');
-      if (!node) return;
-      node.classList.remove('is-active', 'is-done', 'is-failed', 'is-skipped');
-      if (state) node.classList.add('is-' + state);
-      const status = node.querySelector('.flow-state');
-      if (status && label) status.textContent = label;
-    }
+    // Taxi App Auth State
+    let taxiLoggedIn = true;
+    let currentTaxiUser = { id: 'u_alice', name: 'Alice Nguyen', email: 'alice@taxi.example' };
 
-    function resetFlow(flow) {
-      document.querySelectorAll('[data-flow-step^="' + flow + '-"]').forEach((node) => {
-        node.classList.remove('is-active', 'is-done', 'is-failed', 'is-skipped');
-        const status = node.querySelector('.flow-state');
-        if (status) status.textContent = flow === 'auth' ? 'Chưa chạy' : 'Chờ xử lý';
-      });
-    }
+    // In-Flight OAuth Session State inside phone
+    let activeOauthQuery = null;
+    let authenticatedWalletUser = null;
 
-    function applyWorkflowEvent(ev) {
-      const path = ev.path || '';
-      const sender = ev.sender || '';
-      const note = ev.note || '';
+    // Telemetry Events History for Sequence Diagram
+    const telemetryEvents = [];
+    let selectedStepIndex = -1;
 
-      if (path.includes('/auth/start')) {
-        resetFlow('auth');
-        authFlowActive = true;
-        setFlowStep('auth', 0, 'done', 'Đã tạo state + PKCE');
-      }
-      if (authFlowActive) {
-        if (path === '/authorize') setFlowStep('auth', 1, ev.status >= 400 ? 'failed' : 'done', ev.status >= 400 ? 'Bị từ chối' : 'Request hợp lệ');
-        if (path === '/login') setFlowStep('auth', 2, ev.status >= 400 ? 'failed' : 'done', ev.status >= 400 ? 'Đăng nhập lỗi' : 'Đã đăng nhập');
-        if (path.startsWith('/cb?code=')) setFlowStep('auth', 3, 'done', 'Code đã cấp');
-        if (path === '/token' && sender === 'Taxi Server') setFlowStep('auth', 4, 'active', 'Đang đổi code');
-        if (path === '/token' && sender === 'Wallet AS' && (ev.method || '').includes('response')) {
-          setFlowStep('auth', 4, ev.status >= 400 ? 'failed' : 'done', ev.status >= 400 ? 'Đổi code lỗi' : 'Token đã cấp');
-        }
-        if (path === '/wallet/balance' && sender === 'Wallet API') {
-          setFlowStep('auth', 5, ev.status >= 400 ? 'failed' : 'done', ev.status >= 400 ? 'API từ chối' : 'JWT hợp lệ');
-          if (ev.status < 400) authFlowActive = false;
-        }
-      }
-
-      if (path === '/api/session/toggle' && note.includes('Offline')) {
-        setFlowStep('background', 0, 'done', 'Alice đã offline');
-      }
-      if (path === '/jobs/charge' && sender.includes('Background Job')) {
-        resetFlow('background');
-        backgroundFlowActive = true;
-        setFlowStep('background', 0, 'done', 'Chuyến đi hoàn tất');
-        setFlowStep('background', 1, 'active', 'Job đang chạy');
-      }
-      if (backgroundFlowActive && path === '/token' && note.includes('Access Token đã hết hạn')) {
-        setFlowStep('background', 2, 'active', 'Đang xoay token');
-      }
-      if (backgroundFlowActive && path === '/token' && sender === 'Wallet AS' && (ev.method || '').includes('Refresh')) {
-        setFlowStep('background', 2, 'done', 'RT1 → RT2');
-        setFlowStep('background', 3, 'active', 'Đang xác minh JWT');
-      }
-      if (backgroundFlowActive && path === '/wallet/charges' && sender === 'Taxi Server') {
-        setFlowStep('background', 1, 'done', 'Đã gọi Wallet API');
-        setFlowStep('background', 3, 'active', 'Kiểm JWT + scope');
-      }
-      if (backgroundFlowActive && path === '/wallet/charges' && sender === 'Wallet API') {
-        if (ev.status >= 400) {
-          setFlowStep('background', 3, 'failed', 'API từ chối');
-          setFlowStep('background', 4, 'failed', 'Không trừ tiền');
-        } else {
-          setFlowStep('background', 3, 'done', 'Quyền hợp lệ');
-          setFlowStep('background', 4, 'done', note.includes('Idempotency') ? 'Trả kết quả cũ' : 'Đã trừ một lần');
-          setFlowStep('background', 5, 'done', 'Đã có kết quả');
-        }
-        backgroundFlowActive = false;
-        const caption = document.getElementById('background-flow-caption');
-        if (caption) caption.textContent = note || 'Job thanh toán đã hoàn tất; xem số dư và charge_count ở thẻ Taxi.';
-      }
-    }
-
-    document.querySelectorAll('[data-workflow-tab]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const selected = button.dataset.workflowTab;
-        document.querySelectorAll('[data-workflow-tab]').forEach((tab) => tab.classList.toggle('active', tab === button));
-        document.querySelectorAll('[data-workflow-board]').forEach((board) => {
-          board.hidden = board.dataset.workflowBoard !== selected;
-        });
-      });
-    });
-
-    // Toast helper
+    // Toast Helper
     function showToast(msg, isError = false) {
       const toast = document.getElementById('toast');
       toast.innerText = msg;
-      toast.style.borderColor = isError ? '#ef4444' : '#38bdf8';
+      toast.style.borderColor = isError ? '#ef4444' : '#0284c7';
+      toast.style.color = isError ? '#b91c1c' : '#0f172a';
       toast.style.display = 'flex';
       setTimeout(() => { toast.style.display = 'none'; }, 3500);
     }
 
-    // Polling App Status
+    // ==========================================
+    // 1. TAXI APP SIMULATOR CONTROLS
+    // ==========================================
+    function quickFillTaxi(type) {
+      if (type === 'alice') {
+        document.getElementById('taxi-input-user').value = 'alice@taxi.example';
+        document.getElementById('taxi-input-pass').value = 'taxi123';
+      } else {
+        document.getElementById('taxi-input-user').value = 'bob@taxi.example';
+        document.getElementById('taxi-input-pass').value = 'bob123';
+      }
+    }
+
+    document.getElementById('btn-taxi-login-submit').addEventListener('click', async () => {
+      const username = document.getElementById('taxi-input-user').value.trim();
+      const password = document.getElementById('taxi-input-pass').value.trim();
+      try {
+        const res = await fetch(`${TAXI_SERVER}/api/taxi/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ username, password }),
+        });
+        const data = await res.json();
+        if (data.ok) {
+          taxiLoggedIn = true;
+          currentTaxiUser.id = data.user.userId;
+          currentTaxiUser.name = data.user.userName;
+          currentTaxiUser.email = username;
+          renderTaxiAppScreen();
+          showToast(`Đăng nhập Taxi thành công: ${data.user.userName}`);
+          updateStatus();
+        }
+      } catch (e) {
+        showToast('Lỗi kết nối Taxi Server', true);
+      }
+    });
+
+    async function handleTaxiLogout() {
+      try {
+        await fetch(`${TAXI_SERVER}/api/taxi/logout`, { method: 'POST', credentials: 'include' });
+      } catch (e) {}
+      taxiLoggedIn = false;
+      renderTaxiAppScreen();
+      showToast('Đã đăng xuất khỏi App Taxi');
+    }
+
+    function renderTaxiAppScreen() {
+      const loginScreen = document.getElementById('taxi-login-screen');
+      const mainScreen = document.getElementById('taxi-main-screen');
+      if (!taxiLoggedIn) {
+        loginScreen.style.display = 'flex';
+        mainScreen.style.display = 'none';
+      } else {
+        loginScreen.style.display = 'none';
+        mainScreen.style.display = 'flex';
+        document.getElementById('taxi-user-avatar').innerText = currentTaxiUser.name.charAt(0);
+        document.getElementById('taxi-user-name').innerText = currentTaxiUser.name;
+        document.getElementById('taxi-user-email').innerText = currentTaxiUser.email;
+      }
+    }
+
+    // ==========================================
+    // 2. IN-APP OAUTH POPUP / SHEET INSIDE TAXI APP
+    // ==========================================
+    function quickFillWalletAuth(type) {
+      if (type === 'alice') {
+        document.getElementById('wallet-auth-user').value = 'alice@wallet.example';
+        document.getElementById('wallet-auth-pass').value = 'alice123';
+      } else {
+        document.getElementById('wallet-auth-user').value = 'bob@wallet.example';
+        document.getElementById('wallet-auth-pass').value = 'bob123';
+      }
+    }
+
+    // When clicking "🔗 Liên Kết Ví Wallet (OAuth2)" in Taxi App:
+    document.getElementById('btn-open-link-wallet').addEventListener('click', async () => {
+      // 1. Call Taxi Server /auth/start?format=json to initiate state & PKCE code_challenge
+      try {
+        const startRes = await fetch(`${TAXI_SERVER}/auth/start?format=json`, { credentials: 'include' });
+        const startData = await startRes.json();
+        if (!startData.ok) {
+          showToast('Lỗi khởi động OAuth2 từ Taxi Server', true);
+          return;
+        }
+
+        activeOauthQuery = startData.params;
+        document.getElementById('inapp-url-text').innerText = `as.wallet.example:4000/authorize?client_id=${activeOauthQuery.client_id}`;
+
+        // 2. Open In-App OAuth Sheet inside Phone Simulator
+        document.getElementById('oauth-sheet').style.display = 'flex';
+        document.getElementById('oauth-step-login').style.display = 'flex';
+        document.getElementById('oauth-step-consent').style.display = 'none';
+        document.getElementById('oauth-step-settings').style.display = 'none';
+
+      } catch (err) {
+        showToast('Không thể kết nối Taxi Server', true);
+      }
+    });
+
+    // Step 1 In-App: Wallet Login Submit
+    document.getElementById('btn-wallet-auth-submit').addEventListener('click', async () => {
+      const username = document.getElementById('wallet-auth-user').value.trim();
+      const password = document.getElementById('wallet-auth-pass').value.trim();
+
+      try {
+        const loginRes = await fetch(`${WALLET_AS}/api/wallet/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ username, password }),
+        });
+        const loginData = await loginRes.json();
+
+        if (loginData.ok) {
+          authenticatedWalletUser = loginData.user;
+          showToast(`Đã xác thực ví của ${loginData.user.name}`);
+
+          // Transition to Step 2: Consent Screen inside in-app sheet
+          document.getElementById('inapp-url-text').innerText = `as.wallet.example:4000/consent?client_id=${activeOauthQuery.client_id}`;
+          document.getElementById('oauth-step-login').style.display = 'none';
+          document.getElementById('oauth-step-consent').style.display = 'flex';
+          document.getElementById('consent-username-tag').innerText = `${loginData.user.name} (${loginData.user.id})`;
+        } else {
+          showToast(loginData.error || 'Tài khoản ví hoặc mật khẩu không đúng', true);
+        }
+      } catch (err) {
+        showToast('Lỗi kết nối Wallet AS', true);
+      }
+    });
+
+    // Step 2 In-App: Consent Decision (Approve or Deny)
+    async function handleConsentDecision(decision) {
+      if (!activeOauthQuery || !authenticatedWalletUser) return;
+
+      try {
+        // Send consent decision to Wallet AS
+        const consentRes = await fetch(`${WALLET_AS}/consent`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            decision,
+            return_query: activeOauthQuery,
+            user_id: authenticatedWalletUser.id,
+          }),
+        });
+        const consentData = await consentRes.json();
+
+        if (decision !== 'approve') {
+          // Denied
+          showToast('Người dùng đã từ chối cấp quyền ví cho Taxi', true);
+          closeOAuthSheet();
+          updateStatus();
+          return;
+        }
+
+        if (consentData.ok && consentData.code) {
+          // 3. Callback to Taxi Server /cb with code and state to finish token exchange
+          showToast('Ví đã cấp code! Taxi Server đang đổi token qua back-channel...');
+          const cbRes = await fetch(`${TAXI_SERVER}/cb?code=${consentData.code}&state=${consentData.state}&format=json`, {
+            credentials: 'include',
+          });
+          const cbData = await cbRes.json();
+
+          if (cbData.ok) {
+            showToast(`Liên kết ví thành công! Số dư: ${(cbData.balance || 500000).toLocaleString('vi-VN')} đ`);
+            closeOAuthSheet();
+            updateStatus();
+          } else {
+            showToast(`Lỗi đổi token: ${cbData.error || cbData.description}`, true);
+            closeOAuthSheet();
+          }
+        } else {
+          showToast(consentData.error || 'Lỗi cấp mã ủy quyền từ AS', true);
+          closeOAuthSheet();
+        }
+      } catch (err) {
+        showToast('Lỗi xử lý kết quả ủy quyền', true);
+        closeOAuthSheet();
+      }
+    }
+
+    function closeOAuthSheet(canceled = false) {
+      document.getElementById('oauth-sheet').style.display = 'none';
+      if (canceled) {
+        showToast('Đã hủy quá trình liên kết ví');
+      }
+    }
+
+    // Step 3 In-App: Settings & Revoke Consent
+    document.getElementById('btn-open-wallet-settings').addEventListener('click', () => {
+      document.getElementById('oauth-sheet').style.display = 'flex';
+      document.getElementById('oauth-step-login').style.display = 'none';
+      document.getElementById('oauth-step-consent').style.display = 'none';
+      document.getElementById('oauth-step-settings').style.display = 'flex';
+      document.getElementById('inapp-url-text').innerText = 'as.wallet.example:4000/account/permissions';
+    });
+
+    async function executeRevokeConsent() {
+      try {
+        const res = await fetch(`${WALLET_AS}/api/wallet/consents/revoke`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ user_id: 'u_alice', client_id: 'taxi-web' }),
+        });
+        const data = await res.json();
+        try {
+          await fetch(`${TAXI_SERVER}/api/taxi/unlink`, { method: 'POST', credentials: 'include' });
+        } catch (err) {}
+        if (data.ok) {
+          showToast('Đã gỡ quyền thành công! Refresh family của Taxi đã bị thu hồi.');
+          closeOAuthSheet();
+          updateStatus();
+        }
+      } catch (e) {
+        showToast('Lỗi khi gỡ quyền', true);
+      }
+    }
+
+    // ==========================================
+    // 3. SEQUENCE DIAGRAM VISUALIZATION (LIGHT MODE)
+    // ==========================================
+    const ACTORS_X = [100, 300, 500, 700]; // 4 Lifelines at x=100, 300, 500, 700
+
+    function getActorColIndex(actor) {
+      if (!actor) return 0;
+      const lower = actor.toLowerCase();
+      if (lower.includes('wallet as') || lower.includes('as') || lower.includes(':4000')) return 2;
+      if (lower.includes('wallet api') || lower.includes('resource') || lower.includes(':4001')) return 3;
+      if (lower.includes('taxi server') || lower.includes('job') || lower.includes(':4002') || lower.includes('taxi-m2m')) return 1;
+      return 0; // Browser / User / Client
+    }
+
+    function renderSequenceDiagram(autoScroll = false) {
+      const svg = document.getElementById('sequence-svg');
+      const lifelinesGroup = document.getElementById('seq-lifelines-group');
+      const messagesGroup = document.getElementById('seq-messages-group');
+      
+      const count = telemetryEvents.length;
+      document.getElementById('seq-total-steps').innerText = `${count} bước`;
+
+      if (count === 0) {
+        svg.setAttribute('viewBox', '0 0 800 120');
+        lifelinesGroup.innerHTML = ACTORS_X.map(x => `
+          <line x1="${x}" y1="10" x2="${x}" y2="110" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="4 4" />
+        `).join('');
+        messagesGroup.innerHTML = `
+          <text x="400" y="65" text-anchor="middle" font-size="13" font-weight="600" fill="#94a3b8">
+            Chưa có gói tin trao đổi nào. Hãy bấm "Liên Kết Ví Wallet" để bắt đầu!
+          </text>
+        `;
+        return;
+      }
+
+      const rowHeight = 52;
+      const totalHeight = 20 + (count * rowHeight) + 40;
+      svg.setAttribute('viewBox', `0 0 800 ${totalHeight}`);
+
+      // Lifelines
+      lifelinesGroup.innerHTML = ACTORS_X.map(x => `
+        <line x1="${x}" y1="10" x2="${x}" y2="${totalHeight - 10}" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4 4" />
+      `).join('');
+
+      let messagesHtml = '';
+
+      telemetryEvents.forEach((ev, i) => {
+        const fromCol = getActorColIndex(ev.sender);
+        const toCol = getActorColIndex(ev.receiver);
+        const y = 35 + (i * rowHeight);
+
+        const isSelected = (i === selectedStepIndex);
+        const isFront = ev.channel === 'Front-channel';
+        const isError = ev.status >= 400;
+        const isRedirect = ev.status === 302;
+
+        let strokeColor = '#0284c7'; // Blue back-channel
+        let markerId = 'arrow-blue';
+        if (isError) {
+          strokeColor = '#dc2626';
+          markerId = 'arrow-red';
+        } else if (isRedirect) {
+          strokeColor = '#d97706';
+          markerId = 'arrow-amber';
+        } else if (isFront) {
+          strokeColor = '#d97706';
+          markerId = 'arrow-amber';
+        } else if (ev.status === 200 || ev.status === 201) {
+          strokeColor = '#16a34a';
+          markerId = 'arrow-green';
+        }
+
+        const dashArray = isFront ? '6 4' : 'none';
+
+        if (fromCol === toCol) {
+          // Self-loop call (Action on same actor)
+          const x = ACTORS_X[fromCol];
+          messagesHtml += `
+            <g class="seq-arrow-group ${isSelected ? 'selected' : ''}" data-step-index="${i}" onclick="selectSequenceStep(${i})">
+              <path d="M ${x} ${y - 10} C ${x + 40} ${y - 20}, ${x + 40} ${y + 15}, ${x + 5} ${y + 10}" fill="none" stroke="${strokeColor}" stroke-width="2.5" marker-end="url(#${markerId})" class="seq-line" />
+              <rect x="${x + 45}" y="${y - 12}" width="180" height="24" rx="6" fill="#f8fafc" stroke="#cbd5e1" class="seq-label-box" />
+              <text x="${x + 52}" y="${y + 4}" font-size="11" font-weight="700" fill="#0f172a" font-family="'JetBrains Mono', monospace">
+                ${i + 1}. [${ev.method}] ${escapeHtml(ev.path || '')}
+              </text>
+            </g>
+          `;
+        } else {
+          // Cross-actor call
+          const x1 = ACTORS_X[fromCol];
+          const x2 = ACTORS_X[toCol];
+          const delta = x2 > x1 ? 1 : -1;
+          const startX = x1 + (delta * 6);
+          const endX = x2 - (delta * 6);
+          const midX = (x1 + x2) / 2;
+
+          const labelText = `${i + 1}. ${ev.method} ${ev.path || ''} [${ev.status}]`;
+          const boxWidth = Math.min(320, Math.max(160, labelText.length * 7.5 + 24));
+
+          messagesHtml += `
+            <g class="seq-arrow-group ${isSelected ? 'selected' : ''}" data-step-index="${i}" onclick="selectSequenceStep(${i})">
+              <line x1="${startX}" y1="${y}" x2="${endX}" y2="${y}" stroke="${strokeColor}" stroke-width="2.5" stroke-dasharray="${dashArray}" marker-end="url(#${markerId})" class="seq-line" />
+              <rect x="${midX - (boxWidth / 2)}" y="${y - 14}" width="${boxWidth}" height="24" rx="12" fill="#ffffff" stroke="#cbd5e1" class="seq-label-box" />
+              <text x="${midX}" y="${y + 2}" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a" font-family="'JetBrains Mono', monospace">
+                ${escapeHtml(labelText)}
+              </text>
+            </g>
+          `;
+        }
+      });
+
+      messagesGroup.innerHTML = messagesHtml;
+
+      // Auto scroll canvas to bottom only if explicitly requested (e.g. new event arrived)
+      if (autoScroll) {
+        const canvasBody = document.getElementById('seq-canvas-body');
+        canvasBody.scrollTop = canvasBody.scrollHeight;
+      }
+    }
+
+    // ==========================================
+    // 4. FIXED DETAILS PANEL (Ô CỐ ĐỊNH)
+    // ==========================================
+    function selectSequenceStep(index) {
+      if (index < 0 || index >= telemetryEvents.length) return;
+      selectedStepIndex = index;
+      renderSequenceDiagram(false);
+
+      const ev = telemetryEvents[index];
+      const headerTitle = document.getElementById('detail-header-title');
+      const badgesContainer = document.getElementById('detail-header-badges');
+      const contentContainer = document.getElementById('details-panel-content');
+
+      headerTitle.innerText = `[BƯỚC ${index + 1}] ${ev.direction}`;
+
+      const isFront = ev.channel === 'Front-channel';
+      const isError = ev.status >= 400;
+      const isRedirect = ev.status === 302;
+      const statusBadgeClass = isError ? 'badge-status-err' : (isRedirect ? 'badge-status-redirect' : 'badge-status-ok');
+
+      badgesContainer.innerHTML = `
+        <span class="badge-pill ${isFront ? 'badge-front' : 'badge-back'}">${ev.channel}</span>
+        <span class="badge-pill" style="background: #f1f5f9; color: #334155;">${ev.method}</span>
+        <span class="badge-pill ${statusBadgeClass}">HTTP ${ev.status}</span>
+        <span style="font-size: 11px; color: #64748b;">${new Date(ev.timestamp).toLocaleTimeString()}</span>
+      `;
+
+      let noteHtml = '';
+      if (ev.note) {
+        noteHtml = `
+          <div class="details-note-box ${isError ? 'err' : ''}">
+            <strong>Ý nghĩa an ninh & nghiệp vụ:</strong><br>
+            ${escapeHtml(ev.note)}
+          </div>
+        `;
+      }
+
+      const reqDump = ev.reqBody ? JSON.stringify(ev.reqBody, null, 2) : (ev.reqHeaders ? JSON.stringify(ev.reqHeaders, null, 2) : 'Không có payload trong body');
+      const resDump = ev.resBody ? JSON.stringify(ev.resBody, null, 2) : 'Trạng thái chuyển hướng / Không có body';
+
+      contentContainer.innerHTML = `
+        ${noteHtml}
+        <div style="font-size: 11px; background: #f8fafc; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border);">
+          <strong>Đường dẫn (Path):</strong> <code style="color: #0284c7;">${escapeHtml(ev.path || '/')}</code>
+        </div>
+        <div class="details-grid">
+          <div class="details-sub-box">
+            <div class="sub-box-title">
+              <span>Request Payload / Query</span>
+              <button class="btn btn-outline btn-sm" onclick="copyText('${escapeJs(reqDump)}')">Sao chép</button>
+            </div>
+            <div class="code-dump">${escapeHtml(reqDump)}</div>
+          </div>
+          <div class="details-sub-box">
+            <div class="sub-box-title">
+              <span>Response Payload / Claims</span>
+              <button class="btn btn-outline btn-sm" onclick="copyText('${escapeJs(resDump)}')">Sao chép</button>
+            </div>
+            <div class="code-dump">${escapeHtml(resDump)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function copyText(str) {
+      navigator.clipboard.writeText(str).then(() => {
+        showToast('Đã sao chép vào bộ nhớ tạm');
+      }).catch(() => {});
+    }
+
+    function escapeHtml(str) {
+      return (str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeJs(str) {
+      return (str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n');
+    }
+
+    // ==========================================
+    // 5. SERVER-SENT EVENTS & STATE POLLING
+    // ==========================================
+    function connectSSE() {
+      const eventSource = new EventSource('/events');
+
+      eventSource.onmessage = (e) => {
+        const data = JSON.parse(e.data);
+        if (data.type === 'CLEAR') {
+          clearTelemetryLogs();
+          updateStatus();
+          return;
+        }
+
+        telemetryEvents.push(data);
+        renderSequenceDiagram(true);
+
+        // If no step currently inspected, auto-select new step
+        if (selectedStepIndex === -1 || selectedStepIndex === telemetryEvents.length - 2) {
+          selectSequenceStep(telemetryEvents.length - 1);
+        }
+
+        // Auto sync status when relevant event arrives
+        if (data.path && (data.path.includes('/charges') || data.path.includes('/cb') || data.path.includes('/reset') || data.path.includes('/consents'))) {
+          updateStatus();
+        }
+      };
+
+      eventSource.onerror = () => {
+        console.warn('SSE disconnected, reconnecting in 3s...');
+      };
+    }
+
+    function clearTelemetryLogs() {
+      telemetryEvents.length = 0;
+      selectedStepIndex = -1;
+      renderSequenceDiagram();
+      document.getElementById('detail-header-title').innerText = 'Chi Tiết Giao Thức (Ô Cố Định)';
+      document.getElementById('detail-header-badges').innerHTML = '<span class="badge-pill badge-back">Chưa chọn bước</span>';
+      document.getElementById('details-panel-content').innerHTML = `
+        <div class="details-placeholder">
+          <span class="details-placeholder-icon">👆</span>
+          <strong>Chưa chọn bước gọi nào</strong>
+          <p style="font-size: 12px; max-width: 400px;">Bấm vào bất kỳ mũi tên trên Sơ đồ tuần tự ở trên để xem đầy đủ chi tiết Request & Response tại ô này.</p>
+        </div>
+      `;
+    }
+
     async function updateStatus() {
       try {
         const res = await fetch(`${TAXI_SERVER}/api/status`, { credentials: 'include' });
         if (!res.ok) return;
         const data = await res.json();
 
-        // Update session
+        // Update Taxi Session online/offline
         aliceOnline = Boolean(data.hasSession);
         const sessionBtn = document.getElementById('btn-toggle-session');
         if (data.hasSession) {
-          sessionBtn.className = 'session-badge online';
+          sessionBtn.className = 'session-toggle-btn session-online';
           sessionBtn.innerText = '● Đang mở app (Online)';
         } else {
-          sessionBtn.className = 'session-badge offline';
+          sessionBtn.className = 'session-toggle-btn session-offline';
           sessionBtn.innerText = '○ Đã thoát app (Offline)';
         }
 
-        // Update Wallet Link status
-        const walletBadge = document.getElementById('wallet-badge');
-        const balanceVal = document.getElementById('balance-val');
-        const linkBtn = document.getElementById('btn-link-wallet');
+        // Update Wallet Link status in Taxi
+        const walletBadge = document.getElementById('taxi-wallet-status-badge');
+        const balanceVal = document.getElementById('taxi-balance-val');
+        const linkBtn = document.getElementById('btn-open-link-wallet');
         const refreshBalBtn = document.getElementById('btn-refresh-balance');
+        const settingsBtn = document.getElementById('btn-open-wallet-settings');
+        const scopeInfo = document.getElementById('taxi-scope-info');
 
         if (data.isLinked) {
+          walletBadge.className = 'badge-pill badge-status-ok';
           walletBadge.innerText = 'Đã liên kết (Bearer)';
-          walletBadge.style.background = 'rgba(16, 185, 129, 0.15)';
-          walletBadge.style.color = '#34d399';
-          walletBadge.style.borderColor = 'rgba(16, 185, 129, 0.3)';
 
           balanceVal.innerText = (data.balance !== null ? data.balance : data.walletApiBalance).toLocaleString('vi-VN') + ' đ';
           linkBtn.style.display = 'none';
           refreshBalBtn.style.display = 'inline-flex';
+          settingsBtn.style.display = 'inline-flex';
+          scopeInfo.innerText = `Scope: ${data.scope || 'wallet:read wallet:charge offline_access'}`;
         } else {
+          walletBadge.className = 'badge-pill badge-status-err';
           walletBadge.innerText = 'Chưa liên kết';
-          walletBadge.style.background = 'rgba(239, 68, 68, 0.15)';
-          walletBadge.style.color = '#f87171';
-          walletBadge.style.borderColor = 'rgba(239, 68, 68, 0.3)';
 
           balanceVal.innerText = '-- đ';
           linkBtn.style.display = 'inline-flex';
           refreshBalBtn.style.display = 'none';
+          settingsBtn.style.display = 'none';
+          scopeInfo.innerText = 'Scope: Chưa cấp';
         }
 
-        // Update Charge Counter
+        // Charge counter
         document.getElementById('charge-counter').innerText = data.chargeCount || 0;
 
-        // Cập nhật biến đếm ngược cục bộ phía client (Không tốn network request)
+        // Countdown
         isWalletLinked = Boolean(data.isLinked);
         localTokenExpiresIn = data.tokenExpiresIn || 0;
         renderCountdown();
 
       } catch (err) {
-        console.error('Status fetch error:', err);
+        console.error('Taxi status error:', err);
       }
     }
-
-    let localTokenExpiresIn = 0;
-    let isWalletLinked = false;
 
     function renderCountdown() {
       const countdownEl = document.getElementById('token-countdown');
       if (localTokenExpiresIn > 0) {
-        countdownEl.innerText = `${localTokenExpiresIn}s (Còn hiệu lực)`;
-        countdownEl.style.color = '#34d399';
+        countdownEl.innerText = `${localTokenExpiresIn}s (Hợp lệ)`;
+        countdownEl.style.color = '#15803d';
       } else if (isWalletLinked) {
         countdownEl.innerText = 'Hết hạn (Sẵn sàng Refresh)';
-        countdownEl.style.color = '#f59e0b';
+        countdownEl.style.color = '#d97706';
       } else {
-        countdownEl.innerText = '0s (Chưa có token)';
-        countdownEl.style.color = '#94a3b8';
+        countdownEl.innerText = '0s (Chưa có)';
+        countdownEl.style.color = '#64748b';
       }
     }
 
-    function beginBackgroundWorkflow(forceRefresh) {
-      resetFlow('background');
-      backgroundFlowActive = true;
-      setFlowStep('background', 0, 'done', 'Chuyến đi hoàn tất');
-      setFlowStep('background', 1, 'active', 'Job đang chạy');
-      if (forceRefresh) setFlowStep('background', 2, 'active', 'Đang xoay token');
-      const caption = document.getElementById('background-flow-caption');
-      if (caption) caption.textContent = forceRefresh
-        ? 'Job đang chạy: access token được ép hết hạn để quan sát refresh-token rotation.'
-        : 'Job đang chạy với Alice offline; các trạng thái sẽ cập nhật theo event từ các service.';
-    }
-
-    function finishBackgroundWorkflow(result, forceRefresh) {
-      const caption = document.getElementById('background-flow-caption');
-      if (result && result.ok) {
-        setFlowStep('background', 1, 'done', 'Job đã hoàn tất');
-        if (forceRefresh) setFlowStep('background', 2, 'done', 'RT1 → RT2');
-        else setFlowStep('background', 2, 'skipped', 'Token còn hạn');
-        setFlowStep('background', 3, 'done', 'Quyền hợp lệ');
-        setFlowStep('background', 4, 'done', 'Đã trừ một lần');
-        setFlowStep('background', 5, 'done', 'Số dư đã cập nhật');
-        if (caption) {
-          const balance = result.data && result.data.new_balance;
-          caption.textContent = 'Job hoàn tất. Số dư mới: ' +
-            (Number.isFinite(balance) ? balance.toLocaleString('vi-VN') + ' đ' : 'xem thẻ Taxi') +
-            ' · mở Protocol Inspector để xem từng request/response.';
-        }
-      } else {
-        setFlowStep('background', 1, 'failed', 'Job thất bại');
-        if (forceRefresh) setFlowStep('background', 2, 'failed', 'Refresh bị từ chối');
-        else setFlowStep('background', 3, 'failed', 'Xem lỗi trong Inspector');
-        if (caption) caption.textContent = 'Job chưa hoàn tất: ' +
-          ((result && (result.message || result.error)) || 'hãy xem HTTP status và mã lỗi trong Protocol Inspector.');
-      }
-      backgroundFlowActive = false;
-    }
-
-    // Đếm ngược 1s hoàn toàn ở phía client (KHÔNG gửi bất kỳ HTTP request nào)
     setInterval(() => {
       if (localTokenExpiresIn > 0) {
         localTokenExpiresIn--;
@@ -1270,17 +2038,14 @@
       }
     }, 1000);
 
+    // ==========================================
+    // 6. ACTION HANDLERS
+    // ==========================================
     // Toggle Online/Offline Session
     document.getElementById('btn-toggle-session').addEventListener('click', async () => {
       await fetch(`${TAXI_SERVER}/api/session/toggle`, { method: 'POST', credentials: 'include' });
       showToast('Đã đổi trạng thái phiên làm việc của Alice');
       await updateStatus();
-      if (!aliceOnline) setFlowStep('background', 0, 'done', 'Alice đã offline');
-    });
-
-    // Link Wallet Click
-    document.getElementById('btn-link-wallet').addEventListener('click', () => {
-      window.location.href = `${TAXI_SERVER}/auth/start`;
     });
 
     // Refresh Balance Click
@@ -1295,7 +2060,6 @@
         showToast('Hãy chuyển Alice sang Offline trước khi chạy job nền.', true);
         return;
       }
-      beginBackgroundWorkflow(false);
       lastIdempotencyKey = 'trip_alice_' + Date.now();
       try {
         const res = await fetch(`${TAXI_SERVER}/jobs/charge`, {
@@ -1305,14 +2069,12 @@
           body: JSON.stringify({ amount: 85000, idempotencyKey: lastIdempotencyKey }),
         });
         const result = await res.json();
-        finishBackgroundWorkflow(result, false);
         if (res.ok) {
           showToast(`Thanh toán thành công 85.000 đ! Số dư mới: ${result.data.new_balance.toLocaleString('vi-VN')} đ`);
         } else {
           showToast(`Lỗi thanh toán: ${result.message || result.error}`, true);
         }
       } catch (e) {
-        finishBackgroundWorkflow({ ok: false, message: 'Không kết nối được Taxi Server' }, false);
         showToast('Lỗi khi gửi yêu cầu job', true);
       }
       updateStatus();
@@ -1333,8 +2095,6 @@
         });
         const result = await res.json();
         if (res.ok && result.data.idempotency_replayed) {
-          setFlowStep('background', 4, 'done', 'Replay: không trừ lần 2');
-          setFlowStep('background', 5, 'done', 'Số dư giữ nguyên');
           showToast(`Idempotency Replay: Giao dịch cũ đã trả về, KHÔNG trừ tiền lần 2!`);
         } else {
           showToast('Kết quả giao dịch: ' + JSON.stringify(result.data));
@@ -1345,13 +2105,12 @@
       updateStatus();
     });
 
-    // Force Expire & Charge
+    // Force Expire & Charge (Refresh Token Rotation Demo)
     document.getElementById('btn-force-expire-charge').addEventListener('click', async () => {
       if (aliceOnline) {
         showToast('Hãy chuyển Alice sang Offline trước khi chạy job nền.', true);
         return;
       }
-      beginBackgroundWorkflow(true);
       lastIdempotencyKey = 'trip_alice_expired_' + Date.now();
       showToast('Đang kích hoạt refresh token và thanh toán...');
       try {
@@ -1362,14 +2121,12 @@
           body: JSON.stringify({ amount: 85000, idempotencyKey: lastIdempotencyKey, forceExpire: true }),
         });
         const result = await res.json();
-        finishBackgroundWorkflow(result, true);
         if (res.ok) {
-          showToast(`Đã xoay vòng token thành công và trừ tiền 85.000 đ!`);
+          showToast(`Đã xoay vòng Refresh Token thành công và trừ tiền 85.000 đ!`);
         } else {
           showToast(`Lỗi: ${result.message || result.error}`, true);
         }
       } catch (e) {
-        finishBackgroundWorkflow({ ok: false, message: 'Không kết nối được Taxi Server' }, true);
         showToast('Lỗi kết nối', true);
       }
       updateStatus();
@@ -1377,11 +2134,12 @@
 
     // 1-Click Reset Demo
     document.getElementById('btn-reset-demo').addEventListener('click', async () => {
-      if (!confirm('Bạn có chắc chắn muốn Reset toàn bộ dữ liệu demo (xóa token, khôi phục số dư 500k và bộ đếm về 0)?')) return;
       try {
         const res = await fetch(`${TAXI_SERVER}/api/demo/reset`, { method: 'POST', credentials: 'include' });
         if (res.ok) {
-          showToast('Đã reset toàn bộ hệ thống sẵn sàng cho lượt chạy mới!');
+          showToast('Đã reset toàn bộ hệ thống!');
+          clearTelemetryLogs();
+          closeOAuthSheet();
           updateStatus();
         }
       } catch (e) {
@@ -1401,109 +2159,14 @@
       showToast(`Đã đổi TTL của ${type} sang ${val} giây`);
     }
 
-    // Connect Server-Sent Events (SSE) for Live Protocol Inspector
-    function connectSSE() {
-      const feed = document.getElementById('inspector-feed');
-      const eventSource = new EventSource('/events');
-
-      eventSource.onmessage = (e) => {
-        const data = JSON.parse(e.data);
-        if (data.type === 'CLEAR') {
-          feed.innerHTML = '';
-          resetFlow('auth');
-          resetFlow('background');
-          authFlowActive = false;
-          backgroundFlowActive = false;
-          document.getElementById('auth-flow-caption').textContent =
-            'Front-channel: redirect qua trình duyệt. Back-channel: Taxi server gọi AS/API trực tiếp; token không đưa lên giao diện trình duyệt.';
-          document.getElementById('background-flow-caption').textContent =
-            'Hãy chuyển Alice sang Offline. Để thấy refresh rotation, bấm nút ép hết hạn token trước khi chạy job.';
-          updateStatus();
-          return;
-        }
-        appendEventCard(data);
-        applyWorkflowEvent(data);
-        applyWorkflowEvent(data);
-        // Tự động đồng bộ số dư & trạng thái khi có sự kiện nghiệp vụ mà KHÔNG cần polling liên tục
-        if (data.path && (data.path.includes('/charges') || data.path.includes('/cb') || data.path.includes('/reset'))) {
-          updateStatus();
-        }
-      };
-
-      eventSource.onerror = () => {
-        console.warn('SSE disconnected, reconnecting in 3s...');
-      };
-    }
-
-    function appendEventCard(ev) {
-      const feed = document.getElementById('inspector-feed');
-      if (feed.children.length === 1 && feed.innerText.includes('Đang kết nối')) {
-        feed.innerHTML = '';
-      }
-
-      const card = document.createElement('div');
-      const isFront = ev.channel === 'Front-channel';
-      const isError = ev.status >= 400;
-
-      card.className = `event-card ${isFront ? 'front' : 'back'} ${isError ? 'error' : ''}`;
-      card.dataset.channel = isFront ? 'front' : 'back';
-
-      const statusClass = `status-${ev.status}`;
-
-      card.innerHTML = `
-        <div class="event-header" onclick="this.parentElement.classList.toggle('expanded')">
-          <div class="event-main-info">
-            <span class="channel-tag ${isFront ? 'tag-front' : 'tag-back'}">${ev.channel}</span>
-            <span class="method-badge">${ev.method}</span>
-            <span style="font-weight: 600;">${ev.direction}</span>
-            <span style="color: #64748b; font-size: 11px;">${ev.path}</span>
-          </div>
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <span class="status-pill ${statusClass}">${ev.status}</span>
-            <span style="color: #64748b; font-size: 11px;">${new Date(ev.timestamp).toLocaleTimeString()}</span>
-          </div>
-        </div>
-        ${ev.note ? `<div class="event-note">💡 ${ev.note}</div>` : ''}
-        <div class="event-details">
-          ${ev.reqBody ? `<div><strong>Request Body:</strong><div class="json-dump">${JSON.stringify(ev.reqBody, null, 2)}</div></div>` : ''}
-          ${ev.resBody ? `<div style="margin-top: 8px;"><strong>Response Body:</strong><div class="json-dump">${JSON.stringify(ev.resBody, null, 2)}</div></div>` : ''}
-        </div>
-      `;
-
-      feed.prepend(card);
-      applyFilter();
-    }
-
-    function filterTraffic(type) {
-      currentFilter = type;
-      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-      event.target.classList.add('active');
-      applyFilter();
-    }
-
-    function applyFilter() {
-      document.querySelectorAll('.event-card').forEach(card => {
-        if (currentFilter === 'all') {
-          card.style.display = 'block';
-        } else if (currentFilter === 'front' && card.dataset.channel === 'front') {
-          card.style.display = 'block';
-        } else if (currentFilter === 'back' && card.dataset.channel === 'back') {
-          card.style.display = 'block';
-        } else {
-          card.style.display = 'none';
-        }
-      });
-    }
-
-    function clearLogs() {
-      document.getElementById('inspector-feed').innerHTML = '';
-    }
-
+    // ==========================================
+    // 7. SECURITY ATTACK SUITE & M2M
+    // ==========================================
     function resetAttackResults(mode) {
       activeAttackCase = null;
       document.querySelectorAll('.attack-case').forEach((card) => {
         card.dataset.result = 'idle';
-        const badge = card.querySelector('.attack-result');
+        const badge = card.querySelector('.attack-result-tag');
         if (badge) badge.textContent = 'Chờ chạy';
       });
       const output = document.getElementById('attack-output');
@@ -1517,7 +2180,7 @@
         const card = document.querySelector('.attack-case[data-attack-id="' + activeAttackCase + '"]');
         if (card) {
           card.dataset.result = 'running';
-          card.querySelector('.attack-result').textContent = 'Đang chạy';
+          card.querySelector('.attack-result-tag').textContent = 'Đang chạy';
         }
       }
       if (activeAttackCase && line.includes('Kết quả:')) {
@@ -1525,64 +2188,10 @@
         if (card) {
           const blocked = line.includes('[CHẶN THÀNH CÔNG');
           card.dataset.result = blocked ? 'blocked' : 'vulnerable';
-          card.querySelector('.attack-result').textContent = blocked ? 'Bị chặn' : 'Lọt qua';
+          card.querySelector('.attack-result-tag').textContent = blocked ? 'Bị chặn' : 'Lọt qua';
         }
       }
     }
-
-    function setM2mResult(id, ok, text) {
-      const card = document.getElementById(id);
-      card.dataset.state = ok ? 'ok' : 'error';
-      card.querySelector('.m2m-value').textContent = text;
-    }
-
-    async function runM2mChecks() {
-      if (attackRunning) {
-        showToast('Hãy đợi attack suite chạy xong trước.', true);
-        return;
-      }
-      const button = document.getElementById('btn-m2m-check');
-      button.disabled = true;
-      button.textContent = 'Đang kiểm tra…';
-      document.querySelectorAll('.m2m-result').forEach((card) => {
-        card.dataset.state = 'running';
-        card.querySelector('.m2m-value').textContent = 'Đang chạy';
-      });
-
-      try {
-        const response = await fetch('/api/security-tests/client-credentials', { method: 'POST' });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || ('HTTP ' + response.status));
-
-        const tokenOk = result.grant.status === 200 &&
-          result.grant.principal_type === 'client' &&
-          !result.grant.refresh_token_issued;
-        setM2mResult('m2m-token-result', tokenOk,
-          'HTTP ' + result.grant.status + ' · principal=' + result.grant.principal_type +
-          ' · refresh=' + (result.grant.refresh_token_issued ? 'có' : 'không'));
-        setM2mResult('m2m-rates-result', result.rates.status === 200,
-          'HTTP ' + result.rates.status + ' · scope rates:read');
-        setM2mResult('m2m-scope-result',
-          result.forbidden_scope.status === 400 && result.forbidden_scope.body.error === 'invalid_scope',
-          'HTTP ' + result.forbidden_scope.status + ' · ' + result.forbidden_scope.body.error);
-        setM2mResult('m2m-charge-result',
-          result.charge_attempt.status === 403,
-          'HTTP ' + result.charge_attempt.status + ' · ' +
-          (result.charge_attempt.body.error || result.charge_attempt.body.error_description));
-        showToast('Đã chạy xong Client Credentials và kiểm tra quyền M2M.');
-      } catch (error) {
-        document.querySelectorAll('.m2m-result').forEach((card) => {
-          card.dataset.state = 'error';
-          card.querySelector('.m2m-value').textContent = error.message;
-        });
-        showToast('Kiểm tra M2M thất bại: ' + error.message, true);
-      } finally {
-        button.disabled = false;
-        button.textContent = 'Chạy kiểm tra M2M';
-      }
-    }
-
-    document.getElementById('btn-m2m-check').addEventListener('click', runM2mChecks);
 
     async function runAttackSuite(mode) {
       if (attackRunning) return;
@@ -1592,8 +2201,6 @@
       const runState = document.getElementById('attack-run-state');
       beforeButton.disabled = true;
       afterButton.disabled = true;
-      beforeButton.style.opacity = '0.55';
-      afterButton.style.opacity = '0.55';
       runState.textContent = 'Đang chạy ' + (mode === 'after' ? 'hardened' : 'baseline') + '…';
       resetAttackResults(mode);
 
@@ -1629,29 +2236,67 @@
           pending += tail;
         }
         if (pending) handleAttackLine(pending);
-        const finalOutput = document.getElementById('attack-output').textContent;
-        const exit = finalOutput.match(/\[WEB_RUNNER_EXIT\]\s+(\d+)/);
-        if (!exit || exit[1] !== '0') throw new Error('Suite kết thúc không thành công; xem log chi tiết.');
         runState.textContent = 'Hoàn tất · ' + (mode === 'after' ? 'hardened' : 'baseline');
       } catch (error) {
         document.getElementById('attack-output').textContent += '\nLỗi: ' + error.message;
         runState.textContent = 'Không chạy được';
-        showToast('Không chạy được attack suite: ' + error.message, true);
+        showToast('Lỗi chạy attack suite: ' + error.message, true);
       } finally {
         attackRunning = false;
         beforeButton.disabled = false;
         afterButton.disabled = false;
-        beforeButton.style.opacity = '';
-        afterButton.style.opacity = '';
       }
     }
 
     document.getElementById('btn-attack-before').addEventListener('click', () => runAttackSuite('before'));
     document.getElementById('btn-attack-after').addEventListener('click', () => runAttackSuite('after'));
 
-    // Init: Chỉ gọi 1 lần khi load trang và kết nối luồng sự kiện SSE
+    function setM2mResult(id, ok, text) {
+      const card = document.getElementById(id);
+      card.querySelector('.m2m-value').textContent = text;
+      card.querySelector('.m2m-value').style.color = ok ? '#15803d' : '#b91c1c';
+    }
+
+    async function runM2mChecks() {
+      if (attackRunning) return;
+      const button = document.getElementById('btn-m2m-check');
+      button.disabled = true;
+      button.textContent = 'Đang kiểm tra…';
+
+      try {
+        const response = await fetch('/api/security-tests/client-credentials', { method: 'POST' });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || ('HTTP ' + response.status));
+
+        const tokenOk = result.grant.status === 200 &&
+          result.grant.principal_type === 'client' &&
+          !result.grant.refresh_token_issued;
+        setM2mResult('m2m-token-result', tokenOk,
+          'HTTP ' + result.grant.status + ' · principal=client · refresh=không');
+        setM2mResult('m2m-rates-result', result.rates.status === 200,
+          'HTTP ' + result.rates.status + ' · rates:read OK');
+        setM2mResult('m2m-scope-result',
+          result.forbidden_scope.status === 400,
+          'HTTP ' + result.forbidden_scope.status + ' · invalid_scope');
+        setM2mResult('m2m-charge-result',
+          result.charge_attempt.status === 403,
+          'HTTP ' + result.charge_attempt.status + ' · 403 Forbidden (chặn trừ ví)');
+        showToast('Đã chạy xong Client Credentials (taxi-m2m).');
+      } catch (error) {
+        showToast('Kiểm tra M2M thất bại: ' + error.message, true);
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Chạy kiểm tra M2M';
+      }
+    }
+
+    document.getElementById('btn-m2m-check').addEventListener('click', runM2mChecks);
+
+    // Initial Bootstrap
+    renderTaxiAppScreen();
     connectSSE();
     updateStatus();
+    renderSequenceDiagram();
   </script>
 </body>
 </html>

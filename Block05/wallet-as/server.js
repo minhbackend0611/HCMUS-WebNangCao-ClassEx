@@ -37,7 +37,7 @@ loadKey();
 const jwksJson = fs.readFileSync(path.resolve(process.cwd(), 'keys/jwks.json'), 'utf-8');
 const jwks = JSON.parse(jwksJson);
 
-app.use(cors());
+app.use(cors({ origin: true, credentials: true }));
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
@@ -81,12 +81,12 @@ app.get('/authorize', (req, res) => {
           <meta charset="utf-8">
           <title>Lỗi Ủy Quyền - Wallet AS</title>
           <style>
-            body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
-            .card { background: #1e293b; border: 1px solid #ef4444; border-radius: 12px; padding: 32px; max-width: 500px; width: 90%; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
-            h1 { color: #ef4444; font-size: 20px; margin-top: 0; }
-            .badge { display: inline-block; background: rgba(239,68,68,0.2); color: #f87171; padding: 4px 8px; border-radius: 6px; font-family: monospace; font-size: 13px; margin-bottom: 12px; }
-            p { color: #94a3b8; font-size: 14px; line-height: 1.6; }
-            .note { background: #0f172a; padding: 12px; border-radius: 8px; font-size: 13px; color: #cbd5e1; border-left: 3px solid #ef4444; }
+            body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #0f172a; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
+            .card { background: #ffffff; border: 1px solid #fecaca; border-radius: 12px; padding: 32px; max-width: 500px; width: 90%; box-shadow: 0 10px 25px -5px rgba(220,38,38,0.1); }
+            h1 { color: #dc2626; font-size: 20px; margin-top: 0; }
+            .badge { display: inline-block; background: #fee2e2; color: #b91c1c; padding: 4px 8px; border-radius: 6px; font-family: monospace; font-size: 13px; margin-bottom: 12px; font-weight: 700; }
+            p { color: #475569; font-size: 14px; line-height: 1.6; }
+            .note { background: #fff1f2; padding: 12px; border-radius: 8px; font-size: 13px; color: #9f1239; border-left: 3px solid #e11d48; }
           </style>
         </head>
         <body>
@@ -169,11 +169,14 @@ app.post('/login', (req, res) => {
 
 // 4. Quyết định Consent (Đồng ý hoặc Từ chối)
 app.post('/consent', (req, res) => {
-  const { decision, return_query } = req.body;
-  const query = JSON.parse(return_query || '{}');
-  const userId = req.cookies.as_user;
+  const { decision, return_query, user_id } = req.body;
+  const query = typeof return_query === 'object' ? return_query : JSON.parse(return_query || '{}');
+  const userId = req.cookies.as_user || user_id;
 
   if (!userId) {
+    if (req.headers.accept?.includes('application/json') || req.is('json') || req.query.format === 'json') {
+      return res.status(401).json({ ok: false, error: 'unauthorized', message: 'User not logged in to Wallet AS' });
+    }
     return res.redirect('/authorize?' + new URLSearchParams(query).toString());
   }
 
@@ -194,6 +197,16 @@ app.post('/consent', (req, res) => {
       status: 302,
       note: 'Alice từ chối cấp quyền ví cho Taxi (access_denied)',
     });
+
+    if (req.headers.accept?.includes('application/json') || req.is('json') || req.query.format === 'json') {
+      return res.status(400).json({
+        ok: false,
+        error: 'access_denied',
+        error_description: 'Người dùng đã từ chối ủy quyền',
+        redirect_uri: redirectUrl.toString(),
+        state,
+      });
+    }
 
     return res.redirect(redirectUrl.toString());
   }
@@ -228,6 +241,15 @@ app.post('/consent', (req, res) => {
     status: 302,
     note: `AS cấp Authorization Code sống ${serverConfig.authCodeTtl}s cho ${client_id}, redirect về client`,
   });
+
+  if (req.headers.accept?.includes('application/json') || req.is('json') || req.query.format === 'json') {
+    return res.json({
+      ok: true,
+      code,
+      state,
+      redirect_uri: redirectUrl.toString(),
+    });
+  }
 
   return res.redirect(redirectUrl.toString());
 });
@@ -557,6 +579,64 @@ app.get('/admin/state', (req, res) => {
   res.json({ config: serverConfig, stats: { codes, tokens, consents } });
 });
 
+// 7. Wallet App Client Endpoints (Cho màn hình mô phỏng Ví Wallet)
+app.post('/api/wallet/login', (req, res) => {
+  const { username, password } = req.body;
+  const user = db.prepare('SELECT * FROM users WHERE username = ? OR username = ?').get(username, username + '@wallet.example');
+  if (!user || !bcrypt.compareSync(password, user.password_hash)) {
+    return res.status(401).json({ ok: false, error: 'Tài khoản hoặc mật khẩu ví không chính xác' });
+  }
+
+  res.cookie('as_user', user.id, { httpOnly: true, maxAge: 3600000 });
+  telemetry.record({
+    sender: 'App Wallet (Client)',
+    receiver: 'Wallet AS',
+    method: 'POST',
+    path: '/api/wallet/login',
+    status: 200,
+    note: `Người dùng ${user.name} (${user.id}) đăng nhập thành công vào App Ví Wallet`,
+  });
+
+  res.json({
+    ok: true,
+    user: { id: user.id, username: user.username, name: user.name },
+  });
+});
+
+app.get('/api/wallet/consents', (req, res) => {
+  const userId = req.query.user_id || req.cookies.as_user || 'u_alice';
+  const consents = db.prepare(`
+    SELECT * FROM consents WHERE user_id = ? ORDER BY id DESC
+  `).all(userId);
+  res.json({ ok: true, consents });
+});
+
+app.post('/api/wallet/consents/revoke', (req, res) => {
+  const userId = req.body.user_id || req.cookies.as_user || 'u_alice';
+  const clientId = req.body.client_id || 'taxi-web';
+  const now = Math.floor(Date.now() / 1000);
+  const nowIso = new Date().toISOString();
+
+  db.prepare(`
+    UPDATE consents SET revoked_at = ? WHERE user_id = ? AND client_id = ? AND revoked_at IS NULL
+  `).run(nowIso, userId, clientId);
+
+  db.prepare(`
+    UPDATE refresh_tokens SET revoked_at = ? WHERE user_id = ? AND client_id = ? AND revoked_at IS NULL
+  `).run(now, userId, clientId);
+
+  telemetry.record({
+    sender: 'App Wallet (Alice)',
+    receiver: 'Wallet AS',
+    method: 'POST',
+    path: '/api/wallet/consents/revoke',
+    status: 200,
+    note: `Alice thực hiện GỠ QUYỀN của ứng dụng ${clientId} tại Wallet: Consent và Refresh Family đã bị thu hồi!`,
+  });
+
+  res.json({ ok: true, message: `Đã thu hồi quyền của ${clientId}` });
+});
+
 // Helper HTML View Renders
 function renderLoginPage(query, errorMsg = '') {
   return `
@@ -564,19 +644,19 @@ function renderLoginPage(query, errorMsg = '') {
     <html>
     <head>
       <meta charset="utf-8">
-      <title>Đăng nhập Ví Wallet</title>
+      <title>Đăng nhập Ví Wallet - Light Mode</title>
       <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
-        .box { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 36px; width: 380px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.5); }
-        .logo { font-size: 28px; font-weight: 700; color: #38bdf8; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
-        p { color: #94a3b8; font-size: 14px; margin-bottom: 24px; }
-        label { display: block; font-size: 13px; font-weight: 500; color: #cbd5e1; margin-bottom: 6px; }
-        input[type="text"], input[type="password"] { width: 100%; box-sizing: border-box; background: #0f172a; border: 1px solid #475569; border-radius: 8px; padding: 10px 14px; color: #fff; font-size: 14px; margin-bottom: 16px; }
-        input:focus { outline: none; border-color: #38bdf8; ring: 2px solid #0284c7; }
-        button { width: 100%; background: #0284c7; hover: #0369a1; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: 600; font-size: 15px; cursor: pointer; transition: background 0.2s; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #0f172a; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
+        .box { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 36px; width: 380px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08); }
+        .logo { font-size: 26px; font-weight: 800; color: #0284c7; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        p { color: #64748b; font-size: 14px; margin-bottom: 24px; line-height: 1.45; }
+        label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+        input[type="text"], input[type="password"] { width: 100%; box-sizing: border-box; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 14px; color: #0f172a; font-size: 14px; margin-bottom: 16px; }
+        input:focus { outline: none; border-color: #0284c7; box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15); }
+        button { width: 100%; background: #0284c7; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: 700; font-size: 15px; cursor: pointer; transition: background 0.15s; }
         button:hover { background: #0369a1; }
-        .error { background: rgba(239,68,68,0.15); border: 1px solid #ef4444; color: #fca5a5; padding: 10px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; }
-        .quick-hint { margin-top: 20px; padding: 10px; background: rgba(56,189,248,0.1); border-radius: 8px; font-size: 12px; color: #7dd3fc; }
+        .error { background: #fee2e2; border: 1px solid #fca5a5; color: #b91c1c; padding: 10px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; }
+        .quick-hint { margin-top: 20px; padding: 12px; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; font-size: 12px; color: #0369a1; }
       </style>
     </head>
     <body>
@@ -614,21 +694,21 @@ function renderConsentPage(userId, query) {
       <meta charset="utf-8">
       <title>Cấp Quyền Cho Ứng Dụng - Wallet AS</title>
       <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
-        .box { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 36px; width: 440px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.5); }
-        .logo { font-size: 26px; font-weight: 700; color: #38bdf8; margin-bottom: 8px; }
-        .user-tag { background: #334155; padding: 4px 10px; border-radius: 12px; font-size: 13px; color: #cbd5e1; display: inline-block; margin-bottom: 16px; }
-        h2 { font-size: 18px; margin: 12px 0; color: #f1f5f9; }
-        .scope-list { background: #0f172a; border-radius: 8px; padding: 12px 16px; margin-bottom: 24px; border: 1px solid #1e293b; }
-        .scope-item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid #1e293b; font-size: 13px; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #0f172a; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
+        .box { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 36px; width: 440px; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08); }
+        .logo { font-size: 26px; font-weight: 800; color: #0284c7; margin-bottom: 8px; }
+        .user-tag { background: #f1f5f9; padding: 4px 10px; border-radius: 12px; font-size: 13px; color: #334155; display: inline-block; margin-bottom: 16px; border: 1px solid #e2e8f0; }
+        h2 { font-size: 17px; margin: 12px 0; color: #0f172a; font-weight: 700; line-height: 1.4; }
+        .scope-list { background: #f8fafc; border-radius: 8px; padding: 12px 16px; margin-bottom: 24px; border: 1px solid #e2e8f0; }
+        .scope-item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
         .scope-item:last-child { border-bottom: none; }
         .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        button { border: none; padding: 12px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; transition: all 0.2s; }
-        .btn-approve { background: #10b981; color: white; }
-        .btn-approve:hover { background: #059669; }
-        .btn-deny { background: #334155; color: #cbd5e1; }
-        .btn-deny:hover { background: #ef4444; color: white; }
-        .note { font-size: 12px; color: #64748b; margin-top: 16px; text-align: center; }
+        button { border: none; padding: 12px; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; transition: all 0.15s; }
+        .btn-approve { background: #16a34a; color: white; }
+        .btn-approve:hover { background: #15803d; }
+        .btn-deny { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+        .btn-deny:hover { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+        .note { font-size: 12px; color: #64748b; margin-top: 16px; text-align: center; line-height: 1.4; }
       </style>
     </head>
     <body>
@@ -640,10 +720,10 @@ function renderConsentPage(userId, query) {
         <div class="scope-list">
           ${requestedScopes.map((s) => `
             <div class="scope-item">
-              <span style="color: #38bdf8;">✓</span>
+              <span style="color: #0284c7; font-weight: bold;">✓</span>
               <div>
                 <strong>${s}</strong>: 
-                <span style="color: #94a3b8;">${
+                <span style="color: #475569;">${
                   s === 'wallet:read' ? 'Xem số dư ví điện tử của bạn' :
                   s === 'wallet:charge' ? 'Tự động trừ tiền chuyến đi' :
                   s === 'offline_access' ? 'Duy trì kết nối khi bạn không mở app (Refresh token)' : s
@@ -662,7 +742,7 @@ function renderConsentPage(userId, query) {
         </form>
 
         <div class="note">
-          🔒 Taxi sẽ không bao giờ nhìn thấy mật khẩu ví của bạn. Bạn có thể gỡ quyền bất kỳ lúc nào.
+          🔒 Taxi sẽ không bao giờ nhìn thấy mật khẩu ví của bạn. Bạn có thể gỡ quyền bất kỳ lúc nào tại App Wallet.
         </div>
       </div>
     </body>

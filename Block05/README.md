@@ -11,7 +11,7 @@ Dự án hiện thực trọn vẹn mô hình ủy quyền chuẩn **OAuth2 vớ
 | **Wallet AS** | `http://localhost:4000` | Authorization Server | Quản lý người dùng (`Alice`, `Bob`), trang login/consent, cấp Authorization Code, xác thực Basic Auth và cấp cặp `access_token` (JWT ES256) + `refresh_token`. Công bố JWKS tại `/.well-known/jwks.json`. |
 | **Wallet API** | `http://localhost:4001` | Resource Server | Thẩm định JWT ES256 **offline** qua JWKS của AS. Quản lý số dư (`GET /wallet/balance`), trừ tiền (`POST /wallet/charges`) và bảng giá (`GET /public/rates`, scope `rates:read`). |
 | **Taxi Server** | `http://localhost:4002` | Confidential Client | Giữ `client_secret` và kho token server (tách biệt khỏi log/session). Sinh PKCE (`code_verifier`, `code_challenge`), nhận callback `/cb`, đổi token và kích hoạt Job thanh toán nền tuần tự (Per-user Mutex Lock). |
-| **Taxi App** | `http://localhost:4003` | Frontend UI & Inspector | Giao diện mô phỏng điện thoại của Alice, Bộ điều khiển TTL phục vụ demo (3s/5s), Nút **"🔄 Reset Dữ Liệu Demo"**, và **Live Protocol Inspector** hiển thị luồng Request/Response thời gian thực (SSE). |
+| **Taxi App** | `http://localhost:4003` | Frontend UI & Inspector | Giao diện Light Mode mô phỏng 2 app (Taxi & Wallet có màn hình đăng nhập riêng), Sơ đồ tuần tự Sequence Diagram thời gian thực, Ô cố định soi gói tin giao thức, Bộ điều khiển TTL (3s/5s), và Nút **"🔄 Reset Dữ Liệu Demo"**. |
 
 ---
 
@@ -48,45 +48,51 @@ npm run demo
 
 ## 3. Trải Nghiệm Demo Trực Tiếp Trên Trình Duyệt
 
-Mở trình duyệt truy cập: **`http://localhost:4003`**
+Mở trình duyệt truy cập: **`http://localhost:4003`** (Toàn bộ giao diện được thiết kế theo phong cách **Light Mode** sang trọng, hiện đại).
 
-### Kịch bản 1: Luồng chuẩn Liên kết ví (Authorization Code + PKCE)
-1. Bấm **"🔗 Liên Kết Ví Wallet (OAuth2)"**.
-2. Trình duyệt chuyển sang `http://localhost:4000/authorize`.
-3. Đăng nhập với tài khoản ví của Alice:
-   - Tên đăng nhập: `alice@wallet.example`
-   - Mật khẩu: `alice123`
+### Kịch bản 1: Đăng nhập và Trải nghiệm 2 Màn Hình Mô Phỏng (Taxi App & Wallet App)
+1. **Màn hình Taxi App (Bên trái)**:
+   - Khi chưa đăng nhập: Hiển thị màn hình **Đăng nhập Taxi Go** (có nút chọn nhanh tài khoản Alice / Bob).
+   - Sau khi đăng nhập: Hiển thị màn hình chính của hành khách (Avatar, tên, nút Đăng xuất, công tắc phiên Online/Offline, widget liên kết ví và widget thanh toán chuyến đi).
+2. **Màn hình Wallet App (Bên phải của cụm mô phỏng)**:
+   - Khi chưa đăng nhập: Hiển thị màn hình **Đăng nhập Ví Wallet Pay** (bảo vệ bởi Authorization Server :4000).
+   - Sau khi đăng nhập: Hiển thị thẻ ví điện tử (số dư khả dụng, mã ví), danh sách ứng dụng đã cấp quyền (Taxi Web) kèm nút **"🚫 Gỡ Quyền (Revoke Consent)"**, và lịch sử biến động số dư.
+
+### Kịch bản 2: Luồng chuẩn Liên kết ví (Authorization Code + PKCE)
+1. Trên màn hình Taxi App, bấm **"🔗 Liên Kết Ví Wallet (OAuth2)"**.
+2. Trình duyệt chuyển sang `http://localhost:4000/authorize` (trang Wallet AS cũng được thiết kế chuẩn Light Mode).
+3. Đăng nhập tài khoản ví của Alice (`alice@wallet.example` / `alice123`).
 4. Xem màn hình **Consent** liệt kê các quyền: `wallet:read`, `wallet:charge`, `offline_access`.
 5. Bấm **"Đồng ý cấp quyền"**.
 6. AS cấp code, chuyển hướng về Taxi Server `http://localhost:4002/cb`, Taxi Server đổi code lấy token qua back-channel và hiển thị trạng thái **"Đã liên kết"** cùng số dư **500.000 đ** trên giao diện Taxi App!
-7. Quan sát cột phải **Live Protocol Inspector**: từng bước giao tiếp được ghi lại và che (`redact`) các thông tin nhạy cảm.
+7. **Sơ đồ tuần tự (Sequence Diagram)**:
+   - Từng bước giao tiếp được vẽ trực tiếp bằng đường mũi tên giữa 4 Actor: **Trình duyệt**, **Taxi Server**, **Wallet AS**, **Wallet API**.
+   - Front-channel (nét đứt) và Back-channel (nét liền) được biểu diễn trực quan trên **cùng 1 tab duy nhất**.
+   - **Ô cố định (Fixed Details Panel)**: Bấm vào bất kỳ mũi tên nào (lời gọi đi hoặc trả về) trên sơ đồ, thông tin chi tiết (Headers, Request/Response body, giải thích an ninh) sẽ hiển thị ngay tại ô cố định này!
 
-### Kịch bản 2: Job thanh toán nền sau chuyến đi khi Alice đã Offline
+### Kịch bản 3: Job thanh toán nền sau chuyến đi khi Alice đã Offline
 1. Bấm nút **"● Đang mở app (Online)"** $\rightarrow$ Chuyển thành **"○ Đã thoát app (Offline)"** (Xóa session trên trình duyệt để giả lập Alice vắng mặt).
 2. Bấm **"⚡ Chạy Job Thanh Toán (85.000 đ)"**:
    - Taxi Server dùng per-user mutex lock, tự động gọi Wallet API trừ tiền thành công.
    - Số dư ví giảm còn **415.000 đ**, bộ đếm trừ tiền tăng lên **1**.
+   - Màn hình Wallet App tự động cập nhật số dư mới và thêm 1 dòng lịch sử giao dịch trừ cước.
 3. Bấm **"🔁 Gửi Lại Cùng Idempotency-Key"**:
    - Wallet API phát hiện `Idempotency-Key` trùng lặp, trả về kết quả cũ mà **KHÔNG trừ tiền lần 2** và **KHÔNG tăng bộ đếm**!
 4. Thử nghiệm **Refresh Token Rotation**:
    - Trên bộ điều khiển TTL, bấm nút **5s** cho Access Token.
-   - Bấm **"⏳ Ép Hết Hạn Token & Kích Hoạt Refresh"**: Taxi Server tự động dùng `refresh_token` để lấy cặp token mới rồi mới trừ tiền!
+   - Bấm **"⏳ Ép Hết Hạn Token & Kích Hoạt Refresh"**: Taxi Server tự động dùng `refresh_token` để lấy cặp token mới rồi mới trừ tiền. Quan sát bước làm mới token trên Sequence Diagram!
 
-### Kịch bản 3: Nút Reset Dữ Liệu Demo (1-Click Reset)
+### Kịch bản 4: Gỡ quyền từ App Wallet (Revoke Consent)
+1. Tại màn hình Wallet App, mục Ứng dụng đã cấp quyền, bấm nút đỏ **"🚫 Gỡ Quyền (Revoke Consent)"**.
+2. Wallet AS đánh dấu `revoked_at` cho consent và hủy toàn bộ refresh token family của cặp Alice - Taxi.
+3. Thử quay lại Taxi App và bấm "Ép Hết Hạn Token & Kích Hoạt Refresh" hoặc chạy Job: Wallet AS sẽ từ chối với lỗi **`invalid_grant: User consent was revoked`** đúng như lý thuyết!
+
+### Kịch bản 5: Nút Reset Dữ Liệu Demo (1-Click Reset)
 - Bấm nút đỏ **"🔄 Reset Dữ Liệu Demo"** trên thanh tiêu đề:
   - Tự động xóa token và session tại Taxi Server.
   - Xóa sạch `auth_codes`, `refresh_tokens`, `consents` tại Wallet AS.
   - Khôi phục số dư ví Alice về `500.000 đ`, `charge_count = 0` tại Wallet API.
-  - Xóa trắng log inspector, sẵn sàng cho lượt trình diễn mới tức thì.
-
-### Theo dõi luồng và chạy bộ kiểm thử ngay trên web
-- Hai sơ đồ **Liên kết ví** và **Thanh toán nền** ở đầu trang tô sáng theo sự kiện thật từ các service và Protocol Inspector.
-- Phần **Kiểm thử bảo mật** ở cuối trang có hai nút chạy đủ 9 kịch bản:
-  - **Baseline (before)**: chạy trước khi bật các kiểm tra bảo vệ để thấy trường hợp nào bị lọt.
-  - **Hardened (after)**: chạy lại sau khi gia cố; từng kịch bản hiển thị **Bị chặn** hoặc **Lọt qua** và log được stream ngay trên trang.
-- Kết quả vẫn được lưu vào evidence/attack_before.txt hoặc evidence/attack_after.txt, giống khi chạy bằng npm.
-- Bộ kiểm thử reset dữ liệu OAuth của Wallet AS và thay đổi mode bảo vệ. Sau khi so sánh, bấm **Reset Dữ Liệu Demo** rồi liên kết ví lại trước khi demo thanh toán.
-- Nút **Chạy kiểm tra M2M** kiểm tra Client Credentials: taxi-m2m nhận token không có refresh token, đọc được bảng giá với scope rates:read, bị từ chối nếu xin wallet:charge và không thể gọi API trừ tiền. Secret và access token không được gửi về trình duyệt.
+  - Xóa trắng sơ đồ Sequence Diagram, sẵn sàng cho lượt trình diễn mới tức thì.
 
 ---
 

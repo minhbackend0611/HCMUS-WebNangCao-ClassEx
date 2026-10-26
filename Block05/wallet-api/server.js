@@ -10,7 +10,7 @@ dotenv.config();
 const app = express();
 const PORT = process.env.API_PORT || 4001;
 
-app.use(cors());
+app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
 
 // In-memory data store for Wallet Resource Server
@@ -300,6 +300,13 @@ app.get('/admin/state', (req, res) => {
     chargeCount,
     idempotencyKeysCount: processedCharges.size,
   });
+});
+
+// 5. Wallet App Client Endpoints (Cho màn hình mô phỏng Ví Wallet)
+app.get('/wallet/history', (req, res) => {
+  const userId = req.query.user_id || 'u_alice';
+  const charges = Array.from(processedCharges.values()).filter(c => c.user_id === userId);
+  res.json({ ok: true, charges, currentBalance: balances[userId] !== undefined ? balances[userId] : 0 });
 });
 
 app.listen(PORT, () => {
