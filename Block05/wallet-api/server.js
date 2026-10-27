@@ -77,15 +77,18 @@ app.get('/wallet/balance', async (req, res) => {
     client_id: payload.client_id,
   };
 
-  telemetry.record({
-    sender: 'Wallet API',
-    receiver: 'Taxi Server',
-    method: 'GET /wallet/balance response',
-    path: '/wallet/balance',
-    status: 200,
-    note: `Thẩm định JWT ES256 offline thành công. Trả số dư ví: ${userBalance.toLocaleString('vi-VN')} đ`,
-    resBody: responseData,
-  });
+  if (!req.headers['x-internal-poll']) {
+    telemetry.record({
+      sender: 'Wallet API',
+      receiver: 'Taxi Server',
+      method: 'HTTP 200',
+      path: '/wallet/balance',
+      status: 200,
+      stepType: 'response',
+      note: `Thẩm định JWT ES256 offline thành công. Trả số dư ví: ${userBalance.toLocaleString('vi-VN')} đ`,
+      resBody: responseData,
+    });
+  }
 
   return res.json(responseData);
 });
@@ -97,11 +100,12 @@ app.post('/wallet/charges', async (req, res) => {
 
   if (!verification.ok) {
     telemetry.record({
-      sender: 'Taxi Server / Client',
-      receiver: 'Wallet API',
-      method: 'POST',
+      sender: 'Wallet API',
+      receiver: 'Taxi Server / Client',
+      method: `HTTP ${verification.status}`,
       path: '/wallet/charges',
       status: verification.status,
+      stepType: 'response',
       note: `Trừ tiền thất bại do token không hợp lệ: ${verification.errorDescription}`,
       resBody: { error: verification.error },
     });
@@ -114,11 +118,12 @@ app.post('/wallet/charges', async (req, res) => {
   // Kiểm tra scope wallet:charge
   if (!scopes.includes('wallet:charge')) {
     telemetry.record({
-      sender: payload.client_id || payload.sub || 'Client',
-      receiver: 'Wallet API',
-      method: 'POST',
+      sender: 'Wallet API',
+      receiver: payload.client_id || payload.sub || 'Client',
+      method: 'HTTP 403',
       path: '/wallet/charges',
       status: 403,
+      stepType: 'response',
       note: 'Từ chối trừ tiền: access token không có scope wallet:charge',
       resBody: { error: 'insufficient_scope' },
     });
@@ -131,11 +136,12 @@ app.post('/wallet/charges', async (req, res) => {
   // Đề bài yêu cầu: principal_type phải là 'user' (client token như taxi-m2m bị 403 Forbidden)
   if (payload.principal_type !== 'user') {
     telemetry.record({
-      sender: 'Client (taxi-m2m)',
-      receiver: 'Wallet API',
-      method: 'POST',
+      sender: 'Wallet API',
+      receiver: 'Client (taxi-m2m)',
+      method: 'HTTP 403',
       path: '/wallet/charges',
       status: 403,
+      stepType: 'response',
       note: 'Từ chối trừ tiền: Client token (principal_type=client) không thể ủy quyền trừ tiền ví người dùng',
       resBody: { error: 'forbidden' },
     });
@@ -159,9 +165,10 @@ app.post('/wallet/charges', async (req, res) => {
     telemetry.record({
       sender: 'Wallet API',
       receiver: 'Taxi Server',
-      method: 'POST /wallet/charges response (Idempotent Replay)',
+      method: 'HTTP 200',
       path: '/wallet/charges',
       status: 200,
+      stepType: 'response',
       note: `BẢO VỆ IDEMPOTENCY: Idempotency-Key "${idempotencyKey}" đã từng xử lý. Trả lại kết quả cũ, KHÔNG tăng charge_count!`,
       resBody: cachedResponse,
     });
@@ -203,9 +210,10 @@ app.post('/wallet/charges', async (req, res) => {
   telemetry.record({
     sender: 'Wallet API',
     receiver: 'Taxi Server',
-    method: 'POST /wallet/charges response',
+    method: 'HTTP 200',
     path: '/wallet/charges',
     status: 200,
+    stepType: 'response',
     note: `Trừ tiền thành công: ${amount.toLocaleString('vi-VN')} đ (Số dư còn: ${balances[userId].toLocaleString('vi-VN')} đ, Bộ đếm trừ tiền: ${chargeCount})`,
     resBody: result,
   });

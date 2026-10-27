@@ -76,13 +76,26 @@ app.get('/auth/start', (req, res) => {
   authUrl.searchParams.set('code_challenge', codeChallenge);
   authUrl.searchParams.set('code_challenge_method', 'S256');
 
+  // 1. REQUEST: Trình duyệt -> Taxi Server
   telemetry.record({
     sender: 'Trình duyệt',
     receiver: 'Taxi Server',
     method: 'GET',
     path: '/auth/start',
+    stepType: 'request',
+    note: 'Alice bấm "Liên kết ví": Trình duyệt gửi yêu cầu khởi tạo liên kết OAuth2 tới Taxi Server',
+  });
+
+  // 2. RESPONSE: Taxi Server -> Trình duyệt (Chuyển hướng sang AS)
+  telemetry.record({
+    sender: 'Taxi Server',
+    receiver: 'Trình duyệt',
+    method: 'HTTP 302',
+    path: '/auth/start',
     status: 302,
-    note: 'Alice bấm "Liên kết ví": Taxi Server sinh state và PKCE, chuyển hướng sang Wallet AS',
+    stepType: 'response',
+    resHeaders: { Location: authUrl.toString() },
+    note: 'Taxi Server sinh state & PKCE S256, chuyển hướng (302 Redirect) trình duyệt sang Wallet AS',
   });
 
   if (req.headers.accept?.includes('application/json') || req.query.format === 'json') {
@@ -109,13 +122,26 @@ app.get('/cb', async (req, res) => {
   const { code, state, error, error_description } = req.query;
   const session = sessions.get(req.sessionId) || {};
 
+  // 1. REQUEST: Trình duyệt -> Taxi Server (chuyển Authorization Code và state về redirect_uri)
+  telemetry.record({
+    sender: 'Trình duyệt',
+    receiver: 'Taxi Server',
+    method: 'GET',
+    path: req.originalUrl,
+    stepType: 'request',
+    reqQuery: { code, state, error, error_description },
+    note: 'Trình duyệt chuyển tiếp Authorization Code và state về redirect_uri (/cb) của Taxi Server',
+  });
+
   if (error) {
     telemetry.record({
-      sender: 'Wallet AS',
-      receiver: 'Taxi Server',
-      method: 'GET /cb',
+      sender: 'Taxi Server',
+      receiver: 'Trình duyệt',
+      method: 'HTTP 400',
       path: req.originalUrl,
       status: 400,
+      stepType: 'response',
+      resBody: { error, error_description },
       note: `Nhận lỗi từ AS: ${error} (${error_description})`,
     });
     if (req.headers.accept?.includes('application/json') || req.query.format === 'json') {
@@ -127,11 +153,13 @@ app.get('/cb', async (req, res) => {
   // Chống Callback CSRF: So sánh state từ query với state đã lưu trong session
   if (!state || state !== session.oauthState) {
     telemetry.record({
-      sender: 'Trình duyệt / Kẻ tấn công',
-      receiver: 'Taxi Server',
-      method: 'GET /cb',
+      sender: 'Taxi Server',
+      receiver: 'Trình duyệt',
+      method: 'HTTP 400',
       path: req.originalUrl,
       status: 400,
+      stepType: 'response',
+      resBody: { error: 'csrf_detected' },
       note: 'PHÁT HIỆN TẤN CÔNG CSRF Ở CALLBACK: state không khớp với session của Alice!',
     });
     return res.status(400).send(`
@@ -172,13 +200,15 @@ app.get('/cb', async (req, res) => {
     code_verifier: codeVerifier,
   });
 
+  // REQUEST: Taxi Server -> Wallet AS (Đổi token)
   telemetry.record({
     sender: 'Taxi Server',
     receiver: 'Wallet AS',
     method: 'POST',
     path: '/token',
-    status: 200,
+    stepType: 'request',
     note: 'Taxi Server gọi /token bằng HTTP Basic Auth, đưa code + code_verifier qua Back-channel an toàn',
+    reqHeaders: { Authorization: 'Basic [TAXI_SECRET_BASIC_AUTH]' },
     reqBody: {
       grant_type: 'authorization_code',
       code: code,
@@ -221,6 +251,17 @@ app.get('/cb', async (req, res) => {
     // Gọi Wallet API đọc số dư ban đầu
     let initialBalance = null;
     try {
+      // REQUEST: Taxi Server -> Wallet API (Đọc số dư)
+      telemetry.record({
+        sender: 'Taxi Server',
+        receiver: 'Wallet API',
+        method: 'GET',
+        path: '/wallet/balance',
+        stepType: 'request',
+        reqHeaders: { Authorization: 'Bearer [JWT_ACCESS_TOKEN]' },
+        note: 'Taxi Server gọi Wallet API đọc số dư ban đầu bằng Bearer Token',
+      });
+
       const balanceRes = await fetch(`${WALLET_API}/wallet/balance`, {
         headers: {
           'Authorization': `Bearer ${tokenData.access_token}`,
@@ -233,6 +274,18 @@ app.get('/cb', async (req, res) => {
     } catch (e) {
       console.error('Failed to fetch initial balance:', e);
     }
+
+    // RESPONSE: Taxi Server -> Trình duyệt (Hoàn tất liên kết ví)
+    telemetry.record({
+      sender: 'Taxi Server',
+      receiver: 'Trình duyệt',
+      method: 'HTTP 200',
+      path: '/cb',
+      status: 200,
+      stepType: 'response',
+      resBody: { ok: true, linked: true, balance: initialBalance, scope: tokenData.scope },
+      note: 'Taxi Server hoàn tất đổi token và đọc số dư ban đầu, xác nhận liên kết ví thành công',
+    });
 
     if (req.headers.accept?.includes('application/json') || req.query.format === 'json') {
       return res.json({
@@ -256,7 +309,23 @@ app.get('/cb', async (req, res) => {
 // 3. API lấy trạng thái cho Taxi App UI
 app.get('/api/status', async (req, res) => {
   const session = sessions.get(req.sessionId) || {};
-  const tokens = tokenStore.getTokens('u_alice');
+  let tokens = tokenStore.getTokens('u_alice');
+
+  // Kiểm tra tính hợp lệ của consent tại Wallet AS nếu đang có token
+  if (tokens) {
+    try {
+      const consentRes = await fetch(`${AS_ISSUER}/api/wallet/consents?user_id=${session.userId || 'u_alice'}`);
+      if (consentRes.ok) {
+        const consentData = await consentRes.json();
+        const activeConsent = consentData.consents?.find(c => c.client_id === 'taxi-web' && !c.revoked_at);
+        if (!activeConsent) {
+          // Consent đã bị gỡ tại Wallet AS! Xóa tokens khỏi kho Taxi Server
+          tokenStore.clearUser(session.userId || 'u_alice');
+          tokens = null;
+        }
+      }
+    } catch (e) {}
+  }
 
   let balance = null;
   let tokenRemainingSeconds = 0;
@@ -269,7 +338,10 @@ app.get('/api/status', async (req, res) => {
     if (tokenRemainingSeconds > 0) {
       try {
         const balanceRes = await fetch(`${WALLET_API}/wallet/balance`, {
-          headers: { 'Authorization': `Bearer ${tokens.accessToken}` },
+          headers: {
+            'Authorization': `Bearer ${tokens.accessToken}`,
+            'x-internal-poll': 'true',
+          },
         });
         if (balanceRes.ok) {
           const balanceData = await balanceRes.json();
@@ -412,10 +484,15 @@ app.post('/jobs/charge', async (req, res) => {
       telemetry.record({
         sender: 'Taxi Server',
         receiver: 'Wallet AS',
-        method: 'POST /token (Refresh)',
+        method: 'POST',
         path: '/token',
-        status: 200,
+        stepType: 'request',
         note: 'Access Token đã hết hạn! Taxi Server dùng Refresh Token để xoay vòng token mới',
+        reqHeaders: { Authorization: 'Basic [TAXI_SECRET_BASIC_AUTH]' },
+        reqBody: {
+          grant_type: 'refresh_token',
+          refresh_token: tokens.refreshToken,
+        },
       });
 
       const basicAuthHeader = 'Basic ' + Buffer.from(`${CLIENT_ID}:${CLIENT_SECRET}`).toString('base64');
@@ -459,7 +536,7 @@ app.post('/jobs/charge', async (req, res) => {
       receiver: 'Wallet API',
       method: 'POST',
       path: '/wallet/charges',
-      status: 200,
+      stepType: 'request',
       note: `Gửi lệnh trừ tiền cước ${amount.toLocaleString('vi-VN')} đ kèm Idempotency-Key`,
       reqHeaders: {
         'Authorization': `Bearer ${tokens.accessToken}`,

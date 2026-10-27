@@ -36,6 +36,10 @@ class TokenStore {
     this.store.delete(userId);
   }
 
+  deleteTokens(userId) {
+    this.store.delete(userId);
+  }
+
   clearAll() {
     this.store.clear();
   }

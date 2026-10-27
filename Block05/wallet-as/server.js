@@ -45,12 +45,21 @@ app.use(express.json());
 // 1. JWKS Endpoint (RFC 7517)
 app.get('/.well-known/jwks.json', (req, res) => {
   telemetry.record({
-    sender: 'Client / Wallet API',
+    sender: 'Taxi Server / API',
     receiver: 'Wallet AS',
     method: 'GET',
     path: '/.well-known/jwks.json',
+    stepType: 'request',
+    note: 'Taxi Server / Wallet API gửi yêu cầu lấy tập khóa công khai JWKS',
+  });
+  telemetry.record({
+    sender: 'Wallet AS',
+    receiver: 'Taxi Server / API',
+    method: 'HTTP 200',
+    path: '/.well-known/jwks.json',
     status: 200,
-    note: 'Công bố JWKS công khai để Wallet API thẩm định JWT ES256 offline',
+    stepType: 'response',
+    note: 'Wallet AS công bố tập khóa công khai JWKS để thẩm định JWT ES256 offline',
     resBody: jwks,
   });
   res.json(jwks);
@@ -63,13 +72,25 @@ app.get('/authorize', (req, res) => {
 
   if (!validation.ok) {
     if (validation.errorType === 'DIRECT_ERROR') {
-      // Hiện lỗi trực tiếp tại AS, KHÔNG redirect (Tránh gửi code/thông tin sang URI lạ)
+      // 1. REQUEST: Trình duyệt -> Wallet AS
       telemetry.record({
         sender: 'Trình duyệt',
         receiver: 'Wallet AS',
         method: 'GET',
         path: req.originalUrl,
+        stepType: 'request',
+        reqQuery: query,
+        note: `Trình duyệt gửi yêu cầu GET /authorize không hợp lệ: ${validation.error}`,
+      });
+
+      // 2. RESPONSE: Wallet AS -> Trình duyệt (Hiện lỗi trực tiếp tại AS, KHÔNG redirect)
+      telemetry.record({
+        sender: 'Wallet AS',
+        receiver: 'Trình duyệt',
+        method: `HTTP ${validation.status || 400}`,
+        path: '/authorize',
         status: validation.status || 400,
+        stepType: 'response',
         note: `Chặn lỗi trực tiếp tại AS: ${validation.error} - ${validation.errorDescription}`,
         resBody: { error: validation.error, description: validation.errorDescription },
       });
@@ -103,7 +124,18 @@ app.get('/authorize', (req, res) => {
         </html>
       `);
     } else {
-      // Redirect về redirect_uri với mã lỗi OAuth và giữ nguyên state
+      // 1. REQUEST: Trình duyệt -> Wallet AS
+      telemetry.record({
+        sender: 'Trình duyệt',
+        receiver: 'Wallet AS',
+        method: 'GET',
+        path: req.originalUrl,
+        stepType: 'request',
+        reqQuery: query,
+        note: `Trình duyệt gửi yêu cầu GET /authorize: ${validation.error}`,
+      });
+
+      // 2. RESPONSE: Redirect về redirect_uri với mã lỗi OAuth và giữ nguyên state
       const redirectUrl = new URL(validation.redirect_uri);
       redirectUrl.searchParams.set('error', validation.error);
       redirectUrl.searchParams.set('error_description', validation.errorDescription);
@@ -112,9 +144,11 @@ app.get('/authorize', (req, res) => {
       telemetry.record({
         sender: 'Wallet AS',
         receiver: 'Trình duyệt',
-        method: '302 Redirect',
-        path: redirectUrl.toString(),
+        method: 'HTTP 302',
+        path: '/authorize',
         status: 302,
+        stepType: 'response',
+        resHeaders: { Location: redirectUrl.toString() },
         note: `Chuyển hướng báo lỗi: ${validation.error} (${validation.errorDescription})`,
       });
 
@@ -122,13 +156,26 @@ app.get('/authorize', (req, res) => {
     }
   }
 
+  // 1. REQUEST: Trình duyệt -> Wallet AS
   telemetry.record({
     sender: 'Trình duyệt',
     receiver: 'Wallet AS',
     method: 'GET',
+    path: req.originalUrl,
+    stepType: 'request',
+    reqQuery: query,
+    note: 'Trình duyệt gửi yêu cầu GET /authorize kèm client_id, redirect_uri, scope, state, code_challenge',
+  });
+
+  // 2. RESPONSE: Wallet AS -> Trình duyệt
+  telemetry.record({
+    sender: 'Wallet AS',
+    receiver: 'Trình duyệt',
+    method: 'HTTP 200',
     path: '/authorize',
     status: 200,
-    note: 'Wallet AS đã kiểm tra client_id, redirect_uri, response_type, PKCE S256 và scope; tiếp tục tới đăng nhập/consent',
+    stepType: 'response',
+    note: 'Wallet AS kiểm tra tham số PKCE S256 & scope hợp lệ, trả về giao diện Đăng nhập / Cấp quyền',
   });
 
   // Kiểm tra phiên đăng nhập của Alice tại AS qua cookie as_user
@@ -160,8 +207,19 @@ app.post('/login', (req, res) => {
     receiver: 'Wallet AS',
     method: 'POST',
     path: '/login',
+    stepType: 'request',
+    reqBody: { username },
+    note: 'Người dùng gửi thông tin tài khoản ví để đăng nhập',
+  });
+  telemetry.record({
+    sender: 'Wallet AS',
+    receiver: 'Trình duyệt',
+    method: 'HTTP 200',
+    path: '/login',
     status: 200,
-    note: `Người dùng ${user.name} (${user.id}) đăng nhập thành công vào Wallet AS`,
+    stepType: 'response',
+    resBody: { ok: true, user: user.name },
+    note: `Người dùng ${user.name} đăng nhập thành công vào ví, AS chuyển sang màn hình Cấp quyền (Consent)`,
   });
 
   return res.send(renderConsentPage(user.id, query));
@@ -182,6 +240,17 @@ app.post('/consent', (req, res) => {
 
   const { client_id, redirect_uri, scope, state, code_challenge, code_challenge_method } = query;
 
+  // 1. REQUEST: Trình duyệt -> Wallet AS
+  telemetry.record({
+    sender: 'Trình duyệt',
+    receiver: 'Wallet AS',
+    method: 'POST',
+    path: '/consent',
+    stepType: 'request',
+    reqBody: { decision, client_id, scope },
+    note: `Người dùng gửi quyết định ${decision === 'approve' ? 'Đồng ý' : 'Từ chối'} ủy quyền cho Taxi Go`,
+  });
+
   if (decision !== 'approve') {
     // Alice bấm Từ chối -> Redirect 302 access_denied
     const redirectUrl = new URL(redirect_uri);
@@ -192,10 +261,12 @@ app.post('/consent', (req, res) => {
     telemetry.record({
       sender: 'Wallet AS',
       receiver: 'Trình duyệt',
-      method: '302 Redirect',
-      path: redirectUrl.toString(),
+      method: 'HTTP 302',
+      path: '/consent',
       status: 302,
-      note: 'Alice từ chối cấp quyền ví cho Taxi (access_denied)',
+      stepType: 'response',
+      resHeaders: { Location: redirectUrl.toString() },
+      note: 'Người dùng từ chối ủy quyền (access_denied), AS chuyển hướng về Taxi Server',
     });
 
     if (req.headers.accept?.includes('application/json') || req.is('json') || req.query.format === 'json') {
@@ -233,13 +304,16 @@ app.post('/consent', (req, res) => {
   redirectUrl.searchParams.set('code', code);
   if (state) redirectUrl.searchParams.set('state', state);
 
+  // 2. RESPONSE: Wallet AS -> Trình duyệt
   telemetry.record({
     sender: 'Wallet AS',
     receiver: 'Trình duyệt',
-    method: '302 Redirect',
-    path: `/cb?code=${code.substring(0, 8)}...&state=${state}`,
+    method: 'HTTP 302',
+    path: '/consent',
     status: 302,
-    note: `AS cấp Authorization Code sống ${serverConfig.authCodeTtl}s cho ${client_id}, redirect về client`,
+    stepType: 'response',
+    resHeaders: { Location: redirectUrl.toString() },
+    note: `AS cấp Authorization Code (TTL ${serverConfig.authCodeTtl}s), chuyển hướng (302 Redirect) trình duyệt quay về Taxi Server /cb`,
   });
 
   if (req.headers.accept?.includes('application/json') || req.is('json') || req.query.format === 'json') {
@@ -259,11 +333,12 @@ app.post('/token', async (req, res) => {
   const clientAuth = authenticateClient(req);
   if (!clientAuth.ok) {
     telemetry.record({
-      sender: 'Taxi Server / Client',
-      receiver: 'Wallet AS',
-      method: 'POST',
+      sender: 'Wallet AS',
+      receiver: 'Taxi Server / Client',
+      method: `HTTP ${clientAuth.status}`,
       path: '/token',
       status: clientAuth.status,
+      stepType: 'response',
       note: `Xác thực client thất bại: ${clientAuth.error} (${clientAuth.errorDescription})`,
       resBody: { error: clientAuth.error, error_description: clientAuth.errorDescription },
     });
@@ -287,11 +362,12 @@ app.post('/token', async (req, res) => {
 
     if (!authCode) {
       telemetry.record({
-        sender: 'Taxi Server',
-        receiver: 'Wallet AS',
-        method: 'POST',
+        sender: 'Wallet AS',
+        receiver: 'Taxi Server',
+        method: 'HTTP 400',
         path: '/token',
         status: 400,
+        stepType: 'response',
         note: 'Đổi code thất bại: Authorization code không tồn tại',
         resBody: { error: 'invalid_grant' },
       });
@@ -308,11 +384,12 @@ app.post('/token', async (req, res) => {
         );
       }
       telemetry.record({
-        sender: 'Taxi Server',
-        receiver: 'Wallet AS',
-        method: 'POST',
+        sender: 'Wallet AS',
+        receiver: 'Taxi Server',
+        method: 'HTTP 400',
         path: '/token',
         status: 400,
+        stepType: 'response',
         note: 'PHÁT HIỆN TẤN CÔNG CODE REPLAY: Code đã dùng được đem đổi lần 2. Đã thu hồi toàn bộ token liên quan!',
         resBody: { error: 'invalid_grant' },
       });
@@ -399,9 +476,10 @@ app.post('/token', async (req, res) => {
     telemetry.record({
       sender: 'Wallet AS',
       receiver: 'Taxi Server',
-      method: 'POST /token response',
+      method: 'HTTP 200',
       path: '/token',
       status: 200,
+      stepType: 'response',
       note: `AS phát hành JWT ES256 (sống ${serverConfig.accessTokenTtl}s) và Refresh Token cho ${client.client_id}`,
       resBody: tokenResponse,
     });
@@ -433,11 +511,12 @@ app.post('/token', async (req, res) => {
       db.prepare('UPDATE refresh_tokens SET revoked_at = ? WHERE family_id = ?').run(now, existingToken.family_id);
 
       telemetry.record({
-        sender: 'Taxi Server',
-        receiver: 'Wallet AS',
-        method: 'POST',
+        sender: 'Wallet AS',
+        receiver: 'Taxi Server',
+        method: 'HTTP 400',
         path: '/token',
         status: 400,
+        stepType: 'response',
         note: 'CẢNH BÁO REUSE DETECTION: Refresh Token cũ đã bị xoay xuất hiện lại. Đã thu hồi toàn bộ token family!',
         resBody: { error: 'invalid_grant' },
       });
@@ -506,10 +585,11 @@ app.post('/token', async (req, res) => {
     telemetry.record({
       sender: 'Wallet AS',
       receiver: 'Taxi Server',
-      method: 'POST /token response (Refresh)',
+      method: 'HTTP 200',
       path: '/token',
       status: 200,
-      note: `Xoay vòng token thành công: Phát JWT mới + Refresh Token thế hệ mới`,
+      stepType: 'response',
+      note: 'Xoay vòng token thành công: Phát JWT mới + Refresh Token thế hệ mới',
       resBody: tokenResponse,
     });
 
@@ -589,12 +669,23 @@ app.post('/api/wallet/login', (req, res) => {
 
   res.cookie('as_user', user.id, { httpOnly: true, maxAge: 3600000 });
   telemetry.record({
-    sender: 'App Wallet (Client)',
+    sender: 'Trình duyệt',
     receiver: 'Wallet AS',
     method: 'POST',
     path: '/api/wallet/login',
+    stepType: 'request',
+    reqBody: { username },
+    note: 'Người dùng gửi thông tin xác thực tài khoản ví trong popup App Taxi',
+  });
+  telemetry.record({
+    sender: 'Wallet AS',
+    receiver: 'Trình duyệt',
+    method: 'HTTP 200',
+    path: '/api/wallet/login',
     status: 200,
-    note: `Người dùng ${user.name} (${user.id}) đăng nhập thành công vào App Ví Wallet`,
+    stepType: 'response',
+    resBody: { ok: true, user: user.name },
+    note: `Người dùng ${user.name} xác thực ví thành công, chuyển sang màn hình Cấp quyền (Consent)`,
   });
 
   res.json({
@@ -626,12 +717,23 @@ app.post('/api/wallet/consents/revoke', (req, res) => {
   `).run(now, userId, clientId);
 
   telemetry.record({
-    sender: 'App Wallet (Alice)',
+    sender: 'Trình duyệt',
     receiver: 'Wallet AS',
     method: 'POST',
     path: '/api/wallet/consents/revoke',
+    stepType: 'request',
+    reqBody: { user_id: userId, client_id: clientId },
+    note: `Người dùng yêu cầu gỡ quyền truy cập của ứng dụng ${clientId} tại Wallet (RFC 7009)`,
+  });
+  telemetry.record({
+    sender: 'Wallet AS',
+    receiver: 'Trình duyệt',
+    method: 'HTTP 200',
+    path: '/api/wallet/consents/revoke',
     status: 200,
-    note: `Alice thực hiện GỠ QUYỀN của ứng dụng ${clientId} tại Wallet: Consent và Refresh Family đã bị thu hồi!`,
+    stepType: 'response',
+    resBody: { ok: true, message: `Đã thu hồi quyền của ${clientId}` },
+    note: 'Wallet AS đã đánh dấu revoked_at cho consent và thu hồi toàn bộ Refresh Token family',
   });
 
   res.json({ ok: true, message: `Đã thu hồi quyền của ${clientId}` });

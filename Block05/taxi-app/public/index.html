@@ -767,7 +767,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      max-height: 380px;
+      max-height: 500px;
       overflow-y: auto;
     }
 
@@ -824,6 +824,146 @@
       white-space: pre-wrap;
       word-break: break-all;
       line-height: 1.4;
+    }
+
+    /* URL Breakdown & Detailed Rows */
+    .url-breakdown-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+
+    .full-url-display {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 3px solid #0284c7;
+      border-radius: 4px;
+      padding: 8px 12px;
+      color: #0369a1;
+      word-break: break-all;
+      white-space: pre-wrap;
+      line-height: 1.5;
+      user-select: text;
+    }
+
+    .url-components-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 240px;
+      overflow-y: auto;
+      border: 1px solid #f1f5f9;
+      border-radius: 6px;
+      padding: 6px;
+      background: #f8fafc;
+    }
+
+    .url-component-row {
+      display: grid;
+      grid-template-columns: 160px 1fr 200px;
+      gap: 10px;
+      align-items: center;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      padding: 6px 10px;
+      font-size: 11px;
+      transition: background 0.15s;
+    }
+
+    .url-component-row:hover {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+
+    .url-component-row.base-endpoint {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+
+    .url-component-row.redirect-loc {
+      background: #fefce8;
+      border-color: #fde047;
+    }
+
+    .url-component-key {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      color: #0284c7;
+      word-break: break-all;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .url-component-val {
+      font-family: 'JetBrains Mono', monospace;
+      color: #0f172a;
+      word-break: break-all;
+      line-height: 1.4;
+    }
+
+    .url-component-desc {
+      font-size: 10.5px;
+      color: #64748b;
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .url-badge-tag {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .url-badge-endpoint { background: #dbeafe; color: #1e40af; }
+    .url-badge-query { background: #e0f2fe; color: #0369a1; }
+    .url-badge-header { background: #fef3c7; color: #92400e; }
+    .url-badge-body { background: #f3e8ff; color: #6b21a8; }
+
+    .payload-kv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 6px;
+      max-height: 140px;
+      overflow-y: auto;
+    }
+
+    .payload-kv-row {
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #f1f5f9;
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 11px;
+      align-items: baseline;
+    }
+
+    .payload-kv-key {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      color: #475569;
+      word-break: break-all;
+    }
+
+    .payload-kv-val {
+      font-family: 'JetBrains Mono', monospace;
+      color: #0f172a;
+      word-break: break-all;
     }
 
     .details-placeholder {
@@ -1578,6 +1718,11 @@
         activeOauthQuery = startData.params;
         document.getElementById('inapp-url-text').innerText = `as.wallet.example:4000/authorize?client_id=${activeOauthQuery.client_id}`;
 
+        // Gọi startData.authUrl để Wallet AS ghi nhận bước GET /authorize
+        try {
+          await fetch(startData.authUrl, { credentials: 'include' });
+        } catch (e) {}
+
         // 2. Open In-App OAuth Sheet inside Phone Simulator
         document.getElementById('oauth-sheet').style.display = 'flex';
         document.getElementById('oauth-step-login').style.display = 'flex';
@@ -1699,11 +1844,13 @@
         const data = await res.json();
         try {
           await fetch(`${TAXI_SERVER}/api/taxi/unlink`, { method: 'POST', credentials: 'include' });
-        } catch (err) {}
+        } catch (err) {
+          console.error('Error calling taxi unlink:', err);
+        }
         if (data.ok) {
           showToast('Đã gỡ quyền thành công! Refresh family của Taxi đã bị thu hồi.');
           closeOAuthSheet();
-          updateStatus();
+          await updateStatus();
         }
       } catch (e) {
         showToast('Lỗi khi gỡ quyền', true);
@@ -1722,6 +1869,189 @@
       if (lower.includes('wallet api') || lower.includes('resource') || lower.includes(':4001')) return 3;
       if (lower.includes('taxi server') || lower.includes('job') || lower.includes(':4002') || lower.includes('taxi-m2m')) return 1;
       return 0; // Browser / User / Client
+    }
+
+    // Helper: Rút gọn URL chỉ lấy endpoint / pathname
+    function getShortPath(pathStr) {
+      if (!pathStr) return '/';
+      try {
+        if (pathStr.startsWith('http://') || pathStr.startsWith('https://')) {
+          const u = new URL(pathStr);
+          return u.pathname;
+        }
+      } catch (e) {}
+      const qIdx = pathStr.indexOf('?');
+      const hIdx = pathStr.indexOf('#');
+      let cutIdx = pathStr.length;
+      if (qIdx !== -1) cutIdx = Math.min(cutIdx, qIdx);
+      if (hIdx !== -1) cutIdx = Math.min(cutIdx, hIdx);
+      return pathStr.substring(0, cutIdx) || '/';
+    }
+
+    // Helper: Mô tả ngắn gọn ý nghĩa phản hồi trên nhãn mũi tên sơ đồ
+    function getStatusDesc(status, path, resHeaders, resBody) {
+      if (status === 302) {
+        const loc = resHeaders?.Location || resHeaders?.location || '';
+        if (loc.includes('/cb')) return 'Redirect → /cb';
+        if (path?.includes('/auth/start') || loc.includes('/authorize')) return 'Redirect → AS';
+        if (path?.includes('/consent') || loc.includes('code=')) return 'Redirect → /cb (code)';
+        return '302 Redirect';
+      }
+      if (status >= 400) {
+        if (status === 401) return '401 Unauthorized';
+        if (status === 403) return '403 Forbidden';
+        if (status === 400) return '400 Bad Request';
+        return `Lỗi ${status}`;
+      }
+      if (status === 200 || status === 201) {
+        if (path) {
+          if (path.includes('/jwks.json')) return 'JWKS Public Keys';
+          if (path.includes('/authorize')) return 'Form Đăng nhập AS';
+          if (path.includes('/api/wallet/login')) return 'Xác thực ví OK';
+          if (path.includes('/token')) return 'Cấp Access & Refresh Token';
+          if (path.includes('/wallet/balance')) {
+            const bal = resBody?.balance !== undefined ? `${Number(resBody.balance).toLocaleString('vi-VN')} đ` : 'Số dư ví';
+            return `Số dư: ${bal}`;
+          }
+          if (path.includes('/wallet/charges')) return 'Trừ tiền OK';
+          if (path.includes('/cb')) return 'Liên kết ví OK';
+          if (path.includes('/consents/revoke')) return 'Đã thu hồi quyền';
+          if (path.includes('/public/rates')) return 'Bảng giá cước';
+        }
+        return '200 OK';
+      }
+      return `HTTP ${status}`;
+    }
+
+    // Helper: Giải thích ý nghĩa từng tham số OAuth2 & API khi hiển thị chi tiết
+    function getParamDescription(key) {
+      const map = {
+        client_id: 'Định danh ứng dụng Taxi đã đăng ký tại Wallet AS',
+        redirect_uri: 'Địa chỉ callback sau khi người dùng đồng ý ủy quyền',
+        response_type: 'Loại phản hồi OAuth2 (chuẩn "code" cho PKCE flow)',
+        scope: 'Các phạm vi quyền Taxi yêu cầu truy cập trên ví',
+        state: 'Giá trị ngẫu nhiên chống tấn công CSRF & session fixation',
+        code_challenge: 'Mã băm SHA-256 từ code_verifier để chống trộm code (PKCE RFC 7636)',
+        code_challenge_method: 'Thuật toán băm PKCE (Bắt buộc S256)',
+        code: 'Mã ủy quyền một lần (Authorization Code) có TTL ngắn',
+        grant_type: 'Phương thức cấp quyền (authorization_code / refresh_token / client_credentials)',
+        code_verifier: 'Chuỗi bí mật ngẫu nhiên chứng minh sở hữu client (PKCE RFC 7636)',
+        refresh_token: 'Mã làm mới token khi Access Token hết hạn (hỗ trợ xoay vòng)',
+        access_token: 'JWT Access Token ký bằng khóa riêng tư ES256 của AS',
+        token_type: 'Loại token theo chuẩn OAuth2 (Bearer)',
+        expires_in: 'Thời gian sống còn lại của token tính bằng giây',
+        user_id: 'Mã định danh duy nhất của chủ tài khoản ví',
+        username: 'Tên đăng nhập tài khoản ví của người dùng',
+        idempotency_key: 'Khóa chống trừ tiền trùng lặp (Idempotency Key)',
+        amount: 'Số tiền thanh toán cước chuyến xe (VND)',
+        trip_id: 'Mã định danh chuyến xe Taxi',
+        iss: 'Định danh Issuer của AS phòng chống tấn công AS Mix-up (RFC 9207)',
+        decision: 'Quyết định cấp quyền của người dùng (approve / deny)',
+        return_query: 'Truy vấn tham số ban đầu gửi sang màn hình cấp quyền',
+        error: 'Mã lỗi OAuth2 tiêu chuẩn',
+        error_description: 'Mô tả chi tiết nguyên nhân lỗi an ninh',
+        format: 'Định dạng phản hồi yêu cầu (json / html)',
+      };
+      return map[key.toLowerCase()] || 'Tham số giao thức OAuth2';
+    }
+
+    // Helper: Phân tích URL và bóc tách các thành phần đầy đủ 100%
+    function parseUrlDetails(rawPath, reqQuery, resHeaders) {
+      let fullUrl = rawPath || '/';
+      let host = '';
+      let pathname = fullUrl;
+      const params = {};
+
+      try {
+        if (fullUrl.startsWith('http://') || fullUrl.startsWith('https://')) {
+          const u = new URL(fullUrl);
+          host = u.origin;
+          pathname = u.pathname;
+          u.searchParams.forEach((v, k) => { params[k] = v; });
+        } else {
+          const qIdx = fullUrl.indexOf('?');
+          if (qIdx !== -1) {
+            pathname = fullUrl.substring(0, qIdx);
+            const search = fullUrl.substring(qIdx + 1);
+            const sp = new URLSearchParams(search);
+            sp.forEach((v, k) => { params[k] = v; });
+          }
+        }
+      } catch (e) {}
+
+      if (reqQuery && typeof reqQuery === 'object') {
+        for (const [k, v] of Object.entries(reqQuery)) {
+          if (params[k] === undefined) {
+            params[k] = typeof v === 'object' ? JSON.stringify(v) : String(v);
+          }
+        }
+      }
+
+      let redirectLocation = null;
+      const redirectParams = {};
+      if (resHeaders && (resHeaders.Location || resHeaders.location)) {
+        redirectLocation = resHeaders.Location || resHeaders.location;
+        try {
+          if (redirectLocation.includes('?')) {
+            const qIdx = redirectLocation.indexOf('?');
+            const search = redirectLocation.substring(qIdx + 1);
+            const sp = new URLSearchParams(search);
+            sp.forEach((v, k) => { redirectParams[k] = v; });
+          }
+        } catch (e) {}
+      }
+
+      return {
+        rawUrl: fullUrl,
+        host,
+        pathname: pathname || '/',
+        params,
+        redirectLocation,
+        redirectParams,
+      };
+    }
+
+    // Helper: Nạp dữ liệu sự kiện, đảm bảo tách Request và Response thành 2 bước riêng biệt
+    function ingestTelemetryData(data) {
+      if (!data) return;
+
+      // Nếu đã được phân loại rõ ràng là request hoặc response
+      if (data.stepType === 'request' || data.stepType === 'response') {
+        telemetryEvents.push(data);
+        return;
+      }
+
+      // Nếu là gói tin gộp từ trước (attack suite hoặc job), tự động tách thành 2 bước:
+      const reqStep = {
+        ...data,
+        id: data.id ? data.id + '-req' : Math.random().toString(36),
+        stepType: 'request',
+        direction: `${data.sender} → ${data.receiver}`,
+        method: data.method || 'GET',
+        status: null,
+        resHeaders: null,
+        resBody: null,
+        note: data.note ? `[Yêu cầu] ${data.note}` : `Gửi yêu cầu ${data.method || 'GET'} ${getShortPath(data.path)}`,
+      };
+
+      const resStatus = data.status || 200;
+      const resStep = {
+        ...data,
+        id: data.id ? data.id + '-res' : Math.random().toString(36),
+        sender: data.receiver,
+        receiver: data.sender,
+        stepType: 'response',
+        direction: `${data.receiver} → ${data.sender}`,
+        method: `HTTP ${resStatus}`,
+        status: resStatus,
+        reqHeaders: null,
+        reqQuery: null,
+        reqBody: null,
+        note: `[Phản hồi HTTP ${resStatus}] ${data.note || ''}`,
+      };
+
+      telemetryEvents.push(reqStep);
+      telemetryEvents.push(resStep);
     }
 
     function renderSequenceDiagram(autoScroll = false) {
@@ -1745,8 +2075,8 @@
         return;
       }
 
-      const rowHeight = 52;
-      const totalHeight = 20 + (count * rowHeight) + 40;
+      const rowHeight = 48;
+      const totalHeight = 20 + (count * rowHeight) + 30;
       svg.setAttribute('viewBox', `0 0 800 ${totalHeight}`);
 
       // Lifelines
@@ -1762,27 +2092,47 @@
         const y = 35 + (i * rowHeight);
 
         const isSelected = (i === selectedStepIndex);
+        const isResponse = ev.stepType === 'response' || (typeof ev.method === 'string' && ev.method.startsWith('HTTP '));
         const isFront = ev.channel === 'Front-channel';
         const isError = ev.status >= 400;
         const isRedirect = ev.status === 302;
 
-        let strokeColor = '#0284c7'; // Blue back-channel
+        let strokeColor = '#0284c7'; // Blue back-channel request
         let markerId = 'arrow-blue';
-        if (isError) {
-          strokeColor = '#dc2626';
-          markerId = 'arrow-red';
-        } else if (isRedirect) {
-          strokeColor = '#d97706';
-          markerId = 'arrow-amber';
-        } else if (isFront) {
-          strokeColor = '#d97706';
-          markerId = 'arrow-amber';
-        } else if (ev.status === 200 || ev.status === 201) {
-          strokeColor = '#16a34a';
-          markerId = 'arrow-green';
+
+        if (isResponse) {
+          if (isError) {
+            strokeColor = '#dc2626';
+            markerId = 'arrow-red';
+          } else if (isRedirect) {
+            strokeColor = '#d97706';
+            markerId = 'arrow-amber';
+          } else {
+            strokeColor = '#16a34a';
+            markerId = 'arrow-green';
+          }
+        } else {
+          // Request
+          if (isFront) {
+            strokeColor = '#d97706';
+            markerId = 'arrow-amber';
+          } else {
+            strokeColor = '#0284c7';
+            markerId = 'arrow-blue';
+          }
         }
 
-        const dashArray = isFront ? '6 4' : 'none';
+        // Return response lines use dashed return stroke (UML style)
+        const dashArray = isResponse ? '4 3' : (isFront ? '6 4' : 'none');
+
+        // Shortened compact label on diagram (no extra parenthesized text to prevent wide boxes)
+        let labelText = '';
+        if (isResponse) {
+          labelText = `${i + 1}. HTTP ${ev.status || 200}`;
+        } else {
+          const shortPath = getShortPath(ev.path);
+          labelText = `${i + 1}. ${ev.method || 'GET'} ${shortPath}`;
+        }
 
         if (fromCol === toCol) {
           // Self-loop call (Action on same actor)
@@ -1790,9 +2140,9 @@
           messagesHtml += `
             <g class="seq-arrow-group ${isSelected ? 'selected' : ''}" data-step-index="${i}" onclick="selectSequenceStep(${i})">
               <path d="M ${x} ${y - 10} C ${x + 40} ${y - 20}, ${x + 40} ${y + 15}, ${x + 5} ${y + 10}" fill="none" stroke="${strokeColor}" stroke-width="2.5" marker-end="url(#${markerId})" class="seq-line" />
-              <rect x="${x + 45}" y="${y - 12}" width="180" height="24" rx="6" fill="#f8fafc" stroke="#cbd5e1" class="seq-label-box" />
+              <rect x="${x + 45}" y="${y - 12}" width="200" height="24" rx="6" fill="#f8fafc" stroke="#cbd5e1" class="seq-label-box" />
               <text x="${x + 52}" y="${y + 4}" font-size="11" font-weight="700" fill="#0f172a" font-family="'JetBrains Mono', monospace">
-                ${i + 1}. [${ev.method}] ${escapeHtml(ev.path || '')}
+                ${escapeHtml(labelText)}
               </text>
             </g>
           `;
@@ -1805,14 +2155,14 @@
           const endX = x2 - (delta * 6);
           const midX = (x1 + x2) / 2;
 
-          const labelText = `${i + 1}. ${ev.method} ${ev.path || ''} [${ev.status}]`;
-          const boxWidth = Math.min(320, Math.max(160, labelText.length * 7.5 + 24));
+          // Compact box width tailored to concise labels (e.g. "1. GET /auth/start", "2. HTTP 302")
+          const boxWidth = Math.min(220, Math.max(90, labelText.length * 7.5 + 16));
 
           messagesHtml += `
             <g class="seq-arrow-group ${isSelected ? 'selected' : ''}" data-step-index="${i}" onclick="selectSequenceStep(${i})">
               <line x1="${startX}" y1="${y}" x2="${endX}" y2="${y}" stroke="${strokeColor}" stroke-width="2.5" stroke-dasharray="${dashArray}" marker-end="url(#${markerId})" class="seq-line" />
-              <rect x="${midX - (boxWidth / 2)}" y="${y - 14}" width="${boxWidth}" height="24" rx="12" fill="#ffffff" stroke="#cbd5e1" class="seq-label-box" />
-              <text x="${midX}" y="${y + 2}" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a" font-family="'JetBrains Mono', monospace">
+              <rect x="${midX - (boxWidth / 2)}" y="${y - 13}" width="${boxWidth}" height="24" rx="12" fill="#ffffff" stroke="#cbd5e1" class="seq-label-box" />
+              <text x="${midX}" y="${y + 3}" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a" font-family="'JetBrains Mono', monospace">
                 ${escapeHtml(labelText)}
               </text>
             </g>
@@ -1822,7 +2172,6 @@
 
       messagesGroup.innerHTML = messagesHtml;
 
-      // Auto scroll canvas to bottom only if explicitly requested (e.g. new event arrived)
       if (autoScroll) {
         const canvasBody = document.getElementById('seq-canvas-body');
         canvasBody.scrollTop = canvasBody.scrollHeight;
@@ -1842,17 +2191,23 @@
       const badgesContainer = document.getElementById('detail-header-badges');
       const contentContainer = document.getElementById('details-panel-content');
 
-      headerTitle.innerText = `[BƯỚC ${index + 1}] ${ev.direction}`;
-
+      const isResponse = ev.stepType === 'response' || (typeof ev.method === 'string' && ev.method.startsWith('HTTP '));
       const isFront = ev.channel === 'Front-channel';
       const isError = ev.status >= 400;
       const isRedirect = ev.status === 302;
       const statusBadgeClass = isError ? 'badge-status-err' : (isRedirect ? 'badge-status-redirect' : 'badge-status-ok');
 
+      headerTitle.innerText = `[BƯỚC ${index + 1}] ${ev.direction}`;
+
+      const stepTypeTag = isResponse
+        ? '<span class="badge-pill" style="background: #f0fdf4; color: #15803d; border-color: #86efac;">● PHẢN HỒI (RESPONSE)</span>'
+        : '<span class="badge-pill" style="background: #eff6ff; color: #0284c7; border-color: #93c5fd;">● YÊU CẦU (REQUEST)</span>';
+
       badgesContainer.innerHTML = `
-        <span class="badge-pill ${isFront ? 'badge-front' : 'badge-back'}">${ev.channel}</span>
+        ${stepTypeTag}
+        <span class="badge-pill ${isFront ? 'badge-front' : 'badge-back'}">${ev.channel || 'Protocol'}</span>
         <span class="badge-pill" style="background: #f1f5f9; color: #334155;">${ev.method}</span>
-        <span class="badge-pill ${statusBadgeClass}">HTTP ${ev.status}</span>
+        ${ev.status ? `<span class="badge-pill ${statusBadgeClass}">HTTP ${ev.status}</span>` : ''}
         <span style="font-size: 11px; color: #64748b;">${new Date(ev.timestamp).toLocaleTimeString()}</span>
       `;
 
@@ -1866,34 +2221,174 @@
         `;
       }
 
-      const reqDump = ev.reqBody ? JSON.stringify(ev.reqBody, null, 2) : (ev.reqHeaders ? JSON.stringify(ev.reqHeaders, null, 2) : 'Không có payload trong body');
-      const resDump = ev.resBody ? JSON.stringify(ev.resBody, null, 2) : 'Trạng thái chuyển hướng / Không có body';
+      // Parse URL and separate components into distinct rows
+      const urlInfo = parseUrlDetails(ev.path, ev.reqQuery, ev.resHeaders);
+
+      // If 302 Redirect with Location header, the full URL to display is the Location URL
+      const displayFullUrl = (ev.status === 302 && urlInfo.redirectLocation) ? urlInfo.redirectLocation : urlInfo.rawUrl;
+
+      // Deduplicate parameters so no parameter is EVER rendered twice!
+      const unifiedParams = [];
+      const seenKeys = new Set();
+
+      // 1. Add params from urlInfo.params
+      for (const [k, v] of Object.entries(urlInfo.params)) {
+        const keyLower = k.toLowerCase();
+        if (!seenKeys.has(keyLower)) {
+          seenKeys.add(keyLower);
+          unifiedParams.push({
+            key: k,
+            val: v,
+            tag: 'Param',
+            badgeClass: 'url-badge-query',
+            desc: getParamDescription(k),
+          });
+        }
+      }
+
+      // 2. Add params from redirectLocation (if not already seen)
+      if (urlInfo.redirectLocation) {
+        for (const [k, v] of Object.entries(urlInfo.redirectParams)) {
+          const keyLower = k.toLowerCase();
+          if (!seenKeys.has(keyLower)) {
+            seenKeys.add(keyLower);
+            unifiedParams.push({
+              key: k,
+              val: v,
+              tag: 'Param',
+              badgeClass: 'url-badge-query',
+              desc: getParamDescription(k),
+            });
+          }
+        }
+      }
+
+      let urlRowsHtml = `
+        <div class="url-component-row base-endpoint">
+          <div class="url-component-key">
+            <span class="url-badge-tag url-badge-endpoint">Endpoint</span>
+            <span>Path</span>
+          </div>
+          <div class="url-component-val"><code>${escapeHtml(urlInfo.pathname)}</code></div>
+          <div class="url-component-desc">Đường dẫn tài nguyên / Điểm cuối API</div>
+        </div>
+      `;
+
+      if (urlInfo.host) {
+        urlRowsHtml += `
+          <div class="url-component-row">
+            <div class="url-component-key">
+              <span class="url-badge-tag url-badge-endpoint">Host</span>
+              <span>Origin</span>
+            </div>
+            <div class="url-component-val"><code>${escapeHtml(urlInfo.host)}</code></div>
+            <div class="url-component-desc">Máy chủ đích tiếp nhận yêu cầu</div>
+          </div>
+        `;
+      }
+
+      if (urlInfo.redirectLocation) {
+        urlRowsHtml += `
+          <div class="url-component-row redirect-loc">
+            <div class="url-component-key">
+              <span class="url-badge-tag url-badge-header">Header</span>
+              <span>Location</span>
+            </div>
+            <div class="url-component-val"><code>${escapeHtml(urlInfo.redirectLocation)}</code></div>
+            <div class="url-component-desc">Địa chỉ đích chuyển hướng trình duyệt (HTTP 302)</div>
+          </div>
+        `;
+      }
+
+      unifiedParams.forEach(p => {
+        urlRowsHtml += `
+          <div class="url-component-row">
+            <div class="url-component-key">
+              <span class="url-badge-tag ${p.badgeClass}">${p.tag}</span>
+              <span>${escapeHtml(p.key)}</span>
+            </div>
+            <div class="url-component-val"><code>${escapeHtml(String(p.val))}</code></div>
+            <div class="url-component-desc">${escapeHtml(p.desc)}</div>
+          </div>
+        `;
+      });
+
+      const totalItemsCount = 1 + (urlInfo.host ? 1 : 0) + (urlInfo.redirectLocation ? 1 : 0) + unifiedParams.length;
+
+      // Format Request and Response Payloads into Rows + Code Dump
+      function renderPayloadSection(data, defaultEmptyMsg) {
+        if (!data || Object.keys(data).length === 0) {
+          return `<div class="code-dump" style="color: #94a3b8;">${escapeHtml(defaultEmptyMsg)}</div>`;
+        }
+
+        let kvHtml = '';
+        if (typeof data === 'object') {
+          kvHtml = '<div class="payload-kv-list">';
+          for (const [k, v] of Object.entries(data)) {
+            const valStr = typeof v === 'object' ? JSON.stringify(v) : String(v);
+            kvHtml += `
+              <div class="payload-kv-row">
+                <span class="payload-kv-key">${escapeHtml(k)}:</span>
+                <span class="payload-kv-val">${escapeHtml(valStr)}</span>
+              </div>
+            `;
+          }
+          kvHtml += '</div>';
+        }
+
+        const jsonDump = JSON.stringify(data, null, 2);
+        return kvHtml + `<div class="code-dump">${escapeHtml(jsonDump)}</div>`;
+      }
+
+      // Render only actual body payload in the Request and Response Body boxes
+      const reqPayloadHtml = renderPayloadSection(ev.reqBody, 'Không có payload trong body yêu cầu (GET hoặc không có body)');
+      const resPayloadHtml = renderPayloadSection(ev.resBody, 'Không có payload trong body phản hồi (hoặc phản hồi chuyển hướng 302)');
+
+      const reqDumpCopy = ev.reqBody ? JSON.stringify(ev.reqBody, null, 2) : '';
+      const resDumpCopy = ev.resBody ? JSON.stringify(ev.resBody, null, 2) : '';
 
       contentContainer.innerHTML = `
         ${noteHtml}
-        <div style="font-size: 11px; background: #f8fafc; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border);">
-          <strong>Đường dẫn (Path):</strong> <code style="color: #0284c7;">${escapeHtml(ev.path || '/')}</code>
+
+        <!-- Card Hiển Thị URL Đầy Đủ & Tách Các Thành Phần Ra Từng Hàng -->
+        <div class="url-breakdown-card">
+          <div class="sub-box-title">
+            <span>🌐 Đường Dẫn Đầy Đủ (Full URL Path - Hiển Thị Đủ 100%)</span>
+            <button class="btn btn-outline btn-sm" onclick="copyText('${escapeJs(displayFullUrl)}')">Sao chép URL</button>
+          </div>
+          <div class="full-url-display">${escapeHtml(displayFullUrl)}</div>
+
+          <div class="sub-box-title" style="margin-top: 6px;">
+            <span>📋 Các Thành Phần URL Tách Ra Từng Hàng</span>
+            <span style="font-size: 10px; color: var(--text-sub); text-transform: none;">(${totalItemsCount} mục)</span>
+          </div>
+          <div class="url-components-list">
+            ${urlRowsHtml}
+          </div>
         </div>
+
+        <!-- Request & Response Payloads -->
         <div class="details-grid">
           <div class="details-sub-box">
             <div class="sub-box-title">
-              <span>Request Payload / Query</span>
-              <button class="btn btn-outline btn-sm" onclick="copyText('${escapeJs(reqDump)}')">Sao chép</button>
+              <span>Request Payload / Body</span>
+              <button class="btn btn-outline btn-sm" onclick="copyText('${escapeJs(reqDumpCopy)}')">Sao chép</button>
             </div>
-            <div class="code-dump">${escapeHtml(reqDump)}</div>
+            ${reqPayloadHtml}
           </div>
           <div class="details-sub-box">
             <div class="sub-box-title">
-              <span>Response Payload / Claims</span>
-              <button class="btn btn-outline btn-sm" onclick="copyText('${escapeJs(resDump)}')">Sao chép</button>
+              <span>Response Payload / Body</span>
+              <button class="btn btn-outline btn-sm" onclick="copyText('${escapeJs(resDumpCopy)}')">Sao chép</button>
             </div>
-            <div class="code-dump">${escapeHtml(resDump)}</div>
+            ${resPayloadHtml}
           </div>
         </div>
       `;
     }
 
     function copyText(str) {
+      if (!str) return;
       navigator.clipboard.writeText(str).then(() => {
         showToast('Đã sao chép vào bộ nhớ tạm');
       }).catch(() => {});
@@ -1925,15 +2420,15 @@
           return;
         }
 
-        telemetryEvents.push(data);
+        ingestTelemetryData(data);
         renderSequenceDiagram(true);
 
-        // If no step currently inspected, auto-select new step
-        if (selectedStepIndex === -1 || selectedStepIndex === telemetryEvents.length - 2) {
+        // Tự động chọn bước mới nhất nếu chưa chọn bước nào hoặc đang ở bước cuối
+        if (selectedStepIndex === -1 || selectedStepIndex >= telemetryEvents.length - 3) {
           selectSequenceStep(telemetryEvents.length - 1);
         }
 
-        // Auto sync status when relevant event arrives
+        // Tự động đồng bộ trạng thái khi có sự kiện liên quan
         if (data.path && (data.path.includes('/charges') || data.path.includes('/cb') || data.path.includes('/reset') || data.path.includes('/consents'))) {
           updateStatus();
         }

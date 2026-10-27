@@ -52,6 +52,13 @@ class TelemetryBus extends EventEmitter {
   }
 
   record(event, forward = true) {
+    const isExplicitResponse = event.stepType === 'response' || event.isResponse || event.method?.includes('response') || (typeof event.method === 'string' && event.method.startsWith('HTTP '));
+    const isExplicitRequest = event.stepType === 'request' || event.isRequest;
+    const stepType = event.stepType || (isExplicitResponse ? 'response' : (isExplicitRequest ? 'request' : 'exchange'));
+
+    const defaultStatus = stepType === 'response' ? (event.status || 200) : (event.status || null);
+    const defaultMethod = stepType === 'response' ? (event.method || `HTTP ${defaultStatus}`) : (event.method || 'GET');
+
     const enriched = {
       id: event.id || (Date.now() + '-' + Math.random().toString(36).substring(2, 7)),
       timestamp: event.timestamp || new Date().toISOString(),
@@ -59,11 +66,13 @@ class TelemetryBus extends EventEmitter {
       receiver: event.receiver || 'Unknown',
       channel: event.channel || (event.receiver === 'Trình duyệt' || event.sender === 'Trình duyệt' ? 'Front-channel' : 'Back-channel'),
       direction: event.direction || `${event.sender} → ${event.receiver}`,
-      method: event.method || 'GET',
+      stepType,
+      method: defaultMethod,
       path: this.redactString(event.path || '/'),
-      status: event.status || 200,
+      status: defaultStatus,
       note: event.note || '',
       reqHeaders: this.redactObject(event.reqHeaders || {}),
+      reqQuery: this.redactObject(event.reqQuery || null),
       reqBody: this.redactObject(event.reqBody || null),
       resHeaders: this.redactObject(event.resHeaders || {}),
       resBody: this.redactObject(event.resBody || null),
