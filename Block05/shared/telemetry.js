@@ -71,6 +71,8 @@ class TelemetryBus extends EventEmitter {
       path: this.redactString(event.path || '/'),
       status: defaultStatus,
       note: event.note || '',
+      isAttack: Boolean(event.isAttack),
+      attackScenario: event.attackScenario || null,
       reqHeaders: this.redactObject(event.reqHeaders || {}),
       reqQuery: this.redactObject(event.reqQuery || null),
       reqBody: this.redactObject(event.reqBody || null),

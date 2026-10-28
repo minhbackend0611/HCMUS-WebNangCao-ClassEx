@@ -23,6 +23,10 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static(path.resolve(process.cwd(), 'taxi-app/public')));
 
+app.get('/presentation', (req, res) => {
+  res.sendFile(path.resolve(BLOCK05_DIR, 'PRESENTATION.html'));
+});
+
 // Webhook nhận log sự kiện từ các tiến trình khác (Wallet AS :4000, Wallet API :4001, Taxi Server :4002)
 app.post('/api/telemetry', (req, res) => {
   telemetry.record(req.body, false); // false = không forward ngược lại tránh loop
@@ -48,10 +52,17 @@ app.post('/api/security-tests/run', (req, res) => {
     return res.status(409).json({ error: 'A security suite is already running' });
   }
 
+  const scenario = req.body?.scenario ? String(req.body.scenario) : null;
+
   const script = path.join(BLOCK05_DIR, 'attack-suite', 'run-attacks.js');
-  const child = spawn(process.execPath, [script, '--mode=' + mode], {
+  const args = [script, '--mode=' + mode];
+  if (scenario) {
+    args.push('--scenario=' + scenario);
+  }
+
+  const child = spawn(process.execPath, args, {
     cwd: BLOCK05_DIR,
-    env: process.env,
+    env: { ...process.env, PORT: 'test-runner' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   activeSecurityRun = child;

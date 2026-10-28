@@ -16,8 +16,8 @@ console.log('🚀 KHỞI ĐỘNG HỆ THỐNG OAUTH2 TAXI & WALLET (4 TIẾN TR�
 console.log('================================================================');
 
 for (const s of services) {
-  const child = spawn('node', [s.file], {
-    stdio: ['inherit', 'pipe', 'pipe'],
+  const child = spawn(process.execPath, [s.file], {
+    stdio: ['ignore', 'pipe', 'pipe'],
     env: { ...process.env, PORT: s.port },
   });
 
@@ -54,3 +54,6 @@ function shutdown() {
 
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
+
+setInterval(() => {}, 1000 * 3600);
+

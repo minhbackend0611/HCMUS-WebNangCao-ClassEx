@@ -1,0 +1,95 @@
+======================================================================
+  LOG JOB THANH TOÁN NỀN KÈM MỐC EXP VÀ BỘ ĐẾM TRỪ TIỀN WALLET API
+  Thời gian ghi nhận: 2026-10-28T14:46:00Z
+  (Đã che giá trị nhạy cảm: token, secret, session ID)
+======================================================================
+
+[BỐI CẢNH]
+Alice đã liên kết ví thành công và kết thúc chuyến xe.
+Alice đóng ứng dụng Taxi (trạng thái: Offline, session trình duyệt bị xóa).
+Taxi Server kích hoạt Job chạy ngầm định kỳ để trừ cước chuyến đi (85.000 VND).
+
+----------------------------------------------------------------------
+GIAO DỊCH 1: THANH TOÁN CHUYẾN ĐI KHI ACCESS TOKEN CÒN HIỆU LỰC
+----------------------------------------------------------------------
+1. Trạng thái phiên của Alice:
+   - Alice Status: OFFLINE (Trình duyệt không mở, không có phiên người dùng tương tác)
+   - Stored Token: Access Token (JWT ES256), aud = "wallet-api", sub = "u_alice"
+   - Token Expiry: 120s (mốc exp còn lại: 118s)
+   - Scope: wallet:read wallet:charge offline_access
+
+2. Taxi Server kích hoạt Job thanh toán với Mutex Lock theo từng người dùng:
+   - Method: POST http://localhost:4001/wallet/charges
+   - Headers:
+       Authorization: Bearer [ACCESS_TOKEN_JWT_REDACTED exp=14:48:00Z]
+       Idempotency-Key: trip_alice_demo_01
+       Content-Type: application/json
+   - Body: {"amount": 85000, "trip_id": "trip_alice_demo_01"}
+
+3. Wallet API thẩm định offline qua JWKS và thực hiện trừ tiền:
+   - Thẩm định chữ ký số ES256: HỢP LỆ (khóa kid = wallet-as-key-...)
+   - Kiểm tra exp: CHƯA HẾT HẠN (hiện tại < 14:48:00Z)
+   - Kiểm tra scope: HỢP LỆ (có wallet:charge)
+   - Kiểm tra principal_type: HỢP LỆ (principal_type = "user")
+   - Kiểm tra Idempotency-Key: Khóa mới, chưa từng xử lý
+   - Kết quả: Trừ 85.000 đ thành công.
+       Số dư cũ: 500.000 đ
+       Số dư mới: 415.000 đ
+       Bộ đếm trừ tiền Wallet API: charge_count = 1
+
+----------------------------------------------------------------------
+GIAO DỊCH 2: THỬ NGHIỆM IDEMPOTENCY KEY (CHỐNG TRỪ TIỀN TRÙNG LẶP)
+----------------------------------------------------------------------
+1. Taxi Server gửi lại cùng request với Idempotency-Key "trip_alice_demo_01" (do mạng chập chờn / retry):
+   - Method: POST http://localhost:4001/wallet/charges
+   - Headers:
+       Authorization: Bearer [ACCESS_TOKEN_JWT_REDACTED]
+       Idempotency-Key: trip_alice_demo_01
+   - Body: {"amount": 85000, "trip_id": "trip_alice_demo_01"}
+
+2. Wallet API xử lý:
+   - Kiểm tra bảng idempotent_keys: PHÁT HIỆN KEY ĐÃ TỒN TẠI (ĐÃ XỬ LÝ)
+   - Hành vi an toàn: Trả lại nguyên vẹn kết quả giao dịch trước đó
+   - Kết quả:
+       idempotency_replayed: true
+       Số dư ví: 415.000 đ (GIỮ NGUYÊN, KHÔNG TRỪ TIỀN LẦN 2)
+       Bộ đếm trừ tiền Wallet API: charge_count = 1 (KHÔNG TĂNG BỘ ĐẾM)
+
+----------------------------------------------------------------------
+GIAO DỊCH 3: TỰ ĐỘNG XOAY VÒNG REFRESH TOKEN (REFRESH TOKEN ROTATION)
+----------------------------------------------------------------------
+1. Cấu hình thử nghiệm ép hết hạn token (mốc exp đã qua):
+   - Access Token cũ hết hạn (current_time > exp)
+
+2. Taxi Server phát hiện Access Token hết hạn, tự động dùng Refresh Token (RT_Gen1):
+   - Method: POST http://localhost:4000/token
+   - Headers:
+       Authorization: Basic [TAXI_WEB_BASIC_AUTH_REDACTED]
+       Content-Type: application/x-www-form-urlencoded
+   - Body: grant_type=refresh_token&refresh_token=[RT_GEN1_REDACTED]
+
+3. Wallet AS xử lý:
+   - Xác thực client_secret: HỢP LỆ
+   - Kiểm tra RT_Gen1: Tồn tại, chưa bị thu hồi, chưa bị xoay
+   - Hành vi an toàn (Rotation):
+       * Đánh dấu RT_Gen1 là đã thu hồi (revoked_at = NOW)
+       * Phát hành Refresh Token mới (RT_Gen2) thuộc cùng family
+       * Phát hành Access Token mới (JWT ES256, exp mới = 14:50:00Z)
+
+4. Taxi Server dùng Access Token mới gọi Wallet API trừ cước chuyến xe thứ 2:
+   - Method: POST http://localhost:4001/wallet/charges
+   - Headers:
+       Authorization: Bearer [NEW_ACCESS_TOKEN_JWT_REDACTED exp=14:50:00Z]
+       Idempotency-Key: trip_alice_demo_02
+   - Body: {"amount": 85000, "trip_id": "trip_alice_demo_02"}
+   - Kết quả: Trừ 85.000 đ thành công.
+       Số dư ví hiện tại: 330.000 đ
+       Bộ đếm trừ tiền Wallet API: charge_count = 2
+
+======================================================================
+KẾT LUẬN:
+✓ Job thanh toán hoạt động trơn tru khi Alice Offline.
+✓ Idempotency-Key bảo vệ thành công giao dịch chống trừ tiền 2 lần.
+✓ Refresh Token Rotation cấp token mới và vô hiệu hóa token cũ đúng chuẩn RFC 6749.
+✓ Bộ đếm Wallet API phản ánh chính xác 2 giao dịch hợp lệ duy nhất.
+======================================================================

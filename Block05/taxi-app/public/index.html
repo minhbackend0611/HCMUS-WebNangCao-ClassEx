@@ -225,10 +225,10 @@
       max-width: 1720px;
       width: 100%;
       margin: 0 auto;
-      padding: 20px 24px;
+      padding: 16px 20px;
       display: grid;
-      grid-template-columns: 460px 1fr;
-      gap: 24px;
+      grid-template-columns: 350px 1fr;
+      gap: 20px;
       flex: 1;
     }
 
@@ -236,14 +236,14 @@
     .simulator-container {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 12px;
     }
 
     .section-header-box {
       background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 12px 16px;
+      padding: 8px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -251,35 +251,35 @@
     }
 
     .section-title {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 800;
       color: var(--text-main);
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
-    /* Smartphone Device Shell */
+    /* Smartphone Device Shell - Nhỏ gọn, đơn giản hóa */
     .phone-device {
       background: #ffffff;
-      border: 10px solid #0f172a;
-      border-radius: var(--radius-phone);
-      box-shadow: var(--shadow-phone);
+      border: 6px solid #1e293b;
+      border-radius: 28px;
+      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.12);
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      height: 740px;
+      height: 560px;
       position: relative;
       transition: all 0.2s ease;
     }
 
     /* Dynamic Island / Notch */
     .phone-notch {
-      width: 120px;
-      height: 20px;
-      background: #0f172a;
-      border-bottom-left-radius: 12px;
-      border-bottom-right-radius: 12px;
+      width: 80px;
+      height: 14px;
+      background: #1e293b;
+      border-bottom-left-radius: 8px;
+      border-bottom-right-radius: 8px;
       position: absolute;
       top: 0;
       left: 50%;
@@ -290,26 +290,26 @@
       justify-content: center;
     }
     .phone-speaker {
-      width: 44px;
-      height: 4px;
-      background: #334155;
-      border-radius: 4px;
+      width: 32px;
+      height: 3px;
+      background: #475569;
+      border-radius: 3px;
     }
 
     /* Phone Screen Content */
     .phone-screen {
-      padding: 26px 16px 16px;
+      padding: 18px 12px 10px;
       flex: 1;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 8px;
       background: #fdfdfd;
       position: relative;
       scrollbar-width: thin;
     }
-    .phone-screen::-webkit-scrollbar { width: 4px; }
-    .phone-screen::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    .phone-screen::-webkit-scrollbar { width: 3px; }
+    .phone-screen::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
 
     .phone-top-bar {
       display: flex;
@@ -642,15 +642,15 @@
       gap: 8px;
     }
 
-    /* 4 Actors Header in Sequence Diagram */
+    /* 5 Actors Header in Sequence Diagram */
     .seq-actors-bar {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       background: #f1f5f9;
       border-bottom: 2px solid var(--border-strong);
       padding: 10px 0;
       font-weight: 800;
-      font-size: 12px;
+      font-size: 11.5px;
       text-align: center;
       color: var(--text-main);
     }
@@ -1056,6 +1056,93 @@
       color: var(--primary-dark);
     }
 
+    /* Security Mode Toggle UI */
+    .mode-btn-group {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: #f1f5f9;
+      padding: 2px;
+      gap: 2px;
+    }
+    .mode-toggle-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .mode-toggle-btn:hover {
+      color: var(--text-main);
+    }
+    .mode-toggle-btn.active.hardened {
+      background: #dcfce7;
+      color: #15803d;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+      border: 1px solid #86efac;
+    }
+    .mode-toggle-btn.active.baseline {
+      background: #fee2e2;
+      color: #b91c1c;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+      border: 1px solid #fca5a5;
+    }
+
+    /* Single test button on each attack card */
+    .btn-test-single {
+      padding: 3px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--primary-dark);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-test-single:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Hacker Attack Banner in Details Panel */
+    .hacker-attack-banner {
+      background: #fff1f2;
+      border: 1px solid #fca5a5;
+      border-left: 4px solid #e11d48;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .hacker-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #9f1239;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .hacker-desc {
+      font-size: 11.5px;
+      color: #475569;
+      line-height: 1.45;
+    }
+
     .attack-log-output {
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
@@ -1155,12 +1242,28 @@
         <span>Taxi :4002</span>
         <span style="color: #cbd5e1;">|</span>
         <span>App :4003</span>
-      </div>
-
       <!-- TTL Countdown -->
       <div class="status-group" style="background: #fffbeb; border-color: #fde68a; color: #b45309;">
         <span>TTL Token: <strong id="token-countdown">0s</strong></span>
       </div>
+
+      <!-- Security Mode Toggle Switch -->
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <span style="font-size: 11px; font-weight: 700; color: var(--text-sub);">Chế độ AS:</span>
+        <div class="mode-btn-group">
+          <button id="btn-mode-baseline" class="mode-toggle-btn" type="button" onclick="switchSecurityMode('before')" title="Tắt các lớp bảo vệ để xem lỗ hổng bị khai thác">
+            🔴 Baseline
+          </button>
+          <button id="btn-mode-hardened" class="mode-toggle-btn active hardened" type="button" onclick="switchSecurityMode('after')" title="Bật toàn bộ bảo mật PKCE, RFC 6749, Reuse Detection">
+            🟢 Hardened
+          </button>
+        </div>
+      </div>
+
+      <!-- Presentation Slide Button -->
+      <a href="/presentation.html" target="_blank" class="btn btn-presentation" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-size: 11px; font-weight: 700; padding: 6px 12px; border-radius: var(--radius-sm); transition: all 0.15s ease;" title="Mở slide trình chiếu 5 phần theo đề bài">
+        <span>📊 Slide Báo Cáo</span>
+      </a>
 
       <!-- Reset Demo Button -->
       <button id="btn-reset-demo" class="btn btn-reset">
@@ -1475,12 +1578,12 @@
           </div>
         </div>
 
-        <!-- 4 Actors Columns Header -->
+        <!-- 5 Actors Columns Header (Hacker ở ngoài cùng bên phải) -->
         <div class="seq-actors-bar">
           <div class="seq-actor-col">
-            <span class="actor-icon">👤/🌐</span>
+            <span class="actor-icon">💻</span>
             <span>Trình Duyệt</span>
-            <span class="actor-port">User / App</span>
+            <span class="actor-port">User (Alice)</span>
           </div>
           <div class="seq-actor-col">
             <span class="actor-icon">🚖</span>
@@ -1497,11 +1600,16 @@
             <span>Wallet API</span>
             <span class="actor-port">:4001 Resource</span>
           </div>
+          <div class="seq-actor-col" style="background: #fff1f2; border: 1px solid #fecdd3; border-radius: 6px; padding: 2px 4px;">
+            <span class="actor-icon">🥷</span>
+            <span style="color: #9f1239; font-weight: 800;">Hacker</span>
+            <span class="actor-port" style="color: #e11d48; font-weight: 700;">Attacker</span>
+          </div>
         </div>
 
         <!-- Scrollable Sequence Canvas Body -->
         <div class="seq-canvas-body" id="seq-canvas-body">
-          <svg id="sequence-svg" class="seq-svg" viewBox="0 0 800 120" preserveAspectRatio="xMidYMin meet">
+          <svg id="sequence-svg" class="seq-svg" viewBox="0 0 920 120" preserveAspectRatio="xMidYMin meet">
             <defs>
               <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M0,0L10,5L0,10z" fill="#16a34a"/>
@@ -1514,6 +1622,9 @@
               </marker>
               <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M0,0L10,5L0,10z" fill="#dc2626"/>
+              </marker>
+              <marker id="arrow-hacker" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,0L10,5L0,10z" fill="#e11d48"/>
               </marker>
             </defs>
             <g id="seq-lifelines-group"></g>
@@ -1549,26 +1660,113 @@
     <section class="bottom-section">
       <div class="security-top">
         <div>
-          <h2 style="font-size: 15px; font-weight: 800;">🛡️ Bộ Kiểm Thử An Ninh (9 Kịch Bản Tấn Công)</h2>
-          <p style="font-size: 12px; color: var(--text-sub);">Kiểm chứng các biện pháp phòng vệ của Wallet AS trước và sau khi gia cố theo yêu cầu môn học.</p>
+          <h2 style="font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 8px;">
+            <span>🛡️ Bộ Kiểm Thử An Ninh (9 Kịch Bản Tấn Công)</span>
+            <span id="current-mode-status-badge" class="badge-pill badge-status-ok" style="font-size: 11px;">🟢 HARDENED</span>
+          </h2>
+          <p style="font-size: 12px; color: var(--text-sub);">Bấm <strong>▶ Test</strong> ở từng kịch bản bên dưới để kiểm tra riêng lẻ, hoặc bấm chuyển chế độ để so sánh Baseline vs Hardened.</p>
         </div>
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <button id="btn-attack-before" class="btn btn-warning" type="button">Chạy baseline (before)</button>
-          <button id="btn-attack-after" class="btn btn-success" type="button">Chạy hardened (after)</button>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <div class="mode-btn-group" title="Chuyển chế độ an ninh của Wallet AS">
+            <button id="btn-sec-baseline" class="mode-toggle-btn" type="button" onclick="switchSecurityMode('before')">🔴 Baseline</button>
+            <button id="btn-sec-hardened" class="mode-toggle-btn active hardened" type="button" onclick="switchSecurityMode('after')">🟢 Hardened</button>
+          </div>
+          <button id="btn-attack-all" class="btn btn-primary" type="button" onclick="runCurrentSuiteAll()">⚡ Chạy Toàn Bộ 9 Ca</button>
           <span id="attack-run-state" style="font-size: 12px; color: var(--text-sub); font-weight: 600;">Chưa chạy</span>
         </div>
       </div>
 
       <div class="attack-grid">
-        <div class="attack-case" data-attack-id="1"><div><strong>01 · Redirect URI lạ</strong><small>GET /authorize · chặn open redirect</small></div><span class="attack-result-tag">Chưa chạy</span></div>
-        <div class="attack-case" data-attack-id="2"><div><strong>02 · Thiếu PKCE challenge</strong><small>GET /authorize · bắt buộc S256</small></div><span class="attack-result-tag">Chưa chạy</span></div>
-        <div class="attack-case" data-attack-id="3"><div><strong>03 · Xin scope ngoài quyền</strong><small>GET /authorize · invalid_scope</small></div><span class="attack-result-tag">Chưa chạy</span></div>
-        <div class="attack-case" data-attack-id="4"><div><strong>04 · Client secret sai</strong><small>POST /token · Basic Auth 401</small></div><span class="attack-result-tag">Chưa chạy</span></div>
-        <div class="attack-case" data-attack-id="5"><div><strong>05 · PKCE verifier sai</strong><small>POST /token · invalid_grant</small></div><span class="attack-result-tag">Chưa chạy</span></div>
-        <div class="attack-case" data-attack-id="6"><div><strong>06 · Client khác đổi code</strong><small>POST /token · ràng buộc client</small></div><span class="attack-result-tag">Chưa chạy</span></div>
-        <div class="attack-case" data-attack-id="7"><div><strong>07 · Auth Code hết hạn</strong><small>POST /token · TTL code</small></div><span class="attack-result-tag">Chưa chạy</span></div>
-        <div class="attack-case" data-attack-id="8"><div><strong>08 · Dùng lại Authorization Code</strong><small>POST /token · thu hồi token family</small></div><span class="attack-result-tag">Chạy</span></div>
-        <div class="attack-case" data-attack-id="9"><div><strong>09 · Replay Refresh Token cũ</strong><small>POST /token · reuse detection</small></div><span class="attack-result-tag">Chưa chạy</span></div>
+        <div class="attack-case" data-attack-id="1">
+          <div style="flex: 1;">
+            <strong>01 · Redirect URI lạ</strong>
+            <small>GET /authorize · chặn open redirect</small>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span class="attack-result-tag">Chờ chạy</span>
+            <button class="btn-test-single" type="button" onclick="runSingleAttack(1)" title="Chạy riêng ca 1">▶ Test</button>
+          </div>
+        </div>
+        <div class="attack-case" data-attack-id="2">
+          <div style="flex: 1;">
+            <strong>02 · Thiếu PKCE challenge</strong>
+            <small>GET /authorize · bắt buộc S256</small>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span class="attack-result-tag">Chờ chạy</span>
+            <button class="btn-test-single" type="button" onclick="runSingleAttack(2)" title="Chạy riêng ca 2">▶ Test</button>
+          </div>
+        </div>
+        <div class="attack-case" data-attack-id="3">
+          <div style="flex: 1;">
+            <strong>03 · Xin scope ngoài quyền</strong>
+            <small>GET /authorize · invalid_scope</small>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span class="attack-result-tag">Chờ chạy</span>
+            <button class="btn-test-single" type="button" onclick="runSingleAttack(3)" title="Chạy riêng ca 3">▶ Test</button>
+          </div>
+        </div>
+        <div class="attack-case" data-attack-id="4">
+          <div style="flex: 1;">
+            <strong>04 · Client secret sai</strong>
+            <small>POST /token · Basic Auth 401</small>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span class="attack-result-tag">Chờ chạy</span>
+            <button class="btn-test-single" type="button" onclick="runSingleAttack(4)" title="Chạy riêng ca 4">▶ Test</button>
+          </div>
+        </div>
+        <div class="attack-case" data-attack-id="5">
+          <div style="flex: 1;">
+            <strong>05 · PKCE verifier sai</strong>
+            <small>POST /token · invalid_grant</small>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span class="attack-result-tag">Chờ chạy</span>
+            <button class="btn-test-single" type="button" onclick="runSingleAttack(5)" title="Chạy riêng ca 5">▶ Test</button>
+          </div>
+        </div>
+        <div class="attack-case" data-attack-id="6">
+          <div style="flex: 1;">
+            <strong>06 · Client khác đổi code</strong>
+            <small>POST /token · ràng buộc client</small>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span class="attack-result-tag">Chờ chạy</span>
+            <button class="btn-test-single" type="button" onclick="runSingleAttack(6)" title="Chạy riêng ca 6">▶ Test</button>
+          </div>
+        </div>
+        <div class="attack-case" data-attack-id="7">
+          <div style="flex: 1;">
+            <strong>07 · Auth Code hết hạn</strong>
+            <small>POST /token · TTL code</small>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span class="attack-result-tag">Chờ chạy</span>
+            <button class="btn-test-single" type="button" onclick="runSingleAttack(7)" title="Chạy riêng ca 7">▶ Test</button>
+          </div>
+        </div>
+        <div class="attack-case" data-attack-id="8">
+          <div style="flex: 1;">
+            <strong>08 · Dùng lại Authorization Code</strong>
+            <small>POST /token · thu hồi token family</small>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span class="attack-result-tag">Chờ chạy</span>
+            <button class="btn-test-single" type="button" onclick="runSingleAttack(8)" title="Chạy riêng ca 8">▶ Test</button>
+          </div>
+        </div>
+        <div class="attack-case" data-attack-id="9">
+          <div style="flex: 1;">
+            <strong>09 · Replay Refresh Token cũ</strong>
+            <small>POST /token · reuse detection</small>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span class="attack-result-tag">Chờ chạy</span>
+            <button class="btn-test-single" type="button" onclick="runSingleAttack(9)" title="Chạy riêng ca 9">▶ Test</button>
+          </div>
+        </div>
       </div>
 
       <div id="attack-output" class="attack-log-output">Chọn baseline (before) hoặc hardened (after) để xem luồng thẩm định an ninh trực tiếp...</div>
@@ -1858,17 +2056,18 @@
     }
 
     // ==========================================
-    // 3. SEQUENCE DIAGRAM VISUALIZATION (LIGHT MODE)
+    // 3. SEQUENCE DIAGRAM VISUALIZATION (LIGHT MODE - 5 ACTORS)
     // ==========================================
-    const ACTORS_X = [100, 300, 500, 700]; // 4 Lifelines at x=100, 300, 500, 700
+    const ACTORS_X = [92, 276, 460, 644, 828]; // 5 Lifelines: 0:User, 1:Taxi Server, 2:Wallet AS, 3:Wallet API, 4:Hacker (Ngoài cùng phải)
 
     function getActorColIndex(actor) {
       if (!actor) return 0;
       const lower = actor.toLowerCase();
+      if (lower.includes('hacker') || lower.includes('attacker') || lower.includes('kẻ tấn công') || lower.includes('evil')) return 4; // Cột 4: Ngoài cùng phải!
+      if (lower.includes('taxi server') || lower.includes('job') || lower.includes(':4002') || lower.includes('taxi-m2m')) return 1;
       if (lower.includes('wallet as') || lower.includes('as') || lower.includes(':4000')) return 2;
       if (lower.includes('wallet api') || lower.includes('resource') || lower.includes(':4001')) return 3;
-      if (lower.includes('taxi server') || lower.includes('job') || lower.includes(':4002') || lower.includes('taxi-m2m')) return 1;
-      return 0; // Browser / User / Client
+      return 0; // Trình duyệt / User
     }
 
     // Helper: Rút gọn URL chỉ lấy endpoint / pathname
@@ -2063,12 +2262,12 @@
       document.getElementById('seq-total-steps').innerText = `${count} bước`;
 
       if (count === 0) {
-        svg.setAttribute('viewBox', '0 0 800 120');
+        svg.setAttribute('viewBox', '0 0 920 120');
         lifelinesGroup.innerHTML = ACTORS_X.map(x => `
           <line x1="${x}" y1="10" x2="${x}" y2="110" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="4 4" />
         `).join('');
         messagesGroup.innerHTML = `
-          <text x="400" y="65" text-anchor="middle" font-size="13" font-weight="600" fill="#94a3b8">
+          <text x="460" y="65" text-anchor="middle" font-size="13" font-weight="600" fill="#94a3b8">
             Chưa có gói tin trao đổi nào. Hãy bấm "Liên Kết Ví Wallet" để bắt đầu!
           </text>
         `;
@@ -2077,7 +2276,7 @@
 
       const rowHeight = 48;
       const totalHeight = 20 + (count * rowHeight) + 30;
-      svg.setAttribute('viewBox', `0 0 800 ${totalHeight}`);
+      svg.setAttribute('viewBox', `0 0 920 ${totalHeight}`);
 
       // Lifelines
       lifelinesGroup.innerHTML = ACTORS_X.map(x => `
@@ -2096,11 +2295,43 @@
         const isFront = ev.channel === 'Front-channel';
         const isError = ev.status >= 400;
         const isRedirect = ev.status === 302;
+        const isAttack = Boolean(
+          ev.isAttack ||
+          (ev.sender && ev.sender.includes('Hacker')) ||
+          (ev.receiver && ev.receiver.includes('Hacker')) ||
+          (ev.note && (ev.note.includes('TẤN CÔNG') || ev.note.includes('CHẶN'))) ||
+          ev.attackScenario
+        );
 
         let strokeColor = '#0284c7'; // Blue back-channel request
         let markerId = 'arrow-blue';
+        let boxFill = '#ffffff';
+        let boxStroke = '#cbd5e1';
+        let textColor = '#0f172a';
 
-        if (isResponse) {
+        if (isAttack) {
+          if (isResponse) {
+            if (isError) {
+              strokeColor = '#dc2626';
+              markerId = 'arrow-red';
+              boxFill = '#fef2f2';
+              boxStroke = '#f87171';
+              textColor = '#b91c1c';
+            } else {
+              strokeColor = '#e11d48';
+              markerId = 'arrow-hacker';
+              boxFill = '#fff1f2';
+              boxStroke = '#e11d48';
+              textColor = '#9f1239';
+            }
+          } else {
+            strokeColor = '#e11d48';
+            markerId = 'arrow-hacker';
+            boxFill = '#fff1f2';
+            boxStroke = '#e11d48';
+            textColor = '#9f1239';
+          }
+        } else if (isResponse) {
           if (isError) {
             strokeColor = '#dc2626';
             markerId = 'arrow-red';
@@ -2112,7 +2343,7 @@
             markerId = 'arrow-green';
           }
         } else {
-          // Request
+          // Normal Request
           if (isFront) {
             strokeColor = '#d97706';
             markerId = 'arrow-amber';
@@ -2123,11 +2354,18 @@
         }
 
         // Return response lines use dashed return stroke (UML style)
-        const dashArray = isResponse ? '4 3' : (isFront ? '6 4' : 'none');
+        const dashArray = isResponse ? '4 3' : (isAttack ? '5 3' : (isFront ? '6 4' : 'none'));
 
         // Shortened compact label on diagram (no extra parenthesized text to prevent wide boxes)
         let labelText = '';
-        if (isResponse) {
+        if (isAttack) {
+          if (isResponse) {
+            labelText = isError ? `${i + 1}. 🛡️ CHẶN HTTP ${ev.status}` : `${i + 1}. ⚠️ LỌT HTTP ${ev.status || 200}`;
+          } else {
+            const shortPath = getShortPath(ev.path);
+            labelText = `${i + 1}. 🥷 TẤN CÔNG: ${ev.method || 'GET'} ${shortPath}`;
+          }
+        } else if (isResponse) {
           labelText = `${i + 1}. HTTP ${ev.status || 200}`;
         } else {
           const shortPath = getShortPath(ev.path);
@@ -2140,8 +2378,8 @@
           messagesHtml += `
             <g class="seq-arrow-group ${isSelected ? 'selected' : ''}" data-step-index="${i}" onclick="selectSequenceStep(${i})">
               <path d="M ${x} ${y - 10} C ${x + 40} ${y - 20}, ${x + 40} ${y + 15}, ${x + 5} ${y + 10}" fill="none" stroke="${strokeColor}" stroke-width="2.5" marker-end="url(#${markerId})" class="seq-line" />
-              <rect x="${x + 45}" y="${y - 12}" width="200" height="24" rx="6" fill="#f8fafc" stroke="#cbd5e1" class="seq-label-box" />
-              <text x="${x + 52}" y="${y + 4}" font-size="11" font-weight="700" fill="#0f172a" font-family="'JetBrains Mono', monospace">
+              <rect x="${x + 45}" y="${y - 12}" width="220" height="24" rx="6" fill="${boxFill}" stroke="${boxStroke}" class="seq-label-box" />
+              <text x="${x + 52}" y="${y + 4}" font-size="11" font-weight="700" fill="${textColor}" font-family="'JetBrains Mono', monospace">
                 ${escapeHtml(labelText)}
               </text>
             </g>
@@ -2155,14 +2393,14 @@
           const endX = x2 - (delta * 6);
           const midX = (x1 + x2) / 2;
 
-          // Compact box width tailored to concise labels (e.g. "1. GET /auth/start", "2. HTTP 302")
-          const boxWidth = Math.min(220, Math.max(90, labelText.length * 7.5 + 16));
+          // Compact box width tailored to concise labels
+          const boxWidth = Math.min(260, Math.max(90, labelText.length * 7.5 + 18));
 
           messagesHtml += `
             <g class="seq-arrow-group ${isSelected ? 'selected' : ''}" data-step-index="${i}" onclick="selectSequenceStep(${i})">
               <line x1="${startX}" y1="${y}" x2="${endX}" y2="${y}" stroke="${strokeColor}" stroke-width="2.5" stroke-dasharray="${dashArray}" marker-end="url(#${markerId})" class="seq-line" />
-              <rect x="${midX - (boxWidth / 2)}" y="${y - 13}" width="${boxWidth}" height="24" rx="12" fill="#ffffff" stroke="#cbd5e1" class="seq-label-box" />
-              <text x="${midX}" y="${y + 3}" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a" font-family="'JetBrains Mono', monospace">
+              <rect x="${midX - (boxWidth / 2)}" y="${y - 13}" width="${boxWidth}" height="24" rx="12" fill="${boxFill}" stroke="${boxStroke}" class="seq-label-box" />
+              <text x="${midX}" y="${y + 3}" text-anchor="middle" font-size="11" font-weight="700" fill="${textColor}" font-family="'JetBrains Mono', monospace">
                 ${escapeHtml(labelText)}
               </text>
             </g>
@@ -2195,9 +2433,37 @@
       const isFront = ev.channel === 'Front-channel';
       const isError = ev.status >= 400;
       const isRedirect = ev.status === 302;
+      const isAttack = Boolean(
+        ev.isAttack ||
+        (ev.sender && ev.sender.includes('Hacker')) ||
+        (ev.receiver && ev.receiver.includes('Hacker')) ||
+        (ev.note && (ev.note.includes('TẤN CÔNG') || ev.note.includes('CHẶN'))) ||
+        ev.attackScenario
+      );
       const statusBadgeClass = isError ? 'badge-status-err' : (isRedirect ? 'badge-status-redirect' : 'badge-status-ok');
 
       headerTitle.innerText = `[BƯỚC ${index + 1}] ${ev.direction}`;
+
+      let hackerBannerHtml = '';
+      if (isAttack) {
+        hackerBannerHtml = `
+          <div class="hacker-attack-banner">
+            <div class="hacker-badge">
+              <span>🥷 CẢNH BÁO: GÓI TIN TẤN CÔNG (ATTACK STEP)</span>
+              <span style="margin-left: auto; font-size: 10px; font-weight: 800; color: ${isError ? '#15803d' : '#b91c1c'};">
+                ${isError ? '🛡️ ĐÃ BỊ CHẶN BỞI BỘ LỌC AN NINH' : (isResponse ? '⚠️ CẢNH BÁO: TẤN CÔNG THÀNH CÔNG (CHẾ ĐỘ BASELINE)' : '⚠️ YÊU CẦU ĐỘC HẠI TỪ HACKER')}
+              </span>
+            </div>
+            <div class="hacker-desc">
+              <strong>Tác nhân:</strong> <code>${escapeHtml(ev.sender)}</code> → <strong>Đích tiếp nhận:</strong> <code>${escapeHtml(ev.receiver)}</code><br>
+              ${ev.attackScenario ? `<strong>Mục tiêu:</strong> ${escapeHtml(ev.attackScenario)}<br>` : ''}
+              ${isResponse 
+                ? (isError ? `Hệ thống từ chối với mã <code>HTTP ${ev.status}</code>. Cuộc tấn công bị ngăn chặn triệt để.` : `Hệ thống chấp nhận mã <code>HTTP ${ev.status}</code> do chạy ở chế độ Baseline thiếu các chốt kiểm tra.`) 
+                : `Gói tin được gửi từ kẻ tấn công để giả mạo thông số hoặc đánh cắp token/code.`}
+            </div>
+          </div>
+        `;
+      }
 
       const stepTypeTag = isResponse
         ? '<span class="badge-pill" style="background: #f0fdf4; color: #15803d; border-color: #86efac;">● PHẢN HỒI (RESPONSE)</span>'
@@ -2348,6 +2614,7 @@
       const resDumpCopy = ev.resBody ? JSON.stringify(ev.resBody, null, 2) : '';
 
       contentContainer.innerHTML = `
+        ${hackerBannerHtml}
         ${noteHtml}
 
         <!-- Card Hiển Thị URL Đầy Đủ & Tách Các Thành Phần Ra Từng Hàng -->
@@ -2657,6 +2924,63 @@
     // ==========================================
     // 7. SECURITY ATTACK SUITE & M2M
     // ==========================================
+    let currentSecurityMode = 'after'; // 'after' (Hardened) or 'before' (Baseline)
+
+    async function switchSecurityMode(mode) {
+      try {
+        const res = await fetch(`${WALLET_AS}/admin/config`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ isHardened: (mode === 'after') }),
+        });
+        if (res.ok) {
+          currentSecurityMode = mode;
+          updateSecurityModeUI(mode);
+          showToast(`Chế độ AS: ${mode === 'after' ? '🟢 Hardened (Bảo vệ toàn diện)' : '🔴 Baseline (Không có phòng thủ)'}`);
+        } else {
+          showToast('Lỗi cấu hình chế độ AS', true);
+        }
+      } catch (err) {
+        showToast('Không thể kết nối AS: ' + err.message, true);
+      }
+    }
+
+    function updateSecurityModeUI(mode) {
+      const isHardened = (mode === 'after');
+      const btnTopBaseline = document.getElementById('btn-mode-baseline');
+      const btnTopHardened = document.getElementById('btn-mode-hardened');
+      if (btnTopBaseline && btnTopHardened) {
+        btnTopBaseline.className = 'mode-toggle-btn' + (!isHardened ? ' active baseline' : '');
+        btnTopHardened.className = 'mode-toggle-btn' + (isHardened ? ' active hardened' : '');
+      }
+
+      const btnSecBaseline = document.getElementById('btn-sec-baseline');
+      const btnSecHardened = document.getElementById('btn-sec-hardened');
+      if (btnSecBaseline && btnSecHardened) {
+        btnSecBaseline.className = 'mode-toggle-btn' + (!isHardened ? ' active baseline' : '');
+        btnSecHardened.className = 'mode-toggle-btn' + (isHardened ? ' active hardened' : '');
+      }
+
+      const badge = document.getElementById('current-mode-status-badge');
+      if (badge) {
+        badge.className = 'badge-pill ' + (isHardened ? 'badge-status-ok' : 'badge-status-err');
+        badge.innerText = isHardened ? '🟢 HARDENED' : '🔴 BASELINE';
+      }
+    }
+
+    async function syncSecurityModeState() {
+      try {
+        const res = await fetch(`${WALLET_AS}/admin/state`);
+        if (res.ok) {
+          const state = await res.json();
+          currentSecurityMode = state.isHardened ? 'after' : 'before';
+          updateSecurityModeUI(currentSecurityMode);
+        }
+      } catch (err) {
+        console.warn('Cannot sync AS mode:', err);
+      }
+    }
+
     function resetAttackResults(mode) {
       activeAttackCase = null;
       document.querySelectorAll('.attack-case').forEach((card) => {
@@ -2675,7 +2999,8 @@
         const card = document.querySelector('.attack-case[data-attack-id="' + activeAttackCase + '"]');
         if (card) {
           card.dataset.result = 'running';
-          card.querySelector('.attack-result-tag').textContent = 'Đang chạy';
+          const tag = card.querySelector('.attack-result-tag');
+          if (tag) tag.textContent = 'Đang chạy';
         }
       }
       if (activeAttackCase && line.includes('Kết quả:')) {
@@ -2683,19 +3008,79 @@
         if (card) {
           const blocked = line.includes('[CHẶN THÀNH CÔNG');
           card.dataset.result = blocked ? 'blocked' : 'vulnerable';
-          card.querySelector('.attack-result-tag').textContent = blocked ? 'Bị chặn' : 'Lọt qua';
+          const tag = card.querySelector('.attack-result-tag');
+          if (tag) tag.textContent = blocked ? 'Bị chặn' : 'Lọt qua';
         }
+      }
+    }
+
+    function runCurrentSuiteAll() {
+      runAttackSuite(currentSecurityMode);
+    }
+
+    async function runSingleAttack(scenarioId) {
+      if (attackRunning) return;
+      attackRunning = true;
+      const runState = document.getElementById('attack-run-state');
+      const card = document.querySelector(`.attack-case[data-attack-id="${scenarioId}"]`);
+      if (card) {
+        card.dataset.result = 'running';
+        const tag = card.querySelector('.attack-result-tag');
+        if (tag) tag.textContent = 'Đang chạy';
+      }
+
+      runState.textContent = `Đang test Ca ${scenarioId} (${currentSecurityMode === 'after' ? 'hardened' : 'baseline'})…`;
+      const output = document.getElementById('attack-output');
+      output.textContent = `=== [CHẠY RIÊNG CA ${scenarioId}] Chế độ: ${currentSecurityMode.toUpperCase()} ===\n`;
+
+      try {
+        const response = await fetch('/api/security-tests/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode: currentSecurityMode, scenario: scenarioId }),
+        });
+        if (!response.ok) {
+          const message = await response.text();
+          throw new Error(message || ('HTTP ' + response.status));
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let pending = '';
+        while (true) {
+          const chunk = await reader.read();
+          if (chunk.done) break;
+          const text = decoder.decode(chunk.value, { stream: true });
+          output.textContent += text;
+          pending += text;
+          const lines = pending.split(/\r?\n/);
+          pending = lines.pop() || '';
+          lines.forEach(handleAttackLine);
+          output.scrollTop = output.scrollHeight;
+        }
+        const tail = decoder.decode();
+        if (tail) {
+          output.textContent += tail;
+          pending += tail;
+        }
+        if (pending) handleAttackLine(pending);
+        runState.textContent = `Hoàn tất Ca ${scenarioId}`;
+        showToast(`Đã kiểm thử xong Ca ${scenarioId}`);
+      } catch (error) {
+        output.textContent += '\nLỗi: ' + error.message;
+        runState.textContent = 'Lỗi test';
+        showToast('Lỗi chạy kiểm thử ca ' + scenarioId + ': ' + error.message, true);
+      } finally {
+        attackRunning = false;
       }
     }
 
     async function runAttackSuite(mode) {
       if (attackRunning) return;
       attackRunning = true;
-      const beforeButton = document.getElementById('btn-attack-before');
-      const afterButton = document.getElementById('btn-attack-after');
+      const btnAll = document.getElementById('btn-attack-all');
       const runState = document.getElementById('attack-run-state');
-      beforeButton.disabled = true;
-      afterButton.disabled = true;
+      if (btnAll) btnAll.disabled = true;
       runState.textContent = 'Đang chạy ' + (mode === 'after' ? 'hardened' : 'baseline') + '…';
       resetAttackResults(mode);
 
@@ -2732,19 +3117,16 @@
         }
         if (pending) handleAttackLine(pending);
         runState.textContent = 'Hoàn tất · ' + (mode === 'after' ? 'hardened' : 'baseline');
+        showToast('Hoàn tất toàn bộ 9 kịch bản tấn công');
       } catch (error) {
         document.getElementById('attack-output').textContent += '\nLỗi: ' + error.message;
         runState.textContent = 'Không chạy được';
         showToast('Lỗi chạy attack suite: ' + error.message, true);
       } finally {
         attackRunning = false;
-        beforeButton.disabled = false;
-        afterButton.disabled = false;
+        if (btnAll) btnAll.disabled = false;
       }
     }
-
-    document.getElementById('btn-attack-before').addEventListener('click', () => runAttackSuite('before'));
-    document.getElementById('btn-attack-after').addEventListener('click', () => runAttackSuite('after'));
 
     function setM2mResult(id, ok, text) {
       const card = document.getElementById(id);
@@ -2792,6 +3174,7 @@
     connectSSE();
     updateStatus();
     renderSequenceDiagram();
+    syncSecurityModeState();
   </script>
 </body>
 </html>

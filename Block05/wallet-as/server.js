@@ -65,33 +65,70 @@ app.get('/.well-known/jwks.json', (req, res) => {
   res.json(jwks);
 });
 
+const ATTACK_SCENARIOS = {
+  '1': 'Kịch bản 1: redirect_uri lạ (evil.example)',
+  '2': 'Kịch bản 2: Thiếu code_challenge PKCE',
+  '3': 'Kịch bản 3: Xin scope ngoài quyền (wallet:admin)',
+  '4': 'Kịch bản 4: Client secret sai tại POST /token',
+  '5': 'Kịch bản 5: PKCE verifier sai tại POST /token',
+  '6': 'Kịch bản 6: Client lạ đổi code của client khác',
+  '7': 'Kịch bản 7: Đổi code đã hết hạn TTL',
+  '8': 'Kịch bản 8: Dùng lại Authorization Code (Replay Attack)',
+  '9': 'Kịch bản 9: Replay Refresh Token cũ (Reuse Detection)',
+};
+
+function getAttackMeta(req, defaultActor = 'Trình duyệt') {
+  const isAttack = req.headers['x-attack'] === 'true' || Boolean(req.headers['x-attack-scenario'] || req.headers['x-scenario']);
+  const explicitActor = req.headers['x-actor'];
+  let callerActor = defaultActor;
+  if (explicitActor) {
+    if (explicitActor.toLowerCase().includes('hacker')) callerActor = 'Hacker (Kẻ tấn công)';
+    else callerActor = explicitActor;
+  } else if (isAttack) {
+    callerActor = 'Hacker (Kẻ tấn công)';
+  }
+  const scenarioKey = req.headers['x-scenario'] || req.headers['x-attack-scenario'];
+  const attackScenario = scenarioKey ? (ATTACK_SCENARIOS[String(scenarioKey)] || `Kịch bản ${scenarioKey}`) : null;
+  return { isAttack, callerActor, attackScenario };
+}
+
 // 2. Authorize Endpoint (RFC 6749 section 4.1 + RFC 7636 PKCE)
 app.get('/authorize', (req, res) => {
   const query = req.query;
+  const { isAttack, callerActor, attackScenario } = getAttackMeta(req, 'Trình duyệt');
+
   const validation = validateAuthorizeRequest(query);
 
   if (!validation.ok) {
     if (validation.errorType === 'DIRECT_ERROR') {
-      // 1. REQUEST: Trình duyệt -> Wallet AS
+      // 1. REQUEST: Caller -> Wallet AS
       telemetry.record({
-        sender: 'Trình duyệt',
+        sender: callerActor,
         receiver: 'Wallet AS',
         method: 'GET',
         path: req.originalUrl,
         stepType: 'request',
+        isAttack,
+        attackScenario,
         reqQuery: query,
-        note: `Trình duyệt gửi yêu cầu GET /authorize không hợp lệ: ${validation.error}`,
+        note: isAttack
+          ? `🥷 [HACKER TẤN CÔNG] ${attackScenario ? attackScenario + ': ' : ''}Gửi yêu cầu GET /authorize không hợp lệ (${validation.error})`
+          : `Trình duyệt gửi yêu cầu GET /authorize không hợp lệ: ${validation.error}`,
       });
 
-      // 2. RESPONSE: Wallet AS -> Trình duyệt (Hiện lỗi trực tiếp tại AS, KHÔNG redirect)
+      // 2. RESPONSE: Wallet AS -> Caller (Hiện lỗi trực tiếp tại AS, KHÔNG redirect)
       telemetry.record({
         sender: 'Wallet AS',
-        receiver: 'Trình duyệt',
+        receiver: callerActor,
         method: `HTTP ${validation.status || 400}`,
         path: '/authorize',
         status: validation.status || 400,
         stepType: 'response',
-        note: `Chặn lỗi trực tiếp tại AS: ${validation.error} - ${validation.errorDescription}`,
+        isAttack,
+        attackScenario,
+        note: isAttack
+          ? `🛡️ [CHẶN TẤN CÔNG] Chặn đứng lỗi trực tiếp tại AS: ${validation.error} - ${validation.errorDescription}`
+          : `Chặn lỗi trực tiếp tại AS: ${validation.error} - ${validation.errorDescription}`,
         resBody: { error: validation.error, description: validation.errorDescription },
       });
 
@@ -124,15 +161,19 @@ app.get('/authorize', (req, res) => {
         </html>
       `);
     } else {
-      // 1. REQUEST: Trình duyệt -> Wallet AS
+      // 1. REQUEST: Caller -> Wallet AS
       telemetry.record({
-        sender: 'Trình duyệt',
+        sender: callerActor,
         receiver: 'Wallet AS',
         method: 'GET',
         path: req.originalUrl,
         stepType: 'request',
+        isAttack,
+        attackScenario,
         reqQuery: query,
-        note: `Trình duyệt gửi yêu cầu GET /authorize: ${validation.error}`,
+        note: isAttack
+          ? `🥷 [HACKER TẤN CÔNG] ${attackScenario ? attackScenario + ': ' : ''}Gửi yêu cầu GET /authorize: ${validation.error}`
+          : `Trình duyệt gửi yêu cầu GET /authorize: ${validation.error}`,
       });
 
       // 2. RESPONSE: Redirect về redirect_uri với mã lỗi OAuth và giữ nguyên state
@@ -143,39 +184,51 @@ app.get('/authorize', (req, res) => {
 
       telemetry.record({
         sender: 'Wallet AS',
-        receiver: 'Trình duyệt',
+        receiver: callerActor,
         method: 'HTTP 302',
         path: '/authorize',
         status: 302,
         stepType: 'response',
+        isAttack,
+        attackScenario,
         resHeaders: { Location: redirectUrl.toString() },
-        note: `Chuyển hướng báo lỗi: ${validation.error} (${validation.errorDescription})`,
+        note: isAttack
+          ? `🛡️ [CHẶN TẤN CÔNG] Chuyển hướng báo lỗi: ${validation.error} (${validation.errorDescription})`
+          : `Chuyển hướng báo lỗi: ${validation.error} (${validation.errorDescription})`,
       });
 
       return res.redirect(redirectUrl.toString());
     }
   }
 
-  // 1. REQUEST: Trình duyệt -> Wallet AS
+  // 1. REQUEST: Caller -> Wallet AS
   telemetry.record({
-    sender: 'Trình duyệt',
+    sender: callerActor,
     receiver: 'Wallet AS',
     method: 'GET',
     path: req.originalUrl,
     stepType: 'request',
+    isAttack,
+    attackScenario,
     reqQuery: query,
-    note: 'Trình duyệt gửi yêu cầu GET /authorize kèm client_id, redirect_uri, scope, state, code_challenge',
+    note: isAttack
+      ? `🥷 [HACKER TẤN CÔNG] ${attackScenario ? attackScenario + ': ' : ''}Gửi yêu cầu GET /authorize`
+      : 'Trình duyệt gửi yêu cầu GET /authorize kèm client_id, redirect_uri, scope, state, code_challenge',
   });
 
-  // 2. RESPONSE: Wallet AS -> Trình duyệt
+  // 2. RESPONSE: Wallet AS -> Caller
   telemetry.record({
     sender: 'Wallet AS',
-    receiver: 'Trình duyệt',
+    receiver: callerActor,
     method: 'HTTP 200',
     path: '/authorize',
     status: 200,
     stepType: 'response',
-    note: 'Wallet AS kiểm tra tham số PKCE S256 & scope hợp lệ, trả về giao diện Đăng nhập / Cấp quyền',
+    isAttack,
+    attackScenario,
+    note: isAttack
+      ? `⚠️ [LỖ HỔNG BASELINE] Wallet AS chấp thuận yêu cầu không an toàn của Hacker (HTTP 200)`
+      : 'Wallet AS kiểm tra tham số PKCE S256 & scope hợp lệ, trả về giao diện Đăng nhập / Cấp quyền',
   });
 
   // Kiểm tra phiên đăng nhập của Alice tại AS qua cookie as_user
@@ -202,25 +255,27 @@ app.post('/login', (req, res) => {
   // Lưu session cookie tại AS (HttpOnly)
   res.cookie('as_user', user.id, { httpOnly: true, maxAge: 3600000 });
 
-  telemetry.record({
-    sender: 'Trình duyệt',
-    receiver: 'Wallet AS',
-    method: 'POST',
-    path: '/login',
-    stepType: 'request',
-    reqBody: { username },
-    note: 'Người dùng gửi thông tin tài khoản ví để đăng nhập',
-  });
-  telemetry.record({
-    sender: 'Wallet AS',
-    receiver: 'Trình duyệt',
-    method: 'HTTP 200',
-    path: '/login',
-    status: 200,
-    stepType: 'response',
-    resBody: { ok: true, user: user.name },
-    note: `Người dùng ${user.name} đăng nhập thành công vào ví, AS chuyển sang màn hình Cấp quyền (Consent)`,
-  });
+  if (req.headers['x-telemetry-skip'] !== 'true') {
+    telemetry.record({
+      sender: 'Trình duyệt',
+      receiver: 'Wallet AS',
+      method: 'POST',
+      path: '/login',
+      stepType: 'request',
+      reqBody: { username },
+      note: 'Người dùng gửi thông tin tài khoản ví để đăng nhập',
+    });
+    telemetry.record({
+      sender: 'Wallet AS',
+      receiver: 'Trình duyệt',
+      method: 'HTTP 200',
+      path: '/login',
+      status: 200,
+      stepType: 'response',
+      resBody: { ok: true, user: user.name },
+      note: `Người dùng ${user.name} đăng nhập thành công vào ví, AS chuyển sang màn hình Cấp quyền (Consent)`,
+    });
+  }
 
   return res.send(renderConsentPage(user.id, query));
 });
@@ -238,18 +293,25 @@ app.post('/consent', (req, res) => {
     return res.redirect('/authorize?' + new URLSearchParams(query).toString());
   }
 
-  const { client_id, redirect_uri, scope, state, code_challenge, code_challenge_method } = query;
+  const client_id = query.client_id || req.body.client_id;
+  const redirect_uri = query.redirect_uri || req.body.redirect_uri;
+  const scope = query.scope || req.body.scope;
+  const state = query.state || req.body.state;
+  const code_challenge = query.code_challenge || req.body.code_challenge;
+  const code_challenge_method = query.code_challenge_method || req.body.code_challenge_method;
 
   // 1. REQUEST: Trình duyệt -> Wallet AS
-  telemetry.record({
-    sender: 'Trình duyệt',
-    receiver: 'Wallet AS',
-    method: 'POST',
-    path: '/consent',
-    stepType: 'request',
-    reqBody: { decision, client_id, scope },
-    note: `Người dùng gửi quyết định ${decision === 'approve' ? 'Đồng ý' : 'Từ chối'} ủy quyền cho Taxi Go`,
-  });
+  if (req.headers['x-telemetry-skip'] !== 'true') {
+    telemetry.record({
+      sender: 'Trình duyệt',
+      receiver: 'Wallet AS',
+      method: 'POST',
+      path: '/consent',
+      stepType: 'request',
+      reqBody: { decision, client_id, scope },
+      note: `Người dùng gửi quyết định ${decision === 'approve' ? 'Đồng ý' : 'Từ chối'} ủy quyền cho Taxi Go`,
+    });
+  }
 
   if (decision !== 'approve') {
     // Alice bấm Từ chối -> Redirect 302 access_denied
@@ -305,16 +367,18 @@ app.post('/consent', (req, res) => {
   if (state) redirectUrl.searchParams.set('state', state);
 
   // 2. RESPONSE: Wallet AS -> Trình duyệt
-  telemetry.record({
-    sender: 'Wallet AS',
-    receiver: 'Trình duyệt',
-    method: 'HTTP 302',
-    path: '/consent',
-    status: 302,
-    stepType: 'response',
-    resHeaders: { Location: redirectUrl.toString() },
-    note: `AS cấp Authorization Code (TTL ${serverConfig.authCodeTtl}s), chuyển hướng (302 Redirect) trình duyệt quay về Taxi Server /cb`,
-  });
+  if (req.headers['x-telemetry-skip'] !== 'true') {
+    telemetry.record({
+      sender: 'Wallet AS',
+      receiver: 'Trình duyệt',
+      method: 'HTTP 302',
+      path: '/consent',
+      status: 302,
+      stepType: 'response',
+      resHeaders: { Location: redirectUrl.toString() },
+      note: `AS cấp Authorization Code (TTL ${serverConfig.authCodeTtl}s), chuyển hướng (302 Redirect) trình duyệt quay về Taxi Server /cb`,
+    });
+  }
 
   if (req.headers.accept?.includes('application/json') || req.is('json') || req.query.format === 'json') {
     return res.json({
@@ -330,18 +394,42 @@ app.post('/consent', (req, res) => {
 
 // 5. Token Endpoint (RFC 6749 section 4.1.3, 4.4, 6)
 app.post('/token', async (req, res) => {
-  const clientAuth = authenticateClient(req);
-  if (!clientAuth.ok) {
+  const { isAttack, callerActor, attackScenario } = getAttackMeta(req, 'Taxi Server');
+
+  if (isAttack) {
+    telemetry.record({
+      sender: callerActor,
+      receiver: 'Wallet AS',
+      method: 'POST',
+      path: '/token',
+      stepType: 'request',
+      isAttack: true,
+      attackScenario,
+      reqBody: req.body,
+      note: `🥷 [HACKER TẤN CÔNG] ${attackScenario ? attackScenario + ': ' : ''}Gửi yêu cầu đổi token tại POST /token`,
+    });
+  }
+
+  const recordTokenRes = (status, resBody, note) => {
     telemetry.record({
       sender: 'Wallet AS',
-      receiver: 'Taxi Server / Client',
-      method: `HTTP ${clientAuth.status}`,
+      receiver: callerActor,
+      method: `HTTP ${status}`,
       path: '/token',
-      status: clientAuth.status,
+      status: status,
       stepType: 'response',
-      note: `Xác thực client thất bại: ${clientAuth.error} (${clientAuth.errorDescription})`,
-      resBody: { error: clientAuth.error, error_description: clientAuth.errorDescription },
+      isAttack: isAttack,
+      attackScenario: attackScenario,
+      resBody: resBody,
+      note: isAttack
+        ? (status >= 400 ? `🛡️ [CHẶN TẤN CÔNG] ${note}` : `⚠️ [LỖ HỔNG BASELINE] ${note}`)
+        : note,
     });
+  };
+
+  const clientAuth = authenticateClient(req);
+  if (!clientAuth.ok) {
+    recordTokenRes(clientAuth.status, { error: clientAuth.error, error_description: clientAuth.errorDescription }, `Xác thực client thất bại: ${clientAuth.error} (${clientAuth.errorDescription})`);
     return res.status(clientAuth.status).json({
       error: clientAuth.error,
       error_description: clientAuth.errorDescription,
@@ -354,6 +442,7 @@ app.post('/token', async (req, res) => {
   // A. GRANT TYPE: AUTHORIZATION CODE
   if (grant_type === 'authorization_code') {
     if (!code || !redirect_uri || (serverConfig.isHardened && !code_verifier)) {
+      recordTokenRes(400, { error: 'invalid_request' }, 'Thiếu code, redirect_uri, hoặc code_verifier');
       return res.status(400).json({ error: 'invalid_request', error_description: 'Missing code, redirect_uri, or code_verifier' });
     }
 
@@ -361,16 +450,7 @@ app.post('/token', async (req, res) => {
     const authCode = db.prepare('SELECT * FROM auth_codes WHERE code_hash = ?').get(codeHash);
 
     if (!authCode) {
-      telemetry.record({
-        sender: 'Wallet AS',
-        receiver: 'Taxi Server',
-        method: 'HTTP 400',
-        path: '/token',
-        status: 400,
-        stepType: 'response',
-        note: 'Đổi code thất bại: Authorization code không tồn tại',
-        resBody: { error: 'invalid_grant' },
-      });
+      recordTokenRes(400, { error: 'invalid_grant' }, 'Đổi code thất bại: Authorization code không tồn tại');
       return res.status(400).json({ error: 'invalid_grant', error_description: 'Authorization code not found' });
     }
 
@@ -383,29 +463,23 @@ app.post('/token', async (req, res) => {
           authCode.issued_family_id
         );
       }
-      telemetry.record({
-        sender: 'Wallet AS',
-        receiver: 'Taxi Server',
-        method: 'HTTP 400',
-        path: '/token',
-        status: 400,
-        stepType: 'response',
-        note: 'PHÁT HIỆN TẤN CÔNG CODE REPLAY: Code đã dùng được đem đổi lần 2. Đã thu hồi toàn bộ token liên quan!',
-        resBody: { error: 'invalid_grant' },
-      });
+      recordTokenRes(400, { error: 'invalid_grant' }, 'PHÁT HIỆN TẤN CÔNG CODE REPLAY: Code đã dùng được đem đổi lần 2. Đã thu hồi toàn bộ token liên quan!');
       return res.status(400).json({ error: 'invalid_grant', error_description: 'Authorization code already used. Revoking issued tokens.' });
     }
 
     const now = Math.floor(Date.now() / 1000);
     if (serverConfig.isHardened && now > authCode.expires_at) {
+      recordTokenRes(400, { error: 'invalid_grant', error_description: 'Authorization code expired' }, 'Code ủy quyền đã hết hạn TTL');
       return res.status(400).json({ error: 'invalid_grant', error_description: 'Authorization code expired' });
     }
 
     if (serverConfig.isHardened && authCode.client_id !== client.client_id) {
+      recordTokenRes(400, { error: 'invalid_grant', error_description: 'Client ID mismatch for this authorization code' }, `Client ID không khớp: ${client.client_id} không sở hữu code này`);
       return res.status(400).json({ error: 'invalid_grant', error_description: 'Client ID mismatch for this authorization code' });
     }
 
     if (serverConfig.isHardened && authCode.redirect_uri !== redirect_uri) {
+      recordTokenRes(400, { error: 'invalid_grant', error_description: 'redirect_uri mismatch' }, 'redirect_uri không khớp với bản ghi cấp code');
       return res.status(400).json({ error: 'invalid_grant', error_description: 'redirect_uri mismatch' });
     }
 
@@ -413,6 +487,7 @@ app.post('/token', async (req, res) => {
     if (serverConfig.isHardened && authCode.code_challenge) {
       const isPkceValid = verifyCodeChallenge(code_verifier, authCode.code_challenge);
       if (!isPkceValid) {
+        recordTokenRes(400, { error: 'invalid_grant', error_description: 'PKCE code_verifier verification failed' }, 'PKCE thất bại: code_verifier băm S256 không khớp code_challenge');
         return res.status(400).json({ error: 'invalid_grant', error_description: 'PKCE code_verifier verification failed' });
       }
     }
@@ -473,23 +548,14 @@ app.post('/token', async (req, res) => {
     };
     if (refreshToken) tokenResponse.refresh_token = refreshToken;
 
-    telemetry.record({
-      sender: 'Wallet AS',
-      receiver: 'Taxi Server',
-      method: 'HTTP 200',
-      path: '/token',
-      status: 200,
-      stepType: 'response',
-      note: `AS phát hành JWT ES256 (sống ${serverConfig.accessTokenTtl}s) và Refresh Token cho ${client.client_id}`,
-      resBody: tokenResponse,
-    });
-
+    recordTokenRes(200, tokenResponse, `AS phát hành JWT ES256 (sống ${serverConfig.accessTokenTtl}s) và Refresh Token cho ${client.client_id}`);
     return res.json(tokenResponse);
   }
 
   // B. GRANT TYPE: REFRESH TOKEN (Rotation & Reuse Detection)
   if (grant_type === 'refresh_token') {
     if (!refresh_token) {
+      recordTokenRes(400, { error: 'invalid_request' }, 'Thiếu refresh_token');
       return res.status(400).json({ error: 'invalid_request', error_description: 'Missing refresh_token' });
     }
 
@@ -497,10 +563,12 @@ app.post('/token', async (req, res) => {
     const existingToken = db.prepare('SELECT * FROM refresh_tokens WHERE token_hash = ?').get(rtHash);
 
     if (!existingToken) {
+      recordTokenRes(400, { error: 'invalid_grant' }, 'Refresh token không tồn tại');
       return res.status(400).json({ error: 'invalid_grant', error_description: 'Refresh token not found' });
     }
 
     if (serverConfig.isHardened && existingToken.client_id !== client.client_id) {
+      recordTokenRes(400, { error: 'invalid_grant' }, 'Refresh token thuộc về client khác');
       return res.status(400).json({ error: 'invalid_grant', error_description: 'Refresh token was issued to a different client' });
     }
 
@@ -510,21 +578,12 @@ app.post('/token', async (req, res) => {
     if (serverConfig.isHardened && existingToken.replaced_by) {
       db.prepare('UPDATE refresh_tokens SET revoked_at = ? WHERE family_id = ?').run(now, existingToken.family_id);
 
-      telemetry.record({
-        sender: 'Wallet AS',
-        receiver: 'Taxi Server',
-        method: 'HTTP 400',
-        path: '/token',
-        status: 400,
-        stepType: 'response',
-        note: 'CẢNH BÁO REUSE DETECTION: Refresh Token cũ đã bị xoay xuất hiện lại. Đã thu hồi toàn bộ token family!',
-        resBody: { error: 'invalid_grant' },
-      });
-
+      recordTokenRes(400, { error: 'invalid_grant' }, 'CẢNH BÁO REUSE DETECTION: Refresh Token cũ đã bị xoay xuất hiện lại. Đã thu hồi toàn bộ token family!');
       return res.status(400).json({ error: 'invalid_grant', error_description: 'Refresh token reuse detected. Revoking entire token family.' });
     }
 
     if (serverConfig.isHardened && (existingToken.revoked_at || now > existingToken.expires_at)) {
+      recordTokenRes(400, { error: 'invalid_grant' }, 'Refresh token đã hết hạn hoặc bị thu hồi');
       return res.status(400).json({ error: 'invalid_grant', error_description: 'Refresh token expired or revoked' });
     }
 
@@ -535,6 +594,7 @@ app.post('/token', async (req, res) => {
     `).get(existingToken.user_id, client.client_id);
 
     if (serverConfig.isHardened && !consent) {
+      recordTokenRes(400, { error: 'invalid_grant' }, 'Consent của người dùng đã bị thu hồi');
       return res.status(400).json({ error: 'invalid_grant', error_description: 'User consent was revoked' });
     }
 
@@ -582,17 +642,7 @@ app.post('/token', async (req, res) => {
       scope: existingToken.scope,
     };
 
-    telemetry.record({
-      sender: 'Wallet AS',
-      receiver: 'Taxi Server',
-      method: 'HTTP 200',
-      path: '/token',
-      status: 200,
-      stepType: 'response',
-      note: 'Xoay vòng token thành công: Phát JWT mới + Refresh Token thế hệ mới',
-      resBody: tokenResponse,
-    });
-
+    recordTokenRes(200, tokenResponse, `AS xoay vòng Refresh Token thành công (Rotation) và cấp JWT mới cho ${client.client_id}`);
     return res.json(tokenResponse);
   }
 
@@ -600,12 +650,14 @@ app.post('/token', async (req, res) => {
   if (grant_type === 'client_credentials') {
     const allowedGrants = JSON.parse(client.allowed_grants || '[]');
     if (!allowedGrants.includes('client_credentials')) {
+      recordTokenRes(400, { error: 'unauthorized_client', error_description: 'Client not allowed client_credentials grant' }, 'Client không được cấp quyền client_credentials');
       return res.status(400).json({ error: 'unauthorized_client', error_description: 'Client not allowed client_credentials grant' });
     }
 
     const allowedScopes = JSON.parse(client.allowed_scopes || '[]');
     const reqScope = scope || allowedScopes[0] || '';
     if (scope && !allowedScopes.includes(scope)) {
+      recordTokenRes(400, { error: 'invalid_scope', error_description: 'Requested scope not permitted for client_credentials' }, 'Scope yêu cầu không thuộc danh mục được phép cho client_credentials');
       return res.status(400).json({ error: 'invalid_scope', error_description: 'Requested scope not permitted for client_credentials' });
     }
 
@@ -630,9 +682,11 @@ app.post('/token', async (req, res) => {
       scope: reqScope,
     };
 
+    recordTokenRes(200, response, `AS cấp Access Token M2M (Client Credentials) cho ${client.client_id} (scope: ${reqScope})`);
     return res.json(response);
   }
 
+  recordTokenRes(400, { error: 'unsupported_grant_type' }, `Grant type ${grant_type} không được hỗ trợ`);
   return res.status(400).json({ error: 'unsupported_grant_type', error_description: `Grant type ${grant_type} is not supported` });
 });
 

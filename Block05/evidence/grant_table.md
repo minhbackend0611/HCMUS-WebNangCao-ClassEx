@@ -7,7 +7,7 @@ Tài liệu này ghi nhận kết quả phản hồi **thực tế** được th
 | **HTTP Status Code** | `200 OK` | `200 OK` | `200 OK` | Bắt buộc `200 OK` khi thành công. |
 | **token_type** | `Bearer` | `Bearer` | `Bearer` | Bắt buộc (RFC 6749 quy định kiểu Bearer, không phân biệt hoa thường). |
 | **expires_in** | `120s` | `120s` | `120s` | Khuyến nghị (số giây JWT còn hiệu lực). |
-| **refresh_token** | Có (`rt_wmn6KAg...`) | Có (`rt_XRoYhtn...`) | **Không có** (Không áp dụng) | Tùy chọn; chỉ phát khi có scope `offline_access`; tuyệt đối KHÔNG cấp cho client credentials. |
+| **refresh_token** | Có (`rt_rBim-BA...`) | Có (`rt_eO2ZAi_...`) | **Không có** (Không áp dụng) | Tùy chọn; chỉ phát khi có scope `offline_access`; tuyệt đối KHÔNG cấp cho client credentials. |
 | **scope** | `wallet:read wallet:charge offline_access` | `wallet:read wallet:charge offline_access` | `rates:read` | Tùy chọn nếu trùng với yêu cầu; bắt buộc nếu khác scope yêu cầu ban đầu. |
 | **JWT sub (Subject)** | `u_alice` (Alice) | `u_alice` (Alice) | `taxi-m2m` (taxi-m2m) | Định danh thực thể được cấp quyền (user ID hoặc client ID). |
 | **JWT aud (Audience)** | `wallet-api` | `wallet-api` | `wallet-api` | Định danh Resource Server (`wallet-api`). |
@@ -16,4 +16,4 @@ Tài liệu này ghi nhận kết quả phản hồi **thực tế** được th
 
 ---
 
-*Dữ liệu được trích xuất tự động từ hệ thống thật lúc: 2026-10-22T04:08:35.041Z*
+*Dữ liệu được trích xuất tự động từ hệ thống thật lúc: 2026-10-28T14:47:19.026Z*

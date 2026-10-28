@@ -1,57 +1,61 @@
 ======================================================================
   OAUTH2 ATTACK SUITE - 9 KỊCH BẢN TẤN CÔNG BẮT BUỘC
   Chế độ kiểm thử: HARDENED (AFTER - ĐÃ GIA CỐ)
-  Thời gian chạy:  2026-10-22T04:08:24.756Z
+  Thời gian chạy:  2026-10-28T14:45:10.736Z
 ======================================================================
 
 [KỊCH BẢN 1] redirect_uri không đăng ký (http://evil.example/cb)
-Target: GET /authorize?client_id=taxi-web&redirect_uri=http://evil.example/cb&response_type=code...
+Bối cảnh an ninh: Hacker tạo liên kết ủy quyền độc hại gài redirect_uri sang máy chủ của mình và lừa Alice click...
 Status: 400
 Kết quả: [CHẶN THÀNH CÔNG] AS báo HTTP 400 tại chỗ, KHÔNG redirect sang URI lạ.
 ----------------------------------------------------------------------
 
 [KỊCH BẢN 2] Thiếu code_challenge tại /authorize
-Target: GET /authorize (không có code_challenge)
+Bối cảnh an ninh: Ứng dụng hoặc kẻ tấn công cố tình loại bỏ tham số PKCE code_challenge nhằm hạ cấp bảo mật...
 Status: 302
 Redirect Location: http://localhost:4002/cb?error=invalid_request&error_description=code_challenge+required+with+S256+method&state=xyz
 Kết quả: [CHẶN THÀNH CÔNG] AS từ chối bằng 302 kèm error=invalid_request và giữ nguyên state.
 ----------------------------------------------------------------------
 
 [KỊCH BẢN 3] Xin scope không được phép (wallet:admin)
+Bối cảnh an ninh: Kẻ tấn công hoặc client can thiệp URL để tiêm scope vượt quyền quản trị ví...
 Status: 302
 Redirect Location: http://localhost:4002/cb?error=invalid_scope&error_description=Unauthorized+scopes%3A+wallet%3Aadmin&state=xyz
 Kết quả: [CHẶN THÀNH CÔNG] AS từ chối với error=invalid_scope.
 ----------------------------------------------------------------------
 
 [KỊCH BẢN 4] Sai client_secret tại POST /token
+Bối cảnh an ninh: Kẻ tấn công biết client_id (taxi-web) nhưng không có secret, mạo danh Taxi Server gửi request đổi token...
 Status: 401, Response: {"error":"invalid_client","error_description":"Invalid client_secret"}
 Kết quả: [CHẶN THÀNH CÔNG] AS trả 401 Unauthorized kèm error="invalid_client".
 ----------------------------------------------------------------------
 
-[KỊCH BẢN 5] Sai code_verifier tại POST /token
+[KỊCH BẢN 5] Sai code_verifier tại POST /token (Mô phỏng PKCE chống trộm code - Slide 32)
+BƯỚC 1: Alice và Taxi Server thực hiện quy trình ủy quyền hợp lệ...
 Status: 400, Response: {"error":"invalid_grant","error_description":"PKCE code_verifier verification failed"}
 Kết quả: [CHẶN THÀNH CÔNG] PKCE đối chiếu SHA-256(verifier) != challenge -> 400 invalid_grant.
 ----------------------------------------------------------------------
 
 [KỊCH BẢN 6] Đổi code bằng client khác (taxi-m2m đổi code của taxi-web)
+BƯỚC 1: Alice cấp Authorization Code cho taxi-web...
 Status: 400, Response: {"error":"invalid_grant","error_description":"Client ID mismatch for this authorization code"}
 Kết quả: [CHẶN THÀNH CÔNG] AS phát hiện Client ID không khớp bản ghi cấp code -> 400 invalid_grant.
 ----------------------------------------------------------------------
 
-[KỊCH BẢN 7] Đổi code đã hết hạn (TTL = 3s)
+[KỊCH BẢN 7] Đổi code đã hết hạn (TTL = 1s)
 Đang chờ 2.5 giây để code hết hạn...
 Status: 400, Response: {"error":"invalid_grant","error_description":"Authorization code expired"}
 Kết quả: [CHẶN THÀNH CÔNG] Code quá hạn bị từ chối với 400 invalid_grant.
 ----------------------------------------------------------------------
 
-[KỊCH BẢN 8] Dùng lại code lần 2 (Code Replay Attack)
+[KỊCH BẢN 8] Dùng lại code lần 2 (Code Replay Attack - RFC 6749 mục 4.1.2)
 Lần 1 (Hợp lệ): Status 200, Access Token cấp: [JWT_REDACTED]
-Lần 2 (Replay): Status 400, Response: {"error":"invalid_grant","error_description":"Authorization code already used. Revoking issued tokens."}
+Lần 2 (Hacker Replay Code): Status 400, Response: {"error":"invalid_grant","error_description":"Authorization code already used. Revoking issued tokens."}
 Kiểm tra token lần 1 sau khi replay: Status 400, Response: {"error":"invalid_grant","error_description":"Refresh token expired or revoked"}
 Kết quả: [CHẶN THÀNH CÔNG - RFC 6749 mục 4.1.2] Code replay bị từ chối VÀ token đã cấp bị thu hồi khẩn cấp!
 ----------------------------------------------------------------------
 
-[KỊCH BẢN 9] Replay refresh_token cũ đã xoay (Reuse Detection) & Refresh bằng client khác
+[KỊCH BẢN 9] Replay refresh_token cũ đã xoay (Reuse Detection - Slide 22 & RFC 6749 mục 6)
 Xoay vòng lần 1 thành công: RT_Gen1 -> RT_Gen2
 Thử Replay RT_Gen1: Status 400, Response: {"error":"invalid_grant","error_description":"Refresh token reuse detected. Revoking entire token family."}
 Kiểm tra RT_Gen2 sau khi phát hiện replay: Status 400, Response: {"error":"invalid_grant","error_description":"Refresh token expired or revoked"}
