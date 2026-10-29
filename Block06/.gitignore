@@ -1,0 +1,46 @@
+# ==========================================
+# GITIGNORE - HCMUS WEB NÂNG CAO BLOCK 06
+# ==========================================
+
+# 1. Dependencies & Package Managers
+node_modules/
+.npm/
+package-lock.json
+yarn.lock
+
+# 2. Operating System Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# 3. IDE, Editor & Agent Configurations
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+.agents/
+.gemini/
+
+# 4. Logs, Runtime & Build Artifacts
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# 5. Temporary & Scratch Files
+.cache/
+.temp/
+tmp/
+scratch/
+output_*.txt
+*.ps1
+PRESENTATION.md
+
+# 6. Slide Reference (Bỏ comment nếu không muốn nộp kèm slide của giảng viên)
+# Authorization và access control.html
+# Authorization và access control_files/

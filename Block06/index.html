@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Management API - Authorization & Access Control Interactive Demo</title>
+  <meta name="description" content="Web demo tương tác Phần D môn Web Nâng Cao: Mô phỏng gửi request, vẽ sơ đồ sequence theo luồng thực tế, đầy đủ 8 phiên bản (V0-V4) và 17 test case.">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="./Authorization và access control_files/css2">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&family=Lora:wght@600;700&display=swap">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-title">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Task Management API — Access Control Demo</h1>
+          <div class="subtitle">
+            <span>HCMUS Web Nâng Cao • Block 06: Phần D (Thực hành V1 - V4 & Test Suite)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn sm dang" id="btn-reset-demo" title="Đặt lại toàn bộ cơ sở dữ liệu mẫu, khôi phục ma trận quyền, xóa lịch sử test và reset trạng thái màn hình mô phỏng">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+          <span>🔄 Reset dữ liệu demo</span>
+        </button>
+        <button class="btn pri sm" id="btn-run-all" title="Chạy toàn bộ 17 test theo phiên bản hiện tại">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+          <span>Chạy tất cả 17 test</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Version Selector Bar -->
+  <section class="version-bar-wrapper">
+    <div class="version-bar-inner">
+      <div class="version-bar-top">
+        <div class="version-label">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--pc)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="6" y1="3" x2="6" y2="15"/>
+            <circle cx="18" cy="6" r="3"/>
+            <circle cx="6" cy="18" r="3"/>
+            <path d="M18 9a9 9 0 0 1-9 9"/>
+          </svg>
+          <span>Chọn phiên bản cài đặt (Implementation):</span>
+        </div>
+        <div class="version-buttons" id="version-buttons">
+          <!-- Rendered dynamically by bundle.js -->
+        </div>
+      </div>
+
+      <div class="ver-info-card">
+        <div class="ver-desc" id="ver-desc">
+          <strong>V1: Sửa IDOR/BOLA:</strong>
+          <span>Chỉ kiểm thành viên project khi đọc. Thao tác ghi và xóa chưa được bảo vệ.</span>
+        </div>
+        <div class="ver-stat-pill" id="ver-score">
+          <span class="stamp wait">Chưa kiểm tra test nào</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="app-container">
+    <!-- Left Sidebar: Realistic Web App Client Simulator -->
+    <aside class="tests-sidebar">
+      <div class="card web-app-simulator" id="web-app-simulator">
+        <div class="sim-header">
+          <div class="sim-app-badge">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+              <line x1="8" y1="21" x2="16" y2="21"/>
+              <line x1="12" y1="17" x2="12" y2="21"/>
+            </svg>
+            <span>TaskFlow Client App</span>
+          </div>
+          <div style="display: flex; gap: 6px; align-items: center;">
+            <button class="btn sm" id="btn-sim-reset-state" style="padding: 2px 7px; font-size: 0.7rem;" title="Reset dữ liệu mô phỏng và khóa lại các quyền đọc">
+              🔄 Reset App
+            </button>
+            <span class="pill b" id="sim-app-mode-tag">Web App Mô Phỏng</span>
+          </div>
+        </div>
+
+        <!-- 1. Account / Login Section -->
+        <div class="sim-login-section">
+          <div class="sim-login-row">
+            <span class="sim-login-label">👤 Tài khoản:</span>
+            <select class="sim-user-select" id="sim-user-select">
+              <option value="bob">Bob (Alpha Member)</option>
+              <option value="alice">Alice (Alpha Owner)</option>
+              <option value="carol">Carol (Alpha Member)</option>
+              <option value="david">David (Alpha Viewer)</option>
+              <option value="charlie">Charlie (Beta Owner)</option>
+              <option value="eve">Eve (Beta Member / Hacker)</option>
+              <option value="dana">Dana (Tenant Alpha Admin)</option>
+              <option value="root">Root (Global Super Admin)</option>
+              <option value="">🚫 Khách (Anonymous - Không token)</option>
+            </select>
+          </div>
+
+          <div class="sim-identity-meta" id="sim-identity-meta">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <div class="sim-exploit-box">
+            <label class="sim-exploit-label" title="Giả mạo Role trong payload request body để kiểm tra lỗ hổng leo thang đặc quyền ở V2bug">
+              <input type="checkbox" id="sim-exploit-role">
+              <span>😈 Giả mạo <code>req.body.role = 'Admin'</code></span>
+            </label>
+            <label class="sim-exploit-label" title="Gửi header X-Tenant-Id để kiểm tra lỗ hổng Trust Boundary ở V4bug (dành cho Admin như Dana để leo thang sang tenant Beta)">
+              <input type="checkbox" id="sim-exploit-tenant">
+              <span>😈 Gửi Header giả mạo <code>X-Tenant-Id: beta</code></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 2. Workspace Project Tabs -->
+        <div class="sim-proj-tabs">
+          <button class="sim-proj-tab active" data-proj="alpha" id="tab-proj-alpha">📁 Project Alpha</button>
+          <button class="sim-proj-tab" data-proj="beta" id="tab-proj-beta">📁 Project Beta</button>
+        </div>
+
+        <!-- 3. Current Project Action Card -->
+        <div class="sim-proj-card" id="sim-proj-card">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- 4. Real-time In-App Notification -->
+        <div class="sim-app-toast wait" id="sim-app-toast">
+          <span>💡 Chọn tài khoản và bấm thao tác đọc, sửa, xóa trên giao diện để quan sát luồng kiểm quyền thực tế.</span>
+        </div>
+
+        <!-- 5. Task Cards List -->
+        <div style="font-weight: 700; font-size: 0.85rem; color: var(--pc); display: flex; align-items: center; justify-content: space-between; margin-top: 4px;">
+          <span>Danh sách Task trong Project:</span>
+          <div style="display: flex; gap: 4px; align-items: center;">
+            <button class="sim-action-btn" id="btn-load-all-tasks" style="font-size: 0.72rem; padding: 2px 7px;" title="Gửi GET /projects/{id}/tasks để đọc toàn bộ danh sách task">📥 Tải tất cả Task</button>
+            <button class="sim-action-btn pri" id="btn-create-task" style="font-size: 0.72rem; padding: 2px 7px;">+ Tạo Task</button>
+          </div>
+        </div>
+        <div class="sim-task-list" id="sim-task-list">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- 6. Collapsible Standard 17 Test Scenarios -->
+        <button class="presets-collapsible-btn" id="btn-toggle-presets">
+          <span>🎯 Kịch bản mẫu (17 Test Case Slide 25/28)</span>
+          <span id="presets-arrow">▼</span>
+        </button>
+        <div id="presets-container" style="display: none; margin-top: 6px;">
+          <div class="filter-bar" style="margin-bottom: 8px;">
+            <button class="filter-btn active" data-filter="all">Tất cả</button>
+            <button class="filter-btn" data-filter="v1">V1</button>
+            <button class="filter-btn" data-filter="v2">V2</button>
+            <button class="filter-btn" data-filter="v3">V3</button>
+            <button class="filter-btn" data-filter="v4">V4</button>
+          </div>
+          <div class="test-list" id="test-list" style="max-height: 280px; overflow-y: auto;">
+            <!-- Presets rendered dynamically -->
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center/Right Column: Request Dispatcher, Large Sequence Diagram & Fixed Details Card -->
+    <section class="workbench-col">
+
+      <!-- 1. Request Simulation & Dispatcher Card -->
+      <div class="request-dispatcher-card" id="request-dispatcher-card">
+        <div class="dispatcher-header">
+          <div class="dispatcher-title">
+            <span class="pill b" style="font-size: 0.76rem;">Giao diện Client</span>
+            <h3 id="current-test-title">#1. Anonymous đọc A1</h3>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <button class="btn accent" id="btn-send-request" title="Gửi request đến server và bắt đầu vẽ luồng tương tác">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"/>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+              </svg>
+              <span>Gửi Request đến Server</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- cURL / Request Preview -->
+        <div class="dispatcher-req-preview" id="dispatcher-preview">
+          <!-- Injected dynamically -->
+        </div>
+
+        <div class="dispatcher-actions">
+          <div class="dispatcher-status-text" id="dispatcher-status-indicator">
+            <span class="stamp wait">Sẵn sàng gửi request</span>
+            <span class="small muted">Bấm "Gửi Request" để bắt đầu luồng tương tác thực tế giữa Client, PEP, PDP và Database.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Large Sequence Stage Area -->
+      <div class="seq-stage-container">
+        <!-- Sequence Diagram SVG Area -->
+        <div class="seq-svg-box">
+          <div class="seq-svg-toolbar">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span class="pill ok" style="font-size: 0.74rem;">Sơ đồ tương tác Sequence</span>
+              <span class="stamp wait" id="seq-step-badge">Chưa gửi request</span>
+            </div>
+
+            <div style="display: flex; gap: 6px; align-items: center;">
+              <span class="small muted" style="font-size: 0.72rem;">💡 Bấm vào bước bất kỳ trên sơ đồ để xem chi tiết đối chiếu</span>
+            </div>
+          </div>
+
+          <!-- The Large SVG Element -->
+          <svg id="seq-svg" class="seq-svg-content" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Sơ đồ tuần tự tương tác"></svg>
+        </div>
+
+        <!-- Fixed Detail Card (seq-cap) -->
+        <aside class="seq-detail-panel" id="seq-detail-panel" aria-live="polite">
+          <!-- Rendered dynamically by bundle.js -->
+        </aside>
+      </div>
+
+      <!-- 3. Bottom Section: Database State & RBAC Matrix -->
+      <div class="workbench-bottom-tabs">
+        <div class="tab-nav-bar">
+          <button class="tab-nav-btn active" data-tab="db">
+            🗄️ Dữ liệu Database Hệ Thống & Ma trận Quyền RBAC
+          </button>
+          <button class="tab-nav-btn" data-tab="oracle">
+            📊 Bảng Ma Trận 17 Test Oracle (Slide 25/28)
+          </button>
+        </div>
+
+        <!-- Database & RBAC Matrix Panel -->
+        <div class="tab-content-panel" id="tab-db" style="display: block;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
+            <p class="small muted">Dữ liệu mẫu của hệ thống Task Management API và Ma trận quyền RBAC (Viewer, Member, Owner):</p>
+            <button class="btn sm" id="btn-reset-matrix">
+              <span>Khôi phục Ma trận mặc định</span>
+            </button>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+            <div class="card" style="padding: 12px;">
+              <h4 style="margin-bottom: 8px;">Ma trận quyền RBAC (Có thể bật/tắt để thử nghiệm)</h4>
+              <table class="oracle-table" id="rbac-matrix-table">
+                <!-- Rendered dynamically -->
+              </table>
+            </div>
+
+            <div class="card" style="padding: 12px;">
+              <h4 style="margin-bottom: 8px;">Quy tắc phân quyền áp dụng</h4>
+              <ul style="font-size: 0.8rem; list-style: square; padding-left: 20px; line-height: 1.6; color: var(--fg);">
+                <li><b>V1:</b> Sửa IDOR: Chỉ kiểm tra thành viên project khi đọc. Thao tác ghi và xóa chưa được bảo vệ.</li>
+                <li><b>V2:</b> Áp dụng RBAC theo bảng ma trận quyền. Role lấy từ bảng thành viên của project.</li>
+                <li><b>V3:</b> Bổ sung ABAC: Member chỉ được sửa task nếu là <code>assignee</code> và trạng thái là <code>Open</code>.</li>
+                <li><b>V4:</b> Cô lập ranh giới đa người thuê (Multi-tenant isolation). Admin tenant Alpha không xem được Beta.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div id="db-view-container">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Oracle Matrix Panel (Slide 25/28) -->
+        <div class="tab-content-panel" id="tab-oracle" style="display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+            <p class="small muted">Bảng đối chiếu toàn diện 17 test case với 8 phiên bản triển khai chuẩn theo <b>Slide 25/28</b> bài giảng:</p>
+            <div id="oracle-summary-pills" style="display: flex; gap: 6px; flex-wrap: wrap;"></div>
+          </div>
+          <div class="card" style="padding: 12px; overflow-x: auto;">
+            <table class="oracle-table" id="oracle-full-matrix-table">
+              <!-- Rendered dynamically by bundle.js -->
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Standalone JavaScript Bundle -->
+  <script src="./bundle.js"></script>
+</body>
+</html>
