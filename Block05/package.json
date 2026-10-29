@@ -10,7 +10,9 @@
     "attack:before": "node attack-suite/run-attacks.js --mode=before",
     "attack:after": "node attack-suite/run-attacks.js --mode=after",
     "inspect:grants": "node attack-suite/inspect-grants.js",
-    "demo": "node scripts/live-demo.js"
+    "demo": "node scripts/live-demo.js",
+    "evidence": "node scripts/record-evidence.js",
+    "verify:security": "node scripts/check-security.js"
   },
   "keywords": [
     "oauth2",

@@ -2,6 +2,7 @@ import Database from 'better-sqlite3';
 import bcrypt from 'bcryptjs';
 import path from 'node:path';
 import fs from 'node:fs';
+import 'dotenv/config';
 
 const dbPath = path.resolve(process.cwd(), 'wallet-as/as.db');
 const dbDir = path.dirname(dbPath);
@@ -82,15 +83,18 @@ export function initDatabase() {
     const insertUser = db.prepare('INSERT INTO users (id, username, password_hash, name) VALUES (?, ?, ?, ?)');
     insertUser.run('u_alice', 'alice@wallet.example', aliceHash, 'Alice Nguyen');
     insertUser.run('u_bob', 'bob@wallet.example', bobHash, 'Bob Tran');
-    console.log('🌱 Seeded users: u_alice (password: alice123), u_bob (password: bob123)');
+    console.log('🌱 Seeded lab users: u_alice, u_bob');
   }
 
   // Seed default clients if empty
   const clientCount = db.prepare('SELECT COUNT(*) as count FROM clients').get().count;
   if (clientCount === 0) {
     const salt = bcrypt.genSaltSync(10);
-    const taxiSecretHash = bcrypt.hashSync('taxi_super_secret_2026', salt);
-    const m2mSecretHash = bcrypt.hashSync('taxi_m2m_secret_2026', salt);
+    if (!process.env.TAXI_CLIENT_SECRET || !process.env.TAXI_M2M_CLIENT_SECRET) {
+      throw new Error('Missing lab client secrets in .env; run npm run generate-keys');
+    }
+    const taxiSecretHash = bcrypt.hashSync(process.env.TAXI_CLIENT_SECRET, salt);
+    const m2mSecretHash = bcrypt.hashSync(process.env.TAXI_M2M_CLIENT_SECRET, salt);
 
     const insertClient = db.prepare(`
       INSERT INTO clients (client_id, client_secret_hash, redirect_uri, allowed_grants, allowed_scopes, confidential)
@@ -115,7 +119,16 @@ export function initDatabase() {
       1
     );
 
-    console.log('🌱 Seeded clients: taxi-web (secret: taxi_super_secret_2026), taxi-m2m (secret: taxi_m2m_secret_2026)');
+    console.log('🌱 Seeded lab clients: taxi-web, taxi-m2m');
+  }
+  // The lab key generator rotates the local client credentials. Keep only
+  // bcrypt hashes in SQLite when reopening a previously seeded database.
+  for (const [id, secret] of [['taxi-web', process.env.TAXI_CLIENT_SECRET], ['taxi-m2m', process.env.TAXI_M2M_CLIENT_SECRET]]) {
+    if (!secret) throw new Error('Missing lab client secrets in .env; run npm run generate-keys');
+    const row = db.prepare('SELECT client_secret_hash FROM clients WHERE client_id = ?').get(id);
+    if (row && !bcrypt.compareSync(secret, row.client_secret_hash)) {
+      db.prepare('UPDATE clients SET client_secret_hash = ? WHERE client_id = ?').run(bcrypt.hashSync(secret, 10), id);
+    }
   }
 }
 

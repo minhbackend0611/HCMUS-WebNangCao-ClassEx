@@ -26,7 +26,7 @@ const AUDIENCE = process.env.API_AUDIENCE || 'wallet-api';
 const KEY_ID = process.env.KEY_ID || 'wallet-as-key';
 
 // Load private key for ES256 signing
-const privateKeyPem = fs.readFileSync(path.resolve(process.cwd(), 'keys/private.pem'), 'utf-8');
+const privateKeyPem = fs.readFileSync(path.resolve(process.cwd(), process.env.AS_PRIVATE_KEY_PATH || 'keys/private.pem'), 'utf-8');
 let privateKey;
 async function loadKey() {
   privateKey = await importPKCS8(privateKeyPem, 'ES256');
@@ -41,6 +41,41 @@ app.use(cors({ origin: true, credentials: true }));
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
+
+const labOrigins = new Set(['http://localhost:4000', 'http://localhost:4003', 'http://127.0.0.1:4000', 'http://127.0.0.1:4003']);
+app.use((req, res, next) => {
+  const origin = req.get('Origin');
+  if (origin && !labOrigins.has(origin)) return res.status(403).json({ error: 'origin_not_allowed' });
+  next();
+});
+app.use('/admin', (req, res, next) => {
+  const address = req.socket.remoteAddress || '';
+  if (address !== '127.0.0.1' && address !== '::1' && !address.startsWith('::ffff:127.')) {
+    return res.status(403).json({ error: 'local_only' });
+  }
+  next();
+});
+
+// Opaque, server-side lab sessions. Authorization parameters are retained on
+// the server after validation, so a consent form cannot replace them.
+const walletSessions = new Map();
+function getWalletSession(req) {
+  const session = walletSessions.get(req.cookies.as_session);
+  if (!session || session.expiresAt <= Date.now()) return null;
+  return session;
+}
+function createWalletSession(res, userId, pending = null) {
+  const id = crypto.randomBytes(32).toString('base64url');
+  walletSessions.set(id, { userId, pending, expiresAt: Date.now() + 3600000 });
+  res.cookie('as_session', id, { httpOnly: true, sameSite: 'lax', maxAge: 3600000 });
+}
+function validatedLoginQuery(raw) {
+  try {
+    const query = typeof raw === 'object' && raw ? raw : JSON.parse(raw || '{}');
+    const normalized = { ...query, response_type: query.response_type || 'code' };
+    return validateAuthorizeRequest(normalized).ok ? normalized : null;
+  } catch { return null; }
+}
 
 // 1. JWKS Endpoint (RFC 7517)
 app.get('/.well-known/jwks.json', (req, res) => {
@@ -232,20 +267,22 @@ app.get('/authorize', (req, res) => {
   });
 
   // Kiểm tra phiên đăng nhập của Alice tại AS qua cookie as_user
-  const currentUserId = req.cookies.as_user;
-  if (!currentUserId) {
+  const walletSession = getWalletSession(req);
+  if (!walletSession) {
     // Chưa đăng nhập -> Hiển thị form Login tại AS
     return res.send(renderLoginPage(query));
   }
 
   // Đã đăng nhập -> Hiển thị form Consent nếu chưa cấp
-  return res.send(renderConsentPage(currentUserId, query));
+  walletSession.pending = { ...query };
+  return res.send(renderConsentPage(walletSession.userId, query));
 });
 
 // 3. Login tại AS
 app.post('/login', (req, res) => {
   const { username, password, return_query } = req.body;
-  const query = JSON.parse(return_query || '{}');
+  const query = validatedLoginQuery(return_query);
+  if (!query) return res.status(400).send('Invalid authorization request');
 
   const user = db.prepare('SELECT * FROM users WHERE username = ?').get(username);
   if (!user || !bcrypt.compareSync(password, user.password_hash)) {
@@ -253,7 +290,7 @@ app.post('/login', (req, res) => {
   }
 
   // Lưu session cookie tại AS (HttpOnly)
-  res.cookie('as_user', user.id, { httpOnly: true, maxAge: 3600000 });
+  createWalletSession(res, user.id, query);
 
   if (req.headers['x-telemetry-skip'] !== 'true') {
     telemetry.record({
@@ -282,23 +319,16 @@ app.post('/login', (req, res) => {
 
 // 4. Quyết định Consent (Đồng ý hoặc Từ chối)
 app.post('/consent', (req, res) => {
-  const { decision, return_query, user_id } = req.body;
-  const query = typeof return_query === 'object' ? return_query : JSON.parse(return_query || '{}');
-  const userId = req.cookies.as_user || user_id;
+  const { decision } = req.body;
+  const walletSession = getWalletSession(req);
+  const query = walletSession?.pending;
+  const userId = walletSession?.userId;
 
-  if (!userId) {
-    if (req.headers.accept?.includes('application/json') || req.is('json') || req.query.format === 'json') {
-      return res.status(401).json({ ok: false, error: 'unauthorized', message: 'User not logged in to Wallet AS' });
-    }
-    return res.redirect('/authorize?' + new URLSearchParams(query).toString());
-  }
+  if (!userId) return res.status(401).json({ ok: false, error: 'unauthorized' });
+  if (!query || !validateAuthorizeRequest(query).ok) return res.status(400).json({ ok: false, error: 'invalid_request' });
+  walletSession.pending = null;
 
-  const client_id = query.client_id || req.body.client_id;
-  const redirect_uri = query.redirect_uri || req.body.redirect_uri;
-  const scope = query.scope || req.body.scope;
-  const state = query.state || req.body.state;
-  const code_challenge = query.code_challenge || req.body.code_challenge;
-  const code_challenge_method = query.code_challenge_method || req.body.code_challenge_method;
+  const { client_id, redirect_uri, scope, state, code_challenge, code_challenge_method } = query;
 
   // 1. REQUEST: Trình duyệt -> Wallet AS
   if (req.headers['x-telemetry-skip'] !== 'true') {
@@ -463,7 +493,7 @@ app.post('/token', async (req, res) => {
           authCode.issued_family_id
         );
       }
-      recordTokenRes(400, { error: 'invalid_grant' }, 'PHÁT HIỆN TẤN CÔNG CODE REPLAY: Code đã dùng được đem đổi lần 2. Đã thu hồi toàn bộ token liên quan!');
+      recordTokenRes(400, { error: 'invalid_grant' }, 'CODE REPLAY: Đã thu hồi refresh family; JWT đã cấp còn hiệu lực đến exp.');
       return res.status(400).json({ error: 'invalid_grant', error_description: 'Authorization code already used. Revoking issued tokens.' });
     }
 
@@ -598,7 +628,15 @@ app.post('/token', async (req, res) => {
       return res.status(400).json({ error: 'invalid_grant', error_description: 'User consent was revoked' });
     }
 
+    if (scope) {
+      const granted = new Set(existingToken.scope.split(/\s+/).filter(Boolean));
+      if (scope.split(/\s+/).filter(Boolean).some(s => !granted.has(s))) {
+        return res.status(400).json({ error: 'invalid_scope' });
+      }
+    }
+
     // Refresh Token Rotation: Cấp RT mới và đánh dấu RT cũ replaced_by
+    const refreshScope = scope || existingToken.scope;
     const newRefreshToken = 'rt_' + crypto.randomBytes(32).toString('base64url');
     const newRtHash = hashString(newRefreshToken);
     const newExpiresAt = now + serverConfig.refreshTokenTtl;
@@ -626,7 +664,7 @@ app.post('/token', async (req, res) => {
       aud: AUDIENCE,
       sub: existingToken.user_id,
       client_id: client.client_id,
-      scope: existingToken.scope,
+      scope: refreshScope,
       principal_type: 'user',
     })
       .setProtectedHeader({ alg: 'ES256', typ: 'JWT', kid: KEY_ID })
@@ -639,7 +677,7 @@ app.post('/token', async (req, res) => {
       token_type: 'Bearer',
       expires_in: serverConfig.accessTokenTtl,
       refresh_token: newRefreshToken,
-      scope: existingToken.scope,
+      scope: refreshScope,
     };
 
     recordTokenRes(200, tokenResponse, `AS xoay vòng Refresh Token thành công (Rotation) và cấp JWT mới cho ${client.client_id}`);
@@ -702,7 +740,8 @@ app.post('/admin/config', (req, res) => {
 
 app.post('/admin/reset', (req, res) => {
   resetDatabaseData();
-  res.clearCookie('as_user');
+  walletSessions.clear();
+  res.clearCookie('as_session');
   res.json({ success: true, message: 'Wallet AS runtime data reset successfully' });
 });
 
@@ -721,7 +760,9 @@ app.post('/api/wallet/login', (req, res) => {
     return res.status(401).json({ ok: false, error: 'Tài khoản hoặc mật khẩu ví không chính xác' });
   }
 
-  res.cookie('as_user', user.id, { httpOnly: true, maxAge: 3600000 });
+  const pending = req.body.return_query ? validatedLoginQuery(req.body.return_query) : null;
+  if (req.body.return_query && !pending) return res.status(400).json({ ok: false, error: 'invalid_request' });
+  createWalletSession(res, user.id, pending);
   telemetry.record({
     sender: 'Trình duyệt',
     receiver: 'Wallet AS',
@@ -749,26 +790,43 @@ app.post('/api/wallet/login', (req, res) => {
 });
 
 app.get('/api/wallet/consents', (req, res) => {
-  const userId = req.query.user_id || req.cookies.as_user || 'u_alice';
+  const userId = getWalletSession(req)?.userId;
+  if (!userId) return res.status(401).json({ ok: false, error: 'unauthorized' });
   const consents = db.prepare(`
     SELECT * FROM consents WHERE user_id = ? ORDER BY id DESC
   `).all(userId);
   res.json({ ok: true, consents });
 });
 
-app.post('/api/wallet/consents/revoke', (req, res) => {
-  const userId = req.body.user_id || req.cookies.as_user || 'u_alice';
-  const clientId = req.body.client_id || 'taxi-web';
+function revokeConsent(userId, clientId) {
   const now = Math.floor(Date.now() / 1000);
   const nowIso = new Date().toISOString();
+  db.transaction(() => {
+    db.prepare(`UPDATE consents SET revoked_at = ? WHERE user_id = ? AND client_id = ? AND revoked_at IS NULL`).run(nowIso, userId, clientId);
+    db.prepare(`UPDATE refresh_tokens SET revoked_at = ? WHERE user_id = ? AND client_id = ? AND revoked_at IS NULL`).run(now, userId, clientId);
+  })();
+}
 
-  db.prepare(`
-    UPDATE consents SET revoked_at = ? WHERE user_id = ? AND client_id = ? AND revoked_at IS NULL
-  `).run(nowIso, userId, clientId);
+app.get('/account', (req, res) => {
+  const userId = getWalletSession(req)?.userId;
+  if (!userId) return res.status(401).send('Hãy đăng nhập Wallet bằng cách liên kết ví trước. <a href="http://localhost:4003">Quay lại Taxi</a>');
+  const consents = db.prepare('SELECT client_id, scope FROM consents WHERE user_id = ? AND revoked_at IS NULL').all(userId);
+  const rows = consents.map(c => `<li>${escapeHtml(c.client_id)} — ${escapeHtml(c.scope)} <form method="post" action="/account/revoke"><input type="hidden" name="client_id" value="${escapeHtml(c.client_id)}"><button type="submit">Gỡ quyền</button></form></li>`).join('');
+  res.send(`<!doctype html><html lang="vi"><meta charset="utf-8"><title>Quyền Wallet</title><body><h1>Quyền ví của ${escapeHtml(userId)}</h1>${req.query.revoked ? '<p>Đã gỡ quyền. Refresh token đã bị thu hồi.</p>' : ''}<ul>${rows || '<li>Không có quyền đang cấp</li>'}</ul><p>Access token còn hạn có thể dùng tới exp.</p><a href="http://localhost:4003">Quay lại Taxi</a></body></html>`);
+});
 
-  db.prepare(`
-    UPDATE refresh_tokens SET revoked_at = ? WHERE user_id = ? AND client_id = ? AND revoked_at IS NULL
-  `).run(now, userId, clientId);
+app.post('/account/revoke', (req, res) => {
+  const userId = getWalletSession(req)?.userId;
+  if (!userId) return res.status(401).send('Cần đăng nhập Wallet');
+  revokeConsent(userId, req.body.client_id || 'taxi-web');
+  return res.redirect('/account?revoked=1');
+});
+
+app.post('/api/wallet/consents/revoke', (req, res) => {
+  const userId = getWalletSession(req)?.userId;
+  if (!userId) return res.status(401).json({ ok: false, error: 'unauthorized' });
+  const clientId = req.body.client_id || 'taxi-web';
+  revokeConsent(userId, clientId);
 
   telemetry.record({
     sender: 'Trình duyệt',

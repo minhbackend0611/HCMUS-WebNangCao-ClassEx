@@ -1,7 +1,7 @@
 ======================================================================
   OAUTH2 ATTACK SUITE - 9 KỊCH BẢN TẤN CÔNG BẮT BUỘC
   Chế độ kiểm thử: BASELINE (BEFORE - TRƯỚC GIA CỐ)
-  Thời gian chạy:  2026-10-28T14:44:42.285Z
+  Thời gian chạy:  2026-10-29T14:45:31.989Z
 ======================================================================
 
 [KỊCH BẢN 1] redirect_uri không đăng ký (http://evil.example/cb)
@@ -32,33 +32,33 @@ Kết quả: [CHƯA BẢO VỆ] Chấp nhận secret sai.
 
 [KỊCH BẢN 5] Sai code_verifier tại POST /token (Mô phỏng PKCE chống trộm code - Slide 32)
 BƯỚC 1: Alice và Taxi Server thực hiện quy trình ủy quyền hợp lệ...
-Status: 200, Response: {"access_token":"eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IndhbGxldC1hcy1rZXktNmQ2M2UzMmIifQ.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjQwMDAiLCJhdWQiOiJ3YWxsZXQtYXBpIiwic3ViIjoidV9hbGljZSIsImNsaWVudF9pZCI6InRheGktd2ViIiwic2NvcGUiOiJ3YWxsZXQ6cmVhZCB3YWxsZXQ6Y2hhcmdlIG9mZmxpbmVfYWNjZXNzIiwicHJpbmNpcGFsX3R5cGUiOiJ1c2VyIiwiaWF0IjoxNzkzMTk4Njg0LCJleHAiOjE3OTMxOTg4MDR9.Pk4yo415oVeZTZzhLiRGpxUk8ouySab7SRdMKXM9pDks9kaO0Zdj1zClEMlkFJjMhyAh8KqK7RO4VpW0Ny9jmA","token_type":"Bearer","expires_in":120,"scope":"wallet:read wallet:charge offline_access","refresh_token":"rt_V4fiMTfjNF0oG3X_RUYYAgblQCkmFqBg9i1UzFp4afs"}
+Status: 200, Response: {"access_token":"[ACCESS_TOKEN_REDACTED]","token_type":"Bearer","expires_in":120,"scope":"wallet:read wallet:charge offline_access","refresh_token":"[REFRESH_TOKEN_REDACTED]"}
 Kết quả: [CHƯA BẢO VỆ] Không kiểm tra verifier.
 ----------------------------------------------------------------------
 
 [KỊCH BẢN 6] Đổi code bằng client khác (taxi-m2m đổi code của taxi-web)
 BƯỚC 1: Alice cấp Authorization Code cho taxi-web...
-Status: 200, Response: {"access_token":"eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IndhbGxldC1hcy1rZXktNmQ2M2UzMmIifQ.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjQwMDAiLCJhdWQiOiJ3YWxsZXQtYXBpIiwic3ViIjoidV9hbGljZSIsImNsaWVudF9pZCI6InRheGktbTJtIiwic2NvcGUiOiJ3YWxsZXQ6cmVhZCB3YWxsZXQ6Y2hhcmdlIG9mZmxpbmVfYWNjZXNzIiwicHJpbmNpcGFsX3R5cGUiOiJ1c2VyIiwiaWF0IjoxNzkzMTk4Njg0LCJleHAiOjE3OTMxOTg4MDR9.6AcAkitEe3W_sphSBTvFiuYXjQkSVnSHoYaXJlh5lmeOUzOCk-muUNERBVhb_BkYaMxQfQPzg19sMViKTR3lEw","token_type":"Bearer","expires_in":120,"scope":"wallet:read wallet:charge offline_access","refresh_token":"rt_B5nZP5_s0QA-WubMtPMmxGzw25P5_MJvyeXNILCyKo0"}
+Status: 200, Response: {"access_token":"[ACCESS_TOKEN_REDACTED]","token_type":"Bearer","expires_in":120,"scope":"wallet:read wallet:charge offline_access","refresh_token":"[REFRESH_TOKEN_REDACTED]"}
 Kết quả: [CHƯA BẢO VỆ] Client lạ đổi được code của người khác!
 ----------------------------------------------------------------------
 
 [KỊCH BẢN 7] Đổi code đã hết hạn (TTL = 1s)
 Đang chờ 2.5 giây để code hết hạn...
-Status: 200, Response: {"access_token":"eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IndhbGxldC1hcy1rZXktNmQ2M2UzMmIifQ.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjQwMDAiLCJhdWQiOiJ3YWxsZXQtYXBpIiwic3ViIjoidV9hbGljZSIsImNsaWVudF9pZCI6InRheGktd2ViIiwic2NvcGUiOiJ3YWxsZXQ6cmVhZCB3YWxsZXQ6Y2hhcmdlIG9mZmxpbmVfYWNjZXNzIiwicHJpbmNpcGFsX3R5cGUiOiJ1c2VyIiwiaWF0IjoxNzkzMTk4Njg3LCJleHAiOjE3OTMxOTg4MDd9.pgxBnzWAA0foy5_wk-DEqzrxEnKqaAZbMuRJh3AVHDVF6n81SmNmJNnlfH3WoJ_GvRGxb3MvGh3gzHFIEn-aMA","token_type":"Bearer","expires_in":120,"scope":"wallet:read wallet:charge offline_access","refresh_token":"rt_DfRF37uT-imZIPXMTFmvmR0he79RWhdoP5USACRg4k4"}
+Status: 200, Response: {"access_token":"[ACCESS_TOKEN_REDACTED]","token_type":"Bearer","expires_in":120,"scope":"wallet:read wallet:charge offline_access","refresh_token":"[REFRESH_TOKEN_REDACTED]"}
 Kết quả: [CHƯA BẢO VỆ] Vẫn đổi được code đã hết hạn!
 ----------------------------------------------------------------------
 
 [KỊCH BẢN 8] Dùng lại code lần 2 (Code Replay Attack - RFC 6749 mục 4.1.2)
 Lần 1 (Hợp lệ): Status 200, Access Token cấp: [JWT_REDACTED]
-Lần 2 (Hacker Replay Code): Status 200, Response: {"access_token":"eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IndhbGxldC1hcy1rZXktNmQ2M2UzMmIifQ.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjQwMDAiLCJhdWQiOiJ3YWxsZXQtYXBpIiwic3ViIjoidV9hbGljZSIsImNsaWVudF9pZCI6InRheGktd2ViIiwic2NvcGUiOiJ3YWxsZXQ6cmVhZCB3YWxsZXQ6Y2hhcmdlIG9mZmxpbmVfYWNjZXNzIiwicHJpbmNpcGFsX3R5cGUiOiJ1c2VyIiwiaWF0IjoxNzkzMTk4Njg4LCJleHAiOjE3OTMxOTg4MDh9.hl8g6d-GtjJA5Qz_A_F3okA2hBHwxTeOrBbE9mHTXex4xN7YEJNS9-7yHnej7TMYFbAhqAAKfGB9v1MWDPAgIg","token_type":"Bearer","expires_in":120,"scope":"wallet:read wallet:charge offline_access","refresh_token":"rt_Blorfte3_3Upa_nuYTe52aFHGtUztkwl9T4NpOuqc-E"}
-Kiểm tra token lần 1 sau khi replay: Status 200, Response: {"access_token":"eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IndhbGxldC1hcy1rZXktNmQ2M2UzMmIifQ.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjQwMDAiLCJhdWQiOiJ3YWxsZXQtYXBpIiwic3ViIjoidV9hbGljZSIsImNsaWVudF9pZCI6InRheGktd2ViIiwic2NvcGUiOiJ3YWxsZXQ6cmVhZCB3YWxsZXQ6Y2hhcmdlIG9mZmxpbmVfYWNjZXNzIiwicHJpbmNpcGFsX3R5cGUiOiJ1c2VyIiwiaWF0IjoxNzkzMTk4Njg4LCJleHAiOjE3OTMxOTg4MDh9.eK1yNl5moDf_DEQAgaI1_lJIwgBO41q1XO91iFUKcvL1MiHhsTGkDkmYYBOEXsbMFCtRgv9PpcETxyVzsRCIfA","token_type":"Bearer","expires_in":120,"refresh_token":"rt_nZ0gYDeWznTGRfiQQonWfwb2a9DkY_uDLSQ1NRuq97E","scope":"wallet:read wallet:charge offline_access"}
+Lần 2 (Hacker Replay Code): Status 200, Response: {"access_token":"[ACCESS_TOKEN_REDACTED]","token_type":"Bearer","expires_in":120,"scope":"wallet:read wallet:charge offline_access","refresh_token":"[REFRESH_TOKEN_REDACTED]"}
+Kiểm tra token lần 1 sau khi replay: Status 200, Response: {"access_token":"[ACCESS_TOKEN_REDACTED]","token_type":"Bearer","expires_in":120,"refresh_token":"[REFRESH_TOKEN_REDACTED]","scope":"wallet:read wallet:charge offline_access"}
 Kết quả: [CHƯA BẢO VỆ] Cho phép dùng lại code hoặc không thu hồi token cũ.
 ----------------------------------------------------------------------
 
 [KỊCH BẢN 9] Replay refresh_token cũ đã xoay (Reuse Detection - Slide 22 & RFC 6749 mục 6)
 Xoay vòng lần 1 thành công: RT_Gen1 -> RT_Gen2
-Thử Replay RT_Gen1: Status 200, Response: {"access_token":"eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IndhbGxldC1hcy1rZXktNmQ2M2UzMmIifQ.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjQwMDAiLCJhdWQiOiJ3YWxsZXQtYXBpIiwic3ViIjoidV9hbGljZSIsImNsaWVudF9pZCI6InRheGktd2ViIiwic2NvcGUiOiJ3YWxsZXQ6cmVhZCB3YWxsZXQ6Y2hhcmdlIG9mZmxpbmVfYWNjZXNzIiwicHJpbmNpcGFsX3R5cGUiOiJ1c2VyIiwiaWF0IjoxNzkzMTk4Njg5LCJleHAiOjE3OTMxOTg4MDl9.Yjv8JyEdMhU7M0kC6_WFFkZZwXd28wAlWi-_Rt45tp5kcx70B18zp4NOxGPG4tyLBuVpcbaUUYZ5bXUo9fJ4qA","token_type":"Bearer","expires_in":120,"refresh_token":"rt_ZWU58DhtQecCLmmibTnonitUNtdZGpa667HBiKs0GO4","scope":"wallet:read wallet:charge offline_access"}
-Kiểm tra RT_Gen2 sau khi phát hiện replay: Status 200, Response: {"access_token":"eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IndhbGxldC1hcy1rZXktNmQ2M2UzMmIifQ.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjQwMDAiLCJhdWQiOiJ3YWxsZXQtYXBpIiwic3ViIjoidV9hbGljZSIsImNsaWVudF9pZCI6InRheGktd2ViIiwic2NvcGUiOiJ3YWxsZXQ6cmVhZCB3YWxsZXQ6Y2hhcmdlIG9mZmxpbmVfYWNjZXNzIiwicHJpbmNpcGFsX3R5cGUiOiJ1c2VyIiwiaWF0IjoxNzkzMTk4Njg5LCJleHAiOjE3OTMxOTg4MDl9.OW3k8bKCPPO_Dw-Evo_o6lMe8_az713k6cROYpmN27lvlwYRhj8Q6NriMb-rqsTwENA4NO9gh7PkjDHzpL8Fpw","token_type":"Bearer","expires_in":120,"refresh_token":"rt_xokHicy5rU7C7R3Ae65jlcVcATSzl0f8nyYPXURAbMQ","scope":"wallet:read wallet:charge offline_access"}
-Client khác (taxi-m2m) dùng refresh_token: Status 200, Response: {"access_token":"eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IndhbGxldC1hcy1rZXktNmQ2M2UzMmIifQ.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjQwMDAiLCJhdWQiOiJ3YWxsZXQtYXBpIiwic3ViIjoidV9hbGljZSIsImNsaWVudF9pZCI6InRheGktbTJtIiwic2NvcGUiOiJ3YWxsZXQ6cmVhZCB3YWxsZXQ6Y2hhcmdlIG9mZmxpbmVfYWNjZXNzIiwicHJpbmNpcGFsX3R5cGUiOiJ1c2VyIiwiaWF0IjoxNzkzMTk4Njg5LCJleHAiOjE3OTMxOTg4MDl9.1IFoT_6PO74Jg43UyCiamAsCwZ91EvUDik0i-LCJk_IX_BGlC7awF9EfRB3l4hhRv5O9t9HeVPZc2Dr2ceOjYw","token_type":"Bearer","expires_in":120,"refresh_token":"rt_6UYl-cjKgH-CDZcTlsFWD2cwxyyX5G4cndj43ka1OIg","scope":"wallet:read wallet:charge offline_access"}
+Thử Replay RT_Gen1: Status 200, Response: {"access_token":"[ACCESS_TOKEN_REDACTED]","token_type":"Bearer","expires_in":120,"refresh_token":"[REFRESH_TOKEN_REDACTED]","scope":"wallet:read wallet:charge offline_access"}
+Kiểm tra RT_Gen2 sau khi phát hiện replay: Status 200, Response: {"access_token":"[ACCESS_TOKEN_REDACTED]","token_type":"Bearer","expires_in":120,"refresh_token":"[REFRESH_TOKEN_REDACTED]","scope":"wallet:read wallet:charge offline_access"}
+Client khác (taxi-m2m) dùng refresh_token: Status 200, Response: {"access_token":"[ACCESS_TOKEN_REDACTED]","token_type":"Bearer","expires_in":120,"refresh_token":"[REFRESH_TOKEN_REDACTED]","scope":"wallet:read wallet:charge offline_access"}
 Kết quả: [CHƯA BẢO VỆ] Không phát hiện reuse hoặc cho phép dùng token sau khi bị lộ.
 ----------------------------------------------------------------------

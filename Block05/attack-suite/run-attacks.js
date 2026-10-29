@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { telemetry } from '../shared/telemetry.js';
+import 'dotenv/config';
 
 const AS_URL = 'http://localhost:4000';
 const evidenceDir = path.resolve(process.cwd(), 'evidence');
@@ -20,6 +21,10 @@ const targetScenario = scenarioArg ? Number(scenarioArg.split('=')[1]) : null;
 
 const logLines = [];
 function log(msg) {
+  msg = String(msg)
+    .replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, '[ACCESS_TOKEN_REDACTED]')
+    .replace(/\brt_[A-Za-z0-9_-]{20,}/g, '[REFRESH_TOKEN_REDACTED]')
+    .replace(/Basic\s+[A-Za-z0-9+/=]+/gi, 'Basic [REDACTED]');
   console.log(msg);
   logLines.push(msg);
 }
@@ -503,7 +508,7 @@ async function scenario5() {
   const res5 = await fetch(`${AS_URL}/token`, {
     method: 'POST',
     headers: {
-      'Authorization': basicAuth('taxi-web', 'taxi_super_secret_2026'),
+      'Authorization': basicAuth('taxi-web', process.env.TAXI_CLIENT_SECRET),
       'Content-Type': 'application/x-www-form-urlencoded',
       'x-telemetry-skip': 'true',
     },
@@ -603,7 +608,7 @@ async function scenario6() {
   const res6 = await fetch(`${AS_URL}/token`, {
     method: 'POST',
     headers: {
-      'Authorization': basicAuth('taxi-m2m', 'taxi_m2m_secret_2026'),
+      'Authorization': basicAuth('taxi-m2m', process.env.TAXI_M2M_CLIENT_SECRET),
       'Content-Type': 'application/x-www-form-urlencoded',
       'x-telemetry-skip': 'true',
     },
@@ -706,7 +711,7 @@ async function scenario7() {
   const res7 = await fetch(`${AS_URL}/token`, {
     method: 'POST',
     headers: {
-      'Authorization': basicAuth('taxi-web', 'taxi_super_secret_2026'),
+      'Authorization': basicAuth('taxi-web', process.env.TAXI_CLIENT_SECRET),
       'Content-Type': 'application/x-www-form-urlencoded',
       'x-telemetry-skip': 'true',
     },
@@ -777,7 +782,7 @@ async function scenario8() {
   const res8a = await fetch(`${AS_URL}/token`, {
     method: 'POST',
     headers: {
-      'Authorization': basicAuth('taxi-web', 'taxi_super_secret_2026'),
+      'Authorization': basicAuth('taxi-web', process.env.TAXI_CLIENT_SECRET),
       'Content-Type': 'application/x-www-form-urlencoded',
       'x-telemetry-skip': 'true',
     },
@@ -829,7 +834,7 @@ async function scenario8() {
   const res8b = await fetch(`${AS_URL}/token`, {
     method: 'POST',
     headers: {
-      'Authorization': basicAuth('taxi-web', 'taxi_super_secret_2026'),
+      'Authorization': basicAuth('taxi-web', process.env.TAXI_CLIENT_SECRET),
       'Content-Type': 'application/x-www-form-urlencoded',
       'x-telemetry-skip': 'true',
     },
@@ -888,7 +893,7 @@ async function scenario8() {
     const res8c = await fetch(`${AS_URL}/token`, {
       method: 'POST',
       headers: {
-        'Authorization': basicAuth('taxi-web', 'taxi_super_secret_2026'),
+        'Authorization': basicAuth('taxi-web', process.env.TAXI_CLIENT_SECRET),
         'Content-Type': 'application/x-www-form-urlencoded',
         'x-telemetry-skip': 'true',
       },
@@ -929,7 +934,7 @@ async function scenario9() {
   const tokenRes9 = await fetch(`${AS_URL}/token`, {
     method: 'POST',
     headers: {
-      'Authorization': basicAuth('taxi-web', 'taxi_super_secret_2026'),
+      'Authorization': basicAuth('taxi-web', process.env.TAXI_CLIENT_SECRET),
       'Content-Type': 'application/x-www-form-urlencoded',
       'x-telemetry-skip': 'true',
     },
@@ -957,7 +962,7 @@ async function scenario9() {
   const rotateRes = await fetch(`${AS_URL}/token`, {
     method: 'POST',
     headers: {
-      'Authorization': basicAuth('taxi-web', 'taxi_super_secret_2026'),
+      'Authorization': basicAuth('taxi-web', process.env.TAXI_CLIENT_SECRET),
       'Content-Type': 'application/x-www-form-urlencoded',
       'x-telemetry-skip': 'true',
     },
@@ -1005,7 +1010,7 @@ async function scenario9() {
   const replayRes = await fetch(`${AS_URL}/token`, {
     method: 'POST',
     headers: {
-      'Authorization': basicAuth('taxi-web', 'taxi_super_secret_2026'),
+      'Authorization': basicAuth('taxi-web', process.env.TAXI_CLIENT_SECRET),
       'Content-Type': 'application/x-www-form-urlencoded',
       'x-telemetry-skip': 'true',
     },
@@ -1043,6 +1048,7 @@ async function scenario9() {
   }
 
   // Thử dùng RT_Gen2 xem cả family đã bị thu hồi chưa
+  let familyRevoked = false;
   if (RT_Gen2) {
     await recordStep({
       sender: 'Taxi Server',
@@ -1057,13 +1063,14 @@ async function scenario9() {
     const checkGen2Res = await fetch(`${AS_URL}/token`, {
       method: 'POST',
       headers: {
-        'Authorization': basicAuth('taxi-web', 'taxi_super_secret_2026'),
+        'Authorization': basicAuth('taxi-web', process.env.TAXI_CLIENT_SECRET),
         'Content-Type': 'application/x-www-form-urlencoded',
         'x-telemetry-skip': 'true',
       },
       body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: RT_Gen2 }),
     });
     const checkGen2Data = await checkGen2Res.json();
+    familyRevoked = checkGen2Res.status === 400 && checkGen2Data.error === 'invalid_grant';
     log(`Kiểm tra RT_Gen2 sau khi phát hiện replay: Status ${checkGen2Res.status}, Response: ${JSON.stringify(checkGen2Data)}`);
 
     if (checkGen2Res.status === 400) {
@@ -1097,7 +1104,7 @@ async function scenario9() {
   const crossClientRes = await fetch(`${AS_URL}/token`, {
     method: 'POST',
     headers: {
-      'Authorization': basicAuth('taxi-m2m', 'taxi_m2m_secret_2026'),
+      'Authorization': basicAuth('taxi-m2m', process.env.TAXI_M2M_CLIENT_SECRET),
       'Content-Type': 'application/x-www-form-urlencoded',
       'x-telemetry-skip': 'true',
     },
@@ -1121,7 +1128,7 @@ async function scenario9() {
     });
   }
 
-  if (replayRes.status === 400 && crossClientRes.status === 400) {
+  if (replayRes.status === 400 && replayData.error === 'invalid_grant' && familyRevoked && crossClientRes.status === 400 && crossClientData.error === 'invalid_grant') {
     log(`Kết quả: [CHẶN THÀNH CÔNG] Phát hiện Reuse -> Thu hồi toàn bộ Family VÀ chặn refresh chéo client!`);
   } else {
     log(`Kết quả: [CHƯA BẢO VỆ] Không phát hiện reuse hoặc cho phép dùng token sau khi bị lộ.`);

@@ -1415,93 +1415,6 @@
             <!-- SHEET BODY -->
             <div class="inapp-sheet-body">
               
-              <!-- STEP 1 INSIDE IN-APP POPUP: WALLET LOGIN SCREEN -->
-              <div id="oauth-step-login" style="display: flex; flex-direction: column; gap: 12px;">
-                <div style="text-align: center; margin-bottom: 4px;">
-                  <div style="width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, #10b981, #059669); color: white; display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 8px; box-shadow: var(--shadow-sm);">
-                    🛡️
-                  </div>
-                  <h3 style="font-size: 16px; font-weight: 800; color: #0f172a;">Xác Thực Ví Điện Tử</h3>
-                  <p style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">
-                    Đăng nhập tài khoản ví để tiếp tục ủy quyền dịch vụ Taxi Go
-                  </p>
-                </div>
-
-                <div class="form-group">
-                  <label class="form-label">Tài khoản ví / Email:</label>
-                  <input type="text" id="wallet-auth-user" class="form-input" value="alice@wallet.example">
-                </div>
-
-                <div class="form-group">
-                  <label class="form-label">Mật khẩu ví:</label>
-                  <input type="password" id="wallet-auth-pass" class="form-input" value="alice123">
-                </div>
-
-                <div class="quick-users-box">
-                  <span class="quick-users-label">Chọn nhanh tài khoản ví:</span>
-                  <div class="quick-users-btns">
-                    <button type="button" class="btn btn-outline btn-sm" onclick="quickFillWalletAuth('alice')">Alice (u_alice)</button>
-                    <button type="button" class="btn btn-outline btn-sm" onclick="quickFillWalletAuth('bob')">Bob (u_bob)</button>
-                  </div>
-                </div>
-
-                <button type="button" id="btn-wallet-auth-submit" class="btn btn-primary" style="justify-content: center; margin-top: 6px;">
-                  Tiếp Tục Xác Thực Ví ➔
-                </button>
-              </div>
-
-              <!-- STEP 2 INSIDE IN-APP POPUP: WALLET CONSENT SCREEN -->
-              <div id="oauth-step-consent" style="display: none; flex-direction: column; gap: 12px;">
-                <div style="background: #f1f5f9; padding: 6px 10px; border-radius: 8px; font-size: 11px; color: #334155; display: flex; align-items: center; gap: 6px;">
-                  <span>👤</span>
-                  <span>Đang đăng nhập: <strong id="consent-username-tag">Alice Nguyen (u_alice)</strong></span>
-                </div>
-
-                <div>
-                  <h3 style="font-size: 14px; font-weight: 800; color: #0f172a;">Ủy Quyền Cho Taxi Go</h3>
-                  <p style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">
-                    Ứng dụng <strong>Taxi Go (taxi-web)</strong> đang xin các quyền truy cập vào ví của bạn:
-                  </p>
-                </div>
-
-                <div class="scope-list-box">
-                  <div class="scope-row">
-                    <span style="color: #0284c7; font-weight: bold;">✓</span>
-                    <div>
-                      <strong style="color: #0f172a;">wallet:read</strong>:
-                      <span style="color: var(--text-muted);">Xem số dư ví điện tử của bạn</span>
-                    </div>
-                  </div>
-                  <div class="scope-row">
-                    <span style="color: #0284c7; font-weight: bold;">✓</span>
-                    <div>
-                      <strong style="color: #0f172a;">wallet:charge</strong>:
-                      <span style="color: var(--text-muted);">Tự động trừ tiền cước chuyến đi</span>
-                    </div>
-                  </div>
-                  <div class="scope-row">
-                    <span style="color: #0284c7; font-weight: bold;">✓</span>
-                    <div>
-                      <strong style="color: #0f172a;">offline_access</strong>:
-                      <span style="color: var(--text-muted);">Duy trì kết nối khi bạn không mở app (Refresh Token)</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div style="font-size: 10px; color: var(--text-sub); line-height: 1.35;">
-                  🔒 <em>Taxi sẽ không bao giờ nhìn thấy mật khẩu ví của bạn. Bạn có thể gỡ quyền bất kỳ lúc nào.</em>
-                </div>
-
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px;">
-                  <button type="button" class="btn btn-outline" style="justify-content: center; color: #dc2626;" onclick="handleConsentDecision('deny')">
-                    Từ Chối
-                  </button>
-                  <button type="button" class="btn btn-success" style="justify-content: center;" onclick="handleConsentDecision('approve')">
-                    Đồng Ý Cấp Quyền
-                  </button>
-                </div>
-              </div>
-
               <!-- STEP 3 INSIDE IN-APP POPUP: SETTINGS / REVOKE CONSENT -->
               <div id="oauth-step-settings" style="display: none; flex-direction: column; gap: 12px;">
                 <div style="text-align: center; margin-bottom: 4px;">
@@ -1672,6 +1585,7 @@
             <button id="btn-sec-hardened" class="mode-toggle-btn active hardened" type="button" onclick="switchSecurityMode('after')">🟢 Hardened</button>
           </div>
           <button id="btn-attack-all" class="btn btn-primary" type="button" onclick="runCurrentSuiteAll()">⚡ Chạy Toàn Bộ 9 Ca</button>
+          <button id="btn-verify-extra" class="btn btn-outline" type="button" onclick="runExtraChecks()">Kiểm tra bổ sung</button>
           <span id="attack-run-state" style="font-size: 12px; color: var(--text-sub); font-weight: 600;">Chưa chạy</span>
         </div>
       </div>
@@ -1810,8 +1724,6 @@
     let currentTaxiUser = { id: 'u_alice', name: 'Alice Nguyen', email: 'alice@taxi.example' };
 
     // In-Flight OAuth Session State inside phone
-    let activeOauthQuery = null;
-    let authenticatedWalletUser = null;
 
     // Telemetry Events History for Sequence Diagram
     const telemetryEvents = [];
@@ -1892,16 +1804,6 @@
     // ==========================================
     // 2. IN-APP OAUTH POPUP / SHEET INSIDE TAXI APP
     // ==========================================
-    function quickFillWalletAuth(type) {
-      if (type === 'alice') {
-        document.getElementById('wallet-auth-user').value = 'alice@wallet.example';
-        document.getElementById('wallet-auth-pass').value = 'alice123';
-      } else {
-        document.getElementById('wallet-auth-user').value = 'bob@wallet.example';
-        document.getElementById('wallet-auth-pass').value = 'bob123';
-      }
-    }
-
     // When clicking "🔗 Liên Kết Ví Wallet (OAuth2)" in Taxi App:
     document.getElementById('btn-open-link-wallet').addEventListener('click', async () => {
       // 1. Call Taxi Server /auth/start?format=json to initiate state & PKCE code_challenge
@@ -1913,107 +1815,14 @@
           return;
         }
 
-        activeOauthQuery = startData.params;
-        document.getElementById('inapp-url-text').innerText = `as.wallet.example:4000/authorize?client_id=${activeOauthQuery.client_id}`;
-
-        // Gọi startData.authUrl để Wallet AS ghi nhận bước GET /authorize
-        try {
-          await fetch(startData.authUrl, { credentials: 'include' });
-        } catch (e) {}
-
-        // 2. Open In-App OAuth Sheet inside Phone Simulator
-        document.getElementById('oauth-sheet').style.display = 'flex';
-        document.getElementById('oauth-step-login').style.display = 'flex';
-        document.getElementById('oauth-step-consent').style.display = 'none';
-        document.getElementById('oauth-step-settings').style.display = 'none';
+        // Wallet AS owns the login and consent pages. Taxi JavaScript must not
+        // collect the wallet password in its own document.
+        window.location.assign(startData.authUrl);
 
       } catch (err) {
         showToast('Không thể kết nối Taxi Server', true);
       }
     });
-
-    // Step 1 In-App: Wallet Login Submit
-    document.getElementById('btn-wallet-auth-submit').addEventListener('click', async () => {
-      const username = document.getElementById('wallet-auth-user').value.trim();
-      const password = document.getElementById('wallet-auth-pass').value.trim();
-
-      try {
-        const loginRes = await fetch(`${WALLET_AS}/api/wallet/login`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({ username, password }),
-        });
-        const loginData = await loginRes.json();
-
-        if (loginData.ok) {
-          authenticatedWalletUser = loginData.user;
-          showToast(`Đã xác thực ví của ${loginData.user.name}`);
-
-          // Transition to Step 2: Consent Screen inside in-app sheet
-          document.getElementById('inapp-url-text').innerText = `as.wallet.example:4000/consent?client_id=${activeOauthQuery.client_id}`;
-          document.getElementById('oauth-step-login').style.display = 'none';
-          document.getElementById('oauth-step-consent').style.display = 'flex';
-          document.getElementById('consent-username-tag').innerText = `${loginData.user.name} (${loginData.user.id})`;
-        } else {
-          showToast(loginData.error || 'Tài khoản ví hoặc mật khẩu không đúng', true);
-        }
-      } catch (err) {
-        showToast('Lỗi kết nối Wallet AS', true);
-      }
-    });
-
-    // Step 2 In-App: Consent Decision (Approve or Deny)
-    async function handleConsentDecision(decision) {
-      if (!activeOauthQuery || !authenticatedWalletUser) return;
-
-      try {
-        // Send consent decision to Wallet AS
-        const consentRes = await fetch(`${WALLET_AS}/consent`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({
-            decision,
-            return_query: activeOauthQuery,
-            user_id: authenticatedWalletUser.id,
-          }),
-        });
-        const consentData = await consentRes.json();
-
-        if (decision !== 'approve') {
-          // Denied
-          showToast('Người dùng đã từ chối cấp quyền ví cho Taxi', true);
-          closeOAuthSheet();
-          updateStatus();
-          return;
-        }
-
-        if (consentData.ok && consentData.code) {
-          // 3. Callback to Taxi Server /cb with code and state to finish token exchange
-          showToast('Ví đã cấp code! Taxi Server đang đổi token qua back-channel...');
-          const cbRes = await fetch(`${TAXI_SERVER}/cb?code=${consentData.code}&state=${consentData.state}&format=json`, {
-            credentials: 'include',
-          });
-          const cbData = await cbRes.json();
-
-          if (cbData.ok) {
-            showToast(`Liên kết ví thành công! Số dư: ${(cbData.balance || 500000).toLocaleString('vi-VN')} đ`);
-            closeOAuthSheet();
-            updateStatus();
-          } else {
-            showToast(`Lỗi đổi token: ${cbData.error || cbData.description}`, true);
-            closeOAuthSheet();
-          }
-        } else {
-          showToast(consentData.error || 'Lỗi cấp mã ủy quyền từ AS', true);
-          closeOAuthSheet();
-        }
-      } catch (err) {
-        showToast('Lỗi xử lý kết quả ủy quyền', true);
-        closeOAuthSheet();
-      }
-    }
 
     function closeOAuthSheet(canceled = false) {
       document.getElementById('oauth-sheet').style.display = 'none';
@@ -2024,11 +1833,7 @@
 
     // Step 3 In-App: Settings & Revoke Consent
     document.getElementById('btn-open-wallet-settings').addEventListener('click', () => {
-      document.getElementById('oauth-sheet').style.display = 'flex';
-      document.getElementById('oauth-step-login').style.display = 'none';
-      document.getElementById('oauth-step-consent').style.display = 'none';
-      document.getElementById('oauth-step-settings').style.display = 'flex';
-      document.getElementById('inapp-url-text').innerText = 'as.wallet.example:4000/account/permissions';
+      window.location.assign(`${WALLET_AS}/account`);
     });
 
     async function executeRevokeConsent() {
@@ -2040,15 +1845,12 @@
           body: JSON.stringify({ user_id: 'u_alice', client_id: 'taxi-web' }),
         });
         const data = await res.json();
-        try {
-          await fetch(`${TAXI_SERVER}/api/taxi/unlink`, { method: 'POST', credentials: 'include' });
-        } catch (err) {
-          console.error('Error calling taxi unlink:', err);
-        }
         if (data.ok) {
           showToast('Đã gỡ quyền thành công! Refresh family của Taxi đã bị thu hồi.');
           closeOAuthSheet();
           await updateStatus();
+        } else {
+          showToast(data.error || 'Hãy đăng nhập ví trước khi gỡ quyền', true);
         }
       } catch (e) {
         showToast('Lỗi khi gỡ quyền', true);
@@ -2973,7 +2775,7 @@
         const res = await fetch(`${WALLET_AS}/admin/state`);
         if (res.ok) {
           const state = await res.json();
-          currentSecurityMode = state.isHardened ? 'after' : 'before';
+          currentSecurityMode = state.config?.isHardened ? 'after' : 'before';
           updateSecurityModeUI(currentSecurityMode);
         }
       } catch (err) {
@@ -3016,6 +2818,33 @@
 
     function runCurrentSuiteAll() {
       runAttackSuite(currentSecurityMode);
+    }
+
+    async function runExtraChecks() {
+      if (attackRunning) return;
+      attackRunning = true;
+      const button = document.getElementById('btn-verify-extra');
+      const output = document.getElementById('attack-output');
+      const state = document.getElementById('attack-run-state');
+      button.disabled = true;
+      state.textContent = 'Đang kiểm tra bổ sung…';
+      output.textContent = 'Kiểm tra consent, scope, gỡ quyền và M2M (reset dữ liệu OAuth lab)…\n';
+      try {
+        const response = await fetch('/api/security-tests/verify', { method: 'POST' });
+        const result = await response.json();
+        output.textContent += result.output || result.error || '';
+        if (!response.ok || !result.ok) throw new Error('Kiểm tra thất bại; xem log');
+        currentSecurityMode = 'after';
+        updateSecurityModeUI(currentSecurityMode);
+        state.textContent = 'Kiểm tra bổ sung thành công';
+        showToast('Đã kiểm tra consent, scope, gỡ quyền và M2M');
+      } catch (error) {
+        state.textContent = 'Kiểm tra bổ sung thất bại';
+        showToast(error.message, true);
+      } finally {
+        button.disabled = false;
+        attackRunning = false;
+      }
     }
 
     async function runSingleAttack(scenarioId) {
@@ -3064,6 +2893,7 @@
           pending += tail;
         }
         if (pending) handleAttackLine(pending);
+        if (!/\[WEB_RUNNER_EXIT\]\s+0\b/.test(output.textContent)) throw new Error('Attack runner thất bại; xem log');
         runState.textContent = `Hoàn tất Ca ${scenarioId}`;
         showToast(`Đã kiểm thử xong Ca ${scenarioId}`);
       } catch (error) {
@@ -3116,6 +2946,7 @@
           pending += tail;
         }
         if (pending) handleAttackLine(pending);
+        if (!/\[WEB_RUNNER_EXIT\]\s+0\b/.test(document.getElementById('attack-output').textContent)) throw new Error('Attack runner thất bại; xem log');
         runState.textContent = 'Hoàn tất · ' + (mode === 'after' ? 'hardened' : 'baseline');
         showToast('Hoàn tất toàn bộ 9 kịch bản tấn công');
       } catch (error) {

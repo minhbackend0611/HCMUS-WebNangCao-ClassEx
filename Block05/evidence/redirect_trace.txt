@@ -1,36 +1,5 @@
-======================================================================
-  TRACE REDIRECT LUỒNG LIÊN KẾT VÍ OAUTH2 + PKCE
-  Thời gian: 2026-10-22T04:09:15.153Z
-  (Đã che giá trị nhạy cảm: code, verifier, client_secret, token)
-======================================================================
-
-[BƯỚC 1] Alice bấm "Liên kết ví Wallet" trên Taxi App
-  URL: http://localhost:4002/auth/start
-
-[BƯỚC 2] Taxi Server trả 302 Redirect sang Wallet AS /authorize
-  URL: http://localhost:4000/authorize?client_id=taxi-web&redirect_uri=http://localhost:4002/cb&response_type=code&scope=wallet:read+wallet:charge+offline_access&state=xyz_1dab6f212cbf&code_challenge=GHpV4vntQE...&code_challenge_method=S256
-
-[BƯỚC 3] Alice đăng nhập tài khoản ví tại Wallet AS
-  URL: http://localhost:4000/login
-  Body: {"username":"alice@wallet.example","password":"[PASSWORD_REDACTED]"}
-
-[BƯỚC 4] Alice bấm "Đồng ý cấp quyền" trên màn hình Consent của AS
-  URL: http://localhost:4000/consent
-  Body: {"decision":"approve","scopes":["wallet:read","wallet:charge","offline_access"]}
-
-[BƯỚC 5] Wallet AS cấp Authorization Code (sống 60s), 302 Redirect về Taxi Callback
-  URL: http://localhost:4002/cb?code=[CODE_#O3qZMBdG... @ 11:09:15 AM]&state=xyz_1dab6f212cbf
-
-[BƯỚC 6] Taxi Server gọi /token bằng HTTP Basic Auth (Back-channel)
-  URL: http://localhost:4000/token
-  Headers: {"Authorization":"Basic [CLIENT_BASIC_AUTH_REDACTED]"}
-  Body: {"grant_type":"authorization_code","code":"[CODE_REDACTED]","code_verifier":"[CODE_VERIFIER_REDACTED]"}
-
-[BƯỚC 7] Wallet AS trả về cặp Access Token (JWT ES256) và Refresh Token
-  URL: http://localhost:4000/token
-  Body: {"token_type":"Bearer","expires_in":120,"access_token":"[JWT_ES256_REDACTED exp=11:11:15 AM]","refresh_token":"[REFRESH_TOKEN_GEN_1_REDACTED]"}
-
-[BƯỚC 8] Taxi Server gọi Wallet API đọc số dư khởi tạo qua JWT Bearer token
-  URL: http://localhost:4001/wallet/balance
-  Headers: {"Authorization":"Bearer [JWT_REDACTED]"}
-  Body: {"user_id":"u_alice","balance":500000,"currency":"VND","principal_type":"user","client_id":"taxi-web"}
+[2026-10-29T14:44:35.084Z] GET /auth/start → HTTP 302, redirect tới Wallet AS /authorize; state và challenge đã che
+[2026-10-29T14:44:35.086Z] GET /authorize → HTTP 200, hiển thị trang đăng nhập
+[2026-10-29T14:44:36.656Z] POST /login → HTTP 200; cookie và mật khẩu đã che
+[2026-10-29T14:44:38.162Z] POST /consent → HTTP 302, redirect /cb?code=[REDACTED]&state=[REDACTED]
+[2026-10-29T14:44:39.739Z] GET /cb → HTTP 200; Taxi đổi code qua openid-client và đọc số dư 500000

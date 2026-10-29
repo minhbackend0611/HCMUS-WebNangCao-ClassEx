@@ -1,7 +1,7 @@
 ======================================================================
   OAUTH2 ATTACK SUITE - 9 KỊCH BẢN TẤN CÔNG BẮT BUỘC
   Chế độ kiểm thử: HARDENED (AFTER - ĐÃ GIA CỐ)
-  Thời gian chạy:  2026-10-28T14:45:10.736Z
+  Thời gian chạy:  2026-10-29T14:45:49.266Z
 ======================================================================
 
 [KỊCH BẢN 1] redirect_uri không đăng ký (http://evil.example/cb)

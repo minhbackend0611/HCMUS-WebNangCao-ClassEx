@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { decodeJwt } from 'jose';
+import 'dotenv/config';
 
 const AS_URL = 'http://localhost:4000';
 const evidenceDir = path.resolve(process.cwd(), 'evidence');
@@ -70,7 +71,7 @@ async function main() {
   const res1 = await fetch(`${AS_URL}/token`, {
     method: 'POST',
     headers: {
-      'Authorization': basicAuth('taxi-web', 'taxi_super_secret_2026'),
+      'Authorization': basicAuth('taxi-web', process.env.TAXI_CLIENT_SECRET),
       'Content-Type': 'application/x-www-form-urlencoded',
     },
     body: new URLSearchParams({
@@ -87,7 +88,7 @@ async function main() {
   const res2 = await fetch(`${AS_URL}/token`, {
     method: 'POST',
     headers: {
-      'Authorization': basicAuth('taxi-web', 'taxi_super_secret_2026'),
+      'Authorization': basicAuth('taxi-web', process.env.TAXI_CLIENT_SECRET),
       'Content-Type': 'application/x-www-form-urlencoded',
     },
     body: new URLSearchParams({
@@ -102,7 +103,7 @@ async function main() {
   const res3 = await fetch(`${AS_URL}/token`, {
     method: 'POST',
     headers: {
-      'Authorization': basicAuth('taxi-m2m', 'taxi_m2m_secret_2026'),
+      'Authorization': basicAuth('taxi-m2m', process.env.TAXI_M2M_CLIENT_SECRET),
       'Content-Type': 'application/x-www-form-urlencoded',
     },
     body: new URLSearchParams({
@@ -120,9 +121,9 @@ Tài liệu này ghi nhận kết quả phản hồi **thực tế** được th
 | Trường phản hồi / Claim JWT | \`authorization_code\` (Taxi Web) | \`refresh_token\` (Taxi Server) | \`client_credentials\` (Taxi M2M) | Đối chiếu tiêu chuẩn RFC 6749 mục 5.1 |
 |---|---|---|---|---|
 | **HTTP Status Code** | \`${res1.status} OK\` | \`${res2.status} OK\` | \`${res3.status} OK\` | Bắt buộc \`200 OK\` khi thành công. |
-| **token_type** | \`${data1.token_type}\` | \`${data2.token_type}\` | \`${data3.token_type}\` | Bắt buộc (RFC 6749 quy định kiểu Bearer, không phân biệt hoa thường). |
+| **token_type** | \`${data1.token_type}\` | \`${data2.token_type}\` | \`${data3.token_type}\` | RFC 6749 yêu cầu trường token_type; lab sử dụng Bearer. |
 | **expires_in** | \`${data1.expires_in}s\` | \`${data2.expires_in}s\` | \`${data3.expires_in}s\` | Khuyến nghị (số giây JWT còn hiệu lực). |
-| **refresh_token** | Có (\`${data1.refresh_token ? data1.refresh_token.substring(0, 10) + '...' : 'Không'}\`) | Có (\`${data2.refresh_token ? data2.refresh_token.substring(0, 10) + '...' : 'Không'}\`) | **Không có** (Không áp dụng) | Tùy chọn; chỉ phát khi có scope \`offline_access\`; tuyệt đối KHÔNG cấp cho client credentials. |
+| **refresh_token** | ${data1.refresh_token ? 'Có (đã che)' : 'Không'} | ${data2.refresh_token ? 'Có (đã che)' : 'Không'} | ${data3.refresh_token ? 'Có (đã che)' : '**Không có**'} | Lab chỉ phát khi có offline_access; đề yêu cầu không cấp cho client credentials. |
 | **scope** | \`${data1.scope}\` | \`${data2.scope}\` | \`${data3.scope}\` | Tùy chọn nếu trùng với yêu cầu; bắt buộc nếu khác scope yêu cầu ban đầu. |
 | **JWT sub (Subject)** | \`${jwt1.sub}\` (Alice) | \`${jwt2.sub}\` (Alice) | \`${jwt3.sub}\` (taxi-m2m) | Định danh thực thể được cấp quyền (user ID hoặc client ID). |
 | **JWT aud (Audience)** | \`${jwt1.aud}\` | \`${jwt2.aud}\` | \`${jwt3.aud}\` | Định danh Resource Server (\`wallet-api\`). |

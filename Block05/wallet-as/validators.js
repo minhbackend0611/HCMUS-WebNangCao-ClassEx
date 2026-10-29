@@ -89,7 +89,15 @@ export function authenticateClient(req) {
 
   const base64Credentials = authHeader.substring(6).trim();
   const credentials = Buffer.from(base64Credentials, 'base64').toString('utf-8');
-  const [clientId, clientSecret] = credentials.split(':');
+  const [encodedId, encodedSecret] = credentials.split(':');
+  let clientId, clientSecret;
+  try {
+    const decode = value => decodeURIComponent(value.replace(/\+/g, ' '));
+    clientId = decode(encodedId || '');
+    clientSecret = encodedSecret === undefined ? undefined : decode(encodedSecret);
+  } catch {
+    return { ok: false, status: 401, error: 'invalid_client', errorDescription: 'Invalid Basic Auth encoding' };
+  }
 
   if (!clientId || clientSecret === undefined) {
     return { ok: false, status: 401, error: 'invalid_client', errorDescription: 'Invalid Basic Auth format' };

@@ -4,6 +4,7 @@ node_modules/
 # Environment Variables & Private Keys
 .env
 keys/private.pem
+keys/jwks.json
 
 # SQLite Database & Write-Ahead Log (WAL) Runtime Files
 *.db

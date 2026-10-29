@@ -38,10 +38,12 @@ TAXI_SERVER_PORT=4002
 TAXI_APP_PORT=4003
 
 TAXI_CLIENT_ID=taxi-web
-TAXI_CLIENT_SECRET=taxi_super_secret_2026
+TAXI_CLIENT_SECRET=${crypto.randomBytes(32).toString('base64url')}
+TAXI_M2M_CLIENT_SECRET=${crypto.randomBytes(32).toString('base64url')}
 TAXI_REDIRECT_URI=http://localhost:4002/cb
 
 KEY_ID=${kid}
+AS_PRIVATE_KEY_PATH=keys/private.pem
 `;
 
   fs.writeFileSync(envPath, envContent, 'utf-8');

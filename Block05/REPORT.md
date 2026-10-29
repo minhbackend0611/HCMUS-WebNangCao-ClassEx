@@ -25,13 +25,14 @@ Block05/
 
 | Thư viện | Phiên bản | Mục đích sử dụng |
 |---|---|---|
-| `node` | `v20.x` / `v24.x` | Runtime xử lý ECMAScript Modules, Web Crypto API native |
+| `node` | `v22.x` | Runtime xử lý ECMAScript Modules, Web Crypto API native |
 | `express` | `5.3.0` | Xây dựng REST API và định tuyến cho cả 4 dịch vụ |
 | `better-sqlite3` | `12.11.1` | Quản lý cơ sở dữ liệu SQLite cục bộ với Transaction đồng bộ, nguyên tử |
 | `jose` | `6.2.13` | Ký & thẩm định JWT `ES256` (ECDSA P-256), tự sinh `kid` và xuất JWKS |
 | `bcryptjs` | `3.0.3` | Băm mật khẩu người dùng (`Alice`, `Bob`) và `client_secret` an toàn |
 | `cookie-parser` | `1.4.7` | Quản lý session cookie an toàn (HttpOnly) |
 | `cors` | `2.8.6` | Cấu hình chia sẻ tài nguyên giữa các cổng mạng nội bộ |
+| `openid-client` | `6.8.8` | Sinh state, PKCE; tạo request, đổi code và refresh token |
 
 ---
 
@@ -40,7 +41,7 @@ Block05/
 ### 2.1. Wallet Authorization Server (Wallet AS - Cổng 4000)
 - **Tài khoản người dùng**: Quản lý `Alice` và `Bob`. Mật khẩu được băm bằng `bcryptjs` trước khi lưu vào bảng `users`.
 - **Trang Login & Trang Consent**: Giao diện Light Mode trực quan tại Wallet AS. Người dùng nhập mật khẩu trên trang của AS, Taxi Server tuyệt đối không nhìn thấy thông tin đăng nhập. Màn hình Consent hiển thị rõ ràng từng quyền xin truy cập (`wallet:read`, `wallet:charge`, `offline_access`) kèm quyết định Đồng ý hoặc Từ chối.
-- **Cặp khóa ES256 & JWKS**: Sử dụng thuật toán bất đối xứng ECDSA P-256 (`ES256`). Khóa bí mật lưu tại `keys/private.pem` được nạp qua biến môi trường. Khóa công khai được công bố tự động tại `http://localhost:4000/.well-known/jwks.json`.
+- **Cặp khóa ES256 & JWKS**: Sử dụng ECDSA P-256 (`ES256`). Đường dẫn khóa riêng được lấy từ `AS_PRIVATE_KEY_PATH`; file khóa và client secret sinh cục bộ, không đưa vào repo. Khóa công khai được công bố tại `http://localhost:4000/.well-known/jwks.json`.
 - **Bảng dữ liệu trong SQLite**:
   - `clients`: Lưu danh sách client (`taxi-web`, `taxi-m2m`), `client_secret` băm, `redirect_uris`, `allowed_scopes`, `allowed_grant_types`.
   - `auth_codes`: Lưu mã băm code (`code_hash`), `client_id`, `user_id`, `redirect_uri`, `scope`, `code_challenge`, `code_challenge_method`, `expires_at`, `used`.
@@ -50,7 +51,7 @@ Block05/
 ### 2.2. Contract Access Token & Thẩm Định Tại Wallet API (Cổng 4001)
 - **Cấu trúc JWT Access Token**:
   - Ký bằng thuật toán `ES256`.
-  - `iss`: `"http://localhost:4000"` (Ngăn ngừa AS Mix-Up theo RFC 9207).
+  - `iss`: `"http://localhost:4000"` (issuer được Wallet API kiểm tra).
   - `aud`: `"wallet-api"` (Đảm bảo token chỉ có giá trị tại Wallet API).
   - `sub`: `"u_alice"` (khi là user) hoặc `"taxi-m2m"` (khi là M2M client).
   - `client_id`: `"taxi-web"` hoặc `"taxi-m2m"`.
@@ -63,7 +64,7 @@ Block05/
   - `GET /wallet/balance`: Yêu cầu scope `wallet:read`.
   - `POST /wallet/charges`: Yêu cầu scope `wallet:charge` VÀ bắt buộc `principal_type === "user"`. Client M2M dù có token cũng bị từ chối với `403 Forbidden`.
   - `GET /public/rates`: Yêu cầu scope `rates:read` (hỗ trợ cả token user và token M2M).
-  - **Idempotency Key**: Bắt buộc header `Idempotency-Key` khi trừ tiền. Wallet API lưu khóa trong bảng `idempotent_keys`. Nếu nhận key đã xử lý, trả lại kết quả cũ ngay lập tức mà không trừ tiền lần 2 và không tăng bộ đếm giao dịch (`charge_count`).
+- **Idempotency Key**: Bắt buộc header `Idempotency-Key` khi trừ tiền. Wallet API lưu các key trong `Map` của tiến trình. Trong cùng một lần chạy, request lặp được trả kết quả cũ mà không trừ tiền lần 2. Dữ liệu này mất khi Wallet API khởi động lại.
 
 ### 2.3. Taxi Server (Confidential Client - Cổng 4002)
 - **Bảo mật Secret**: `client_secret` của `taxi-web` chỉ được lưu trên server, không bao giờ lộ ra trình duyệt.
@@ -79,14 +80,14 @@ Thay vì chỉ liệt kê các tính năng, bảng dưới đây làm rõ **LÝ 
 |---|---|---|
 | **1. Tách 4 tiến trình độc lập (:4000, :4001, :4002, :4003)** | Phản ánh đúng **Ranh giới tin cậy (Trust Boundaries)** trong thế giới thực. Dịch vụ Taxi và Ví điện tử thuộc hai pháp nhân độc lập, chạy trên hạ tầng mạng khác nhau. Không được chia sẻ bộ nhớ (In-memory state) hay gọi hàm trực tiếp mà bắt buộc phải chuẩn hóa giao thức qua REST API và JWKS. | Nếu gộp chung tiến trình (Monolith) hoặc dùng in-memory bus, bài tập sẽ mất đi giá trị mô phỏng thực tế về tấn công mạng, rò rỉ Front-channel và độ trễ phân tán. |
 | **2. Bắt buộc PKCE S256 cho cả Confidential Client** | Tuân thủ khuyến nghị bảo mật mới nhất **RFC 9700 (OAuth 2.0 Security BCP)**. Dù `taxi-web` là confidential client có `client_secret` ở back-channel, mã Authorization Code vẫn phải đi qua Front-channel (trình duyệt). PKCE tạo ra cơ chế **Phòng thủ theo chiều sâu (Defense-in-Depth)**: mã code bị gắn chặt với `code_verifier` chỉ sinh ra và lưu tại server của Taxi. | Nếu không có PKCE, kẻ tấn công nghe lén được mã code trên mạng Wi-Fi công cộng hoặc qua history trình duyệt có thể dùng chính mã code đó để tấn công **Authorization Code Injection** hoặc đổi token nếu kết hợp với lỗ hổng rò rỉ secret. |
-| **3. Thuật toán ký `ES256` (ECDSA P-256) thay vì RS256 hay HS256** | - **So với HS256 (Symmetric):** HS256 dùng chung một secret giữa AS và Resource Server. Nếu Resource Server bị thỏa hiệp, hacker có thể tự tạo và ký giả mạo access token cho bất kỳ ai. `ES256` là chữ ký bất đối xứng: chỉ Wallet AS giữ private key để ký, Resource Server chỉ cần public key để kiểm tra.<br>- **So với RS256 (RSA 2048-bit):** `ES256` có độ an toàn mật mã tương đương RSA 3072-bit nhưng kích thước khóa và chữ ký nhỏ hơn gấp 4 lần (~64 bytes vs ~256 bytes). Giúp tiết kiệm băng thông mạng 4G/5G khi truyền Bearer token trong mỗi request gọi xe và giảm tải CPU khi tính toán chữ ký số. | Dùng HS256 vi phạm nguyên tắc Zero-Trust giữa các dịch vụ. Dùng RS256 làm tăng kích thước HTTP Header và tiêu tốn CPU máy chủ hơn gấp nhiều lần khi xác thực lưu lượng lớn. |
-| **4. Công bố JWKS động tại `/.well-known/jwks.json`** | Giúp Resource Server (Wallet API) tự động tải và cache khóa công khai dựa vào `kid` (Key ID) trong JWT Header. Cho phép **Xoay khóa định kỳ (Zero-downtime Key Rotation)**: khi AS sinh cặp khóa mới, Resource Server tự động lấy khóa mới qua mạng mà không cần restart server hay sửa file cấu hình tĩnh. | Nếu dùng hardcoded public key file, mỗi lần đổi khóa ký sẽ gây gián đoạn toàn bộ dịch vụ ví và đòi hỏi cập nhật thủ công trên tất cả các Resource Server vệ tinh. |
-| **5. Thẩm định JWT Offline tại Resource Server thay vì Introspection (RFC 7662)** | Vào giờ cao điểm tan tầm, hàng vạn chuyến xe taxi kết thúc đồng thời. Nếu mỗi giao dịch trừ tiền Wallet API đều phải gọi ngược Wallet AS (Token Introspection) qua HTTP để hỏi: AS sẽ ngay lập tức trở thành **Nút thắt cổ chai (Bottleneck)** và **Điểm sụp đổ duy nhất (Single Point of Failure)**. Thẩm định offline qua JWKS cho phép Wallet API kiểm tra tính hợp lệ của token trong chưa đầy 1 mili-giây với chi phí tài nguyên cực thấp. | Introspection làm tăng độ trễ thanh toán gấp hàng chục lần và gây sập toàn bộ hệ thống ví nếu AS gặp sự cố quá tải. |
-| **6. Refresh Token Rotation & Family Reuse Detection** | Refresh token có thời hạn sống dài (7 ngày) để phục vụ thanh toán nền khi người dùng offline. Nếu refresh token bị hacker trộm qua database breach hoặc rò rỉ đường truyền, hacker có thể âm thầm chiếm quyền lâu dài. Rotation buộc mỗi lần dùng token phải đổi lấy một token mới. Nếu token cũ đã dùng xuất hiện lại (Reuse), AS phát hiện ngay hành vi rò rỉ và **Lập tức thu hồi toàn bộ Token Family**, chặn đứng kẻ gian. | Nếu dùng static refresh token, một khi token bị lộ, hacker sẽ duy trì quyền truy cập vĩnh viễn cho đến khi người dùng phát hiện và đổi mật khẩu ví. |
-| **7. Bắt buộc `Idempotency-Key` & Per-user Mutex Lock** | Khi xe di chuyển qua hầm hoặc vùng sóng yếu, kết nối mạng giữa Taxi Server và Wallet API dễ bị timeout hoặc chập chờn. Phía client thường tự động gửi lại request (Network Retry). Bảng `idempotent_keys` đảm bảo dù cùng một yêu cầu thanh toán được gửi lại 10 hay 100 lần, ví của Alice **chỉ bị trừ tiền đúng 1 lần duy nhất** (`charge_count` không tăng). Mutex Lock trên từng User ID đảm bảo các chuyến đi liên tiếp được xử lý tuần tự, loại bỏ race condition khi refresh token. | Nếu không có Idempotency, mạng chập chờn sẽ khiến hành khách bị trừ tiền 2 hoặc nhiều lần cho cùng một chuyến đi, gây khiếu nại nghiêm trọng trong dịch vụ tài chính. |
+| **3. Ký `ES256`** | AS ký bằng khóa riêng; Wallet API chỉ cần khóa công khai để xác minh. | Khóa riêng phải được giữ ngoài repo và bảo vệ khi triển khai. |
+| **4. Công bố JWKS** | Wallet API tải và cache khóa công khai theo `kid`. | Lab đọc khóa khi AS khởi động; chưa triển khai xoay khóa không gián đoạn. |
+| **5. Kiểm JWT offline** | Wallet API dùng JWKS thay vì gọi introspection cho từng request. | JWT đã cấp còn hiệu lực đến `exp` sau khi refresh token bị thu hồi; chưa có phép đo hiệu năng. |
+| **6. Refresh Token Rotation & Family Reuse Detection** | Mỗi lần refresh xoay refresh token. Khi token đã xoay được dùng lại, AS thu hồi refresh family. | JWT đã cấp vẫn có thể được dùng tới `exp`; refresh token tĩnh làm tăng thời gian khai thác khi bị lộ. |
+| **7. `Idempotency-Key` & per-user mutex** | Map lưu kết quả theo key trong một tiến trình; mutex tuần tự hóa job của cùng user. | Map mất khi restart và không bảo vệ nhiều instance; production cần lưu bền vững và đồng bộ. |
 | **8. Phân quyền thực thể qua Claim `principal_type: user vs client`** | Phân định rõ ràng giữa quyền ủy quyền của con người (`user`) và quyền của ứng dụng máy móc (`client`). Endpoint trừ tiền `POST /wallet/charges` kiểm tra đồng thời cả 2 điều kiện: scope `wallet:charge` VÀ `principal_type === 'user'`. Do đó, Client Credentials M2M (`taxi-m2m`) dù có thể xin cấp token cũng tuyệt đối không thể gọi API trừ tiền tài khoản người dùng (nhận ngay `403 Forbidden`). | Nếu chỉ kiểm tra scope dạng chuỗi thô mà không kiểm tra ngữ cảnh thực thể (`principal_type`), một ứng dụng M2M nội bộ bị lộ secret có thể lạm quyền trừ sạch tiền ví của các hành khách. |
 | **9. Khớp chuỗi chính xác 100% (Exact Match) cho `redirect_uri`** | Chặn đứng kỹ thuật tấn công **Open Redirect** và **Path Traversal**. Chỉ cho phép chuyển hướng đúng URL đã khai báo trước (`http://localhost:4002/cb`). | Nếu dùng kiểm tra tiền tố (Prefix matching) hoặc Wildcard (`*.taxi.example`), kẻ tấn công có thể tạo domain lừa đảo dạng `http://localhost:4002.evil.com` hoặc dùng `../evil/cb` để chiếm đoạt Authorization Code. |
-| **10. SQLite WAL Mode kết hợp Synchronous Atomic Transactions** | Sử dụng chế độ Write-Ahead Logging (WAL) của `better-sqlite3` kết hợp khối lệnh đồng bộ `db.transaction(...)`. Khi đổi code lấy token, việc kiểm tra code, đánh dấu `used = 1` và ghi nhận refresh token diễn ra trong **Một giao dịch nguyên tử duy nhất (Atomic Transaction)**. | Nếu dùng các thư viện async không có lock hoặc chia thành nhiều câu lệnh SQL rời rạc, hai request gửi tới cùng một thời điểm có thể gây ra hiện tượng Race Condition (Time-of-Check to Time-of-Use - TOCTOU), cho phép đổi 1 mã code thành 2 cặp token hợp lệ. |
+| **10. SQLite WAL và transaction** | Sau các bước kiểm tra, cập nhật code với điều kiện chưa dùng và ghi refresh token được thực hiện trong một transaction. | JWT được ký sau transaction; cần xử lý và kiểm thử thêm lỗi ký token trong hệ thống production. |
 
 ---
 
@@ -98,9 +99,10 @@ Bảng tổng hợp toàn bộ các chốt chặn kiểm tra được hiện th�
 | Điểm cuối (Endpoint) | Điều kiện kiểm tra an ninh | Hành vi phản hồi khi không hợp lệ | Ngăn chặn kịch bản tấn công nào |
 |---|---|---|---|
 | `GET /authorize` | `client_id` tồn tại trong bảng `clients` | Hiện thông báo lỗi trực tiếp tại trang AS (`HTTP 400`), **không redirect** | Giả mạo Client ID, lừa người dùng cấp quyền cho ứng dụng ma |
-| `GET /authorize` | `redirect_uri` phải khớp chính xác 100% với cấu hình đăng ký | Báo lỗi trực tiếp tại trang AS (`HTTP 400 invalid_redirect_uri`), **tuyệt đối không redirect** | **Kịch bản 1**: Tấn công Open Redirect đánh cắp mã code sang `evil.example` (RFC 6749 mục 10.6) |
+| `GET /authorize` | `redirect_uri` phải khớp chính xác 100% với cấu hình đăng ký | Báo lỗi trực tiếp tại trang AS (`HTTP 400 invalid_redirect_uri`), **không redirect** | **Kịch bản 1**: Tấn công Open Redirect đánh cắp mã code sang `evil.example` (RFC 6749 mục 10.6) |
 | `GET /authorize` | Bắt buộc có `code_challenge` với `method === 'S256'` | `302 Redirect` về client kèm `error=invalid_request` & giữ nguyên `state` | **Kịch bản 2**: Tấn công hạ cấp bỏ qua PKCE trên mobile/SPA (RFC 7636 & RFC 9700) |
 | `GET /authorize` | Mọi `scope` yêu cầu phải nằm trong danh mục `allowed_scopes` của client | `302 Redirect` về client kèm `error=invalid_scope` & giữ nguyên `state` | **Kịch bản 3**: Leo thang đặc quyền, tiêm scope trái phép `wallet:admin` |
+| `POST /consent` | Phiên Wallet đã xác thực và yêu cầu đã được kiểm tra được giữ phía server | `401 unauthorized` nếu chưa đăng nhập; `400 invalid_request` nếu không có yêu cầu hợp lệ | Không cho giả `user_id` hoặc đổi redirect/scope trong form consent |
 | `POST /consent` | Người dùng bấm Từ chối (Deny) | `302 Redirect` về client kèm `error=access_denied` & giữ nguyên `state` | Tôn trọng quyền của người dùng khi không muốn liên kết |
 | `POST /token` | Xác thực danh tính Client qua HTTP Basic Auth (`client_id` + `client_secret`) | Trả về `401 Unauthorized` kèm `{"error": "invalid_client"}` | **Kịch bản 4**: Mạo danh Client ID gọi token endpoint với secret giả mạo |
 | `POST /token` | Mã Authorization Code phải tồn tại và chưa bị đánh dấu `used` | Trả về `400 Bad Request` kèm `{"error": "invalid_grant"}` | Đổi code không hợp lệ hoặc code giả |
@@ -108,7 +110,7 @@ Bảng tổng hợp toàn bộ các chốt chặn kiểm tra được hiện th�
 | `POST /token` | Client ID xác thực phải khớp với Client ID đã cấp mã code | Trả về `400 Bad Request` kèm `{"error": "invalid_grant", "error_description": "Client ID mismatch"}` | **Kịch bản 6**: Client lạ (`taxi-m2m`) trộm code của `taxi-web` đem đi đổi token |
 | `POST /token` | `redirect_uri` gửi lúc đổi token phải trùng khớp với lúc `/authorize` | Trả về `400 Bad Request` kèm `{"error": "invalid_grant"}` | Tấn công tráo đổi redirect_uri ở bước 2 |
 | `POST /token` | Thẩm định PKCE: $\text{BASE64URL}(\text{SHA-256}(\text{code\_verifier})) == \text{code\_challenge}$ | Trả về `400 Bad Request` kèm `{"error": "invalid_grant", "error_description": "PKCE failed"}` | **Kịch bản 5**: Kẻ tấn công chặn bắt được code trên front-channel nhưng không có verifier (Slide 32) |
-| `POST /token` | **Phát hiện tái sử dụng Authorization Code (Code Replay)** | Trả về `400 Bad Request` (`invalid_grant`) **VÀ lập tức thu hồi khẩn cấp toàn bộ Token Family đã cấp ở lần 1** | **Kịch bản 8**: Tấn công Code Replay theo chuẩn RFC 6749 mục 4.1.2 |
+| `POST /token` | **Phát hiện tái sử dụng Authorization Code (Code Replay)** | Trả `400 invalid_grant` và thu hồi refresh family; JWT đã cấp vẫn còn hiệu lực đến `exp` | **Kịch bản 8**: Tấn công Code Replay theo chuẩn RFC 6749 mục 4.1.2 |
 | `POST /token` | **Phát hiện tái sử dụng Refresh Token cũ (Reuse Detection)** | Trả về `400 Bad Request` (`invalid_grant`) **VÀ lập tức thu hồi toàn bộ Token Family** | **Kịch bản 9**: Kẻ tấn công replay Refresh Token cũ đã bị xoay vòng (Slide 22 & RFC 6749 mục 6) |
 | `POST /token` | Ràng buộc Client ID khi refresh: Refresh Token phải thuộc về client đang xác thực | Trả về `400 Bad Request` kèm `{"error": "invalid_grant"}` | **Kịch bản 9B**: Client khác (`taxi-m2m`) đem refresh token của `taxi-web` đi gia hạn |
 | `POST /token` | Kiểm tra trạng thái Consent: Người dùng chưa gỡ quyền (`revoked_at IS NULL`) | Trả về `400 Bad Request` kèm `{"error": "invalid_grant", "error_description": "consent was revoked"}` | **Gỡ quyền**: Ngăn chặn client tiếp tục refresh sau khi Alice hủy liên kết |
@@ -124,9 +126,9 @@ Dữ liệu được thu thập trực tiếp từ hệ thống thực tế qua 
 | Thuộc tính phản hồi / Claims JWT | `authorization_code` (Taxi Web) | `refresh_token` (Taxi Server) | `client_credentials` (Taxi M2M) | Đối chiếu chuẩn RFC 6749 mục 5.1 |
 |---|---|---|---|---|
 | **HTTP Status Code** | `200 OK` | `200 OK` | `200 OK` | Bắt buộc `200 OK` khi yêu cầu hợp lệ |
-| **token_type** | `Bearer` | `Bearer` | `Bearer` | Bắt buộc (RFC 6749 quy định kiểu Bearer) |
+| **token_type** | `Bearer` | `Bearer` | `Bearer` | RFC 6749 yêu cầu `token_type`; lab chọn Bearer. |
 | **expires_in** | `120` (giây) | `120` (giây) | `120` (giây) | Khuyến nghị (thời gian sống của access token) |
-| **refresh_token** | Có (`rt_xxxx...`) | Có (`rt_yyyy...`) | **Không có** | Bắt buộc không phát refresh token cho Client Credentials (RFC 6749 mục 4.4.3) |
+| **refresh_token** | Có (đã che) | Có (đã che) | **Không có** | Theo yêu cầu của bài, client credentials không nhận refresh token. |
 | **scope** | `wallet:read wallet:charge offline_access` | `wallet:read wallet:charge offline_access` | `rates:read` | Scope thực tế được cấp sau khi duyệt |
 | **JWT sub (Subject)** | `u_alice` | `u_alice` | `taxi-m2m` | Định danh thực thể được ủy quyền |
 | **JWT aud (Audience)** | `wallet-api` | `wallet-api` | `wallet-api` | Định danh Resource Server tiếp nhận token |
@@ -137,60 +139,19 @@ Dữ liệu được thu thập trực tiếp từ hệ thống thực tế qua 
 
 ## 5. Bằng Chứng Thực Tế (Evidence Trích Xuất)
 
-### 5.1. Trace Redirect Của Lần Liên Kết Ví (Đã Che Mã Nhạy Cảm)
-*(Trích xuất từ `evidence/redirect_trace.txt`)*
+### 5.1. Trace liên kết ví
 
-```http
-[BƯỚC 1] Alice bấm "Liên kết ví Wallet" trên Taxi App
-  URL: http://localhost:4002/auth/start
+Trace được ghi khi chạy `npm run evidence`: Taxi tạo request qua `openid-client`, trình duyệt đi qua `/authorize`, đăng nhập và consent, rồi callback về Taxi để đổi code và đọc số dư. File [redirect_trace.txt](evidence/redirect_trace.txt) ghi status và thời gian quan sát; code, state, verifier, token, cookie và secret không ghi nguyên giá trị.
 
-[BƯỚC 2] Taxi Server trả 302 Redirect sang Wallet AS /authorize
-  URL: http://localhost:4000/authorize?client_id=taxi-web&redirect_uri=http://localhost:4002/cb&response_type=code&scope=wallet:read+wallet:charge+offline_access&state=xyz_1dab6f212cbf&code_challenge=GHpV4vntQE...&code_challenge_method=S256
+### 5.2. Job thanh toán khi không có phiên và token đã hết hạn
 
-[BƯỚC 3] Alice đăng nhập tài khoản ví tại Wallet AS
-  URL: http://localhost:4000/login
-  Body: {"username":"alice@wallet.example","password":"[PASSWORD_REDACTED]"}
+Script evidence đặt TTL access token là **15 giây cho riêng lần kiểm thử**, xóa phiên Taxi, gọi job không gửi cookie và đợi qua mốc hết hạn trước khi gọi job tiếp theo. Cấu hình mặc định sau đó được đưa về 120 giây.
 
-[BƯỚC 4] Alice bấm "Đồng ý cấp quyền" trên màn hình Consent của AS
-  URL: http://localhost:4000/consent
-  Body: {"decision":"approve","scopes":["wallet:read","wallet:charge","offline_access"]}
+- Lần đầu trừ 85.000 đ: số dư 500.000 → 415.000 đ, `charge_count = 1`.
+- Gửi lại cùng idempotency key: `idempotency_replayed = true`, bộ đếm vẫn là 1.
+- Sau mốc hết hạn, Taxi refresh rồi trừ chuyến thứ hai: số dư 330.000 đ, `charge_count = 2`.
 
-[BƯỚC 5] Wallet AS cấp Authorization Code (sống 60s), 302 Redirect về Taxi Callback
-  URL: http://localhost:4002/cb?code=[CODE_#O3qZMBdG... @ 11:09:15 AM]&state=xyz_1dab6f212cbf
-
-[BƯỚC 6] Taxi Server gọi /token bằng HTTP Basic Auth (Back-channel)
-  URL: http://localhost:4000/token
-  Headers: {"Authorization":"Basic [CLIENT_BASIC_AUTH_REDACTED]"}
-  Body: {"grant_type":"authorization_code","code":"[CODE_REDACTED]","code_verifier":"[CODE_VERIFIER_REDACTED]"}
-
-[BƯỚC 7] Wallet AS trả về cặp Access Token (JWT ES256) và Refresh Token
-  URL: http://localhost:4000/token
-  Body: {"token_type":"Bearer","expires_in":120,"access_token":"[JWT_ES256_REDACTED exp=11:11:15 AM]","refresh_token":"[REFRESH_TOKEN_GEN_1_REDACTED]"}
-
-[BƯỚC 8] Taxi Server gọi Wallet API đọc số dư khởi tạo qua JWT Bearer token
-  URL: http://localhost:4001/wallet/balance
-  Headers: {"Authorization":"Bearer [JWT_REDACTED]"}
-  Body: {"user_id":"u_alice","balance":500000,"currency":"VND","principal_type":"user","client_id":"taxi-web"}
-```
-
----
-
-### 5.2. Log Job Thanh Toán Nền Kèm Mốc Exp Và Bộ Đếm Trừ Tiền Wallet API
-*(Trích xuất từ `evidence/log_job_charge.txt`)*
-
-- **Giao dịch 1 (Khi token còn hạn)**:
-  - Alice Offline. Taxi Server gửi `POST /wallet/charges` kèm `Idempotency-Key: trip_alice_demo_01`.
-  - Wallet API kiểm tra exp còn 118s $\rightarrow$ Trừ 85.000 đ thành công.
-  - Số dư: $500.000 \rightarrow 415.000$ đ. **`charge_count = 1`**.
-- **Giao dịch 2 (Thử nghiệm Idempotency-Key replay)**:
-  - Gửi lại cùng request với `Idempotency-Key: trip_alice_demo_01`.
-  - Wallet API phát hiện key đã tồn tại: trả lại kết quả cũ.
-  - Số dư giữ nguyên: 415.000 đ. **`charge_count = 1` (Không tăng bộ đếm)**.
-- **Giao dịch 3 (Token hết hạn & Tự động Refresh Token Rotation)**:
-  - Token cũ hết hạn (`exp` đã qua). Taxi Server dùng `RT_Gen1` gửi lên `/token`.
-  - Wallet AS xoay vòng: vô hiệu hóa `RT_Gen1`, phát hành `RT_Gen2` và Access Token mới.
-  - Taxi Server dùng token mới trừ 85.000 đ cho chuyến thứ hai.
-  - Số dư: $415.000 \rightarrow 330.000$ đ. **`charge_count = 2`**.
+Thời gian và trạng thái HTTP thực tế nằm trong [log_job_charge.txt](evidence/log_job_charge.txt). Bài kiểm tra này dùng một tiến trình Wallet API; Map idempotency bị xóa khi tiến trình khởi động lại.
 
 ---
 
@@ -198,14 +159,14 @@ Dữ liệu được thu thập trực tiếp từ hệ thống thực tế qua 
 
 | Mã Ca | Kịch bản tấn công | Kết quả Baseline (`attack_before.txt`) | Kết quả Hardened (`attack_after.txt`) | Đánh giá an ninh |
 |---|---|---|---|---|
-| **Ca 1** | `redirect_uri` lạ (`evil.example`) | `Status 302` $\rightarrow$ Redirect sang `http://evil.example/cb` | **`Status 400`** $\rightarrow$ `invalid_redirect_uri` (Báo lỗi tại chỗ) | **Đã bảo vệ**: Ngăn chặn hoàn toàn rò rỉ mã code sang server hacker. |
+| **Ca 1** | `redirect_uri` lạ (`evil.example`) | `Status 200` $\rightarrow$ Request không bị kiểm tra tại `/authorize`; evidence chưa ghi nhận redirect sau consent | **`Status 400`** $\rightarrow$ `invalid_redirect_uri` (Báo lỗi tại chỗ) | **Đã bảo vệ**: Ngăn chặn hoàn toàn rò rỉ mã code sang server hacker. |
 | **Ca 2** | Thiếu PKCE `code_challenge` | `Status 200` $\rightarrow$ Chấp nhận request không có PKCE | **`Status 302`** $\rightarrow$ `error=invalid_request` (Bắt buộc PKCE) | **Đã bảo vệ**: Chống lại việc app độc hoặc attacker hạ cấp giao thức. |
 | **Ca 3** | Xin scope ngoài quyền (`wallet:admin`) | `Status 200` $\rightarrow$ Bỏ qua kiểm tra danh mục scope | **`Status 302`** $\rightarrow$ `error=invalid_scope` | **Đã bảo vệ**: Chặn đứng leo thang đặc quyền quản trị ví. |
 | **Ca 4** | Sai `client_secret` tại `/token` | `Status 400` $\rightarrow$ Báo lỗi thiếu tham số (không kiểm tra secret) | **`Status 401`** $\rightarrow$ `invalid_client` | **Đã bảo vệ**: Buộc mọi confidential client phải xác thực Basic Auth. |
 | **Ca 5** | Sai `code_verifier` (Trộm code) | `Status 200` $\rightarrow$ Bỏ qua PKCE, cấp token cho Hacker | **`Status 400`** $\rightarrow$ `invalid_grant` (PKCE verification failed) | **Đã bảo vệ**: Kẻ trộm code không có verifier thì không thể lấy token. |
 | **Ca 6** | Client lạ đổi code (`taxi-m2m`) | `Status 200` $\rightarrow$ Client lạ đổi được code của người khác | **`Status 400`** $\rightarrow$ `invalid_grant` (Client ID mismatch) | **Đã bảo vệ**: Khóa chặt quyền đổi code cho đúng client đã yêu cầu. |
 | **Ca 7** | Đổi code đã hết hạn TTL | `Status 200` $\rightarrow$ Chấp nhận code đã hết hạn | **`Status 400`** $\rightarrow$ `invalid_grant` (code expired) | **Đã bảo vệ**: Giới hạn cửa sổ khai thác code rò rỉ trong thời gian ngắn. |
-| **Ca 8** | Dùng lại code lần 2 (Code Replay) | `Status 200` $\rightarrow$ Cho phép đổi mã code lần thứ hai | **`Status 400`** $\rightarrow$ `invalid_grant` **& Thu hồi khẩn cấp token lần 1** | **Đã bảo vệ**: Thực thi nghiêm ngặt RFC 6749 4.1.2. |
+| **Ca 8** | Dùng lại code lần 2 (Code Replay) | `Status 200` $\rightarrow$ Cho phép đổi mã code lần thứ hai | **`Status 400`** $\rightarrow$ `invalid_grant` và thu hồi refresh token lần 1 | JWT đã cấp vẫn được Wallet API nhận tới `exp`. |
 | **Ca 9** | Replay Refresh Token cũ đã xoay | `Status 200` $\rightarrow$ Cho phép tái sử dụng refresh token cũ | **`Status 400`** $\rightarrow$ `invalid_grant` **& Thu hồi toàn bộ Token Family** | **Đã bảo vệ**: Phát hiện rò rỉ token và bảo vệ ngay lập tức cả chuỗi token. |
 
 ---
@@ -214,7 +175,7 @@ Dữ liệu được thu thập trực tiếp từ hệ thống thực tế qua 
 
 ### Kịch bản Alice Bấm Gỡ Quyền Trên Màn Hình Ví
 1. **Tại Wallet AS**:
-   - Route `POST /consents/revoke` đánh dấu `revoked_at = NOW` trong bảng `consents`.
+   - Trang `/account` của Wallet AS và API `POST /api/wallet/consents/revoke` yêu cầu phiên Wallet đã đăng nhập và đánh dấu `revoked_at = NOW` trong bảng `consents`.
    - Lập tức vô hiệu hóa (`revoked_at = NOW`) toàn bộ Refresh Token Family của cặp `(u_alice, taxi-web)`.
 2. **Đối với Refresh Token**:
    - Lần gọi tiếp theo của Taxi Server tới `POST /token grant_type=refresh_token` sẽ bị Wallet AS từ chối ngay lập tức:
@@ -222,10 +183,10 @@ Dữ liệu được thu thập trực tiếp từ hệ thống thực tế qua 
      HTTP 400 Bad Request
      {
        "error": "invalid_grant",
-       "error_description": "User consent was revoked"
+       "error_description": "Refresh token expired or revoked"
      }
      ```
-   - Taxi Server nhận phản hồi này sẽ lập tức xóa token khỏi kho lưu trữ và cập nhật trạng thái sang `"Chưa liên kết ví"`.
+   - Khi job nhận `invalid_grant`, Taxi Server xóa token khỏi kho; lần cập nhật trạng thái kế tiếp hiển thị `"Chưa liên kết ví"`.
 3. **Đối với Access Token (JWT) Còn Hạn**:
    - **Hành vi thực tế trong Lab**: Do Wallet API thẩm định JWT **offline hoàn toàn** dựa vào chữ ký số qua JWKS công khai mà không truy vấn ngược AS (nhằm tối ưu tốc độ và không tạo nút thắt cổ chai), access token đã cấp **vẫn được Wallet API chấp nhận cho tới khi chạm mốc `exp` (tối đa 120 giây)**.
    - **Đánh giá an ninh**: Đây là đặc tính đánh đổi kinh điển (Trade-off) của mô hình stateless JWT. Bằng cách thiết lập TTL ngắn (120 giây), cửa sổ rủi ro bị giới hạn trong phạm vi an toàn chấp nhận được.
@@ -245,9 +206,16 @@ Dữ liệu được thu thập trực tiếp từ hệ thống thực tế qua 
 
 ## 8. Kết Luận
 
-Dự án đã hoàn thành **100% các yêu cầu cốt lõi và các phần mở rộng** của đề bài:
+Kết quả trong lab được kiểm tra bằng demo và các script có thể chạy lại:
 1. Độc lập 4 tiến trình với phân định Front-channel / Back-channel chuẩn xác.
 2. Quy trình liên kết ví với PKCE S256 và Consent minh bạch, trình duyệt không chạm token.
 3. Job thanh toán nền chạy khi người dùng Offline, Idempotency-Key chống trừ tiền 2 lần, và Refresh Token Rotation & Reuse Detection vững chắc.
 4. Client Credentials M2M grant được phân quyền chặt chẽ qua claim `principal_type`.
 5. Bộ kiểm thử an ninh 9 kịch bản tự động mô phỏng đầy đủ luồng User, kẽ hở hệ thống và phản ứng ngăn chặn của AS, trực quan hóa trên Sơ đồ tuần tự Live Sequence Diagram 5 cột sống động.
+
+
+## 9. Cách kiểm tra và giới hạn
+
+Xem [HUONG_DAN_KIEM_TRA.md](HUONG_DAN_KIEM_TRA.md) để chạy lại luồng, 9 ca trước/sau, kiểm tra consent giả mạo, refresh vượt scope, gỡ quyền và Client Credentials. Script kiểm thử dùng dữ liệu lab và reset trạng thái OAuth.
+
+Wallet AS là mô phỏng một tiến trình: phiên lưu trong bộ nhớ, khóa được nạp lúc khởi động, không có xoay khóa không gián đoạn. Wallet API lưu số dư và idempotency key trong bộ nhớ. JWT đã cấp có thể được chấp nhận tới `exp` sau khi family bị thu hồi. Các phép đo hiệu năng và đảm bảo production nằm ngoài phạm vi kiểm thử này.

@@ -32,7 +32,7 @@ Dự án hiện thực trọn vẹn mô hình ủy quyền chuẩn **OAuth2 vớ
 ## 3. Hướng Dẫn Cài Đặt & Khởi Động Nhanh (Quick Start)
 
 ### Yêu cầu môi trường
-- **Node.js**: Phiên bản 18+ (Đã kiểm thử tối ưu trên Node v20/v22/v24).
+- **Node.js**: Node 22 đã được dùng để kiểm tra; dependencies yêu cầu Node 20 trở lên.
 - **Trình duyệt**: Chrome, Firefox, Safari hoặc Edge.
 
 ### Bước 1: Cài đặt thư viện dependencies
@@ -41,10 +41,11 @@ npm install
 ```
 
 ### Bước 2: Sinh cặp khóa ECDSA P-256 (ES256)
-Lệnh này sẽ tự động sinh cặp khóa bất đối xứng, lưu `keys/private.pem`, xuất `keys/jwks.json` và tạo file cấu hình `.env`:
+Lệnh này sinh cặp khóa bất đối xứng, hai client secret ngẫu nhiên và file `.env` cục bộ:
 ```bash
 npm run generate-keys
 ```
+Lệnh ghi đè `.env` và cặp khóa cũ. Dừng app và lưu lại các cấu hình tùy chỉnh trước khi chạy; token đã ký bằng khóa cũ sẽ không còn dùng được. AS cập nhật hash secret lab trong SQLite khi khởi động.
 
 ### Bước 3: Khởi động đồng thời cả 4 tiến trình
 ```bash
@@ -83,13 +84,13 @@ Mở trình duyệt truy cập: **`http://localhost:4003`** (Giao diện Light M
 3. Bấm **"🔁 Gửi Lại Cùng Idempotency-Key"**:
    - Wallet API phát hiện `Idempotency-Key` trùng lặp, trả về kết quả cũ mà **KHÔNG trừ tiền lần 2** và **KHÔNG tăng bộ đếm**!
 4. Thử nghiệm **Refresh Token Rotation**:
-   - Trên bộ điều khiển TTL, bấm nút **5s** cho Access Token.
-   - Bấm **"⏳ Ép Hết Hạn Token & Kích Hoạt Refresh"**: Taxi Server tự động dùng `refresh_token` để lấy cặp token mới rồi mới trừ tiền.
+   - Nút **"⏳ Ép Hết Hạn Token & Kích Hoạt Refresh"** mô phỏng nhánh refresh ngay; nó không thay đổi `exp` của JWT đã cấp.
+   - Để kiểm tra token hết hạn thật và ghi thời gian `exp`, chạy `npm run evidence`; script dùng TTL thử nghiệm 15 giây và chờ qua `exp`.
 
 ### Kịch bản 3: Gỡ quyền từ App Wallet (Revoke Consent)
 1. Tại màn hình Wallet App, mục Ứng dụng đã cấp quyền, bấm nút đỏ **"🚫 Gỡ Quyền (Revoke Consent)"**.
 2. Wallet AS đánh dấu `revoked_at` cho consent và hủy toàn bộ refresh token family của cặp Alice - Taxi.
-3. Khi Taxi Server cố gắng refresh token tiếp theo, Wallet AS từ chối với lỗi **`invalid_grant: User consent was revoked`**, Taxi chuyển sang trạng thái "Chưa liên kết ví".
+3. Khi Taxi Server cố gắng refresh token tiếp theo, Wallet AS trả **`invalid_grant`** và Taxi xóa token cục bộ. JWT cũ còn hạn có thể được Wallet API chấp nhận tới `exp`.
 
 ### Kịch bản 4: Nút Reset Dữ Liệu Demo (1-Click Reset)
 - Bấm nút đỏ **"🔄 Reset Dữ Liệu Demo"** trên thanh tiêu đề:
@@ -103,6 +104,8 @@ Mở trình duyệt truy cập: **`http://localhost:4003`** (Giao diện Light M
 ## 5. Chạy Script Tấn Công & Thẩm Định An Ninh
 
 Dự án cung cấp bộ kịch bản tự động kiểm thử **9 kịch bản tấn công** bắt buộc theo đề bài:
+
+Xem [hướng dẫn kiểm tra chi tiết](HUONG_DAN_KIEM_TRA.md) để chạy demo, ghi evidence và kiểm tra bổ sung consent giả mạo, scope refresh, gỡ quyền và M2M. Các script này reset dữ liệu OAuth lab.
 
 ### Chạy chế độ Hardened (Đã gia cố an ninh):
 ```bash

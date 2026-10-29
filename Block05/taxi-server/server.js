@@ -3,6 +3,7 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import crypto from 'node:crypto';
 import dotenv from 'dotenv';
+import * as oauthClient from 'openid-client';
 import { tokenStore } from './token-store.js';
 import { telemetry } from '../shared/telemetry.js';
 
@@ -15,8 +16,16 @@ const WALLET_API = `http://localhost:${process.env.API_PORT || 4001}`;
 const TAXI_APP_URL = `http://localhost:${process.env.TAXI_APP_PORT || 4003}`;
 
 const CLIENT_ID = process.env.TAXI_CLIENT_ID || 'taxi-web';
-const CLIENT_SECRET = process.env.TAXI_CLIENT_SECRET || 'taxi_super_secret_2026';
+const CLIENT_SECRET = process.env.TAXI_CLIENT_SECRET;
+if (!CLIENT_SECRET) throw new Error('Missing TAXI_CLIENT_SECRET in .env');
 const REDIRECT_URI = process.env.TAXI_REDIRECT_URI || 'http://localhost:4002/cb';
+const oauthConfig = new oauthClient.Configuration({
+  issuer: AS_ISSUER,
+  authorization_endpoint: `${AS_ISSUER}/authorize`,
+  token_endpoint: `${AS_ISSUER}/token`,
+}, CLIENT_ID, { client_secret: CLIENT_SECRET }, oauthClient.ClientSecretBasic(CLIENT_SECRET));
+// The assignment runs all services over HTTP on localhost only.
+oauthClient.allowInsecureRequests(oauthConfig);
 
 // Server-side session store for in-flight OAuth2 handshakes (keyed by sessionId)
 const sessions = new Map();
@@ -32,7 +41,11 @@ app.use(express.urlencoded({ extended: true }));
 // Helper middleware: Lấy hoặc tạo sessionId cho trình duyệt của Alice
 app.use((req, res, next) => {
   let sessionId = req.cookies.taxi_session_id;
-  if (!sessionId) {
+  if (!sessionId || !sessions.has(sessionId)) {
+    if (!['/auth/start', '/api/taxi/login'].includes(req.path)) {
+      req.sessionId = null;
+      return next();
+    }
     sessionId = 'sess_' + crypto.randomBytes(16).toString('hex');
     res.cookie('taxi_session_id', sessionId, { httpOnly: true, sameSite: 'lax' });
   }
@@ -48,17 +61,17 @@ app.use((req, res, next) => {
 });
 
 // 1. Khởi tạo liên kết ví & PKCE (Front-channel + Back-channel)
-app.get('/auth/start', (req, res) => {
+app.get('/auth/start', async (req, res) => {
   const session = sessions.get(req.sessionId) || {};
 
   // Sinh state ngẫu nhiên chống CSRF
-  const state = crypto.randomBytes(16).toString('base64url');
+  const state = oauthClient.randomState();
 
   // Sinh code_verifier (32 bytes ngẫu nhiên URL-safe)
-  const codeVerifier = crypto.randomBytes(32).toString('base64url');
+  const codeVerifier = oauthClient.randomPKCECodeVerifier();
 
   // Tính code_challenge = BASE64URL(SHA-256(code_verifier))
-  const codeChallenge = crypto.createHash('sha256').update(codeVerifier).digest('base64url');
+  const codeChallenge = await oauthClient.calculatePKCECodeChallenge(codeVerifier);
 
   // Lưu state và verifier vào session phía server (Trình duyệt KHÔNG thấy code_verifier)
   session.oauthState = state;
@@ -67,14 +80,10 @@ app.get('/auth/start', (req, res) => {
 
   const scope = 'wallet:read wallet:charge offline_access';
 
-  const authUrl = new URL(`${AS_ISSUER}/authorize`);
-  authUrl.searchParams.set('client_id', CLIENT_ID);
-  authUrl.searchParams.set('redirect_uri', REDIRECT_URI);
-  authUrl.searchParams.set('response_type', 'code');
-  authUrl.searchParams.set('scope', scope);
-  authUrl.searchParams.set('state', state);
-  authUrl.searchParams.set('code_challenge', codeChallenge);
-  authUrl.searchParams.set('code_challenge_method', 'S256');
+  const authUrl = oauthClient.buildAuthorizationUrl(oauthConfig, {
+    redirect_uri: REDIRECT_URI, response_type: 'code', scope, state,
+    code_challenge: codeChallenge, code_challenge_method: 'S256',
+  });
 
   // 1. REQUEST: Trình duyệt -> Taxi Server
   telemetry.record({
@@ -188,18 +197,11 @@ app.get('/cb', async (req, res) => {
   }
 
   const codeVerifier = session.codeVerifier;
+  const expectedState = session.oauthState;
   delete session.oauthState;
   delete session.codeVerifier;
 
   // Gọi trực tiếp server-to-server tới Wallet AS POST /token
-  const basicAuthHeader = 'Basic ' + Buffer.from(`${CLIENT_ID}:${CLIENT_SECRET}`).toString('base64');
-  const tokenRequestBody = new URLSearchParams({
-    grant_type: 'authorization_code',
-    code,
-    redirect_uri: REDIRECT_URI,
-    code_verifier: codeVerifier,
-  });
-
   // REQUEST: Taxi Server -> Wallet AS (Đổi token)
   telemetry.record({
     sender: 'Taxi Server',
@@ -218,27 +220,12 @@ app.get('/cb', async (req, res) => {
   });
 
   try {
-    const tokenRes = await fetch(`${AS_ISSUER}/token`, {
-      method: 'POST',
-      headers: {
-        'Authorization': basicAuthHeader,
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body: tokenRequestBody.toString(),
+    const callbackUrl = new URL(REDIRECT_URI);
+    callbackUrl.searchParams.set('code', code);
+    callbackUrl.searchParams.set('state', state);
+    const tokenData = await oauthClient.authorizationCodeGrant(oauthConfig, callbackUrl, {
+      expectedState, pkceCodeVerifier: codeVerifier,
     });
-
-    const tokenData = await tokenRes.json();
-
-    if (!tokenRes.ok) {
-      if (req.headers.accept?.includes('application/json') || req.query.format === 'json') {
-        return res.status(tokenRes.status || 400).json({
-          ok: false,
-          error: tokenData.error || 'token_error',
-          description: tokenData.error_description,
-        });
-      }
-      return res.redirect(`${TAXI_APP_URL}/?error=${encodeURIComponent(tokenData.error || 'token_error')}`);
-    }
 
     // Lưu trữ an toàn tokens ở Server Token Store (Tách khỏi cookie & log)
     tokenStore.saveTokens('u_alice', {
@@ -311,21 +298,7 @@ app.get('/api/status', async (req, res) => {
   const session = sessions.get(req.sessionId) || {};
   let tokens = tokenStore.getTokens('u_alice');
 
-  // Kiểm tra tính hợp lệ của consent tại Wallet AS nếu đang có token
-  if (tokens) {
-    try {
-      const consentRes = await fetch(`${AS_ISSUER}/api/wallet/consents?user_id=${session.userId || 'u_alice'}`);
-      if (consentRes.ok) {
-        const consentData = await consentRes.json();
-        const activeConsent = consentData.consents?.find(c => c.client_id === 'taxi-web' && !c.revoked_at);
-        if (!activeConsent) {
-          // Consent đã bị gỡ tại Wallet AS! Xóa tokens khỏi kho Taxi Server
-          tokenStore.clearUser(session.userId || 'u_alice');
-          tokens = null;
-        }
-      }
-    } catch (e) {}
-  }
+  // A revoked grant is detected when the next refresh returns invalid_grant.
 
   let balance = null;
   let tokenRemainingSeconds = 0;
@@ -365,6 +338,7 @@ app.get('/api/status', async (req, res) => {
     userName: session.userName || 'Alice Nguyen',
     isLoggedIn: session.isLoggedIn !== false,
     hasSession: Boolean(session.hasSession),
+    tokenExpiresAt: tokens?.expiresAt || null,
     isLinked: Boolean(tokens && tokens.refreshToken),
     balance,
     chargeCount: apiState ? apiState.chargeCount : 0,
@@ -438,9 +412,16 @@ app.post('/api/taxi/unlink', (req, res) => {
 
 // 4. Thoát phiên Taxi App (Giả lập Alice Offline)
 app.post('/api/session/toggle', (req, res) => {
-  const session = sessions.get(req.sessionId) || {};
-  session.hasSession = !session.hasSession;
-  sessions.set(req.sessionId, session);
+  let hasSession = false;
+  if (req.sessionId && sessions.has(req.sessionId)) {
+    sessions.delete(req.sessionId);
+    res.clearCookie('taxi_session_id');
+  } else {
+    const sessionId = 'sess_' + crypto.randomBytes(16).toString('hex');
+    sessions.set(sessionId, { userId: 'u_alice', userName: 'Alice Nguyen', hasSession: true });
+    res.cookie('taxi_session_id', sessionId, { httpOnly: true, sameSite: 'lax' });
+    hasSession = true;
+  }
 
   telemetry.record({
     sender: 'Taxi App UI',
@@ -448,10 +429,10 @@ app.post('/api/session/toggle', (req, res) => {
     method: 'POST',
     path: '/api/session/toggle',
     status: 200,
-    note: `Alice chuyển trạng thái phiên: ${session.hasSession ? 'Đang mở app (Online)' : 'Đã thoát app (Offline)'}`,
+    note: `Alice chuyển trạng thái phiên: ${hasSession ? 'Đang mở app (Online)' : 'Đã thoát app (Offline)'}`,
   });
 
-  res.json({ hasSession: session.hasSession });
+  res.json({ hasSession });
 });
 
 // 5. Job Thanh Toán Nền sau chuyến đi (Chạy khi Alice offline & token có thể đã hết hạn)
@@ -495,27 +476,16 @@ app.post('/jobs/charge', async (req, res) => {
         },
       });
 
-      const basicAuthHeader = 'Basic ' + Buffer.from(`${CLIENT_ID}:${CLIENT_SECRET}`).toString('base64');
-      const refreshParams = new URLSearchParams({
-        grant_type: 'refresh_token',
-        refresh_token: tokens.refreshToken,
-      });
-
-      const refreshRes = await fetch(`${AS_ISSUER}/token`, {
-        method: 'POST',
-        headers: {
-          'Authorization': basicAuthHeader,
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        body: refreshParams.toString(),
-      });
-
-      const refreshData = await refreshRes.json();
-      if (!refreshRes.ok) {
+      let refreshData;
+      try {
+        refreshData = await oauthClient.refreshTokenGrant(oauthConfig, tokens.refreshToken);
+      } catch (error) {
+        const oauthError = error.error || error.cause?.error || 'refresh_failed';
+        if (oauthError === 'invalid_grant') tokenStore.clearUser(userId);
         return {
           ok: false,
-          error: refreshData.error || 'refresh_failed',
-          message: refreshData.error_description || 'Không thể làm mới token',
+          error: oauthError,
+          message: error.error_description || error.cause?.error_description || 'Không thể làm mới token',
         };
       }
 

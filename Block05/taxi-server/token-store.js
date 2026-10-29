@@ -1,4 +1,4 @@
-import crypto from 'node:crypto';
+import { decodeJwt } from 'jose';
 
 class TokenStore {
   constructor() {
@@ -7,7 +7,7 @@ class TokenStore {
   }
 
   saveTokens(userId, { accessToken, refreshToken, expiresIn, scope, principalType = 'user' }) {
-    const expiresAt = Math.floor(Date.now() / 1000) + (expiresIn || 120);
+    const expiresAt = accessToken ? decodeJwt(accessToken).exp : Math.floor(Date.now() / 1000) + (expiresIn || 120);
     const existing = this.store.get(userId) || {};
 
     this.store.set(userId, {
@@ -56,14 +56,15 @@ class TokenStore {
       releaseLock = resolve;
     });
 
-    this.userLocks.set(userId, currentLock.then(() => nextLock));
+    const queuedLock = currentLock.then(() => nextLock);
+    this.userLocks.set(userId, queuedLock);
 
     await currentLock;
     try {
       return await fn();
     } finally {
       releaseLock();
-      if (this.userLocks.get(userId) === nextLock) {
+      if (this.userLocks.get(userId) === queuedLock) {
         this.userLocks.delete(userId);
       }
     }
