@@ -136,3 +136,16 @@ Bao gồm 2 tab tiện ích:
 ### 5. Nút Chạy tất cả 17 test (`[Chạy tất cả 17 test]`) & Reset demo (`[🔄 Reset dữ liệu demo]`)
 - **[Chạy tất cả 17 test]**: Gửi toàn bộ 17 test case qua phiên bản hiện tại, cập nhật bảng điểm số, danh sách test và thông báo tổng kết.
 - **[🔄 Reset dữ liệu demo]**: Khôi phục cơ sở dữ liệu mẫu, ma trận quyền và trạng thái client mô phỏng về mặc định.
+
+
+## Live SpiceDB lab (V1–V5)
+
+Bản lab bổ sung chạy SpiceDB thật qua gRPC và PostgreSQL, có giao diện React, bảng quyền của tất cả thành viên, trace request/response và 4 tình huống demo mỗi phiên bản. Bản demo tĩnh và báo cáo phía trên được giữ nguyên.
+
+```sh
+cd Block06
+npm ci
+npm run lab
+```
+
+Mở http://localhost:3100. Hướng dẫn chạy, kiểm thử và cấu hình: [LIVE_LAB.md](LIVE_LAB.md). Kế hoạch: [LIVE_LAB_PLAN.md](LIVE_LAB_PLAN.md).

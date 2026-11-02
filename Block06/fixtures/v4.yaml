@@ -1,0 +1,82 @@
+schema: >-
+  caveat guest_access(now timestamp, expires_at timestamp, trusted_device bool)
+  {
+   now < expires_at && trusted_device
+   }
+   definition user {}
+   definition group {
+   relation member: user
+   }
+   definition organization {
+   relation owner: user
+   relation member: user
+   relation suspended: user
+   
+   permission view = (owner)
+   permission edit = owner
+   permission manage = owner
+   }
+   definition folder {
+   relation parent: folder | organization
+   relation organization: organization
+   relation viewer: user | group#member
+   relation editor: user | group#member
+   permission view = (viewer + editor + parent->view)
+   permission edit = (editor + parent->edit)
+   permission manage = (parent->manage)
+   }
+   definition file {
+   relation parent: folder
+   relation organization: organization
+   relation viewer: user | group#member
+   relation editor: user | group#member
+   relation guest_viewer: user with guest_access
+   permission view = (viewer + editor + parent->view + guest_viewer)
+   permission edit = (editor + parent->edit)
+   permission manage = (parent->manage)
+   }
+relationships: |-
+  organization:acme#owner@user:alice
+  organization:beta#owner@user:eve
+  organization:acme#member@user:bob
+  organization:acme#member@user:carol
+  organization:acme#member@user:dave
+  folder:acme-root#parent@organization:acme
+  folder:acme-root#organization@organization:acme
+  folder:engineering#parent@folder:acme-root
+  folder:engineering#organization@organization:acme
+  folder:design#parent@folder:engineering
+  folder:design#organization@organization:acme
+  folder:finance#parent@folder:acme-root
+  folder:finance#organization@organization:acme
+  folder:beta-root#parent@organization:beta
+  folder:beta-root#organization@organization:beta
+  file:handbook#parent@folder:acme-root
+  file:handbook#organization@organization:acme
+  file:roadmap#parent@folder:engineering
+  file:roadmap#organization@organization:acme
+  file:architecture#parent@folder:design
+  file:architecture#organization@organization:acme
+  file:budget#parent@folder:finance
+  file:budget#organization@organization:acme
+  file:vendor-brief#parent@folder:finance
+  file:vendor-brief#organization@organization:acme
+  file:strategy#parent@folder:beta-root
+  file:strategy#organization@organization:beta
+  folder:engineering#editor@user:bob
+  group:acme-engineering#member@user:bob
+  group:acme-engineering#member@user:carol
+  group:acme-finance#member@user:dave
+  group:beta-reviewers#member@user:eve
+  folder:engineering#viewer@group:acme-engineering#member
+  folder:finance#editor@group:acme-finance#member
+  folder:beta-root#viewer@group:beta-reviewers#member
+  file:vendor-brief#guest_viewer@user:frank[guest_access:{"expires_at":"2026-11-01T10:00:00Z"}]
+assertions:
+  assertTrue:
+    - file:architecture#edit@user:bob
+  assertFalse:
+    - file:roadmap#edit@user:carol
+    - file:budget#view@user:eve
+  assertCaveated:
+    - file:vendor-brief#view@user:frank

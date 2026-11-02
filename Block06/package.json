@@ -1,0 +1,34 @@
+{
+  "name": "authorization-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lab": "tsx scripts/lab.ts",
+    "start": "tsx src/server.ts",
+    "build": "vite build && tsc --noEmit && tsc --noEmit -p tsconfig.web.json",
+    "fixtures": "tsx scripts/fixtures.ts",
+    "test:regression": "tsx scripts/regression.ts && tsx scripts/resilience.ts",
+    "test:ui": "tsx scripts/ui.ts && tsx scripts/overview-ui.ts",
+    "format": "prettier --write src scripts web *.json *.ts *.yaml"
+  },
+  "dependencies": {
+    "@authzed/authzed-node": "1.6.1",
+    "express": "5.1.0",
+    "pg": "8.16.3",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.3",
+    "@types/node": "24.10.0",
+    "@types/pg": "8.15.6",
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.2",
+    "playwright": "1.56.1",
+    "prettier": "3.6.2",
+    "tsx": "4.20.6",
+    "typescript": "5.9.3",
+    "vite": "7.3.7"
+  }
+}

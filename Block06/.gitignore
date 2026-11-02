@@ -44,3 +44,6 @@ PRESENTATION.md
 # 6. Slide Reference (Bỏ comment nếu không muốn nộp kèm slide của giảng viên)
 # Authorization và access control.html
 # Authorization và access control_files/
+
+# Live SpiceDB lab
+.runtime/

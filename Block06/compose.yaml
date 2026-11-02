@@ -1,0 +1,44 @@
+name: authorization-lab
+services:
+  postgres:
+    image: postgres:17.6
+    environment:
+      POSTGRES_PASSWORD: lab-admin-dev
+    ports: ["127.0.0.1:5432:5432"]
+    volumes:
+      [
+        "lab-db:/var/lib/postgresql/data",
+        "./infra/init.sql:/docker-entrypoint-initdb.d/init.sql:ro",
+      ]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      retries: 30
+  migrate:
+    image: authzed/spicedb:v1.57.0
+    command:
+      [
+        "migrate",
+        "head",
+        "--datastore-engine=postgres",
+        "--datastore-conn-uri=postgres://spicedb:spicedb-dev@postgres:5432/spicedb?sslmode=disable",
+      ]
+    depends_on:
+      postgres: { condition: service_healthy }
+  spicedb:
+    image: authzed/spicedb:v1.57.0
+    command:
+      [
+        "serve",
+        "--grpc-preshared-key=local-lab-secret",
+        "--datastore-engine=postgres",
+        "--datastore-conn-uri=postgres://spicedb:spicedb-dev@postgres:5432/spicedb?sslmode=disable",
+      ]
+    ports: ["127.0.0.1:50051:50051"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+  playground:
+    image: ghcr.io/authzed/spicedb-playground:v0.4.1
+    ports: ["127.0.0.1:3101:3000"]
+volumes:
+  lab-db:
