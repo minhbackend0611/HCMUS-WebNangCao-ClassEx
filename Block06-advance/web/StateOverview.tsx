@@ -212,7 +212,7 @@ export default function StateOverview({
                   .filter((f: any) => f.type === "file")
                   .map((f: any) => (
                     <th key={f.id}>
-                      {f.name}
+                      {f.parent ? `${name(f.parent)}/${f.name}` : f.name}
                       <small>{title(f.org)}</small>
                     </th>
                   ))}

@@ -328,10 +328,20 @@ label {
   gap: 7px;
   flex-wrap: wrap;
 }
-.primary {
+.editor .actions button {
+  background: #e8f1f4;
+  color: #20353e;
+  border-color: transparent;
+}
+.editor .actions button:hover {
+  border-color: #527380;
+}
+.editor .actions .primary {
   background: #215e51;
   color: white;
-  border-color: #215e51;
+}
+.editor .actions .primary:hover {
+  border-color: #93d2c0;
 }
 .controls {
   padding: 15px;
@@ -911,6 +921,10 @@ footer {
 .everyone-matrix th:first-child {
   width: 150px;
   padding-left: 18px;
+}
+.everyone-matrix thead th {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .everyone-matrix th small {
   font-size: 9px;

@@ -2,10 +2,10 @@
   "keys": [
     {
       "kty": "EC",
-      "x": "llXBPnQveG2x2tdOOUurVFaxR0Xz0bhcKeJqBAwaaL0",
-      "y": "J7BbvIWbH1HT07_T_tN7ENAcaOJ7ojilMSHfN0oe66M",
+      "x": "s4VWLjdiL5_sbKA-BdiRUVvNnURY-yqHqFkgqby5DLc",
+      "y": "7o_kuzXktvxw_UJdWfK7MJCA1Wt0kFtRvpkvXuVijmU",
       "crv": "P-256",
-      "kid": "wallet-as-key-6d63e32b",
+      "kid": "wallet-as-key-9b835e81",
       "alg": "ES256",
       "use": "sig"
     }

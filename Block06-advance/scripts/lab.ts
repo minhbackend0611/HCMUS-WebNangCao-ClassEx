@@ -26,8 +26,10 @@ const open = (port: number) =>
     s.once("error", () => resolve(false));
   });
 fs.mkdirSync(".runtime", { recursive: true });
-await run("npm", ["run", "build"]);
-await run("npm", ["run", "fixtures"]);
+const npmCli = process.env.npm_execpath;
+if (!npmCli) throw Error("Start the lab with npm run lab.");
+await run(process.execPath, [npmCli, "run", "build"]);
+await run(process.execPath, [npmCli, "run", "fixtures"]);
 if (await open(5432)) {
   console.log(
     "Using existing PostgreSQL at localhost:5432 (dedicated minidrive/spicedb databases).",

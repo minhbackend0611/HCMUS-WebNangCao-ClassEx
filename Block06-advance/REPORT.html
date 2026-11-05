@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MiniDrive và SpiceDB · Block 06</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #09141e;
+      --surface: #102232;
+      --border: #284456;
+      --text: #f0f6f7;
+      --muted: #b6c9d2;
+      --mint: #78efca;
+      --amber: #ffd389;
+      --red: #ffadab;
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    button, a { font: inherit; }
+    a { color: var(--mint); text-underline-offset: .22em; }
+    :focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; }
+    button { color: inherit; background: var(--surface); border: 1px solid var(--border); border-radius: 9px; cursor: pointer; }
+    button:disabled { opacity: .4; cursor: default; }
+    .frame { width: min(100% - 36px, 1220px); margin-inline: auto; }
+    .masthead { display: flex; gap: 16px; justify-content: space-between; align-items: center; min-height: 57px; color: var(--muted); font-size: .83rem; }
+    .masthead strong { color: var(--text); }
+    .slide {
+      --accent: var(--mint);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(16px, 2.5vw, 28px);
+      min-height: min(720px, calc(100dvh - 126px));
+      margin: 0 0 20px;
+      padding: clamp(22px, 4vw, 52px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      background: radial-gradient(ellipse at 100% 0%, #1a3544 0%, transparent 60%), var(--surface);
+    }
+    .slide[hidden], .controls[hidden] { display: none; }
+    .slide.paper { --accent: var(--amber); }
+    .slide.denied { --accent: var(--red); }
+    .hero { justify-content: center; }
+    .kicker { color: var(--accent); font-size: .76rem; font-weight: 750; text-transform: uppercase; letter-spacing: .15em; margin: 0 0 9px; }
+    h1, h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-weight: 600; letter-spacing: -.035em; line-height: 1.05; }
+    h1 { font-size: clamp(3.15rem, 8.4vw, 7rem); }
+    h2 { font-size: clamp(2rem, 4.6vw, 4rem); }
+    h3, p, figure { margin: 0; }
+    p, li, figcaption { line-height: 1.5; }
+    code { font-family: Consolas, ui-monospace, monospace; overflow-wrap: anywhere; }
+    .lead { color: var(--muted); font-size: clamp(1rem, 2.1vw, 1.4rem); max-width: 56ch; }
+    .hero .lead { margin-top: 16px; }
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 3vw, 32px); align-items: center; }
+    .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .card { padding: clamp(12px, 2vw, 22px); border: 1px solid var(--border); border-radius: 13px; background: #0b1b28; }
+    .card h3 { font-size: 1rem; color: var(--accent); margin-bottom: 6px; }
+    .card p, figcaption { color: var(--muted); font-size: .91rem; }
+    .flow { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr); gap: 9px; align-items: center; }
+    .flow .card { text-align: center; }
+    .arrow { color: var(--accent); font-size: 1.45rem; text-align: center; }
+    .branch { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .verdict { border-left: 4px solid var(--accent); padding: 9px 13px; background: #091a26; }
+    .verdict strong { color: var(--accent); }
+    .formula { display: block; padding: 12px; border: 1px solid var(--border); border-radius: 9px; color: var(--accent); background: #091a26; font-size: .95rem; }
+    .copy { display: grid; gap: 14px; }
+    .stats strong { display: block; color: var(--accent); font: 600 clamp(1.5rem, 3.7vw, 2.8rem) / 1.1 Georgia, serif; margin-bottom: 7px; }
+    .metrics { display: grid; grid-template-columns: .95fr 1.05fr; gap: 14px; }
+    .bars { display: grid; gap: 8px; padding-top: 7px; }
+    .bar-row { display: grid; grid-template-columns: 64px 1fr 68px; align-items: center; gap: 8px; font-size: .82rem; }
+    .bar-track { height: 8px; border-radius: 5px; background: #29404d; }
+    .bar { display: block; width: var(--size); height: 100%; border-radius: 5px; background: var(--accent); }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+    figure { min-width: 0; }
+    .zoom { padding: 0; display: block; width: 100%; overflow: hidden; background: #f7faf9; }
+    .zoom img { display: block; width: 100%; height: auto; }
+    .jill .zoom img { max-height: 420px; object-fit: contain; }
+    figcaption { margin-top: 8px; }
+    .sources { margin-top: auto; color: var(--muted); font-size: .78rem; }
+    .controls { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin-bottom: 15px; }
+    .controls button { padding: 8px 12px; font-size: .86rem; }
+    .controls button:not(:disabled):hover, .close:hover { border-color: var(--mint); }
+    .dots { display: flex; align-items: center; gap: 6px; }
+    .dots button { padding: 0; width: 27px; height: 27px; font-size: .75rem; }
+    .dots button[aria-current="step"] { background: var(--mint); color: #09251d; border-color: var(--mint); font-weight: 750; }
+    .count { font: .85rem Consolas, monospace; color: var(--muted); white-space: nowrap; }
+    dialog { max-width: min(95vw, 1500px); max-height: 94dvh; padding: 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+    dialog::backdrop { background: #030912eb; }
+    dialog img { display: block; max-width: 100%; max-height: 81dvh; margin: 0 auto; object-fit: contain; }
+    .close { display: block; margin: 0 0 8px auto; padding: 5px 10px; }
+    @media (max-width: 710px) {
+      .frame { width: calc(100% - 22px); }
+      .slide { min-height: auto; }
+      .split, .pair, .metrics { grid-template-columns: 1fr; }
+      .masthead { font-size: .75rem; }
+      .controls { flex-wrap: wrap; }
+      .dots { order: 3; flex-basis: 100%; justify-content: center; }
+    }
+    @media (max-width: 430px) {
+      .cards, .flow, .branch { grid-template-columns: 1fr; }
+      .flow .arrow { transform: rotate(90deg); }
+    }
+    @media print {
+      @page { size: landscape; margin: 10mm; }
+      :root { color-scheme: light; --bg: white; --surface: white; --border: #a8bac4; --text: #172833; --muted: #405763; --mint: #075a43; --amber: #765000; --red: #8b2727; }
+      .masthead, .controls, dialog { display: none !important; }
+      .frame { width: 100%; }
+      .slide, .slide[hidden] { display: flex; break-after: page; min-height: 0; margin: 0; padding: 14mm; background: white; }
+      .slide:last-child { break-after: auto; }
+      .card, .verdict, .formula { background: #f3f7f8; }
+      .zoom img { max-height: 94mm; object-fit: contain; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead frame">
+    <strong>HCMUS · Web Nâng Cao</strong>
+    <span>Block 06 · Authentication &amp; Authorization</span>
+  </header>
+
+  <main class="frame" aria-label="Báo cáo trình chiếu">
+    <section class="slide hero" id="mo-dau" aria-labelledby="title">
+      <div class="split">
+        <div>
+          <p class="kicker">Block 06 · Báo cáo kỹ thuật</p>
+          <h1 id="title">MiniDrive<br>và SpiceDB</h1>
+          <p class="lead">Kiểm quyền theo mô hình Zanzibar</p>
+        </div>
+        <div class="copy" aria-label="Câu hỏi của một phép kiểm quyền">
+          <p class="kicker">Một yêu cầu kiểm quyền</p>
+          <div class="flow">
+            <div class="card"><h3>Ai</h3><p>Bob</p></div>
+            <span class="arrow" aria-hidden="true">→</span>
+            <div class="card"><h3>Làm gì</h3><p>Đọc</p></div>
+            <span class="arrow" aria-hidden="true">→</span>
+            <div class="card"><h3>Tài nguyên</h3><p><code>budget.txt</code></p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="zanzibar" aria-labelledby="zanzibar-title">
+      <header><p class="kicker">01 · Mô hình</p><h2 id="zanzibar-title">Zanzibar và SpiceDB</h2></header>
+      <p class="lead">Zanzibar là hệ thống phân quyền phân tán của Google. Dữ liệu quyền được lưu dưới dạng bộ ba <code>(đối tượng, quan hệ, chủ thể)</code>.</p>
+      <div class="flow" aria-label="File liên kết đến thư mục cha bằng quan hệ parent">
+        <div class="card"><h3>Đối tượng</h3><p>File</p></div>
+        <span class="arrow" aria-hidden="true">→</span>
+        <div class="card"><h3>Quan hệ</h3><p><code>parent</code></p></div>
+        <span class="arrow" aria-hidden="true">→</span>
+        <div class="card"><h3>Chủ thể</h3><p>Thư mục cha</p></div>
+      </div>
+      <div class="branch">
+        <div class="card"><h3>Zanzibar · Tính quyền</h3><p>Mỗi bộ ba là một cạnh có hướng. Khi kiểm quyền, hệ thống lần theo các cạnh và áp dụng quy tắc như kế thừa hoặc hợp các tập người dùng.</p></div>
+        <div class="card"><h3>SpiceDB · Tích hợp</h3><p>Hệ thống mã nguồn mở lấy cảm hứng từ Zanzibar. Ứng dụng khai báo schema và gọi <code>CheckPermission</code> để hỏi một người có quyền trên tài nguyên cụ thể hay không.</p></div>
+      </div>
+      <p class="sources"><a href="https://www.usenix.org/system/files/atc19-pang.pdf">Bài báo Zanzibar · Mục 2.1 và 2.3.1</a> · <a href="https://authzed.com/docs/spicedb/concepts/zanzibar/">SpiceDB và Zanzibar</a></p>
+    </section>
+
+    <section class="slide jill" id="jill" aria-labelledby="jill-title">
+      <header><p class="kicker">01 · Ví dụ đồ thị</p><h2 id="jill-title">Jill có thể đọc somedocument không?</h2></header>
+      <div class="split">
+        <figure>
+          <a class="zoom" href="./assets/zanzibar-jill-check.png">
+            <img src="./assets/zanzibar-jill-check.png" alt="Đường màu xanh đi từ somedocument qua nhánh owner đến Jill">
+          </a>
+          <figcaption>Đường xanh đánh dấu nhánh cấp quyền cho Jill.</figcaption>
+        </figure>
+        <div class="copy">
+          <code class="formula">view = reader + owner + org-&gt;can_admin</code>
+          <div class="card"><h3>reader</h3><p>Fred và Sean</p></div>
+          <div class="card"><h3>owner</h3><p>Jill sở hữu <code>somedocument</code>.</p></div>
+          <p class="verdict"><strong>Cho phép.</strong> Phép hợp chỉ cần một nhánh thỏa điều kiện.</p>
+        </div>
+      </div>
+      <p class="sources"><a href="https://authzed.com/blog/check-it-out#what-about-jill">Sơ đồ và ví dụ · AuthZed</a></p>
+    </section>
+
+    <section class="slide paper" id="tradeoffs" aria-labelledby="tradeoffs-title">
+      <header><p class="kicker">02 · Bài báo Google</p><h2 id="tradeoffs-title">Quy mô, độ trễ và độ mới</h2></header>
+      <div class="cards stats" aria-label="Kết quả vận hành Zanzibar tại Google">
+        <div class="card"><strong>4,2 triệu</strong><p>Lượt Check mỗi giây lúc cao điểm</p></div>
+        <div class="card"><strong>&gt;99,999%</strong><p>Khả dụng trên các yêu cầu đủ điều kiện</p></div>
+        <div class="card"><strong>1 tuple</strong><p>Cho mỗi liên kết cha–con khi mô hình hóa kế thừa</p></div>
+      </div>
+      <div class="metrics">
+        <div class="card">
+          <h3>Độ trễ p95 trung bình của Check</h3>
+          <div class="bars" aria-label="Safe 9,46 mili giây, Recent 60 mili giây">
+            <div class="bar-row"><span>Safe</span><span class="bar-track" aria-hidden="true"><span class="bar" style="--size: 15.77%"></span></span><strong>9,46 ms</strong></div>
+            <div class="bar-row"><span>Recent</span><span class="bar-track" aria-hidden="true"><span class="bar" style="--size: 100%"></span></span><strong>60 ms</strong></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Đánh đổi khi vận hành</h3>
+          <p>Nhóm lồng sâu làm tăng chi phí duyệt. Nhóm phổ biến có thể dồn tải. Khi bản sao trong vùng chưa đủ mới, hệ thống phải đọc qua vùng khác.</p>
+        </div>
+      </div>
+      <p class="sources">Số liệu đo trên Zanzibar tại Google. <a href="https://www.usenix.org/system/files/atc19-pang.pdf">Pang và cộng sự · USENIX ATC 2019 · Mục 3.2, 4.2–4.5 và Bảng 2</a></p>
+    </section>
+
+    <section class="slide" id="minidrive" aria-labelledby="minidrive-title">
+      <header><p class="kicker">03 · Tích hợp</p><h2 id="minidrive-title">MiniDrive kiểm quyền trước khi đọc file</h2></header>
+      <div class="flow" aria-label="Trình duyệt gửi GET tới API, API gọi CheckPermission trên SpiceDB">
+        <div class="card"><h3>Trình duyệt</h3><p><code>GET /api/files/budget</code></p></div>
+        <span class="arrow" aria-hidden="true">→</span>
+        <div class="card"><h3>MiniDrive API</h3><p>Phiên demo và metadata file</p></div>
+        <span class="arrow" aria-hidden="true">→</span>
+        <div class="card"><h3>SpiceDB · gRPC</h3><p><code>CheckPermission</code><br>Bob · budget · view</p></div>
+      </div>
+      <div class="branch">
+        <div class="card"><h3>✓ Cho phép · 200</h3><p>API đọc nội dung từ PostgreSQL và trả file.</p></div>
+        <div class="card"><h3 style="color: var(--red);">× Từ chối · 403</h3><p>API dừng trước truy vấn nội dung.</p></div>
+      </div>
+      <p class="sources"><a href="./src/server.ts#L184">Route đọc và sửa file</a> · <a href="./src/engine.ts#L221">Lệnh gọi SpiceDB</a> · <a href="./src/model.ts#L61">Schema và dữ liệu mẫu</a></p>
+    </section>
+
+    <section class="slide" id="evidence-v1" aria-labelledby="evidence-v1-title">
+      <header><p class="kicker">04 · Ví dụ MiniDrive · V1</p><h2 id="evidence-v1-title">Bob đọc được budget.txt</h2></header>
+      <p class="verdict"><strong>200 · ALLOWED.</strong> V1 cho thành viên Acme quyền đọc. Bob kế thừa quyền qua <code>Acme Root → Finance → budget.txt</code>.</p>
+      <div class="pair">
+        <figure>
+          <a class="zoom" href="./evidence/v1_spiceDB_1.png"><img src="./evidence/v1_spiceDB_1.png" alt="Trace V1 cho thấy Bob gửi GET budget và API gọi SpiceDB" loading="lazy"></a>
+          <figcaption>01 · API gửi <code>checkPermission</code> qua gRPC.</figcaption>
+        </figure>
+        <figure>
+          <a class="zoom" href="./evidence/v1_spiceDB_2.png"><img src="./evidence/v1_spiceDB_2.png" alt="Trace V1 hiện ALLOWED và nội dung file budget" loading="lazy"></a>
+          <figcaption>02 · API đọc PostgreSQL và trả nội dung.</figcaption>
+        </figure>
+      </div>
+      <p class="sources">Bấm ảnh để phóng to trace.</p>
+    </section>
+
+    <section class="slide denied" id="evidence-v2" aria-labelledby="evidence-v2-title">
+      <header><p class="kicker">04 · Ví dụ MiniDrive · V2</p><h2 id="evidence-v2-title">Cùng request, Bob bị chặn</h2></header>
+      <p class="verdict"><strong>403 · DENIED.</strong> V2 giới hạn quyền đọc ở cấp tổ chức cho <code>owner</code>. Finance cấp <code>editor</code> cho <code>acme-finance</code>, còn Bob thuộc <code>acme-engineering</code>.</p>
+      <div class="pair">
+        <figure>
+          <a class="zoom" href="./evidence/v2_spiceDB_1.png"><img src="./evidence/v2_spiceDB_1.png" alt="Trace V2 cho thấy Bob gửi lại GET budget và API gọi SpiceDB" loading="lazy"></a>
+          <figcaption>03 · Cùng Bob, cùng file, cùng quyền <code>view</code>.</figcaption>
+        </figure>
+        <figure>
+          <a class="zoom" href="./evidence/v2_spiceDB_2.png"><img src="./evidence/v2_spiceDB_2.png" alt="Trace V2 hiện DENIED và không hiển thị nội dung file" loading="lazy"></a>
+          <figcaption>04 · SpiceDB từ chối. API dừng trước truy vấn nội dung.</figcaption>
+        </figure>
+      </div>
+      <p class="sources">Bấm ảnh để phóng to trace.</p>
+    </section>
+
+    <section class="slide hero" id="cam-on" aria-labelledby="cam-on-title">
+      <div>
+        <p class="kicker">HCMUS · Block 06</p>
+        <h2 id="cam-on-title">Thanks for reading</h2>
+        <p class="lead">MiniDrive và SpiceDB</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="controls frame" aria-label="Điều hướng slide" hidden>
+    <button id="previous" type="button">← Trước</button>
+    <div class="dots" aria-label="Chọn slide"></div>
+    <span class="count" aria-live="polite"></span>
+    <button id="next" type="button">Sau →</button>
+  </nav>
+
+  <dialog aria-label="Ảnh báo cáo phóng to">
+    <form method="dialog"><button class="close">Đóng</button></form>
+    <img alt="">
+  </dialog>
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const controls = document.querySelector(".controls");
+    const previous = document.querySelector("#previous");
+    const next = document.querySelector("#next");
+    const counter = document.querySelector(".count");
+    const dialog = document.querySelector("dialog");
+    const zoomedImage = dialog.querySelector("img");
+    let current = 0;
+
+    const dots = slides.map((slide, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = index + 1;
+      const heading = slide.querySelector("h1, h2").textContent;
+      button.setAttribute("aria-label", "Slide " + (index + 1) + " · " + heading);
+      button.addEventListener("click", () => show(index));
+      document.querySelector(".dots").append(button);
+      return button;
+    });
+
+    function show(index) {
+      current = Math.max(0, Math.min(index, slides.length - 1));
+      slides.forEach((slide, i) => {
+        slide.hidden = i !== current;
+        if (i === current) dots[i].setAttribute("aria-current", "step");
+        else dots[i].removeAttribute("aria-current");
+      });
+      previous.disabled = current === 0;
+      next.disabled = current === slides.length - 1;
+      counter.textContent = (current + 1) + " / " + slides.length;
+      history.replaceState(null, "", "#" + slides[current].id);
+      window.scrollTo(0, 0);
+    }
+
+    previous.addEventListener("click", () => show(current - 1));
+    next.addEventListener("click", () => show(current + 1));
+    document.addEventListener("keydown", (event) => {
+      if (dialog.open || event.altKey || event.ctrlKey || event.metaKey) return;
+      const destinations = {
+        ArrowLeft: current - 1, ArrowRight: current + 1,
+        PageUp: current - 1, PageDown: current + 1,
+        Home: 0, End: slides.length - 1
+      };
+      if (Object.hasOwn(destinations, event.key)) {
+        event.preventDefault();
+        show(destinations[event.key]);
+      }
+    });
+
+    if (typeof dialog.showModal === "function") {
+      document.querySelectorAll(".zoom").forEach((link) => {
+        link.addEventListener("click", (event) => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          zoomedImage.src = link.href;
+          zoomedImage.alt = link.querySelector("img").alt;
+          dialog.showModal();
+        });
+      });
+    }
+
+    controls.hidden = false;
+    show(slides.findIndex((slide) => "#" + slide.id === location.hash));
+  </script>
+</body>
+</html>
