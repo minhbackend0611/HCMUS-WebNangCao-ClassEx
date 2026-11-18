@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Video Summarizer - Web App (Mục E)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <!-- Top Navigation Bar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold text-lg shadow-sm">
+          VS
+        </div>
+        <div>
+          <h1 class="font-bold text-slate-800 text-lg leading-tight">Video Summarizer</h1>
+          <p class="text-xs text-slate-500">Mục E: Message Broker & Xử lý Bất đồng bộ</p>
+        </div>
+      </div>
+      
+      <div class="flex items-center space-x-4">
+        <div class="flex items-center space-x-2 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200" id="server-status-pill">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>RabbitMQ & Server Online</span>
+        </div>
+        <a href="/dashboard" class="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-lg text-sm font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition border border-indigo-200">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          <span>Mở Realtime Dashboard</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-4xl mx-auto px-4 py-8 space-y-6">
+    <!-- Intro Card -->
+    <div class="bg-white rounded-xl p-6 border border-slate-200 shadow-sm space-y-4">
+      <div>
+        <h2 class="text-xl font-bold text-slate-800">Tóm Tắt Video Bằng Trí Tuệ Nhân Tạo</h2>
+        <p class="text-sm text-slate-600 mt-1">
+          Hỗ trợ trích xuất phụ đề tự động bằng <code class="bg-slate-100 px-1 py-0.5 rounded text-xs text-indigo-600 font-mono">yt-dlp</code>, xếp hàng qua <code class="bg-slate-100 px-1 py-0.5 rounded text-xs text-indigo-600 font-mono">RabbitMQ</code> với 4 phiên bản kiến trúc từ V0 đến V3.
+        </p>
+      </div>
+
+      <!-- Video Input Form -->
+      <form id="summarize-form" class="space-y-4">
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1">
+            Đường dẫn Video YouTube
+          </label>
+          <div class="relative">
+            <input 
+              type="text" 
+              id="video-url-input" 
+              placeholder="https://www.youtube.com/watch?v=UF8uR6Z6KLc" 
+              required
+              class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm font-mono text-slate-800 transition"
+            />
+          </div>
+
+          <!-- Preset Quick-Click Buttons -->
+          <div class="mt-3">
+            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1.5">Preset Link để bạn test nhanh:</span>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="preset-btn text-xs px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition flex items-center space-x-1" data-url="https://www.youtube.com/watch?v=UF8uR6Z6KLc" data-title="Steve Jobs Stanford Speech">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <span>🟢 Steve Jobs Speech (Có caption)</span>
+              </button>
+              <button type="button" class="preset-btn text-xs px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition flex items-center space-x-1" data-url="https://www.youtube.com/watch?v=aircAruvnKk" data-title="3Blue1Brown Neural Networks">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <span>🟢 3Blue1Brown Neural Networks (Có caption)</span>
+              </button>
+              <button type="button" class="preset-btn text-xs px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition flex items-center space-x-1" data-url="https://www.youtube.com/watch?v=5qap5aO4i9A" data-title="Lofi Instrumental">
+                <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                <span>🔴 Lofi Instrumental (Không caption - Test F3)</span>
+              </button>
+              <button type="button" class="preset-btn text-xs px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition flex items-center space-x-1" data-url="https://www.youtube.com/watch?v=jfKfPfyJRdk" data-title="Relaxing Jazz">
+                <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                <span>🔴 Relaxing Jazz (Không caption - Test F3)</span>
+              </button>
+              <button type="button" id="btn-preset-racing" class="text-xs px-2.5 py-1 rounded-md bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition flex items-center space-x-1">
+                <span>⚡ Gửi 2 Version liên tiếp (Test F7)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Configuration Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2 border-t border-slate-100">
+          <!-- Architecture Version -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Phiên Bản Hệ Thống</label>
+            <select id="system-version-select" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 bg-white">
+              <option value="V1" selected>V1: Queue & 2 Workers (Async 202)</option>
+              <option value="V0">V0: Đồng bộ Baseline (Đo B0)</option>
+              <option value="V2">V2: Retry Queue + DLQ + Replay</option>
+              <option value="V3">V3: Sập Process Thật & Idempotency</option>
+            </select>
+            <span class="text-[11px] text-slate-500 mt-1 block" id="version-desc">
+              Trả 202 sau khi RabbitMQ xác nhận, tắt auto-ack.
+            </span>
+          </div>
+
+          <!-- AI Provider Selection -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nhà Cung Cấp AI (Provider)</label>
+            <select id="ai-provider-select" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 bg-white">
+              <option value="mock-llm" selected>Mock-LLM (Không cần key)</option>
+              <option value="gemini">Google Gemini</option>
+              <option value="claude">Anthropic Claude</option>
+              <option value="chatgpt">OpenAI ChatGPT</option>
+              <option value="openrouter">OpenRouter</option>
+            </select>
+            <span class="text-[11px] text-slate-500 mt-1 block" id="provider-desc">
+              Mô phỏng 500ms delay, hỗ trợ fault 429 & 503.
+            </span>
+          </div>
+
+          <!-- AI Model Input (User types directly) -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Mô Hình AI (Nhập Model)</label>
+            <input 
+              type="text" 
+              id="ai-model-input" 
+              list="ai-model-datalist"
+              placeholder="Nhập tên model (ví dụ: gemini-1.5-flash)..." 
+              class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 font-mono bg-white"
+            />
+            <datalist id="ai-model-datalist">
+              <!-- Dynamically populated suggestions -->
+            </datalist>
+            <span class="text-[11px] text-slate-500 mt-1 block" id="model-desc">
+              Nhập mã mô hình AI bạn muốn sử dụng.
+            </span>
+          </div>
+
+          <!-- API Key Input -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">API Key Cá Nhân</label>
+            <div class="relative">
+              <input 
+                type="password" 
+                id="api-key-input" 
+                placeholder="Để trống nếu dùng Mock-LLM" 
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 font-mono"
+              />
+              <button type="button" id="toggle-key-visibility" class="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600 text-xs">
+                👁
+              </button>
+            </div>
+            <span class="text-[11px] text-slate-400 mt-1 block">Lưu an toàn tại localStorage trình duyệt.</span>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="pt-2">
+          <button 
+            type="submit" 
+            id="submit-btn" 
+            class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg shadow-sm transition flex items-center justify-center space-x-2 disabled:opacity-50"
+          >
+            <span id="btn-icon">⚡</span>
+            <span id="btn-text">Bắt Đầu Tóm Tắt Video</span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Active Job & Result Presentation Card -->
+    <div id="result-card" class="bg-white rounded-xl p-6 border border-slate-200 shadow-sm space-y-5 hidden">
+      <!-- Response Status Header -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+        <div class="flex items-center space-x-3">
+          <span id="http-badge" class="px-2.5 py-1 rounded text-xs font-bold font-mono bg-blue-50 text-blue-700 border border-blue-200">
+            202 ACCEPTED
+          </span>
+          <div>
+            <span class="text-xs text-slate-400">Job ID:</span>
+            <span id="res-job-id" class="font-mono text-sm font-semibold text-slate-800">J42</span>
+          </div>
+          <div>
+            <span class="text-xs text-slate-400">Message ID:</span>
+            <span id="res-msg-id" class="font-mono text-sm font-semibold text-slate-800">M42</span>
+          </div>
+        </div>
+
+        <div class="flex items-center space-x-2">
+          <span class="text-xs text-slate-500">Trạng thái:</span>
+          <span id="job-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+            QUEUED
+          </span>
+        </div>
+      </div>
+
+      <!-- State Progression Tracker -->
+      <div class="bg-slate-50 rounded-lg p-4 border border-slate-100">
+        <div class="flex items-center justify-between mb-3">
+          <div class="text-xs font-semibold text-slate-600 uppercase tracking-wider flex items-center space-x-2" id="progress-header-title">
+            <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+            <span id="progress-title-text">Tiến trình xử lý bất đồng bộ (V1 - RabbitMQ):</span>
+          </div>
+          <div class="text-xs font-mono text-slate-500">
+            Tổng thời gian: <span id="total-time-badge" class="font-bold text-slate-700 font-mono">0 ms</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+          <!-- Step 1 -->
+          <div class="bg-white p-2.5 rounded-lg border border-indigo-200 shadow-xs flex flex-col justify-between" id="step-queued">
+            <div class="flex items-center space-x-2 mb-1.5">
+              <span class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-[11px]">1</span>
+              <span id="step-text-1" class="font-semibold text-slate-800 text-[11px] truncate">Ghi Job & Publish</span>
+            </div>
+            <div class="flex items-center justify-between pt-1 border-t border-slate-100 text-[10px] font-mono">
+              <span class="text-slate-400">Thời gian:</span>
+              <span id="step-time-1" class="font-semibold text-indigo-600">Đang chờ...</span>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="bg-white p-2.5 rounded-lg border border-slate-200 shadow-xs flex flex-col justify-between" id="step-processing">
+            <div class="flex items-center space-x-2 mb-1.5">
+              <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center font-bold text-[11px]">2</span>
+              <span id="step-text-2" class="font-semibold text-slate-500 text-[11px] truncate">yt-dlp & Gọi LLM</span>
+            </div>
+            <div class="flex items-center justify-between pt-1 border-t border-slate-100 text-[10px] font-mono">
+              <span class="text-slate-400">Thời gian:</span>
+              <span id="step-time-2" class="font-semibold text-slate-400">-</span>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="bg-white p-2.5 rounded-lg border border-slate-200 shadow-xs flex flex-col justify-between" id="step-commit">
+            <div class="flex items-center space-x-2 mb-1.5">
+              <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center font-bold text-[11px]">3</span>
+              <span id="step-text-3" class="font-semibold text-slate-500 text-[11px] truncate">Commit DB & ACK</span>
+            </div>
+            <div class="flex items-center justify-between pt-1 border-t border-slate-100 text-[10px] font-mono">
+              <span class="text-slate-400">Thời gian:</span>
+              <span id="step-time-3" class="font-semibold text-slate-400">-</span>
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="bg-white p-2.5 rounded-lg border border-slate-200 shadow-xs flex flex-col justify-between" id="step-done">
+            <div class="flex items-center space-x-2 mb-1.5">
+              <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center font-bold text-[11px]">4</span>
+              <span id="step-text-4" class="font-semibold text-slate-500 text-[11px] truncate">Hoàn Tất</span>
+            </div>
+            <div class="flex items-center justify-between pt-1 border-t border-slate-100 text-[10px] font-mono">
+              <span class="text-slate-400">Thời gian:</span>
+              <span id="step-time-4" class="font-semibold text-slate-400">-</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary Content Box -->
+      <div id="summary-content-box" class="space-y-3">
+        <h3 id="summary-title" class="text-base font-bold text-slate-800">
+          Đang tải thông tin video...
+        </h3>
+        
+        <div id="summary-text" class="p-4 rounded-lg bg-slate-50 border border-slate-200 text-sm leading-relaxed text-slate-800 whitespace-pre-line font-sans">
+          Đang chờ Worker nhận message và xử lý qua RabbitMQ...
+        </div>
+      </div>
+
+      <!-- Enhanced Error Box (Shown on Failure/DLQ) -->
+      <div id="error-box" class="p-4 rounded-lg bg-rose-50 border border-rose-200 text-rose-900 text-sm space-y-2.5 hidden">
+        <div class="flex items-start justify-between">
+          <div class="flex items-center space-x-2 font-bold text-rose-800">
+            <span class="text-base">⚠️</span>
+            <span id="error-title">Phát Hiện Lỗi Xử Lý</span>
+          </div>
+          <span id="error-code-badge" class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-rose-200 text-rose-800">
+            ERROR_CODE
+          </span>
+        </div>
+
+        <div id="error-detail-text" class="text-xs text-rose-900 leading-relaxed bg-white/80 p-3 rounded-md border border-rose-200 font-sans">
+          <!-- Full human readable explanation of the error -->
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between text-[11px] pt-1 text-rose-700 border-t border-rose-200/60 gap-1">
+          <span id="error-action-desc">Hành động: Đã chuyển vào hàng đợi summaries.dlq</span>
+          <span class="font-semibold text-rose-800">Kiểm tra log chi tiết tại Dashboard</span>
+        </div>
+      </div>
+
+      <!-- Technical Execution Details Footer -->
+      <div class="pt-3 border-t border-slate-100 grid grid-cols-2 md:grid-cols-4 gap-3 text-xs text-slate-600">
+        <div>
+          <span class="text-slate-400 block">Worker:</span>
+          <span id="stat-worker" class="font-mono font-medium">-</span>
+        </div>
+        <div>
+          <span class="text-slate-400 block">Số lần xử lý (Attempts):</span>
+          <span id="stat-attempts" class="font-mono font-medium">-</span>
+        </div>
+        <div>
+          <span class="text-slate-400 block">Cờ Redelivered:</span>
+          <span id="stat-redelivered" class="font-mono font-medium">false</span>
+        </div>
+        <div>
+          <span class="text-slate-400 block">Thời gian xử lý:</span>
+          <span id="stat-latency" class="font-mono font-medium">-</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+{
+  "code": "F2",
+  "name": "LLM trả 429 hai lần đầu (Exponential Backoff)",
+  "version": "V2",
+  "description": "LLM bị rate limit 429 ở 2 lần thử đầu, hệ thống đẩy vào summaries.retry có TTL backoff (1s, 3s), lần thứ 3 thành công.",
+  "marker_or_fault": "mock_fault_429 = 2 (Transient Error)",
+  "timestamp": "2026-11-18T15:42:13.907Z",
+  "duration_ms": 4866,
+  "result_status": "PASSED",
+  "verification_notes": [
+    "Attempt 1: TRANSIENT_ERROR, Mã lỗi RATE_LIMIT_429, routing vào summaries.retry với TTL 1000ms.",
+    "Attempt 2: TRANSIENT_ERROR, Mã lỗi RATE_LIMIT_429, routing vào summaries.retry với TTL 3000ms.",
+    "Attempt 3: SUCCEEDED, hoàn tất tóm tắt và đổi job sang DONE.",
+    "Tổng số lần gọi LLM: 3 lần."
+  ],
+  "snapshot": {
+    "broker_queues": {
+      "summaries_ready": 0,
+      "summaries_unacked": 0,
+      "retry_ready": 0,
+      "dlq_ready": 0
+    },
+    "mock_llm": {
+      "global_calls": 3,
+      "job_calls": 3
+    },
+    "workers": {
+      "w1": {
+        "status": "RUNNING",
+        "pid": 216
+      },
+      "w2": {
+        "status": "STOPPED",
+        "pid": null
+      }
+    },
+    "jobs": [
+      {
+        "job_id": "J9033",
+        "video_id": "V_F2",
+        "status": "DONE"
+      }
+    ],
+    "summaries": [
+      {
+        "job_id": "J9033",
+        "summary": "### Tóm tắt nội dung video: Video V_F2 (UF8uR6Z6KLc)\n\n**Điểm chính:**\n- **Chủ đề chính:** Tổng quan ..."
+      }
+    ],
+    "processing_attempts": [
+      {
+        "id": 1,
+        "job_id": "J9033",
+        "message_id": "M9034",
+        "attempt_number": 1,
+        "worker_id": "W2",
+        "redelivered": 0,
+        "status": "TRANSIENT_ERROR",
+        "error_type": "RATE_LIMIT_429",
+        "started_at": "2026-11-18 15:42:09",
+        "finished_at": "2026-11-18 15:42:09"
+      },
+      {
+        "id": 2,
+        "job_id": "J9033",
+        "message_id": "M9034",
+        "attempt_number": 2,
+        "worker_id": "W1",
+        "redelivered": 0,
+        "status": "TRANSIENT_ERROR",
+        "error_type": "RATE_LIMIT_429",
+        "started_at": "2026-11-18 15:42:10",
+        "finished_at": "2026-11-18 15:42:10"
+      },
+      {
+        "id": 3,
+        "job_id": "J9033",
+        "message_id": "M9034",
+        "attempt_number": 3,
+        "worker_id": "W1",
+        "redelivered": 0,
+        "status": "SUCCEEDED",
+        "error_type": null,
+        "started_at": "2026-11-18 15:42:13",
+        "finished_at": "2026-11-18 15:42:13"
+      }
+    ]
+  }
+}

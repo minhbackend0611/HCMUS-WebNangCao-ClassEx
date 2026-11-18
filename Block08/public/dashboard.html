@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Giám Sát Realtime & Giả Lập Sự Cố (Mục E)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <!-- Top Navigation & Health Bar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <a href="/" class="w-10 h-10 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold text-lg shadow-sm hover:bg-indigo-700 transition">
+          VS
+        </a>
+        <div>
+          <h1 class="font-bold text-slate-800 text-lg leading-tight flex items-center space-x-2">
+            <span>Realtime Dashboard</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-normal">Mục E</span>
+          </h1>
+          <p class="text-xs text-slate-500">Giám sát Queue RabbitMQ + 4 Bảng Database + Giả lập sự cố</p>
+        </div>
+      </div>
+
+      <!-- Health Status Pills -->
+      <div class="flex items-center space-x-3">
+        <!-- API Pill -->
+        <div class="flex items-center space-x-1.5 px-2 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>API: ONLINE</span>
+        </div>
+
+        <!-- Worker 1 Pill -->
+        <div id="pill-w1" class="flex items-center space-x-1.5 px-2 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>W1: RUNNING</span>
+        </div>
+
+        <!-- Worker 2 Pill -->
+        <div id="pill-w2" class="flex items-center space-x-1.5 px-2 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>W2: RUNNING</span>
+        </div>
+
+        <!-- RabbitMQ Pill -->
+        <div id="pill-broker" class="flex items-center space-x-1.5 px-2 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>RabbitMQ: 5672</span>
+        </div>
+
+        <!-- Mock LLM Calls Counter -->
+        <div class="flex items-center space-x-1 px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-amber-50 text-amber-700 border border-amber-200" title="Số lượt gọi Mock-LLM">
+          <span>AI Calls:</span>
+          <span id="stat-llm-calls">0</span>
+        </div>
+
+        <!-- Reset Button -->
+        <button id="btn-reset-demo" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 transition border border-rose-200 flex items-center space-x-1">
+          <span>🗑️ Reset Dữ Liệu Demo</span>
+        </button>
+
+        <a href="/" class="text-xs font-medium text-slate-600 hover:text-indigo-600 px-2 py-1 rounded border border-slate-200">
+          Quay lại Web App
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Dashboard Content -->
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- 1. QUEUE SNAPSHOT SECTION -->
+    <section>
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 flex items-center space-x-2">
+          <span>🐇 Snapshot Hàng Đợi RabbitMQ (Realtime)</span>
+        </h2>
+        <span class="text-xs text-slate-500">Tự động cập nhật qua SSE (Server-Sent Events)</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Main Queue Card -->
+        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm space-y-3 card-hover">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <span class="w-3 h-3 rounded-full bg-indigo-600"></span>
+              <h3 class="font-bold text-slate-800 text-sm font-mono">summaries</h3>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">QUEUE CHÍNH</span>
+          </div>
+          <p class="text-xs text-slate-500">Queue bền vững (durable: true) đón nhận message từ API sau khi publisher confirm.</p>
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+            <div class="bg-slate-50 p-2.5 rounded-lg text-center">
+              <span class="text-[11px] text-slate-500 block">Ready (Chờ xử lý)</span>
+              <span id="q-main-ready" class="text-2xl font-bold font-mono text-indigo-600">0</span>
+            </div>
+            <div class="bg-slate-50 p-2.5 rounded-lg text-center">
+              <span class="text-[11px] text-slate-500 block">Unacked (Đang làm)</span>
+              <span id="q-main-unacked" class="text-2xl font-bold font-mono text-amber-600">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Retry Queue Card -->
+        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm space-y-3 card-hover">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+              <h3 class="font-bold text-slate-800 text-sm font-mono">summaries.retry</h3>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">DLX TTL BACKOFF</span>
+          </div>
+          <p class="text-xs text-slate-500">Giữ message chờ thử lại (1s, 3s, 9s). Hết TTL tự động quay về summaries.</p>
+          <div class="bg-slate-50 p-2.5 rounded-lg text-center pt-2 border-t border-slate-100">
+            <span class="text-[11px] text-slate-500 block">Messages Đang Chờ TTL</span>
+            <span id="q-retry-ready" class="text-2xl font-bold font-mono text-amber-600">0</span>
+          </div>
+        </div>
+
+        <!-- DLQ Card -->
+        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm space-y-3 card-hover">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+              <h3 class="font-bold text-slate-800 text-sm font-mono">summaries.dlq</h3>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">DEAD LETTER QUEUE</span>
+          </div>
+          <p class="text-xs text-slate-500">Lưu trữ message lỗi vĩnh viễn (thiếu caption) hoặc quá 4 lần retry.</p>
+          <div class="flex items-center justify-between bg-slate-50 p-2.5 rounded-lg pt-2 border-t border-slate-100">
+            <div class="text-center flex-1">
+              <span class="text-[11px] text-slate-500 block">Số Message Chết</span>
+              <span id="q-dlq-ready" class="text-2xl font-bold font-mono text-rose-600">0</span>
+            </div>
+            <button id="btn-replay-dlq" class="px-3 py-2 rounded-lg text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition flex items-center space-x-1 shadow-sm disabled:opacity-50" title="Lấy message ra khỏi DLQ, giữ nguyên message_id, đưa lại vào queue chính">
+              <span>🔄 Replay All</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. WORKER CONTROLS & PROCESS MANAGEMENT -->
+    <section class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-4 pb-3 border-b border-slate-100">
+        <div>
+          <h3 class="font-bold text-slate-800 text-sm flex items-center space-x-2">
+            <span>⚙️ Quản Lý Tiến Trình Worker (W1 & W2)</span>
+          </h3>
+          <p class="text-xs text-slate-500">Mỗi worker chạy như 1 tiến trình con Node.js riêng biệt để mô phỏng tắt/mở/sập vật lý</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Worker 1 Box -->
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col justify-between space-y-3" id="box-worker-w1">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2.5">
+              <span id="dot-status-w1" class="w-3.5 h-3.5 rounded-full bg-emerald-500 shadow-sm animate-pulse"></span>
+              <div>
+                <h4 class="font-bold text-slate-800 text-sm">Worker 1 (W1)</h4>
+                <span id="pid-text-w1" class="text-[11px] font-mono text-slate-400">PID: 200466</span>
+              </div>
+            </div>
+            <span id="badge-status-w1" class="px-2.5 py-1 rounded-full text-xs font-bold font-mono bg-emerald-100 text-emerald-800 border border-emerald-300">
+              RUNNING
+            </span>
+          </div>
+
+          <div class="flex items-center space-x-2 pt-2 border-t border-slate-200/70 text-xs">
+            <button id="btn-start-w1" class="flex-1 py-1.5 px-3 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-700 transition shadow-xs flex items-center justify-center space-x-1" onclick="startWorker('W1')">
+              <span>▶ Bật W1</span>
+            </button>
+            <button id="btn-stop-w1" class="flex-1 py-1.5 px-3 rounded-lg bg-slate-200 text-slate-700 font-semibold hover:bg-slate-300 transition shadow-xs flex items-center justify-center space-x-1" onclick="stopWorker('W1')">
+              <span>⏹ Dừng W1</span>
+            </button>
+            <button id="btn-kill-w1" class="flex-1 py-1.5 px-3 rounded-lg bg-rose-600 text-white font-semibold hover:bg-rose-700 transition shadow-xs flex items-center justify-center space-x-1" onclick="killWorker('W1')">
+              <span>💥 Sập W1</span>
+            </button>
+          </div>
+          <!-- Crash Marker Toggle Controls for W1 -->
+          <div class="pt-2 border-t border-slate-200/70">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-bold text-slate-700">Tự động ngắt khi nhận request:</span>
+              <span id="label-active-marker-w1" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
+                Không bật
+              </span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+              <button id="toggle-w1-before_llm_call" class="marker-toggle-btn py-1 px-1.5 rounded border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium text-center truncate transition" onclick="toggleWorkerMarker('W1', 'before_llm_call')" title="Tự động sập trước khi gọi LLM (F1)">
+                before_llm
+              </button>
+              <button id="toggle-w1-after_llm_before_commit" class="marker-toggle-btn py-1 px-1.5 rounded border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium text-center truncate transition" onclick="toggleWorkerMarker('W1', 'after_llm_before_commit')" title="Tự động sập sau LLM trước commit DB (F8)">
+                after_llm
+              </button>
+              <button id="toggle-w1-after_commit_before_ack" class="marker-toggle-btn py-1 px-1.5 rounded border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium text-center truncate transition" onclick="toggleWorkerMarker('W1', 'after_commit_before_ack')" title="Tự động sập sau commit DB trước ACK (F5)">
+                after_commit
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Worker 2 Box -->
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col justify-between space-y-3" id="box-worker-w2">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2.5">
+              <span id="dot-status-w2" class="w-3.5 h-3.5 rounded-full bg-emerald-500 shadow-sm animate-pulse"></span>
+              <div>
+                <h4 class="font-bold text-slate-800 text-sm">Worker 2 (W2)</h4>
+                <span id="pid-text-w2" class="text-[11px] font-mono text-slate-400">PID: 200467</span>
+              </div>
+            </div>
+            <span id="badge-status-w2" class="px-2.5 py-1 rounded-full text-xs font-bold font-mono bg-emerald-100 text-emerald-800 border border-emerald-300">
+              RUNNING
+            </span>
+          </div>
+
+          <div class="flex items-center space-x-2 pt-2 border-t border-slate-200/70 text-xs">
+            <button id="btn-start-w2" class="flex-1 py-1.5 px-3 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-700 transition shadow-xs flex items-center justify-center space-x-1" onclick="startWorker('W2')">
+              <span>▶ Bật W2</span>
+            </button>
+            <button id="btn-stop-w2" class="flex-1 py-1.5 px-3 rounded-lg bg-slate-200 text-slate-700 font-semibold hover:bg-slate-300 transition shadow-xs flex items-center justify-center space-x-1" onclick="stopWorker('W2')">
+              <span>⏹ Dừng W2</span>
+            </button>
+            <button id="btn-kill-w2" class="flex-1 py-1.5 px-3 rounded-lg bg-rose-600 text-white font-semibold hover:bg-rose-700 transition shadow-xs flex items-center justify-center space-x-1" onclick="killWorker('W2')">
+              <span>💥 Sập W2</span>
+            </button>
+          </div>
+
+          <!-- Crash Marker Toggle Controls for W2 -->
+          <div class="pt-2 border-t border-slate-200/70">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-bold text-slate-700">Tự động ngắt khi nhận request:</span>
+              <span id="label-active-marker-w2" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
+                Không bật
+              </span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+              <button id="toggle-w2-before_llm_call" class="marker-toggle-btn py-1 px-1.5 rounded border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium text-center truncate transition" onclick="toggleWorkerMarker('W2', 'before_llm_call')" title="Tự động sập trước khi gọi LLM (F1)">
+                before_llm
+              </button>
+              <button id="toggle-w2-after_llm_before_commit" class="marker-toggle-btn py-1 px-1.5 rounded border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium text-center truncate transition" onclick="toggleWorkerMarker('W2', 'after_llm_before_commit')" title="Tự động sập sau LLM trước commit DB (F8)">
+                after_llm
+              </button>
+              <button id="toggle-w2-after_commit_before_ack" class="marker-toggle-btn py-1 px-1.5 rounded border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium text-center truncate transition" onclick="toggleWorkerMarker('W2', 'after_commit_before_ack')" title="Tự động sập sau commit DB trước ACK (F5)">
+                after_commit
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SIMULATION & TEST SCENARIOS PANEL (11 NÚT CÓ TAG VERSION) -->
+    <section class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-800 flex items-center space-x-2">
+            <span>⚡ Bảng Kích Hoạt Giả Lập Sự Cố & Kịch Bản Kiểm Thử (B0, H0, H1, F1 - F8)</span>
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">Mỗi nút bấm kích hoạt đúng kịch bản đề bài yêu cầu, có gắn tag version và mã hiệu rõ ràng</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <!-- B0 -->
+        <button onclick="runSimulation('B0')" class="sim-btn text-left p-3.5 rounded-lg border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/30 transition group">
+          <div class="flex items-center justify-between mb-1">
+            <span class="px-2 py-0.5 rounded text-[11px] font-bold font-mono bg-blue-100 text-blue-800">V0 · B0</span>
+            <span class="text-[10px] text-slate-400 group-hover:text-indigo-600 font-semibold">Đo Baseline</span>
+          </div>
+          <div class="text-xs font-bold text-slate-800">Đo bản đồng bộ (5 request liên tiếp)</div>
+          <div class="text-[11px] text-slate-500 mt-1">Đo độ trễ POST /summaries ở bản đồng bộ V0 để so sánh với bản Queue V1.</div>
+        </button>
+
+        <!-- H0 -->
+        <button onclick="runSimulation('H0')" class="sim-btn text-left p-3.5 rounded-lg border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/30 transition group">
+          <div class="flex items-center justify-between mb-1">
+            <span class="px-2 py-0.5 rounded text-[11px] font-bold font-mono bg-emerald-100 text-emerald-800">V1 · H0</span>
+            <span class="text-[10px] text-slate-400 group-hover:text-emerald-600 font-semibold">Chạy Chuẩn</span>
+          </div>
+          <div class="text-xs font-bold text-slate-800">Chạy bình thường (1 Job, W1)</div>
+          <div class="text-[11px] text-slate-500 mt-1">Nhận 202 ngay sau publisher confirm, job DONE, LLM gọi đúng 1 lần.</div>
+        </button>
+
+        <!-- H1 -->
+        <button onclick="runSimulation('H1')" class="sim-btn text-left p-3.5 rounded-lg border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/30 transition group">
+          <div class="flex items-center justify-between mb-1">
+            <span class="px-2 py-0.5 rounded text-[11px] font-bold font-mono bg-emerald-100 text-emerald-800">V1 · H1</span>
+            <span class="text-[10px] text-slate-400 group-hover:text-emerald-600 font-semibold">Tải Cao</span>
+          </div>
+          <div class="text-xs font-bold text-slate-800">20 Job, Hai Worker (Load Balancing)</div>
+          <div class="text-[11px] text-slate-500 mt-1">Gửi đồng thời 20 job. W1 và W2 cùng xử lý song song, không duplicate.</div>
+        </button>
+
+        <!-- F1 -->
+        <button onclick="runSimulation('F1')" class="sim-btn text-left p-3.5 rounded-lg border border-slate-200 hover:border-rose-400 hover:bg-rose-50/30 transition group">
+          <div class="flex items-center justify-between mb-1">
+            <span class="px-2 py-0.5 rounded text-[11px] font-bold font-mono bg-rose-100 text-rose-800">V3 · F1</span>
+            <span class="text-[10px] text-slate-400 group-hover:text-rose-600 font-semibold">Sập Thật</span>
+          </div>
+          <div class="text-xs font-bold text-slate-800">Tắt worker tại before_llm_call</div>
+          <div class="text-[11px] text-slate-500 mt-1">W1 sập trước khi gọi LLM. Job còn QUEUED, message redelivered, bật lại W1 chạy xong.</div>
+        </button>
+
+        <!-- F2 -->
+        <button onclick="runSimulation('F2')" class="sim-btn text-left p-3.5 rounded-lg border border-slate-200 hover:border-amber-400 hover:bg-amber-50/30 transition group">
+          <div class="flex items-center justify-between mb-1">
+            <span class="px-2 py-0.5 rounded text-[11px] font-bold font-mono bg-amber-100 text-amber-800">V2 · F2</span>
+            <span class="text-[10px] text-slate-400 group-hover:text-amber-600 font-semibold">Rate Limit</span>
+          </div>
+          <div class="text-xs font-bold text-slate-800">LLM trả 429 hai lần đầu</div>
+          <div class="text-[11px] text-slate-500 mt-1">Thử lại qua retry queue sau 1s, rồi 3s; lần 3 SUCCEEDED. LLM gọi 3 lần.</div>
+        </button>
+
+        <!-- F3 -->
+        <button onclick="runSimulation('F3')" class="sim-btn text-left p-3.5 rounded-lg border border-slate-200 hover:border-rose-400 hover:bg-rose-50/30 transition group">
+          <div class="flex items-center justify-between mb-1">
+            <span class="px-2 py-0.5 rounded text-[11px] font-bold font-mono bg-rose-100 text-rose-800">V2 · F3</span>
+            <span class="text-[10px] text-slate-400 group-hover:text-rose-600 font-semibold">Lỗi Vĩnh Viễn</span>
+          </div>
+          <div class="text-xs font-bold text-slate-800">Video không có caption/âm thanh</div>
+          <div class="text-[11px] text-slate-500 mt-1">yt-dlp phát hiện không caption -> PERMANENT_ERROR, job DEAD_LETTERED, vào thẳng DLQ.</div>
+        </button>
+
+        <!-- F4 -->
+        <button onclick="runSimulation('F4')" class="sim-btn text-left p-3.5 rounded-lg border border-slate-200 hover:border-amber-400 hover:bg-amber-50/30 transition group">
+          <div class="flex items-center justify-between mb-1">
+            <span class="px-2 py-0.5 rounded text-[11px] font-bold font-mono bg-amber-100 text-amber-800">V2 · F4</span>
+            <span class="text-[10px] text-slate-400 group-hover:text-amber-600 font-semibold">Retry & DLQ</span>
+          </div>
+          <div class="text-xs font-bold text-slate-800">LLM trả 503 kéo dài (4 lần) -> Replay</div>
+          <div class="text-[11px] text-slate-500 mt-1">Bốn lần TRANSIENT_ERROR, job DEAD_LETTERED vào DLQ. Bấm Replay giữ nguyên msg_id.</div>
+        </button>
+
+        <!-- F5 -->
+        <button onclick="runSimulation('F5')" class="sim-btn text-left p-3.5 rounded-lg border border-slate-200 hover:border-rose-400 hover:bg-rose-50/30 transition group">
+          <div class="flex items-center justify-between mb-1">
+            <span class="px-2 py-0.5 rounded text-[11px] font-bold font-mono bg-rose-100 text-rose-800">V3 · F5</span>
+            <span class="text-[10px] text-slate-400 group-hover:text-rose-600 font-semibold">Idempotency</span>
+          </div>
+          <div class="text-xs font-bold text-slate-800">Tắt worker tại after_commit_before_ack</div>
+          <div class="text-[11px] text-slate-500 mt-1">Commit xong sập. Message giao lại, worker thấy job DONE -> ghi DUPLICATE, không gọi lại LLM.</div>
+        </button>
+
+        <!-- F6 -->
+        <button onclick="triggerF6()" class="sim-btn text-left p-3.5 rounded-lg border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/30 transition group">
+          <div class="flex items-center justify-between mb-1">
+            <span class="px-2 py-0.5 rounded text-[11px] font-bold font-mono bg-indigo-100 text-indigo-800">V3 · F6</span>
+            <span class="text-[10px] text-slate-400 group-hover:text-indigo-600 font-semibold">Sập Broker</span>
+          </div>
+          <div class="text-xs font-bold text-slate-800">RabbitMQ dừng rồi chạy lại</div>
+          <div class="text-[11px] text-slate-500 mt-1">Khi broker dừng, POST trả 503; bật lại broker thì các job trước đó được xử lý hoàn tất.</div>
+        </button>
+
+        <!-- F7 -->
+        <button onclick="runSimulation('F7')" class="sim-btn text-left p-3.5 rounded-lg border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/30 transition group">
+          <div class="flex items-center justify-between mb-1">
+            <span class="px-2 py-0.5 rounded text-[11px] font-bold font-mono bg-emerald-100 text-emerald-800">V1 · F7</span>
+            <span class="text-[10px] text-slate-400 group-hover:text-emerald-600 font-semibold">Đua Version</span>
+          </div>
+          <div class="text-xs font-bold text-slate-800">Hai yêu cầu tóm tắt lại video V7</div>
+          <div class="text-[11px] text-slate-500 mt-1">Version 1 xong sau Version 2. Bản tóm tắt hiện tại vẫn lưu là Version 2.</div>
+        </button>
+
+        <!-- F8 -->
+        <button onclick="runSimulation('F8')" class="sim-btn text-left p-3.5 rounded-lg border border-slate-200 hover:border-rose-400 hover:bg-rose-50/30 transition group">
+          <div class="flex items-center justify-between mb-1">
+            <span class="px-2 py-0.5 rounded text-[11px] font-bold font-mono bg-rose-100 text-rose-800">V3 · F8</span>
+            <span class="text-[10px] text-slate-400 group-hover:text-rose-600 font-semibold">Khoảng Hở 3</span>
+          </div>
+          <div class="text-xs font-bold text-slate-800">Tắt worker tại after_llm_before_commit</div>
+          <div class="text-[11px] text-slate-500 mt-1">Sập sau khi gọi LLM trước commit. Giao lại gọi LLM lần 2: LLM gọi 2 lần nhưng summary duy nhất 1 bản.</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- 4. REALTIME DATABASE TABLES -->
+    <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <!-- Tabs Bar -->
+      <div class="bg-slate-50 border-b border-slate-200 px-5 py-3 flex items-center justify-between">
+        <div class="flex space-x-2">
+          <button class="db-tab active px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm border border-slate-200" data-tab="jobs">
+            Bảng jobs (<span id="count-jobs">0</span>)
+          </button>
+          <button class="db-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-white" data-tab="summaries">
+            Bảng summaries (<span id="count-summaries">0</span>)
+          </button>
+          <button class="db-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-white" data-tab="attempts">
+            Bảng processing_attempts (<span id="count-attempts">0</span>)
+          </button>
+          <button class="db-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-white" data-tab="videos">
+            Bảng videos (<span id="count-videos">0</span>)
+          </button>
+        </div>
+        <span class="text-[11px] text-slate-400">Tự động đồng bộ theo thời gian thực</span>
+      </div>
+
+      <!-- Tab Content: jobs -->
+      <div id="tab-jobs" class="tab-pane p-4 overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-400 font-semibold">
+              <th class="pb-2 font-mono">job_id</th>
+              <th class="pb-2 font-mono">video_id</th>
+              <th class="pb-2">version</th>
+              <th class="pb-2">status</th>
+              <th class="pb-2">created_at</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-jobs" class="divide-y divide-slate-100 text-slate-700 font-mono">
+            <tr><td colspan="5" class="py-4 text-center text-slate-400">Chưa có dữ liệu</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Tab Content: summaries -->
+      <div id="tab-summaries" class="tab-pane p-4 overflow-x-auto hidden">
+        <table class="w-full text-left text-xs">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-400 font-semibold">
+              <th class="pb-2">id</th>
+              <th class="pb-2 font-mono">job_id (UNIQUE)</th>
+              <th class="pb-2 font-mono">video_id</th>
+              <th class="pb-2">version</th>
+              <th class="pb-2">Bản tóm tắt (Preview)</th>
+              <th class="pb-2">Hành động</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-summaries" class="divide-y divide-slate-100 text-slate-700">
+            <tr><td colspan="6" class="py-4 text-center text-slate-400">Chưa có dữ liệu</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Tab Content: processing_attempts -->
+      <div id="tab-attempts" class="tab-pane p-4 overflow-x-auto hidden">
+        <table class="w-full text-left text-xs font-mono">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-400 font-semibold">
+              <th class="pb-2">id</th>
+              <th class="pb-2">job_id</th>
+              <th class="pb-2">message_id</th>
+              <th class="pb-2">Lần thử</th>
+              <th class="pb-2">Worker</th>
+              <th class="pb-2">Redelivered</th>
+              <th class="pb-2">status</th>
+              <th class="pb-2">error_type</th>
+              <th class="pb-2">started_at</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-attempts" class="divide-y divide-slate-100 text-slate-700">
+            <tr><td colspan="9" class="py-4 text-center text-slate-400">Chưa có dữ liệu</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Tab Content: videos -->
+      <div id="tab-videos" class="tab-pane p-4 overflow-x-auto hidden">
+        <table class="w-full text-left text-xs">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-400 font-semibold">
+              <th class="pb-2 font-mono">video_id</th>
+              <th class="pb-2">Tiêu đề video</th>
+              <th class="pb-2">Có Caption?</th>
+              <th class="pb-2">Version Tóm Tắt Hiện Tại</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-videos" class="divide-y divide-slate-100 text-slate-700">
+            <tr><td colspan="4" class="py-4 text-center text-slate-400">Chưa có dữ liệu</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal View Summary Detail -->
+  <div id="summary-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-xl max-w-2xl w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 id="modal-title" class="font-bold text-slate-800 text-base">Chi Tiết Bản Tóm Tắt</h3>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+      </div>
+      <div id="modal-body" class="text-sm text-slate-800 whitespace-pre-line bg-slate-50 p-4 rounded-lg border border-slate-200 max-h-96 overflow-y-auto font-sans leading-relaxed">
+      </div>
+      <div class="flex justify-end pt-2">
+        <button onclick="closeModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-lg transition">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

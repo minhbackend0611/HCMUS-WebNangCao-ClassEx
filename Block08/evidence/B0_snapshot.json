@@ -1,0 +1,98 @@
+{
+  "code": "B0",
+  "name": "Đo bản đồng bộ Baseline (5 Request)",
+  "version": "V0",
+  "description": "Chạy tuần tự 5 request ở bản V0 để đo độ trễ xử lý đồng bộ làm mốc so sánh.",
+  "marker_or_fault": "Không (Chạy đồng bộ tuần tự, chặn HTTP request)",
+  "timestamp": "2026-11-18T15:42:05.154Z",
+  "duration_ms": 2666,
+  "result_status": "PASSED",
+  "verification_notes": [
+    "Cả 5 request đều nhận mã 200 OK trực tiếp từ API.",
+    "Thời gian phản hồi trung bình: 533 ms.",
+    "Queue RabbitMQ luôn trống (0 message) vì không dùng broker.",
+    "Mock-LLM được gọi 5 lần cho 5 job tuần tự."
+  ],
+  "snapshot": {
+    "broker_queues": {
+      "summaries_ready": 0,
+      "summaries_unacked": 0,
+      "retry_ready": 0,
+      "dlq_ready": 0
+    },
+    "mock_llm": {
+      "global_calls": 5,
+      "job_calls": 5
+    },
+    "workers": {
+      "w1": {
+        "status": "STOPPED",
+        "pid": null
+      },
+      "w2": {
+        "status": "STOPPED",
+        "pid": null
+      }
+    },
+    "jobs": [
+      {
+        "job_id": "J2484",
+        "version": 1,
+        "status": "DONE",
+        "latency_ms": 545
+      },
+      {
+        "job_id": "J3022",
+        "version": 2,
+        "status": "DONE",
+        "latency_ms": 532
+      },
+      {
+        "job_id": "J3555",
+        "version": 3,
+        "status": "DONE",
+        "latency_ms": 524
+      },
+      {
+        "job_id": "J4078",
+        "version": 4,
+        "status": "DONE",
+        "latency_ms": 532
+      },
+      {
+        "job_id": "J4611",
+        "version": 5,
+        "status": "DONE",
+        "latency_ms": 533
+      }
+    ],
+    "summaries": [
+      {
+        "job_id": "J2484",
+        "version": 1,
+        "summary_snippet": "### Tóm tắt nội dung video: Video V_B0 (UF8uR6Z6KLc)\n\n**Điểm chính:**\n- **Chủ đề..."
+      },
+      {
+        "job_id": "J3022",
+        "version": 2,
+        "summary_snippet": "### Tóm tắt nội dung video: Video V_B0 (UF8uR6Z6KLc)\n\n**Điểm chính:**\n- **Chủ đề..."
+      },
+      {
+        "job_id": "J3555",
+        "version": 3,
+        "summary_snippet": "### Tóm tắt nội dung video: Video V_B0 (UF8uR6Z6KLc)\n\n**Điểm chính:**\n- **Chủ đề..."
+      },
+      {
+        "job_id": "J4078",
+        "version": 4,
+        "summary_snippet": "### Tóm tắt nội dung video: Video V_B0 (UF8uR6Z6KLc)\n\n**Điểm chính:**\n- **Chủ đề..."
+      },
+      {
+        "job_id": "J4611",
+        "version": 5,
+        "summary_snippet": "### Tóm tắt nội dung video: Video V_B0 (UF8uR6Z6KLc)\n\n**Điểm chính:**\n- **Chủ đề..."
+      }
+    ],
+    "processing_attempts": []
+  }
+}

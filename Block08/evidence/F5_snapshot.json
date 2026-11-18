@@ -1,0 +1,77 @@
+{
+  "code": "F5",
+  "name": "Sập sau Commit DB trước khi ACK (Idempotency)",
+  "version": "V3",
+  "description": "Worker commit kết quả xong thì bị sập trước khi kịp ACK; RabbitMQ giao lại message, Worker tiếp theo nhận diện job đã DONE nên đánh dấu DUPLICATE và ACK ngay mà không gọi lại LLM.",
+  "marker_or_fault": "after_commit_before_ack (Trigger process.exit(1))",
+  "timestamp": "2026-11-18T15:42:29.826Z",
+  "duration_ms": 831,
+  "result_status": "PASSED",
+  "verification_notes": [
+    "Attempt 1: SUCCEEDED, đã commit bản tóm tắt vào bảng summaries nhưng process bị kill trước khi gửi ack.",
+    "Attempt 2: Nhận message với redelivered = 1, phát hiện job đã DONE trong DB.",
+    "Attempt 2 ghi status DUPLICATE và ack ngay lập tức, không gọi lại LLM (bảo toàn chi phí API).",
+    "Bảng summaries chỉ có đúng 1 bản ghi duy nhất (UNIQUE constraint job_id)."
+  ],
+  "snapshot": {
+    "broker_queues": {
+      "summaries_ready": 0,
+      "summaries_unacked": 0,
+      "retry_ready": 0,
+      "dlq_ready": 0
+    },
+    "mock_llm": {
+      "global_calls": 1,
+      "job_calls": 1
+    },
+    "workers": {
+      "w1": {
+        "status": "STOPPED",
+        "pid": null
+      },
+      "w2": {
+        "status": "CRASHED",
+        "pid": null
+      }
+    },
+    "jobs": [
+      {
+        "job_id": "J8993",
+        "video_id": "V_F5",
+        "status": "DONE"
+      }
+    ],
+    "summaries": [
+      {
+        "job_id": "J8993",
+        "summary": "### Tóm tắt nội dung video: Video V_F5 (UF8uR6Z6KLc)\n\n**Điểm chính:**\n- **Chủ đề chính:** Tổng quan ..."
+      }
+    ],
+    "processing_attempts": [
+      {
+        "id": 1,
+        "job_id": "J8993",
+        "message_id": "M8993",
+        "attempt_number": 1,
+        "worker_id": "W2",
+        "redelivered": 0,
+        "status": "SUCCEEDED",
+        "error_type": null,
+        "started_at": "2026-11-18 15:42:29",
+        "finished_at": "2026-11-18 15:42:29"
+      },
+      {
+        "id": 2,
+        "job_id": "J8993",
+        "message_id": "M8993",
+        "attempt_number": 2,
+        "worker_id": "W2",
+        "redelivered": 1,
+        "status": "DUPLICATE",
+        "error_type": null,
+        "started_at": "2026-11-18 15:42:29",
+        "finished_at": "2026-11-18 15:42:29"
+      }
+    ]
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "code": "H0",
+  "name": "Chạy bình thường (1 Job, W1/W2)",
+  "version": "V1",
+  "description": "Yêu cầu đơn lẻ chạy trơn tru qua queue summaries, W1/W2 nhận và xử lý thành công ngay lần đầu.",
+  "marker_or_fault": "Không (Happy path)",
+  "timestamp": "2026-11-18T15:42:06.230Z",
+  "duration_ms": 626,
+  "result_status": "PASSED",
+  "verification_notes": [
+    "Client nhận mã HTTP 202 Accepted ngay sau khi RabbitMQ xác nhận (Publisher Confirm).",
+    "Job kết thúc với trạng thái DONE, có 1 bản tóm tắt duy nhất trong bảng summaries.",
+    "Bảng processing_attempts ghi nhận đúng 1 lần xử lý với status SUCCEEDED (redelivered = 0).",
+    "Hàng đợi summaries, retry và dlq đều trống sau khi xử lý xong."
+  ],
+  "snapshot": {
+    "broker_queues": {
+      "summaries_ready": 0,
+      "summaries_unacked": 0,
+      "retry_ready": 0,
+      "dlq_ready": 0
+    },
+    "mock_llm": {
+      "global_calls": 1,
+      "job_calls": 1
+    },
+    "workers": {
+      "w1": {
+        "status": "RUNNING",
+        "pid": 150
+      },
+      "w2": {
+        "status": "RUNNING",
+        "pid": 151
+      }
+    },
+    "jobs": [
+      {
+        "job_id": "J5601",
+        "video_id": "V1",
+        "status": "DONE"
+      }
+    ],
+    "summaries": [
+      {
+        "job_id": "J5601",
+        "summary": "### Tóm tắt nội dung video: Video V1 (UF8uR6Z6KLc)\n\n**Điểm chính:**\n- **Chủ đề chính:** Tổng quan về..."
+      }
+    ],
+    "processing_attempts": [
+      {
+        "id": 1,
+        "job_id": "J5601",
+        "message_id": "M5601",
+        "attempt_number": 1,
+        "worker_id": "W1",
+        "redelivered": 0,
+        "status": "SUCCEEDED",
+        "error_type": null,
+        "started_at": "2026-11-18 15:42:05",
+        "finished_at": "2026-11-18 15:42:06"
+      }
+    ]
+  }
+}

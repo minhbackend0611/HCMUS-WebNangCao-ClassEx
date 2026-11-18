@@ -1,0 +1,89 @@
+{
+  "code": "F7",
+  "name": "Hai yêu cầu tóm tắt lại video V7 (Version Ordering)",
+  "version": "V1",
+  "description": "Hai job cập nhật cùng video V7 (version 1 và version 2) được xử lý đồng thời; hệ thống đảm bảo version mới hơn luôn là bản tóm tắt hiện tại của video.",
+  "marker_or_fault": "Version Racing (version 1 vs version 2)",
+  "timestamp": "2026-11-18T15:42:31.123Z",
+  "duration_ms": 842,
+  "result_status": "FAILED",
+  "verification_notes": [
+    "Cả hai job version 1 và version 2 đều được xử lý và lưu bản ghi lịch sử vào database.",
+    "Trường current_summary_version của video V7 là 2 (Rule 8).",
+    "Không xảy ra tình trạng job cũ xong sau ghi đè làm mất bản tóm tắt mới."
+  ],
+  "snapshot": {
+    "broker_queues": {
+      "summaries_ready": 0,
+      "summaries_unacked": 0,
+      "retry_ready": 0,
+      "dlq_ready": 0
+    },
+    "mock_llm": {
+      "global_calls": 2,
+      "job_calls": 2
+    },
+    "workers": {
+      "w1": {
+        "status": "RUNNING",
+        "pid": 304
+      },
+      "w2": {
+        "status": "RUNNING",
+        "pid": 305
+      }
+    },
+    "jobs": [
+      {
+        "job_id": "J0275",
+        "video_id": "V7",
+        "version": 1,
+        "status": "DONE"
+      },
+      {
+        "job_id": "J0291",
+        "video_id": "V7",
+        "version": 2,
+        "status": "DONE"
+      }
+    ],
+    "summaries": [
+      {
+        "job_id": "J0275",
+        "version": 1,
+        "snippet": "### Tóm tắt nội dung video: Video V7 (UF8uR6Z6KLc)\n\n**Điểm c..."
+      },
+      {
+        "job_id": "J0291",
+        "version": 2,
+        "snippet": "### Tóm tắt nội dung video: Video V7 (UF8uR6Z6KLc)\n\n**Điểm c..."
+      }
+    ],
+    "processing_attempts": [
+      {
+        "id": 1,
+        "job_id": "J0275",
+        "message_id": "M0275",
+        "attempt_number": 1,
+        "worker_id": "W2",
+        "redelivered": 0,
+        "status": "SUCCEEDED",
+        "error_type": null,
+        "started_at": "2026-11-18 15:42:30",
+        "finished_at": "2026-11-18 15:42:30"
+      },
+      {
+        "id": 2,
+        "job_id": "J0291",
+        "message_id": "M0291",
+        "attempt_number": 1,
+        "worker_id": "W2",
+        "redelivered": 0,
+        "status": "SUCCEEDED",
+        "error_type": null,
+        "started_at": "2026-11-18 15:42:30",
+        "finished_at": "2026-11-18 15:42:30"
+      }
+    ]
+  }
+}

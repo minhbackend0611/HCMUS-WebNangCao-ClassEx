@@ -1,0 +1,77 @@
+{
+  "code": "F8",
+  "name": "Sập sau LLM trước khi Commit DB (Khoảng hở 3)",
+  "version": "V3",
+  "description": "Worker sập sau khi đã gọi LLM nhưng chưa kịp commit vào DB; Worker tiếp theo nhận lại message và gọi lại LLM rồi commit thành công.",
+  "marker_or_fault": "after_llm_before_commit (Trigger process.exit(1))",
+  "timestamp": "2026-11-18T15:42:32.819Z",
+  "duration_ms": 1235,
+  "result_status": "PASSED",
+  "verification_notes": [
+    "Attempt 1: CRASHED tại marker after_llm_before_commit.",
+    "Message chưa ack được RabbitMQ giao lại cho Worker 2 (redelivered = 1).",
+    "Vì DB chưa commit nên Worker 2 thực hiện gọi LLM và commit an toàn.",
+    "Job hoàn tất với status DONE."
+  ],
+  "snapshot": {
+    "broker_queues": {
+      "summaries_ready": 0,
+      "summaries_unacked": 0,
+      "retry_ready": 0,
+      "dlq_ready": 0
+    },
+    "mock_llm": {
+      "global_calls": 2,
+      "job_calls": 2
+    },
+    "workers": {
+      "w1": {
+        "status": "CRASHED",
+        "pid": null
+      },
+      "w2": {
+        "status": "STOPPED",
+        "pid": null
+      }
+    },
+    "jobs": [
+      {
+        "job_id": "J1576",
+        "video_id": "V_F8",
+        "status": "DONE"
+      }
+    ],
+    "summaries": [
+      {
+        "job_id": "J1576",
+        "summary": "### Tóm tắt nội dung video: Video V_F8 (UF8uR6Z6KLc)\n\n**Điểm chính:**\n- **Chủ đề chính:** Tổng quan ..."
+      }
+    ],
+    "processing_attempts": [
+      {
+        "id": 1,
+        "job_id": "J1576",
+        "message_id": "M1576",
+        "attempt_number": 1,
+        "worker_id": "W1",
+        "redelivered": 0,
+        "status": "CRASHED",
+        "error_type": "WORKER_CRASHED_AFTER_LLM_BEFORE_COMMIT",
+        "started_at": "2026-11-18 15:42:31",
+        "finished_at": "2026-11-18 15:42:32"
+      },
+      {
+        "id": 2,
+        "job_id": "J1576",
+        "message_id": "M1576",
+        "attempt_number": 2,
+        "worker_id": "W1",
+        "redelivered": 1,
+        "status": "SUCCEEDED",
+        "error_type": null,
+        "started_at": "2026-11-18 15:42:32",
+        "finished_at": "2026-11-18 15:42:32"
+      }
+    ]
+  }
+}

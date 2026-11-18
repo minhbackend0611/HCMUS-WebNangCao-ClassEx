@@ -1,0 +1,77 @@
+{
+  "code": "F1",
+  "name": "Sập Worker trước khi gọi LLM (before_llm_call)",
+  "version": "V3",
+  "description": "Worker sập vật lý (process.exit) trước khi gọi LLM; RabbitMQ phát hiện mất kết nối socket và redeliver sang Worker còn lại.",
+  "marker_or_fault": "before_llm_call (Trigger process.exit(1))",
+  "timestamp": "2026-11-18T15:42:08.588Z",
+  "duration_ms": 831,
+  "result_status": "PASSED",
+  "verification_notes": [
+    "Attempt 1 bị sập (status CRASHED, error_type: WORKER_CRASHED_BEFORE_LLM).",
+    "RabbitMQ tự động giao lại message (Attempt 2 có cờ redelivered = 1).",
+    "Worker còn lại nhận message, gọi LLM và commit DB thành công (SUCCEEDED).",
+    "Không mất message nào, job kết thúc DONE an toàn."
+  ],
+  "snapshot": {
+    "broker_queues": {
+      "summaries_ready": 0,
+      "summaries_unacked": 0,
+      "retry_ready": 0,
+      "dlq_ready": 0
+    },
+    "mock_llm": {
+      "global_calls": 1,
+      "job_calls": 1
+    },
+    "workers": {
+      "w1": {
+        "status": "CRASHED",
+        "pid": null
+      },
+      "w2": {
+        "status": "RUNNING",
+        "pid": 195
+      }
+    },
+    "jobs": [
+      {
+        "job_id": "J7752",
+        "video_id": "V_F1",
+        "status": "DONE"
+      }
+    ],
+    "summaries": [
+      {
+        "job_id": "J7752",
+        "summary": "### Tóm tắt nội dung video: Video V_F1 (UF8uR6Z6KLc)\n\n**Điểm chính:**\n- **Chủ đề chính:** Tổng quan ..."
+      }
+    ],
+    "processing_attempts": [
+      {
+        "id": 1,
+        "job_id": "J7752",
+        "message_id": "M7752",
+        "attempt_number": 1,
+        "worker_id": "W1",
+        "redelivered": 0,
+        "status": "CRASHED",
+        "error_type": "WORKER_CRASHED_BEFORE_LLM",
+        "started_at": "2026-11-18 15:42:07",
+        "finished_at": "2026-11-18 15:42:07"
+      },
+      {
+        "id": 2,
+        "job_id": "J7752",
+        "message_id": "M7752",
+        "attempt_number": 2,
+        "worker_id": "W2",
+        "redelivered": 1,
+        "status": "SUCCEEDED",
+        "error_type": null,
+        "started_at": "2026-11-18 15:42:07",
+        "finished_at": "2026-11-18 15:42:08"
+      }
+    ]
+  }
+}

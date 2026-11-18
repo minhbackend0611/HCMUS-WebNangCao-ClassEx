@@ -1,0 +1,85 @@
+{
+  "code": "H1",
+  "name": "Hai video gửi đồng thời (Parallel Consumers)",
+  "version": "V1",
+  "description": "Hai job gửi gần như cùng thời điểm, W1 và W2 cùng chia sẻ tải và xử lý song song.",
+  "marker_or_fault": "Không (Tải đồng thời)",
+  "timestamp": "2026-11-18T15:42:07.321Z",
+  "duration_ms": 644,
+  "result_status": "PASSED",
+  "verification_notes": [
+    "Cả hai job J1 (J6676) và J2 (J6694) đều hoàn tất DONE.",
+    "Các worker tham gia xử lý: W2, W1.",
+    "Cả 2 message đều được phân phối theo mô hình Competing Consumers của RabbitMQ."
+  ],
+  "snapshot": {
+    "broker_queues": {
+      "summaries_ready": 0,
+      "summaries_unacked": 0,
+      "retry_ready": 0,
+      "dlq_ready": 0
+    },
+    "mock_llm": {
+      "global_calls": 2,
+      "job_calls": 2
+    },
+    "workers": {
+      "w1": {
+        "status": "STOPPED",
+        "pid": null
+      },
+      "w2": {
+        "status": "STOPPED",
+        "pid": null
+      }
+    },
+    "jobs": [
+      {
+        "job_id": "J6676",
+        "video_id": "V_H1_A",
+        "status": "DONE"
+      },
+      {
+        "job_id": "J6694",
+        "video_id": "V_H1_B",
+        "status": "DONE"
+      }
+    ],
+    "summaries": [
+      {
+        "job_id": "J6676",
+        "snippet": "### Tóm tắt nội dung video: Video V_H1_A (UF8uR6Z6KLc)\n\n**Đi..."
+      },
+      {
+        "job_id": "J6694",
+        "snippet": "### Tóm tắt nội dung video: Video V_H1_B (UF8uR6Z6KLc)\n\n**Đi..."
+      }
+    ],
+    "processing_attempts": [
+      {
+        "id": 1,
+        "job_id": "J6676",
+        "message_id": "M6676",
+        "attempt_number": 1,
+        "worker_id": "W2",
+        "redelivered": 0,
+        "status": "SUCCEEDED",
+        "error_type": null,
+        "started_at": "2026-11-18 15:42:06",
+        "finished_at": "2026-11-18 15:42:07"
+      },
+      {
+        "id": 2,
+        "job_id": "J6694",
+        "message_id": "M6694",
+        "attempt_number": 1,
+        "worker_id": "W1",
+        "redelivered": 0,
+        "status": "SUCCEEDED",
+        "error_type": null,
+        "started_at": "2026-11-18 15:42:06",
+        "finished_at": "2026-11-18 15:42:07"
+      }
+    ]
+  }
+}

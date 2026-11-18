@@ -1,0 +1,95 @@
+{
+  "code": "F4",
+  "name": "LLM 503 kéo dài quá max retry -> DLQ -> Replay",
+  "version": "V2",
+  "description": "LLM trả 503 liên tục, hệ thống retry 3 lần qua backoff rồi đưa vào DLQ ở lần 4. Sau đó admin gọi Replay để đẩy lại queue chính giữ nguyên message_id.",
+  "marker_or_fault": "mock_fault_503 = true (Exceeded max attempts)",
+  "timestamp": "2026-11-18T15:42:28.546Z",
+  "duration_ms": 13410,
+  "result_status": "FAILED",
+  "verification_notes": [
+    "Đúng 4 lượt thử được ghi nhận trong processing_attempts (Rule 5 & 6).",
+    "Job chuyển thành DEAD_LETTERED và chuyển vào summaries.dlq.",
+    "Replay API lấy message từ DLQ và publish lại vào summaries giữ nguyên message_id (Rule 7)."
+  ],
+  "snapshot": {
+    "broker_queues": {
+      "summaries_ready": 0,
+      "summaries_unacked": 0,
+      "retry_ready": 0,
+      "dlq_ready": 0
+    },
+    "mock_llm": {
+      "global_calls": 4,
+      "job_calls": 4
+    },
+    "workers": {
+      "w1": {
+        "status": "RUNNING",
+        "pid": 260
+      },
+      "w2": {
+        "status": "STOPPED",
+        "pid": null
+      }
+    },
+    "jobs": [
+      {
+        "job_id": "J5130",
+        "video_id": "V_F4",
+        "status": "DEAD_LETTERED"
+      }
+    ],
+    "summaries": [],
+    "processing_attempts": [
+      {
+        "id": 1,
+        "job_id": "J5130",
+        "message_id": "M5130",
+        "attempt_number": 1,
+        "worker_id": "W2",
+        "redelivered": 0,
+        "status": "TRANSIENT_ERROR",
+        "error_type": "LLM_SERVER_503",
+        "started_at": "2026-11-18 15:42:15",
+        "finished_at": "2026-11-18 15:42:15"
+      },
+      {
+        "id": 2,
+        "job_id": "J5130",
+        "message_id": "M5130",
+        "attempt_number": 2,
+        "worker_id": "W2",
+        "redelivered": 0,
+        "status": "TRANSIENT_ERROR",
+        "error_type": "LLM_SERVER_503",
+        "started_at": "2026-11-18 15:42:16",
+        "finished_at": "2026-11-18 15:42:16"
+      },
+      {
+        "id": 3,
+        "job_id": "J5130",
+        "message_id": "M5130",
+        "attempt_number": 3,
+        "worker_id": "W1",
+        "redelivered": 0,
+        "status": "TRANSIENT_ERROR",
+        "error_type": "LLM_SERVER_503",
+        "started_at": "2026-11-18 15:42:19",
+        "finished_at": "2026-11-18 15:42:19"
+      },
+      {
+        "id": 4,
+        "job_id": "J5130",
+        "message_id": "M5130",
+        "attempt_number": 4,
+        "worker_id": "W1",
+        "redelivered": 0,
+        "status": "TRANSIENT_ERROR",
+        "error_type": "LLM_SERVER_503",
+        "started_at": "2026-11-18 15:42:28",
+        "finished_at": "2026-11-18 15:42:28"
+      }
+    ]
+  }
+}
