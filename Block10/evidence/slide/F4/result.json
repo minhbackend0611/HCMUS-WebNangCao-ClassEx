@@ -1,0 +1,155 @@
+{
+  "title": "F4 G2 rejects major 2 and shell rejects it before import",
+  "status": "passed",
+  "console": [],
+  "requests": [
+    {
+      "path": "config/remotes.json",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700352576,
+      "finished": 1795700352577
+    },
+    {
+      "path": "__deploy",
+      "query": "",
+      "method": "POST",
+      "status": 409,
+      "started": 1795700352580,
+      "finished": 1795700352584
+    },
+    {
+      "path": "config/remotes.json",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700352590,
+      "finished": 1795700352590
+    },
+    {
+      "path": "__manifest",
+      "query": "",
+      "method": "POST",
+      "status": 200,
+      "started": 1795700352594,
+      "finished": 1795700352596
+    },
+    {
+      "path": "cart",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700352605,
+      "finished": 1795700352605
+    },
+    {
+      "path": "styles.css",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700352609,
+      "finished": 1795700352610
+    },
+    {
+      "path": "vendor/ds-3.2.0.css",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700352611,
+      "finished": 1795700352612
+    },
+    {
+      "path": "shell/c35e2869d4e25e12090ddb103be5669615fd0a7200efe012393bcaa955b7e002/shell.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700352611,
+      "finished": 1795700352612
+    },
+    {
+      "path": "vendor/ds-3.2.0.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700352614,
+      "finished": 1795700352615
+    },
+    {
+      "path": "shell/c35e2869d4e25e12090ddb103be5669615fd0a7200efe012393bcaa955b7e002/loader.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700352615,
+      "finished": 1795700352615
+    },
+    {
+      "path": "api/session",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700352619,
+      "finished": 1795700352619
+    },
+    {
+      "path": "api/cart/v1",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700352644,
+      "finished": 1795700352644
+    },
+    {
+      "path": "config/remotes.json",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700352644,
+      "finished": 1795700352646
+    },
+    {
+      "path": "remotes/catalog/1.4.0/entry.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700352711,
+      "finished": 1795700352711
+    },
+    {
+      "path": "vendor/ui-react-19.2.0.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700352721,
+      "finished": 1795700352722
+    },
+    {
+      "path": "deploy-log.jsonl",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700352826,
+      "finished": 1795700352827
+    },
+    {
+      "path": "config/remotes.json",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700352830,
+      "finished": 1795700352831
+    }
+  ],
+  "client": [
+    {
+      "code": "INCOMPATIBLE",
+      "remote": "cart",
+      "version": "2.0.0",
+      "attemptId": 1,
+      "route": "/Block10/lab/cart",
+      "phase": "manifest",
+      "elapsedMs": 6,
+      "received": 1795700352650
+    }
+  ]
+}

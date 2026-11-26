@@ -1,0 +1,295 @@
+{
+  "title": "F5 duplicate Design System fails G4, corrected build shares it",
+  "status": "passed",
+  "console": [
+    "NotSupportedError: Failed to execute 'define' on 'CustomElementRegistry': the name \"ds-button\" has already been used with this registry"
+  ],
+  "requests": [
+    {
+      "path": "config/remotes.json",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700352998,
+      "finished": 1795700352998
+    },
+    {
+      "path": "__deploy",
+      "query": "",
+      "method": "POST",
+      "status": 409,
+      "started": 1795700353001,
+      "finished": 1795700353003
+    },
+    {
+      "path": "config/remotes.json",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353008,
+      "finished": 1795700353009
+    },
+    {
+      "path": "remotes/cart/1.4.0/remote-meta.json",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353013,
+      "finished": 1795700353014
+    },
+    {
+      "path": "__manifest",
+      "query": "",
+      "method": "POST",
+      "status": 200,
+      "started": 1795700353017,
+      "finished": 1795700353020
+    },
+    {
+      "path": "products",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353028,
+      "finished": 1795700353029
+    },
+    {
+      "path": "styles.css",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353033,
+      "finished": 1795700353034
+    },
+    {
+      "path": "vendor/ds-3.2.0.css",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353035,
+      "finished": 1795700353036
+    },
+    {
+      "path": "shell/c35e2869d4e25e12090ddb103be5669615fd0a7200efe012393bcaa955b7e002/shell.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353035,
+      "finished": 1795700353036
+    },
+    {
+      "path": "vendor/ds-3.2.0.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353057,
+      "finished": 1795700353058
+    },
+    {
+      "path": "shell/c35e2869d4e25e12090ddb103be5669615fd0a7200efe012393bcaa955b7e002/loader.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353057,
+      "finished": 1795700353058
+    },
+    {
+      "path": "api/session",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353062,
+      "finished": 1795700353062
+    },
+    {
+      "path": "api/cart/v1",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353065,
+      "finished": 1795700353065
+    },
+    {
+      "path": "config/remotes.json",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353065,
+      "finished": 1795700353067
+    },
+    {
+      "path": "remotes/catalog/1.4.0/entry.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353071,
+      "finished": 1795700353072
+    },
+    {
+      "path": "vendor/ui-react-19.2.0.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353075,
+      "finished": 1795700353076
+    },
+    {
+      "path": "remotes/cart/1.4.0/entry.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353163,
+      "finished": 1795700353164
+    },
+    {
+      "path": "vendor/ui-angular-21.0.0.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353171,
+      "finished": 1795700353172
+    },
+    {
+      "path": "__deploy",
+      "query": "",
+      "method": "POST",
+      "status": 200,
+      "started": 1795700353435,
+      "finished": 1795700353439
+    },
+    {
+      "path": "products",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353445,
+      "finished": 1795700353446
+    },
+    {
+      "path": "styles.css",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353452,
+      "finished": 1795700353453
+    },
+    {
+      "path": "vendor/ds-3.2.0.css",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353452,
+      "finished": 1795700353453
+    },
+    {
+      "path": "shell/c35e2869d4e25e12090ddb103be5669615fd0a7200efe012393bcaa955b7e002/shell.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353452,
+      "finished": 1795700353453
+    },
+    {
+      "path": "vendor/ds-3.2.0.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353457,
+      "finished": 1795700353458
+    },
+    {
+      "path": "shell/c35e2869d4e25e12090ddb103be5669615fd0a7200efe012393bcaa955b7e002/loader.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353458,
+      "finished": 1795700353459
+    },
+    {
+      "path": "api/session",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353462,
+      "finished": 1795700353462
+    },
+    {
+      "path": "api/cart/v1",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353465,
+      "finished": 1795700353465
+    },
+    {
+      "path": "config/remotes.json",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353465,
+      "finished": 1795700353466
+    },
+    {
+      "path": "remotes/catalog/1.4.0/entry.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353469,
+      "finished": 1795700353470
+    },
+    {
+      "path": "vendor/ui-react-19.2.0.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353473,
+      "finished": 1795700353474
+    },
+    {
+      "path": "remotes/cart/1.4.1/entry.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353526,
+      "finished": 1795700353527
+    },
+    {
+      "path": "vendor/ui-angular-21.0.0.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353538,
+      "finished": 1795700353540
+    },
+    {
+      "path": "api/cart/v1",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353609,
+      "finished": 1795700353609
+    },
+    {
+      "path": "deploy-log.jsonl",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353684,
+      "finished": 1795700353685
+    }
+  ],
+  "client": [
+    {
+      "code": "LOAD_FAILED",
+      "remote": "cart",
+      "version": "1.4.0",
+      "attemptId": 2,
+      "route": "/Block10/lab/cart",
+      "phase": "load",
+      "elapsedMs": 85,
+      "message": "Failed to execute 'define' on 'CustomElementRegistry': the name \"ds-button\" has already been used with this registry",
+      "errorName": "NotSupportedError",
+      "received": 1795700353248
+    }
+  ]
+}

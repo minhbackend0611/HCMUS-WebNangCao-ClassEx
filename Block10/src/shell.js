@@ -45,9 +45,12 @@ function record(remote, attempt, phase, errorCode, detail) {
   broadcast();
 }
 function updateShell() {
-  $('#route-status').textContent = route() === 'account'
+  const isAccount = route() === 'account';
+  $('#route-status').textContent = isAccount
     ? (signedIn ? 'Tài khoản demo đã đăng nhập' : 'Tài khoản demo dành cho khách') : 'Cửa hàng';
-  $('#auth').textContent = signedIn ? 'Đăng xuất demo' : 'Đăng nhập demo';
+  const auth = $('#auth');
+  auth.hidden = !isAccount;
+  auth.textContent = signedIn ? 'Đăng xuất demo' : 'Đăng nhập demo';
   $('#cart-badge').textContent = 'Giỏ: ' + cart.count;
   broadcast();
 }
@@ -184,6 +187,10 @@ async function load(slot, entry = manifest.remotes[slot], fault = {}) {
   let phase = 'load';
   attempt.timer = setTimeout(() => fail(slot, attempt, phase, 'TIMEOUT'), 3000);
   try {
+    if (entry.contractVersion !== contractVersion) {
+      fail(slot, attempt, 'contract', 'CONTRACT_MISMATCH', { expected: contractVersion, actual: entry.contractVersion });
+      return;
+    }
     const url = new URL(entry.entry, document.baseURI);
     if (previous?.loadFailed && previous.entry.entry === entry.entry) {
       url.searchParams.set('attempt', String(attempt.id));
@@ -194,7 +201,7 @@ async function load(slot, entry = manifest.remotes[slot], fault = {}) {
       return;
     }
     phase = 'contract';
-    if (module.contractVersion !== contractVersion || entry.contractVersion !== contractVersion ||
+    if (module.contractVersion !== contractVersion ||
         module.version !== entry.version || typeof module.mount !== 'function') {
       fail(slot, attempt, phase, 'CONTRACT_MISMATCH', { expected: contractVersion, actual: module.contractVersion });
       return;

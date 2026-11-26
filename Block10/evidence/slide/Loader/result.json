@@ -1,0 +1,163 @@
+{
+  "title": "Loader rejects an invalid module and awaits asynchronous unmount",
+  "status": "passed",
+  "console": [],
+  "requests": [
+    {
+      "path": "products",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700362891,
+      "finished": 1795700362892
+    },
+    {
+      "path": "styles.css",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700362900,
+      "finished": 1795700362902
+    },
+    {
+      "path": "vendor/ds-3.2.0.css",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700362903,
+      "finished": 1795700362904
+    },
+    {
+      "path": "shell/c35e2869d4e25e12090ddb103be5669615fd0a7200efe012393bcaa955b7e002/shell.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700362903,
+      "finished": 1795700362904
+    },
+    {
+      "path": "vendor/ds-3.2.0.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700362908,
+      "finished": 1795700362909
+    },
+    {
+      "path": "shell/c35e2869d4e25e12090ddb103be5669615fd0a7200efe012393bcaa955b7e002/loader.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700362909,
+      "finished": 1795700362909
+    },
+    {
+      "path": "api/session",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700362914,
+      "finished": 1795700362914
+    },
+    {
+      "path": "api/cart/v1",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700362939,
+      "finished": 1795700362940
+    },
+    {
+      "path": "config/remotes.json",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700362940,
+      "finished": 1795700362941
+    },
+    {
+      "path": "products",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700362988,
+      "finished": 1795700362988
+    },
+    {
+      "path": "styles.css",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700363000,
+      "finished": 1795700363001
+    },
+    {
+      "path": "vendor/ds-3.2.0.css",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700363000,
+      "finished": 1795700363001
+    },
+    {
+      "path": "shell/c35e2869d4e25e12090ddb103be5669615fd0a7200efe012393bcaa955b7e002/shell.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700363000,
+      "finished": 1795700363001
+    },
+    {
+      "path": "vendor/ds-3.2.0.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700363009,
+      "finished": 1795700363010
+    },
+    {
+      "path": "shell/c35e2869d4e25e12090ddb103be5669615fd0a7200efe012393bcaa955b7e002/loader.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700363009,
+      "finished": 1795700363010
+    },
+    {
+      "path": "api/session",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700363015,
+      "finished": 1795700363016
+    },
+    {
+      "path": "api/cart/v1",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700363024,
+      "finished": 1795700363024
+    },
+    {
+      "path": "config/remotes.json",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700363025,
+      "finished": 1795700363025
+    }
+  ],
+  "client": [
+    {
+      "code": "INVALID_MODULE",
+      "remote": "catalog",
+      "version": "1.4.0",
+      "attemptId": 1,
+      "route": "/Block10/lab/products",
+      "phase": "load",
+      "elapsedMs": 22,
+      "received": 1795700362960
+    }
+  ]
+}

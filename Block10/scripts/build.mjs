@@ -4,9 +4,11 @@ import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { contractVersion, designVersion, entryFor, shared, stages } from '../src/contract.js';
+import { buildLab, buildLabRemote } from './lab-artifacts.mjs';
 
 export const project = fileURLToPath(new URL('../', import.meta.url));
-export const site = join(project, 'dist', 'Block10');
+export const outputRoot = resolve(project, process.env.SHOPLITE_DIST_DIR || 'dist');
+export const site = join(outputRoot, 'Block10');
 export const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 export const readJson = async path => JSON.parse(await readFile(path, 'utf8'));
 
@@ -103,8 +105,10 @@ const variants = {
 };
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const [slot, version] = process.argv.slice(2);
-  if (slot) {
+  const [slot, version, labVersion] = process.argv.slice(2);
+  if (slot === 'lab') {
+    console.log(await buildLabRemote(join(site, 'lab'), version, labVersion));
+  } else if (slot) {
     if (!variants[slot]?.includes(version)) throw new Error('Cú pháp: npm run build -- <remote> <version>');
     console.log(await buildRemote(slot, version, site, { immutable: true }));
   } else {
@@ -113,6 +117,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       versions.map(number => buildRemote(remote, number)));
     const report = await Promise.all(builds);
     await writeJson(join(site, 'manifest.json'), manifestFor('shoplite-v1', stages.healthy));
+    await buildLab(join(site, 'lab'));
     for (const item of report) console.log(item.remote, item.version, item.sha256);
   }
 }

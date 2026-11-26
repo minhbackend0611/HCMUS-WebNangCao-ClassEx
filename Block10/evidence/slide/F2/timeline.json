@@ -1,0 +1,13 @@
+{
+  "opened": 1795700341449,
+  "timedOut": 1795700345430,
+  "navigated": 1795700345480,
+  "request": {
+    "path": "remotes/catalog/1.4.0/entry.js",
+    "query": "",
+    "method": "GET",
+    "status": 200,
+    "started": 1795700341502,
+    "finished": 1795700351516
+  }
+}

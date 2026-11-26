@@ -1,0 +1,8 @@
+{
+  "order": [
+    "mount:catalog",
+    "start unmount:catalog",
+    "finish unmount:catalog",
+    "mount:cart"
+  ]
+}

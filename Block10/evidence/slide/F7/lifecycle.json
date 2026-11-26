@@ -1,0 +1,10 @@
+{
+  "counts": {
+    "1.5.0": 6,
+    "1.5.1": 1
+  },
+  "back": "http://127.0.0.1:4173/Block10/lab/products",
+  "forward": "http://127.0.0.1:4173/Block10/lab/cart",
+  "signedOutDom": "<div data-remote=\"cart\" ng-version=\"21.0.0\"><!--container--><p>Giỏ hàng đang trống.</p><!--container--><button type=\"button\" disabled=\"\">Thêm T-01</button><button type=\"button\">Xem sản phẩm</button><footer data-testid=\"version\">cart 1.5.1</footer></div>",
+  "u2": "T-02 · Trà xanh × 1\nThêm T-01Xem sản phẩm\ncart 1.5.1"
+}

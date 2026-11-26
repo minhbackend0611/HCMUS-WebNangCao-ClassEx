@@ -1,0 +1,55 @@
+{
+  "rejected": {
+    "at": "2026-11-26T13:39:13.884Z",
+    "action": "deploy",
+    "remote": "catalog",
+    "from": "1.4.0",
+    "to": "1.6.0",
+    "ok": false,
+    "failures": [
+      "G6"
+    ]
+  },
+  "samples": {
+    "1.6.0": {
+      "before": {
+        "color": "rgb(23, 98, 69)",
+        "size": "16px",
+        "token": "#176245",
+        "remoteStyles": 0
+      },
+      "during": {
+        "color": "rgb(204, 0, 0)",
+        "size": "32px",
+        "token": "#c00",
+        "remoteStyles": 1
+      },
+      "after": {
+        "color": "rgb(23, 98, 69)",
+        "size": "16px",
+        "token": "#176245",
+        "remoteStyles": 0
+      }
+    },
+    "1.6.1": {
+      "before": {
+        "color": "rgb(23, 98, 69)",
+        "size": "16px",
+        "token": "#176245",
+        "remoteStyles": 0
+      },
+      "during": {
+        "color": "rgb(23, 98, 69)",
+        "size": "16px",
+        "token": "#176245",
+        "remoteStyles": 1
+      },
+      "after": {
+        "color": "rgb(23, 98, 69)",
+        "size": "16px",
+        "token": "#176245",
+        "remoteStyles": 0
+      }
+    }
+  }
+}

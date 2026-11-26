@@ -14,7 +14,7 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   webServer: publicUrl ? undefined : {
-    command: 'npm run serve',
+    command: 'node scripts/serve.mjs',
     url: 'http://127.0.0.1:4173/Block10/',
     reuseExistingServer: !process.env.CI,
   },

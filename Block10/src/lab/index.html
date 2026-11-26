@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShopLite · Bài thực hành Block 10</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./vendor/ds-3.2.0.css">
+  <script type="importmap">{"imports":{"@shop/ds":"./vendor/ds-3.2.0.js","@shop/ui-react":"./vendor/ui-react-19.2.0.js","@shop/ui-angular":"./vendor/ui-angular-21.0.0.js"}}</script>
+</head>
+<body>
+  <header class="top"><div class="wrap bar">
+    <a class="brand" data-route="products" href="./products">ShopLite</a>
+    <nav aria-label="Điều hướng"><a data-route="products" href="./products">Sản phẩm</a><a data-route="cart" href="./cart">Giỏ hàng</a></nav>
+    <ds-button><button class="btn" data-route="cart" data-testid="cart-badge" type="button">Giỏ: 0</button></ds-button>
+    <div class="actions"><button data-login="u1">Đăng nhập u1</button><button data-login="u2">Đăng nhập u2</button><button data-login="">Đăng xuất</button><span id="user" aria-live="polite">Khách</span></div>
+  </div></header>
+  <main class="wrap">
+    <h1 id="page-title">Sản phẩm</h1>
+    <section id="slot" class="panel" aria-label="Nội dung ShopLite"></section>
+    <p id="feedback" role="status"></p>
+  </main>
+  <script type="module" src="./shell.js"></script>
+</body>
+</html>
