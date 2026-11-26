@@ -13,6 +13,17 @@
     <div class="intro"><h1>Dashboard ShopLite</h1><p class="badge" id="connection" aria-live="polite">Đang chờ ShopLite</p></div>
     <section class="panel summary" aria-label="Trạng thái Shell"><h2>Shell và cửa hàng</h2><dl id="shell-state"></dl></section>
     <section class="panel summary"><h2>Remote đang chạy</h2><div class="table-wrap"><table><thead><tr><th>Remote</th><th>Phiên bản</th><th>Trạng thái</th><th>Lượt</th><th>Thời gian</th><th>Mã lỗi</th><th>Thao tác</th></tr></thead><tbody id="remotes"></tbody></table></div></section>
+    <section class="panel summary" id="lab-versions" aria-labelledby="lab-versions-title" hidden>
+      <h2 id="lab-versions-title">Phiên bản lab theo slide</h2>
+      <p>Cột Manifest ghi bản tab lab sẽ lấy khi mở hoặc tải lại. Dùng <strong>Nạp thử</strong> để quan sát bản lỗi trong lab qua manifest thử nghiệm.</p>
+      <fieldset aria-label="Đổi phiên bản lab">
+        <div class="table-wrap">
+          <table><thead><tr><th scope="col">Remote</th><th scope="col">Manifest lab</th><th scope="col">Chọn phiên bản</th><th scope="col">Thao tác</th></tr></thead><tbody id="lab-version-rows"></tbody></table>
+        </div>
+        <div class="actions"><button type="button" id="refresh-lab-versions">Làm mới phiên bản</button></div>
+      </fieldset>
+      <p id="lab-version-feedback" role="status"></p>
+    </section>
     <div class="control-grid">
       <section class="panel"><h2>Ca kiểm thử</h2><div class="actions" id="scenarios"></div><button id="rollback" type="button">Rollback Cart</button></section>
       <section class="panel"><h2>Expand–Migrate–Contract</h2><div class="actions" id="migration"></div><label><input type="checkbox" id="confirm-contract"> Cửa sổ rollback mô phỏng đã kết thúc</label><div class="actions" id="probes"></div></section>
@@ -39,5 +50,6 @@
     <section class="panel summary"><h2>Nhật ký Shell</h2><ol id="activity"></ol></section>
   </main>
   <script type="module" src="./dashboard.js"></script>
+  <script type="module" src="./dashboard-lab.js"></script>
 </body>
 </html>

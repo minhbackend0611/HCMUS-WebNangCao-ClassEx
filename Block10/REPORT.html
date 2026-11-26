@@ -535,8 +535,8 @@
 
     <section class="slide" id="dashboard" aria-labelledby="dashboard-title">
       <header class="slide-head">
-        <p class="label">Demo mở rộng</p>
-        <h2 id="dashboard-title">Dashboard điều khiển ca lỗi theo phiên</h2>
+        <p class="label">Thao tác trên Dashboard</p>
+        <h2 id="dashboard-title">Ca lỗi theo phiên và phiên bản lab</h2>
       </header>
       <div class="two visual-split">
         <dl class="checks">
@@ -552,8 +552,9 @@
           <figcaption>Snapshot Dashboard ở giai đoạn Contract.</figcaption>
         </figure>
       </div>
+      <p class="muted">Lab local có 11 phiên bản Catalog/Cart. <strong>Áp dụng qua gate</strong> chỉ đổi manifest khi đạt. <strong>Nạp thử</strong> đổi manifest để quan sát Shell khi mở lại lab.</p>
       <p class="callout">Đọc <strong>remote, version, mã lượt, phase, mã lỗi</strong> cùng nhau. Thời gian ở mỗi dòng log tính từ lúc lượt đó bắt đầu.</p>
-      <footer class="sources"><a href="evidence/README.md">Kết quả riêng của demo</a><a href="src/shell.js#L283">Kịch bản trong Shell</a></footer>
+      <footer class="sources"><a href="evidence/slide/Dashboard/gate-rejected.png">Ảnh Dashboard báo G2</a><a href="evidence/README.md">Kết quả riêng của demo</a><a href="src/shell.js#L283">Kịch bản trong Shell</a></footer>
     </section>
 
     <section class="slide" id="migration" aria-labelledby="migration-title">
@@ -599,11 +600,11 @@ cart    · v3 · cart:updated:v1  { "count": 6, "total": 2700000 }</pre>
     <section class="slide night" id="ket-qua" aria-labelledby="result-title">
       <header class="slide-head">
         <p class="label">Tổng kết</p>
-        <h2 id="result-title">23 test Playwright đạt trên local</h2>
+        <h2 id="result-title">24 test Playwright đạt trên local</h2>
       </header>
       <div class="three">
         <article class="panel"><strong class="metric">9</strong><p>Ca H0–F8 theo slide của thầy</p></article>
-        <article class="panel"><strong class="metric">2</strong><p>Kiểm bổ sung cho loader và gate</p></article>
+        <article class="panel"><strong class="metric">3</strong><p>Kiểm bổ sung cho loader, gate và đổi phiên bản từ Dashboard</p></article>
         <article class="panel"><strong class="metric">12</strong><p>Ca của Cửa hàng và Dashboard mở rộng</p></article>
       </div>
       <div class="two">

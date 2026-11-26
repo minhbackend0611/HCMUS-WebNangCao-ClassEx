@@ -31,7 +31,7 @@ const copy = async (from, to) => {
 };
 
 export async function writeShell(root) {
-  const files = ['index.html', 'dashboard.html', 'shell.js', 'dashboard.js', 'contract.js', 'product-db.js', 'session.js', 'styles.css', 'remote.css'];
+  const files = ['index.html', 'dashboard.html', 'shell.js', 'dashboard.js', 'dashboard-lab.js', 'contract.js', 'product-db.js', 'session.js', 'styles.css', 'remote.css'];
   await Promise.all(files.map(file => copy('src/' + file, join(root, file))));
   await copy('node_modules/clsx/dist/clsx.mjs', join(root, 'vendor', 'clsx-' + shared.clsx + '.mjs'));
   await writeJson(join(root, 'demo-manifests.json'), Object.fromEntries(

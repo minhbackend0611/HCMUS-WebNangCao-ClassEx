@@ -10,7 +10,7 @@ ShopLite khảo sát cách chia giao diện theo nghiệp vụ để phát hành
 |---|---|---|
 | **Lab theo slide** | Shell ghép Catalog React và Cart Angular theo route. Có Cart API, phiên đăng nhập thử với `u1`/`u2`, server tiêm lỗi, cổng kiểm tra artifact và lệnh deploy/rollback. | `/Block10/lab/products?category=tea&page=2` và `/Block10/lab/cart` |
 | **Cửa hàng mở rộng** | Catalog React, Cart Angular và Product Detail Vue chạy đồng thời. Người dùng có thể chọn sản phẩm, xem chi tiết và thay đổi số lượng giỏ. | `/Block10/` |
-| **Dashboard** | Điều khiển các ca lỗi và migration trong phiên demo, hiển thị trạng thái, version, lượt và nhật ký của Shell. Mục quản lý sản phẩm thay đổi dữ liệu của phiên đang mở. | `/Block10/dashboard.html` |
+| **Dashboard** | Điều khiển ca lỗi, migration và dữ liệu sản phẩm của phiên demo, đồng thời hiển thị trạng thái và nhật ký Shell. Khi chạy local, Dashboard có thêm mục chọn phiên bản Catalog và Cart cho lab theo slide. | `/Block10/dashboard.html` |
 
 **Hai bộ ca cùng dùng mã H0–F8.** Phần nghiệm thu chính dưới đây dùng định nghĩa trong slide. Các nút cùng tên trên Dashboard thuộc bộ demo mở rộng và có bảng đối chiếu riêng.
 
@@ -134,6 +134,15 @@ Mục tiêu là chuyển dữ liệu của `cart:add:v1` từ `productId` sang `
 
 Product Detail giữ `v1` xuyên suốt. Nút tick ở bước Contract mô phỏng việc đã đóng cửa sổ rollback về Catalog `v1`. Trước mốc đó, cần giữ Cart `v2` để Catalog cũ vẫn thêm món được nếu quay lại. Dấu hiệu chứng minh producer đã đổi là log có nguồn **Catalog**, ngoài phép thử payload do Shell phát. [Ảnh và log migration tự động](evidence/migration/result.json) · [Assertion](tests/shoplite.spec.js#L250)
 
+### 5.3. Đổi phiên bản lab từ Dashboard local
+
+Mục **Phiên bản lab theo slide** liệt kê 5 phiên bản Catalog và 6 phiên bản Cart. Cột **Manifest lab** cho biết phiên bản server đang phục vụ. Sau khi đổi, bấm **Mở Catalog** hoặc **Mở Cart**, hoặc tải lại tab lab đang mở để Shell đọc manifest mới. [Mã Dashboard](src/dashboard-lab.js)
+
+- **Áp dụng qua gate** kiểm artifact trước khi đổi manifest. Bản bị từ chối để lại mã lỗi trên Dashboard và giữ manifest cũ. Có thể kiểm ngay khi chưa thêm sản phẩm vào giỏ: Catalog `1.6.0` bị `G6`, Cart `1.4.0` bị `G4` và Cart `2.0.0` bị `G2`. [Ảnh Dashboard báo G2 và giữ Cart 1.3.0](evidence/slide/Dashboard/gate-rejected.png) · [F4–F6](#4-nghiệm-thu-theo-slide-2529)
+- **Nạp thử** đưa phiên bản đã chọn vào manifest thử nghiệm để quan sát Shell khi chạy. Với Cart `2.0.0`, mở lại trang Cart sẽ thấy `INCOMPATIBLE`. Log ghi nhận **0 request** tới entry của bản `2.0.0`. [Request log F4](evidence/slide/F4/result.json)
+
+Test Playwright bổ sung xác nhận Dashboard liệt kê đủ 11 phiên bản, Catalog `1.7.0` được áp dụng và chạy ở tab lab mới, còn Cart `2.0.0` bị chặn ở cả bước deploy lẫn bước nạp của Shell. [Test Dashboard](tests/lab.spec.js#L322)
+
 ## 6. Phát hành độc lập và rollback
 
 ### 6.1. Bằng chứng hai luồng phát hành local
@@ -174,6 +183,6 @@ npm run lab:release -- deploy catalog 1.7.0
 npm run lab:release -- rollback catalog 1.4.0
 ```
 
-Lần kiểm tra local gần nhất có **23 test Playwright PASS** gồm 9 ca theo slide, 2 ca bổ sung cho loader/gate và 12 ca của demo mở rộng. Build, quality gate và lần chạy riêng của script release cũng thành công. Bằng chứng gồm assertion trình duyệt, request/console, snapshot manifest, SHA-256 và log triển khai. Các trang GitHub Pages thuộc phạm vi workflow đóng gói demo tĩnh. Kết quả nghiệm thu trong báo cáo được xác minh trên loopback.
+Lần kiểm tra local gần nhất có **24 test Playwright PASS** gồm 9 ca theo slide, 3 ca bổ sung cho loader, gate và đổi phiên bản từ Dashboard, cùng 12 ca của demo mở rộng. Build và quality gate cũng thành công. Script release có [kết quả riêng](evidence/release/release.json). Bằng chứng gồm assertion trình duyệt, request/console, snapshot manifest, SHA-256 và log triển khai. Các trang GitHub Pages thuộc phạm vi workflow đóng gói demo tĩnh. Kết quả nghiệm thu trong báo cáo được xác minh trên loopback.
 
 Qua các ca kiểm, ShopLite chứng minh được việc nạp remote theo hợp đồng, dọn lượt lỗi hoặc lượt về muộn và đổi phiên bản qua manifest. Phần demo bổ sung minh họa được cả thời điểm producer chuyển sang dữ liệu mới và thời điểm consumer bỏ hỗ trợ dữ liệu cũ. Khả năng phát hành độc lập trong bài phụ thuộc vào việc duy trì tương thích và giữ artifact cũ trong suốt cửa sổ rollback.

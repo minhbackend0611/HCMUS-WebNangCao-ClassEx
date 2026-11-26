@@ -65,6 +65,12 @@ export function createLabServer(root) {
       if (method === 'POST' && request.headers.origin && request.headers.origin !== `http://${request.headers.host}`) {
         return send(response, 403, { error: 'Same-origin requests only' });
       }
+      if (path === '__versions' && method === 'GET') {
+        const manifest = JSON.parse(await readFile(manifestPath(root), 'utf8'));
+        const active = Object.fromEntries(Object.entries(manifest.remotes)
+          .map(([remote, entry]) => [remote, entry.version]));
+        return send(response, 200, { variants, active });
+      }
       if (path === '__reset' && method === 'POST') {
         await serialized(async () => {
           await writeManifest(root, await defaultManifest(root));

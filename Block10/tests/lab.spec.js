@@ -4,6 +4,7 @@ import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { checkLabArtifact } from '../scripts/lab-artifacts.mjs';
+import { variants } from '../src/lab/spec.js';
 
 const run = promisify(execFile);
 const lab = (baseURL, path = '') => new URL('lab/' + path, baseURL).href;
@@ -316,6 +317,55 @@ test.describe('Rubric slide 25–29', () => {
     const deployLog = await deploymentRecords(request, baseURL);
     expect(deployLog.map(record => [record.action, record.ok])).toEqual([['deploy', true], ['rollback', true]]);
     await save(testInfo, 'release', { before, deployed, rolledBack, A, B, C, reloadedA, reloadedAfterRollback, commands, deployLog });
+  });
+
+  test('Dashboard switches lab versions with gate and fault preview', async ({ page, context, request, baseURL }) => {
+    await page.goto(new URL('dashboard.html', baseURL).href);
+    const panel = page.getByRole('region', { name: 'Phiên bản lab theo slide' });
+    const catalog = panel.getByRole('row', { name: /Catalog/ });
+    const cart = panel.getByRole('row', { name: /Cart/ });
+    const feedback = panel.getByRole('status');
+    const select = row => row.getByRole('combobox');
+    const apply = row => row.getByRole('button', { name: 'Áp dụng qua gate' }).click();
+
+    await expect(select(catalog).locator('option')).toHaveText(variants.catalog);
+    await expect(select(cart).locator('option')).toHaveText(variants.cart);
+    await expect(catalog.locator('[data-lab-active]')).toHaveText('1.4.0');
+    await expect(cart.locator('[data-lab-active]')).toHaveText('1.3.0');
+
+    await select(catalog).selectOption('1.7.0');
+    await apply(catalog);
+    await expect(feedback).toContainText('Đã áp dụng qua gate Catalog 1.7.0');
+    await expect(catalog.locator('[data-lab-active]')).toHaveText('1.7.0');
+
+    const opened = context.waitForEvent('page');
+    await catalog.getByRole('link', { name: /Mở Catalog/ }).click();
+    const labPage = await opened;
+    await loaded(labPage, 'catalog 1.7.0');
+
+    await select(cart).selectOption('2.0.0');
+    await apply(cart);
+    await expect(feedback).toHaveText('Gate từ chối · G2');
+    await expect(cart.locator('[data-lab-active]')).toHaveText('1.3.0');
+    expect((await manifest(request, baseURL)).remotes.cart.version).toBe('1.3.0');
+
+    await cart.getByRole('button', { name: 'Nạp thử' }).click();
+    await expect(feedback).toContainText('Manifest thử nghiệm đã trỏ tới Cart 2.0.0');
+    await expect(cart.locator('[data-lab-active]')).toHaveText('2.0.0');
+    await labPage.goto(lab(baseURL, 'cart'));
+    await fallback(labPage, 'INCOMPATIBLE');
+    expect(entries(await logs(request, baseURL), entry('cart', '2.0.0'))).toEqual([]);
+
+    await select(cart).selectOption('1.3.0');
+    await apply(cart);
+    await expect(cart.locator('[data-lab-active]')).toHaveText('1.3.0');
+    await labPage.reload();
+    await loaded(labPage, 'cart 1.3.0');
+
+    await command(request, baseURL, '__deploy', { action: 'rollback', remote: 'catalog', version: '1.4.0' });
+    await panel.getByRole('button', { name: 'Làm mới phiên bản' }).click();
+    await expect(catalog.locator('[data-lab-active]')).toHaveText('1.4.0');
+    await expect(feedback).toHaveText('Đã đọc lại manifest lab.');
   });
 
   test('Loader rejects an invalid module and awaits asynchronous unmount', async ({ page, baseURL }, testInfo) => {

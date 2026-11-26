@@ -40,7 +40,8 @@ jobs:
       - name: Assemble Pages artifact
         run: |
           mkdir -p dist/pages
-          cp -R dist/Block10 dist/pages/
+          mkdir -p dist/pages/Block10
+          find dist/Block10 -mindepth 1 -maxdepth 1 ! -name lab -exec cp -R {} dist/pages/Block10/ \;
           printf '%s\n' '<!doctype html><meta charset="utf-8"><title>ShopLite</title><meta http-equiv="refresh" content="0;url=./Block10/"><a href="./Block10/">ShopLite Block10</a>' > dist/pages/index.html
       - uses: actions/upload-pages-artifact@v4
         with:

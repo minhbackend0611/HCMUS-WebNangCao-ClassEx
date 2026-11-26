@@ -28,6 +28,8 @@ npm run lab:release -- deploy catalog 1.7.0
 npm run lab:release -- rollback catalog 1.4.0
 ```
 
+Trên Dashboard local, mục **Phiên bản lab theo slide** liệt kê 11 artifact theo Catalog và Cart. **Áp dụng qua gate** đổi manifest lab nếu gate chấp nhận. **Nạp thử** đưa artifact lên manifest lab để quan sát các tình huống lỗi của slide, Shell vẫn kiểm contract trước khi import. Bấm **Mở Catalog** hoặc **Mở Cart**, hoặc reload tab lab đang mở, để xem bản vừa chọn. **Làm mới phiên bản** đọc lại manifest sau khi đổi bằng CLI.
+
 Build từ mã nguồn một artifact cụ thể bằng `node scripts/build.mjs lab catalog 1.6.1`. Thư mục version được giữ nguyên khi build lại cùng nội dung. Khi cần thử source đã sửa với các version dạy học cố định, đặt `SHOPLITE_DIST_DIR` thành một thư mục build mới cho cả build, gate và serve.
 
 ### Trường hợp nào deploy riêng được?

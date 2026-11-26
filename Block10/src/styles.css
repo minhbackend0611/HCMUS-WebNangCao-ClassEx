@@ -53,6 +53,11 @@ th, td { text-align: left; padding: .55rem; border-bottom: 1px solid var(--line)
 [data-status="healthy"] { color: var(--accent); }
 [data-status="disabled"] { color: var(--muted); }
 .row-actions { display: flex; gap: .4rem; }
+#lab-versions fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+#lab-versions select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: .5rem; padding: .45rem; }
+#lab-versions select:focus-visible { outline: 2px solid #41a270; outline-offset: 3px; }
+#lab-versions .row-actions { align-items: center; }
+#lab-version-feedback[data-error="true"] { color: var(--danger); }
 #product-form fieldset { border: 1px solid var(--line); border-radius: .55rem; padding: .8rem; }
 #product-form legend { font-weight: 600; }
 .product-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .7rem; }
