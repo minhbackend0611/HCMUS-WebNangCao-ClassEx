@@ -1,0 +1,68 @@
+{
+  "id": "F7",
+  "result": "PASS",
+  "snapshot": "Shell\nĐang chạy\nĐiều hướng\nshop\nMock auth\nKhách\nGiỏ\n0 · 0 ₫\nGiai đoạn\nhealthy\nManifest\nshoplite-v1\nCa\nF7",
+  "events": [
+    "03:36:55.547 · shell · gate · GATE_PASSED · 0 ms · []",
+    "03:36:55.547 · shell · gate · GATE_REJECTED · 0 ms · [\"DEPENDENCY\",\"DESIGN_TOKENS\",\"CSS_SCOPE\"]",
+    "03:36:54.911 · cart · v1 · #1 · mount · READY · 593 ms",
+    "03:36:54.905 · cart · v1 · #1 · event · cart:updated:v1 · 587 ms · {\"count\":0,\"total\":0}",
+    "03:36:54.523 · catalog · v1 · #1 · mount · READY · 207 ms",
+    "03:36:54.389 · detail · v1 · #1 · mount · READY · 70 ms",
+    "03:36:54.319 · detail · v1 · #1 · load · START · 0 ms · {\"entry\":\"remotes/detail/v1/entry.js\"}",
+    "03:36:54.318 · cart · v1 · #1 · load · START · 0 ms · {\"entry\":\"remotes/cart/v1/entry.js\"}",
+    "03:36:54.317 · catalog · v1 · #1 · load · START · 1 ms · {\"entry\":\"remotes/catalog/v1/entry.js\"}",
+    "03:36:54.314 · shell · manifest · ACTIVATED · 0 ms · {\"id\":\"shoplite-v1\",\"remotes\":{\"catalog\":{\"version\":\"v1\",\"contractVersion\":1,\"entry\":\"remotes/catalog/v1/entry.js\"},\"cart\":{\"version\":\"v1\",\"contractVersion\":1,\"entry\":\"remotes/cart/v1/entry.js\"},\"detail\":{\"version\":\"v1\",\"contractVersion\":1,\"entry\":\"remotes/detail/v1/entry.js\"}}}"
+  ],
+  "network": [
+    {
+      "url": "http://127.0.0.1:4173/Block10/",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/styles.css",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/shell.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/vendor/clsx-2.1.1.mjs",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/session.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/contract.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/manifest.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/remote.css",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/demo-manifests.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/remotes/detail/v1/entry.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/remotes/catalog/v1/entry.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/remotes/cart/v1/entry.js",
+      "status": 200
+    }
+  ],
+  "errors": []
+}

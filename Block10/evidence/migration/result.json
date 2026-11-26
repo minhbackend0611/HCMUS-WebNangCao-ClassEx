@@ -1,0 +1,102 @@
+{
+  "id": "migration",
+  "result": "PASS",
+  "snapshot": "Shell\nĐang chạy\nĐiều hướng\nshop\nMock auth\nKhách\nGiỏ\n4 · 1.800.000 ₫\nGiai đoạn\ncontract\nManifest\ncontract\nCa\nH0",
+  "events": [
+    "03:37:05.218 · cart · v3 · #3 · event · cart:updated:v1 · 686 ms · {\"count\":4,\"total\":1800000}",
+    "03:37:05.217 · catalog · v2 · #2 · event · cart:add:v1 · 1438 ms · {\"sku\":\"DESK-01\",\"quantity\":1}",
+    "03:37:05.097 · cart · v3 · #3 · event · CART_PAYLOAD_UNSUPPORTED · 565 ms · {\"productId\":\"p1\",\"quantity\":1}",
+    "03:37:05.096 · shell · event · cart:add:v1 · 0 ms · {\"productId\":\"p1\",\"quantity\":1}",
+    "03:37:04.903 · cart · v3 · #3 · mount · READY · 371 ms",
+    "03:37:04.893 · cart · v3 · #3 · event · cart:updated:v1 · 362 ms · {\"count\":3,\"total\":1350000}",
+    "03:37:04.532 · cart · v3 · #3 · load · START · 0 ms · {\"entry\":\"remotes/cart/v3/entry.js\"}",
+    "03:37:04.532 · cart · v2 · #2 · cleanup · CLEANUP · 1963 ms · {\"cleanupCount\":2}",
+    "03:37:04.528 · shell · manifest · ACTIVATED · 0 ms · {\"id\":\"contract\",\"remotes\":{\"catalog\":{\"version\":\"v2\",\"contractVersion\":1,\"entry\":\"remotes/catalog/v2/entry.js\"},\"cart\":{\"version\":\"v3\",\"contractVersion\":1,\"entry\":\"remotes/cart/v3/entry.js\"},\"detail\":{\"version\":\"v1\",\"contractVersion\":1,\"entry\":\"remotes/detail/v1/entry.js\"}}}",
+    "03:37:04.010 · cart · v2 · #2 · event · cart:updated:v1 · 1441 ms · {\"count\":3,\"total\":1350000}",
+    "03:37:04.010 · catalog · v2 · #2 · event · cart:add:v1 · 231 ms · {\"sku\":\"DESK-01\",\"quantity\":1}",
+    "03:37:03.866 · catalog · v2 · #2 · mount · READY · 87 ms",
+    "03:37:03.779 · catalog · v2 · #2 · load · START · 0 ms · {\"entry\":\"remotes/catalog/v2/entry.js\"}",
+    "03:37:03.779 · catalog · v1 · #1 · cleanup · CLEANUP · 2427 ms · {\"cleanupCount\":3}",
+    "03:37:03.776 · shell · manifest · ACTIVATED · 0 ms · {\"id\":\"migrate\",\"remotes\":{\"catalog\":{\"version\":\"v2\",\"contractVersion\":1,\"entry\":\"remotes/catalog/v2/entry.js\"},\"cart\":{\"version\":\"v2\",\"contractVersion\":1,\"entry\":\"remotes/cart/v2/entry.js\"},\"detail\":{\"version\":\"v1\",\"contractVersion\":1,\"entry\":\"remotes/detail/v1/entry.js\"}}}",
+    "03:37:03.279 · cart · v2 · #2 · event · cart:updated:v1 · 710 ms · {\"count\":2,\"total\":900000}",
+    "03:37:03.279 · catalog · v1 · #1 · event · cart:add:v1 · 1927 ms · {\"productId\":\"p1\",\"quantity\":1}",
+    "03:37:03.007 · cart · v2 · #2 · mount · READY · 438 ms",
+    "03:37:02.995 · cart · v2 · #2 · event · cart:updated:v1 · 425 ms · {\"count\":1,\"total\":450000}",
+    "03:37:02.569 · cart · v2 · #2 · load · START · 0 ms · {\"entry\":\"remotes/cart/v2/entry.js\"}",
+    "03:37:02.569 · cart · v1 · #1 · cleanup · CLEANUP · 1215 ms · {\"cleanupCount\":2}",
+    "03:37:02.566 · shell · manifest · ACTIVATED · 0 ms · {\"id\":\"expand\",\"remotes\":{\"catalog\":{\"version\":\"v1\",\"contractVersion\":1,\"entry\":\"remotes/catalog/v1/entry.js\"},\"cart\":{\"version\":\"v2\",\"contractVersion\":1,\"entry\":\"remotes/cart/v2/entry.js\"},\"detail\":{\"version\":\"v1\",\"contractVersion\":1,\"entry\":\"remotes/detail/v1/entry.js\"}}}",
+    "03:37:02.421 · cart · v1 · #1 · event · cart:updated:v1 · 1067 ms · {\"count\":1,\"total\":450000}",
+    "03:37:02.420 · catalog · v1 · #1 · event · cart:add:v1 · 1068 ms · {\"productId\":\"p1\",\"quantity\":1}",
+    "03:37:01.895 · cart · v1 · #1 · mount · READY · 541 ms",
+    "03:37:01.889 · cart · v1 · #1 · event · cart:updated:v1 · 534 ms · {\"count\":0,\"total\":0}",
+    "03:37:01.552 · catalog · v1 · #1 · mount · READY · 200 ms",
+    "03:37:01.426 · detail · v1 · #1 · mount · READY · 71 ms",
+    "03:37:01.355 · detail · v1 · #1 · load · START · 0 ms · {\"entry\":\"remotes/detail/v1/entry.js\"}",
+    "03:37:01.355 · cart · v1 · #1 · load · START · 0 ms · {\"entry\":\"remotes/cart/v1/entry.js\"}",
+    "03:37:01.353 · catalog · v1 · #1 · load · START · 1 ms · {\"entry\":\"remotes/catalog/v1/entry.js\"}",
+    "03:37:01.350 · shell · manifest · ACTIVATED · 0 ms · {\"id\":\"shoplite-v1\",\"remotes\":{\"catalog\":{\"version\":\"v1\",\"contractVersion\":1,\"entry\":\"remotes/catalog/v1/entry.js\"},\"cart\":{\"version\":\"v1\",\"contractVersion\":1,\"entry\":\"remotes/cart/v1/entry.js\"},\"detail\":{\"version\":\"v1\",\"contractVersion\":1,\"entry\":\"remotes/detail/v1/entry.js\"}}}"
+  ],
+  "network": [
+    {
+      "url": "http://127.0.0.1:4173/Block10/",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/styles.css",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/shell.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/vendor/clsx-2.1.1.mjs",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/contract.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/session.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/remote.css",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/manifest.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/demo-manifests.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/remotes/detail/v1/entry.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/remotes/catalog/v1/entry.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/remotes/cart/v1/entry.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/remotes/cart/v2/entry.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/remotes/catalog/v2/entry.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/remotes/cart/v3/entry.js",
+      "status": 200
+    }
+  ],
+  "errors": []
+}

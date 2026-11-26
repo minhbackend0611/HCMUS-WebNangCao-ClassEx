@@ -1,0 +1,78 @@
+{
+  "id": "F5",
+  "result": "PASS",
+  "snapshot": "Shell\nĐang chạy\nĐiều hướng\nshop\nMock auth\nKhách\nGiỏ\n1 · 450.000 ₫\nGiai đoạn\nhealthy\nManifest\nshoplite-v1\nCa\nF5",
+  "events": [
+    "03:36:49.938 · shell · event · INVALID_PAYLOAD · 0 ms · {\"type\":\"cart:add:v1\",\"payload\":{\"productId\":\"p1\",\"quantity\":0}}",
+    "03:36:49.938 · detail · v1-incompatible · #2 · contract · CONTRACT_MISMATCH · 18 ms · {\"expected\":1,\"actual\":99}",
+    "03:36:49.937 · detail · v1-incompatible · #2 · cleanup · CLEANUP · 18 ms · {\"cleanupCount\":0}",
+    "03:36:49.920 · detail · v1-incompatible · #2 · load · START · 0 ms · {\"entry\":\"remotes/detail/v1-incompatible/entry.js\"}",
+    "03:36:49.919 · detail · v1 · #1 · cleanup · CLEANUP · 1297 ms · {\"cleanupCount\":2}",
+    "03:36:49.917 · shell · manifest · ACTIVATED · 0 ms · {\"id\":\"shoplite-v1\",\"remotes\":{\"catalog\":{\"version\":\"v1\",\"contractVersion\":1,\"entry\":\"remotes/catalog/v1/entry.js\"},\"cart\":{\"version\":\"v1\",\"contractVersion\":1,\"entry\":\"remotes/cart/v1/entry.js\"},\"detail\":{\"version\":\"v1\",\"contractVersion\":1,\"entry\":\"remotes/detail/v1/entry.js\"}}}",
+    "03:36:49.784 · cart · v1 · #1 · event · cart:updated:v1 · 1163 ms · {\"count\":1,\"total\":450000}",
+    "03:36:49.783 · catalog · v1 · #1 · event · cart:add:v1 · 1165 ms · {\"productId\":\"p1\",\"quantity\":1}",
+    "03:36:49.278 · cart · v1 · #1 · mount · READY · 656 ms",
+    "03:36:49.270 · cart · v1 · #1 · event · cart:updated:v1 · 649 ms · {\"count\":0,\"total\":0}",
+    "03:36:48.963 · detail · v1 · #1 · mount · READY · 340 ms",
+    "03:36:48.795 · catalog · v1 · #1 · mount · READY · 177 ms",
+    "03:36:48.623 · detail · v1 · #1 · load · START · 0 ms · {\"entry\":\"remotes/detail/v1/entry.js\"}",
+    "03:36:48.622 · cart · v1 · #1 · load · START · 0 ms · {\"entry\":\"remotes/cart/v1/entry.js\"}",
+    "03:36:48.620 · catalog · v1 · #1 · load · START · 1 ms · {\"entry\":\"remotes/catalog/v1/entry.js\"}",
+    "03:36:48.613 · shell · manifest · ACTIVATED · 0 ms · {\"id\":\"shoplite-v1\",\"remotes\":{\"catalog\":{\"version\":\"v1\",\"contractVersion\":1,\"entry\":\"remotes/catalog/v1/entry.js\"},\"cart\":{\"version\":\"v1\",\"contractVersion\":1,\"entry\":\"remotes/cart/v1/entry.js\"},\"detail\":{\"version\":\"v1\",\"contractVersion\":1,\"entry\":\"remotes/detail/v1/entry.js\"}}}"
+  ],
+  "network": [
+    {
+      "url": "http://127.0.0.1:4173/Block10/",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/styles.css",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/shell.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/vendor/clsx-2.1.1.mjs",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/contract.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/session.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/manifest.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/remote.css",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/demo-manifests.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/remotes/catalog/v1/entry.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/remotes/detail/v1/entry.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/remotes/cart/v1/entry.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/remotes/detail/v1-incompatible/entry.js",
+      "status": 200
+    }
+  ],
+  "errors": []
+}

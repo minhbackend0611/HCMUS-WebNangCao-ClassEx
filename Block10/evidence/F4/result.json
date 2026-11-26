@@ -1,0 +1,72 @@
+{
+  "id": "F4",
+  "result": "PASS",
+  "snapshot": "Shell\nĐang chạy\nĐiều hướng\nshop\nMock auth\nKhách\nGiỏ\n2 · 900.000 ₫\nGiai đoạn\nhealthy\nManifest\nshoplite-v1\nCa\nF4",
+  "events": [
+    "03:36:47.667 · cart · v1 · #1 · event · cart:updated:v1 · 1496 ms · {\"count\":2,\"total\":900000}",
+    "03:36:47.518 · catalog · v1 · #1 · runtime · RUNTIME_FAILURE · 1350 ms · \"Error: Catalog render failed after mount\\n    at Uo (http://127.0.0.1:4173/Block10/remotes/catalog/v1/entry.js:9:37917)\\n    at ei (http://127.0.0.1:4173/Block10/remotes/catalog/v1/entry.js:8:47857)\\n    at bf (http://127.0.0.1:4173/Block10/remotes/catalog/v1/entry.js:8:70500)\\n    at bv (http://127.0.0.1:4173/Block10/remotes/catalog/v1/entry.js:8:80824)\\n    at Kv (http://127.0.0.1:4173/Block10/remotes/catalog/v1/entry.js:8:116375)\\n    at Yh (http://127.0.0.1:4173/Block10/remotes/catalog/v1/entry.js:8:115457)\\n    at Bc (http://127.0.0.1:4173/Block10/remotes/catalog/v1/entry.js:8:115295)\\n    at Zv (http://127.0.0.1:4173/Block10/remotes/catalog/v1/entry.js:8:112132)\\n    at i1 (http://127.0.0.1:4173/Block10/remotes/catalog/v1/entry.js:8:123905)\\n    at vn (http://127.0.0.1:4173/Block10/remotes/catalog/v1/entry.js:8:122456)\"",
+    "03:36:47.517 · catalog · v1 · #1 · cleanup · CLEANUP · 1349 ms · {\"cleanupCount\":1}",
+    "03:36:47.505 · shell · manifest · ACTIVATED · 0 ms · {\"id\":\"shoplite-v1\",\"remotes\":{\"catalog\":{\"version\":\"v1\",\"contractVersion\":1,\"entry\":\"remotes/catalog/v1/entry.js\"},\"cart\":{\"version\":\"v1\",\"contractVersion\":1,\"entry\":\"remotes/cart/v1/entry.js\"},\"detail\":{\"version\":\"v1\",\"contractVersion\":1,\"entry\":\"remotes/detail/v1/entry.js\"}}}",
+    "03:36:47.369 · cart · v1 · #1 · event · cart:updated:v1 · 1197 ms · {\"count\":1,\"total\":450000}",
+    "03:36:47.368 · catalog · v1 · #1 · event · cart:add:v1 · 1200 ms · {\"productId\":\"p1\",\"quantity\":1}",
+    "03:36:46.876 · cart · v1 · #1 · mount · READY · 705 ms",
+    "03:36:46.868 · cart · v1 · #1 · event · cart:updated:v1 · 696 ms · {\"count\":0,\"total\":0}",
+    "03:36:46.429 · catalog · v1 · #1 · mount · READY · 261 ms",
+    "03:36:46.272 · detail · v1 · #1 · mount · READY · 99 ms",
+    "03:36:46.173 · detail · v1 · #1 · load · START · 0 ms · {\"entry\":\"remotes/detail/v1/entry.js\"}",
+    "03:36:46.172 · cart · v1 · #1 · load · START · 0 ms · {\"entry\":\"remotes/cart/v1/entry.js\"}",
+    "03:36:46.169 · catalog · v1 · #1 · load · START · 1 ms · {\"entry\":\"remotes/catalog/v1/entry.js\"}",
+    "03:36:46.166 · shell · manifest · ACTIVATED · 0 ms · {\"id\":\"shoplite-v1\",\"remotes\":{\"catalog\":{\"version\":\"v1\",\"contractVersion\":1,\"entry\":\"remotes/catalog/v1/entry.js\"},\"cart\":{\"version\":\"v1\",\"contractVersion\":1,\"entry\":\"remotes/cart/v1/entry.js\"},\"detail\":{\"version\":\"v1\",\"contractVersion\":1,\"entry\":\"remotes/detail/v1/entry.js\"}}}"
+  ],
+  "network": [
+    {
+      "url": "http://127.0.0.1:4173/Block10/",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/styles.css",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/shell.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/vendor/clsx-2.1.1.mjs",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/session.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/contract.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/manifest.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/demo-manifests.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/remote.css",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/remotes/detail/v1/entry.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/remotes/catalog/v1/entry.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/Block10/remotes/cart/v1/entry.js",
+      "status": 200
+    }
+  ],
+  "errors": []
+}

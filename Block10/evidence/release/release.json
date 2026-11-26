@@ -1,0 +1,177 @@
+{
+  "result": "PASS",
+  "records": [
+    {
+      "action": "01-v1",
+      "browserStatus": "healthy",
+      "manifest": {
+        "id": "01-v1",
+        "remotes": {
+          "catalog": {
+            "version": "v1",
+            "contractVersion": 1,
+            "entry": "remotes/catalog/v1/entry.js"
+          },
+          "cart": {
+            "version": "v1",
+            "contractVersion": 1,
+            "entry": "remotes/cart/v1/entry.js"
+          },
+          "detail": {
+            "version": "v1",
+            "contractVersion": 1,
+            "entry": "remotes/detail/v1/entry.js"
+          }
+        }
+      },
+      "artifact": {
+        "remote": "cart",
+        "version": "v1",
+        "sha256": "6515fe0ec9be47535920e8ab6e165f65e2b76bb82b14ebbda2651f8a95b372f8",
+        "bytes": 996821,
+        "contractVersion": 1,
+        "designVersion": "1",
+        "contractExports": true,
+        "sharedVersion": "2.1.1",
+        "sharedExternal": true,
+        "scopedCss": true
+      },
+      "unchangedHashes": {
+        "index.html": "01a5fbd304f986e2b2f273cbfe15031dfebbd9c86e350eb5abfcb384e1f6a8a1",
+        "shell.js": "875267af68e0bf7aec57f87bb1b7e60f456811292b55115608c608e44951de77",
+        "dashboard.js": "6378492af1f8abe4d3ad975e026fd7788e5f8c7d72a0a2988014f53786b9d374",
+        "remotes/catalog/v1/entry.js": "98dcc73ffb66f945323d373b67097ee4544f3ad547544860d86e7bab62416b17",
+        "remotes/detail/v1/entry.js": "e8a04cbe18ea1bfcd1af1b06ed5badb9560233e140b9916a1a983626ae063de1"
+      }
+    },
+    {
+      "action": "02-v2",
+      "browserStatus": "healthy",
+      "manifest": {
+        "id": "02-v2",
+        "remotes": {
+          "catalog": {
+            "version": "v1",
+            "contractVersion": 1,
+            "entry": "remotes/catalog/v1/entry.js"
+          },
+          "cart": {
+            "version": "v2",
+            "contractVersion": 1,
+            "entry": "remotes/cart/v2/entry.js"
+          },
+          "detail": {
+            "version": "v1",
+            "contractVersion": 1,
+            "entry": "remotes/detail/v1/entry.js"
+          }
+        }
+      },
+      "artifact": {
+        "remote": "cart",
+        "version": "v2",
+        "sha256": "c46cdc019a152bac0c4d371494652a509a30e031aa7993f86b78a40cc7756463",
+        "bytes": 996821,
+        "contractVersion": 1,
+        "designVersion": "1",
+        "contractExports": true,
+        "sharedVersion": "2.1.1",
+        "sharedExternal": true,
+        "scopedCss": true
+      },
+      "unchangedHashes": {
+        "index.html": "01a5fbd304f986e2b2f273cbfe15031dfebbd9c86e350eb5abfcb384e1f6a8a1",
+        "shell.js": "875267af68e0bf7aec57f87bb1b7e60f456811292b55115608c608e44951de77",
+        "dashboard.js": "6378492af1f8abe4d3ad975e026fd7788e5f8c7d72a0a2988014f53786b9d374",
+        "remotes/catalog/v1/entry.js": "98dcc73ffb66f945323d373b67097ee4544f3ad547544860d86e7bab62416b17",
+        "remotes/detail/v1/entry.js": "e8a04cbe18ea1bfcd1af1b06ed5badb9560233e140b9916a1a983626ae063de1"
+      }
+    },
+    {
+      "action": "03-v2-bad",
+      "browserStatus": "fallback",
+      "manifest": {
+        "id": "03-v2-bad",
+        "remotes": {
+          "catalog": {
+            "version": "v1",
+            "contractVersion": 1,
+            "entry": "remotes/catalog/v1/entry.js"
+          },
+          "cart": {
+            "version": "v2-bad",
+            "contractVersion": 1,
+            "entry": "remotes/cart/v2-bad/entry.js"
+          },
+          "detail": {
+            "version": "v1",
+            "contractVersion": 1,
+            "entry": "remotes/detail/v1/entry.js"
+          }
+        }
+      },
+      "artifact": {
+        "remote": "cart",
+        "version": "v2-bad",
+        "sha256": "0e52110b1ca701595ff95187e0bc4d5a08c04c03c19ff6818df275da1e953673",
+        "bytes": 996825,
+        "contractVersion": 1,
+        "designVersion": "1",
+        "contractExports": true,
+        "sharedVersion": "2.1.1",
+        "sharedExternal": true,
+        "scopedCss": true
+      },
+      "unchangedHashes": {
+        "index.html": "01a5fbd304f986e2b2f273cbfe15031dfebbd9c86e350eb5abfcb384e1f6a8a1",
+        "shell.js": "875267af68e0bf7aec57f87bb1b7e60f456811292b55115608c608e44951de77",
+        "dashboard.js": "6378492af1f8abe4d3ad975e026fd7788e5f8c7d72a0a2988014f53786b9d374",
+        "remotes/catalog/v1/entry.js": "98dcc73ffb66f945323d373b67097ee4544f3ad547544860d86e7bab62416b17",
+        "remotes/detail/v1/entry.js": "e8a04cbe18ea1bfcd1af1b06ed5badb9560233e140b9916a1a983626ae063de1"
+      }
+    },
+    {
+      "action": "04-rollback-v1",
+      "browserStatus": "healthy",
+      "manifest": {
+        "id": "04-rollback-v1",
+        "remotes": {
+          "catalog": {
+            "version": "v1",
+            "contractVersion": 1,
+            "entry": "remotes/catalog/v1/entry.js"
+          },
+          "cart": {
+            "version": "v1",
+            "contractVersion": 1,
+            "entry": "remotes/cart/v1/entry.js"
+          },
+          "detail": {
+            "version": "v1",
+            "contractVersion": 1,
+            "entry": "remotes/detail/v1/entry.js"
+          }
+        }
+      },
+      "artifact": {
+        "remote": "cart",
+        "version": "v1",
+        "sha256": "6515fe0ec9be47535920e8ab6e165f65e2b76bb82b14ebbda2651f8a95b372f8",
+        "bytes": 996821,
+        "contractVersion": 1,
+        "designVersion": "1",
+        "contractExports": true,
+        "sharedVersion": "2.1.1",
+        "sharedExternal": true,
+        "scopedCss": true
+      },
+      "unchangedHashes": {
+        "index.html": "01a5fbd304f986e2b2f273cbfe15031dfebbd9c86e350eb5abfcb384e1f6a8a1",
+        "shell.js": "875267af68e0bf7aec57f87bb1b7e60f456811292b55115608c608e44951de77",
+        "dashboard.js": "6378492af1f8abe4d3ad975e026fd7788e5f8c7d72a0a2988014f53786b9d374",
+        "remotes/catalog/v1/entry.js": "98dcc73ffb66f945323d373b67097ee4544f3ad547544860d86e7bab62416b17",
+        "remotes/detail/v1/entry.js": "e8a04cbe18ea1bfcd1af1b06ed5badb9560233e140b9916a1a983626ae063de1"
+      }
+    }
+  ]
+}

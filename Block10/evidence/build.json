@@ -1,0 +1,145 @@
+{
+  "artifacts": [
+    {
+      "remote": "cart",
+      "version": "v1",
+      "sha256": "6515fe0ec9be47535920e8ab6e165f65e2b76bb82b14ebbda2651f8a95b372f8",
+      "bytes": 996821,
+      "contractVersion": 1,
+      "designVersion": "1",
+      "contractExports": true,
+      "sharedVersion": "2.1.1",
+      "sharedExternal": true,
+      "scopedCss": true
+    },
+    {
+      "remote": "cart",
+      "version": "v2",
+      "sha256": "c46cdc019a152bac0c4d371494652a509a30e031aa7993f86b78a40cc7756463",
+      "bytes": 996821,
+      "contractVersion": 1,
+      "designVersion": "1",
+      "contractExports": true,
+      "sharedVersion": "2.1.1",
+      "sharedExternal": true,
+      "scopedCss": true
+    },
+    {
+      "remote": "cart",
+      "version": "v2-bad",
+      "sha256": "0e52110b1ca701595ff95187e0bc4d5a08c04c03c19ff6818df275da1e953673",
+      "bytes": 996825,
+      "contractVersion": 1,
+      "designVersion": "1",
+      "contractExports": true,
+      "sharedVersion": "2.1.1",
+      "sharedExternal": true,
+      "scopedCss": true
+    },
+    {
+      "remote": "cart",
+      "version": "v3",
+      "sha256": "32e87c78d5a2d20497d88c49a434b38ea9bd36843130a98a02f5fbfbc677ce39",
+      "bytes": 996821,
+      "contractVersion": 1,
+      "designVersion": "1",
+      "contractExports": true,
+      "sharedVersion": "2.1.1",
+      "sharedExternal": true,
+      "scopedCss": true
+    },
+    {
+      "remote": "catalog",
+      "version": "v1",
+      "sha256": "98dcc73ffb66f945323d373b67097ee4544f3ad547544860d86e7bab62416b17",
+      "bytes": 194825,
+      "contractVersion": 1,
+      "designVersion": "1",
+      "contractExports": true,
+      "sharedVersion": "2.1.1",
+      "sharedExternal": true,
+      "scopedCss": true
+    },
+    {
+      "remote": "catalog",
+      "version": "v2",
+      "sha256": "93fd2928d08fbfc85fc63e56521ee084851dbbc5d83e5c91758fd0b0eca7846f",
+      "bytes": 194825,
+      "contractVersion": 1,
+      "designVersion": "1",
+      "contractExports": true,
+      "sharedVersion": "2.1.1",
+      "sharedExternal": true,
+      "scopedCss": true
+    },
+    {
+      "remote": "detail",
+      "version": "v1",
+      "sha256": "e8a04cbe18ea1bfcd1af1b06ed5badb9560233e140b9916a1a983626ae063de1",
+      "bytes": 51598,
+      "contractVersion": 1,
+      "designVersion": "1",
+      "contractExports": true,
+      "sharedVersion": "2.1.1",
+      "sharedExternal": true,
+      "scopedCss": true
+    },
+    {
+      "remote": "detail",
+      "version": "v1-incompatible",
+      "sha256": "87af2ff0556627c6a747919376bdc7d3906fdd217c882bac945078eb8c2ff135",
+      "bytes": 51612,
+      "contractVersion": 99,
+      "designVersion": "1",
+      "contractExports": true,
+      "sharedVersion": "2.1.1",
+      "sharedExternal": true,
+      "scopedCss": true
+    }
+  ],
+  "gate": {
+    "candidates": [
+      {
+        "remote": "catalog",
+        "version": "v1",
+        "issues": []
+      },
+      {
+        "remote": "cart",
+        "version": "v1",
+        "issues": []
+      },
+      {
+        "remote": "detail",
+        "version": "v1",
+        "issues": []
+      },
+      {
+        "remote": "cart",
+        "version": "v2",
+        "issues": []
+      },
+      {
+        "remote": "catalog",
+        "version": "v2",
+        "issues": []
+      },
+      {
+        "remote": "cart",
+        "version": "v3",
+        "issues": []
+      },
+      {
+        "remote": "cart",
+        "version": "v2-bad",
+        "issues": []
+      }
+    ],
+    "rejectFixture": [
+      "DEPENDENCY",
+      "DESIGN_TOKENS",
+      "CSS_SCOPE"
+    ],
+    "acceptCorrectedFixture": []
+  }
+}
