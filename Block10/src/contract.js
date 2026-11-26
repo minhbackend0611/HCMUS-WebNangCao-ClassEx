@@ -10,16 +10,16 @@ export const products = [
 export const money = value => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
 
 const integer = (value, min) => Number.isSafeInteger(value) && value >= min;
-export function validEvent(type, value) {
+export function validEvent(type, value, inventory = products) {
   if (!value || typeof value !== 'object') return false;
   const keys = Object.keys(value).length;
   switch (type) {
     case 'product:selected:v1':
-      return keys === 1 && products.some(product => product.id === value.productId);
+      return keys === 1 && inventory.some(product => product.id === value.productId);
     case 'cart:add:v1':
       return keys === 2 && integer(value.quantity, 1) && value.quantity <= 99 &&
-        (('productId' in value && !('sku' in value) && products.some(product => product.id === value.productId)) ||
-         ('sku' in value && !('productId' in value) && products.some(product => product.sku === value.sku)));
+        (('productId' in value && !('sku' in value) && inventory.some(product => product.id === value.productId)) ||
+         ('sku' in value && !('productId' in value) && inventory.some(product => product.sku === value.sku)));
     case 'cart:updated:v1':
       return keys === 2 && integer(value.count, 0) && integer(value.total, 0);
     default:

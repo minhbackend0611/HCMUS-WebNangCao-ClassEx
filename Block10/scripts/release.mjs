@@ -11,7 +11,7 @@ const working = join(project, 'dist', 'release');
 await mkdir(working, { recursive: true });
 const run = await mkdtemp(join(working, 'shoplite-'));
 const site = join(run, 'Block10');
-const evidence = join(project, 'evidence', 'release');
+const evidence = join(project, process.env.SHOPLITE_EVIDENCE_DIR || 'evidence', 'release');
 await mkdir(evidence, { recursive: true });
 const manifestPath = join(site, 'manifest.json');
 const unchangedFiles = ['index.html', 'shell.js', 'dashboard.js', entryFor('catalog', 'v1'), entryFor('detail', 'v1')];
@@ -85,7 +85,7 @@ try {
   assert.equal(records[0].artifact.sha256, records[3].artifact.sha256);
   assert.notEqual(records[0].artifact.sha256, records[1].artifact.sha256);
   await writeJson(join(evidence, 'release.json'), { result: 'PASS', records });
-  console.log('PASS: v1 → v2 → v2-bad → v1. Bằng chứng: evidence/release');
+  console.log('PASS: v1 → v2 → v2-bad → v1. Bằng chứng: ' + evidence);
 } finally {
   await browser?.close();
   await new Promise(resolve => server.close(resolve));

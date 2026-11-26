@@ -10,6 +10,7 @@ export function mount(el, ctx) {
   function select({ productId }) { product.value = ctx.api.products().find(item => item.id === productId); }
   select(ctx.api.snapshot());
   ctx.events.on('product:selected:v1', select);
+  ctx.api.subscribeProducts?.(() => select(ctx.api.snapshot()));
 
   const app = createApp({
     setup: () => () => {

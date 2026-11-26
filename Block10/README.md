@@ -19,6 +19,10 @@ npm run serve
 
 Mở dashboard từ cửa hàng hoặc dùng nút **Mở cửa hàng** trên dashboard. Hai tab dùng cùng tham số phiên. Bấm **Expand**, **Migrate**, xác nhận cửa sổ rollback mô phỏng đã kết thúc rồi bấm **Contract**. Bấm **Thử productId** để xem Cart v3 từ chối payload cũ, hoặc **Thử SKU** để xác nhận luồng mới.
 
+Trong bảng remote, dùng **Tắt** và **Bật** để ngắt và mount lại từng phần. Trạng thái `disabled` khác với `fallback` do lỗi. Bấm **H0** để bật lại toàn bộ remote. Các ca F1–F8 cần cả ba remote được bật.
+
+Mục **Quản lý sản phẩm** cho phép thêm, sửa hoặc xóa sản phẩm trong phiên demo. Thay đổi hiện ngay ở cửa hàng và được lưu qua reload trong trình duyệt với cùng URL phiên. Sửa SKU hoặc giá giữ số lượng đã có trong giỏ. Xóa sản phẩm sẽ xóa dòng giỏ tương ứng.
+
 ~~~powershell
 npm run build -- cart v2
 npm test
@@ -81,6 +85,6 @@ flowchart LR
 | cart:add:v1 | Catalog → Cart | { productId, quantity } hoặc { sku, quantity } theo giai đoạn. |
 | cart:updated:v1 | Cart → Shell | { count, total } |
 
-Cart lưu số lượng theo SKU trong phiên demo. Khi mount lại, Cart phát lại tổng cho Shell. Manifest mặc định trỏ H0, các nút chỉ đổi cấu hình phiên demo. Product Detail v1 được giữ xuyên suốt migration.
+Cart lưu số lượng theo ID sản phẩm ổn định trong phiên demo và đọc được dữ liệu giỏ cũ lưu theo SKU. Khi mount lại, Cart phát lại tổng cho Shell. Manifest mặc định trỏ H0, các nút chỉ đổi cấu hình phiên demo. Product Detail v1 được giữ xuyên suốt migration.
 
 Xem kế hoạch trong [implementation_plan.md](implementation_plan.md), kết quả kiểm thử và đường dẫn ảnh/log trong [evidence/README.md](evidence/README.md).

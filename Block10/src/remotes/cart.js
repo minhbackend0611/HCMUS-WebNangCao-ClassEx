@@ -31,13 +31,14 @@ Component({
 })(CartComponent);
 
 export async function mount(el, ctx) {
-  const items = ctx.api.products();
   const storageKey = 'shoplite:cart:' + ctx.api.sessionId;
-  let quantities = {};
+  const quantities = new Map();
   try {
     const stored = JSON.parse(localStorage.getItem(storageKey) || '{}');
-    quantities = Object.fromEntries(items.flatMap(({ sku }) =>
-      Number.isInteger(stored?.[sku]) && stored[sku] > 0 && stored[sku] <= 99 ? [[sku, stored[sku]]] : []));
+    for (const { id, sku } of ctx.api.products()) {
+      const quantity = stored?.[id] ?? stored?.[sku];
+      if (Number.isInteger(quantity) && quantity > 0 && quantity <= 99) quantities.set(id, quantity);
+    }
   } catch {
     // A fresh cart still works when persistence is unavailable.
   }
@@ -46,18 +47,22 @@ export async function mount(el, ctx) {
   const total = signal(0);
   const crash = signal(false);
   function update() {
-    const cart = items.filter(item => quantities[item.sku])
-      .map(product => ({ product, quantity: quantities[product.sku] }));
+    const cart = ctx.api.products().filter(item => quantities.has(item.id))
+      .map(product => ({ product, quantity: quantities.get(product.id) }));
+    quantities.clear();
+    for (const { product, quantity } of cart) quantities.set(product.id, quantity);
+    try { localStorage.setItem(storageKey, JSON.stringify(Object.fromEntries(quantities))); } catch { /* optional persistence */ }
     lines.set(cart);
     const amount = cart.reduce((sum, line) => sum + line.quantity * line.product.price, 0);
     total.set(amount);
     ctx.events.emit('cart:updated:v1', { count: cart.reduce((sum, line) => sum + line.quantity, 0), total: amount });
   }
   function change(sku, delta) {
-    const next = Math.min(99, Math.max(0, (quantities[sku] || 0) + delta));
-    if (next) quantities[sku] = next;
-    else delete quantities[sku];
-    try { localStorage.setItem(storageKey, JSON.stringify(quantities)); } catch { /* optional persistence */ }
+    const product = ctx.api.products().find(item => item.sku === sku);
+    if (!product) return;
+    const next = Math.min(99, Math.max(0, (quantities.get(product.id) || 0) + delta));
+    if (next) quantities.set(product.id, next);
+    else quantities.delete(product.id);
     update();
   }
   ctx.events.on('cart:add:v1', payload => {
@@ -65,7 +70,7 @@ export async function mount(el, ctx) {
       ctx.log('event', 'CART_PAYLOAD_UNSUPPORTED', payload);
       return;
     }
-    const product = items.find(item => item.sku === payload.sku || item.id === payload.productId);
+    const product = ctx.api.products().find(item => item.sku === payload.sku || item.id === payload.productId);
     if (product) change(product.sku, payload.quantity);
   });
   if (ctx.demo.failMount) throw new Error('Cart mount failed after subscribing');
@@ -86,6 +91,7 @@ export async function mount(el, ctx) {
     fail() { throw new Error('Cart v2 bad release failed during Angular render'); },
   });
   app.attachView(component.hostView);
+  ctx.api.subscribeProducts?.(update);
   update();
   component.changeDetectorRef.detectChanges();
   if (version === 'v2-bad') {

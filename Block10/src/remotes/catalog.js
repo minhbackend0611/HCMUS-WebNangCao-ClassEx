@@ -17,10 +17,12 @@ class Boundary extends Component {
 
 function Catalog({ ctx }) {
   const { productId } = useSyncExternalStore(ctx.api.subscribe, ctx.api.snapshot);
+  const products = ctx.api.products();
   if (useSyncExternalStore(ctx.demo.subscribe, ctx.demo.hasRenderFailure)) {
     throw new Error('Catalog render failed after mount');
   }
-  return h('div', { className: 'stack' }, ctx.api.products().map(product =>
+  if (!products.length) return h('p', null, 'Danh mục đang trống.');
+  return h('div', { className: 'stack' }, products.map(product =>
     h('article', { key: product.id, className: clsx('item', { selected: productId === product.id }) },
       h('div', { className: 'row' },
         h('button', { className: 'quiet', onClick: () => ctx.events.emit('product:selected:v1', { productId: product.id }) },

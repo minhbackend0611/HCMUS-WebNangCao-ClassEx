@@ -13,6 +13,73 @@ const trigger = (dashboard, id) => action(dashboard, 'scenario', id).click();
 const add = shop => shop.getByRole('button', { name: 'Thêm Đèn bàn Orbit' }).click();
 const badge = (shop, count) => expect(shop.locator('#cart-badge')).toHaveText('Giỏ: ' + count);
 
+test('Remote switches isolate each slot and H0 restores a disabled slot', ({ context, page, baseURL }) =>
+  checkScenario({ context, page, baseURL }, 'remote-switches', async ({ shop, dashboard }) => {
+    await add(shop);
+    await badge(shop, 1);
+    for (const slot of names) {
+      const others = names.filter(name => name !== slot);
+      const before = await Promise.all(others.map(name => lap(dashboard, name)));
+      const toggle = action(dashboard, 'remote', slot);
+      await toggle.click();
+      await health(dashboard, slot, 'disabled');
+      await expect(shop.locator('#' + slot)).toContainText('Remote đang tắt');
+      await expect(action(dashboard, 'retry', slot)).toBeDisabled();
+      await expect(action(dashboard, 'scenario', 'F1')).toBeDisabled();
+      expect(await Promise.all(others.map(name => lap(dashboard, name)))).toEqual(before);
+      await toggle.click();
+      await health(dashboard, slot);
+      expect(await Promise.all(others.map(name => lap(dashboard, name)))).toEqual(before);
+      await badge(shop, 1);
+    }
+    await action(dashboard, 'remote', 'detail').click();
+    await health(dashboard, 'detail', 'disabled');
+    await trigger(dashboard, 'H0');
+    await health(dashboard, 'detail');
+  }));
+
+test('Product database creates, edits and deletes live, then survives reload', ({ context, page, baseURL }) =>
+  checkScenario({ context, page, baseURL }, 'product-database', async ({ shop, dashboard }) => {
+    const form = dashboard.locator('#product-form');
+    const feedback = dashboard.locator('#product-feedback');
+    await form.getByLabel('Tên sản phẩm').fill('Bút chì demo');
+    await form.getByLabel('SKU').fill('DESK-01');
+    await form.getByLabel('Giá (₫)').fill('12000');
+    await form.getByLabel('Mô tả').fill('Mô tả ban đầu');
+    await form.getByRole('button', { name: 'Thêm sản phẩm' }).click();
+    await expect(feedback).toHaveText('SKU đã tồn tại.');
+    await form.getByLabel('SKU').fill('PEN-01');
+    await form.getByRole('button', { name: 'Thêm sản phẩm' }).click();
+    await expect(feedback).toHaveText('Đã lưu sản phẩm.');
+
+    await shop.getByRole('button', { name: 'Bút chì demo', exact: true }).click();
+    await expect(shop.locator('#detail')).toContainText('Mô tả ban đầu');
+    await shop.getByRole('button', { name: 'Thêm Bút chì demo' }).click();
+    await badge(shop, 1);
+    await expect(shop.getByTestId('cart-total')).toContainText('12.000');
+
+    await dashboard.getByRole('button', { name: 'Sửa Bút chì demo' }).click();
+    await form.getByLabel('Tên sản phẩm').fill('Bút chì mới');
+    await form.getByLabel('SKU').fill('PEN-02');
+    await form.getByLabel('Giá (₫)').fill('15000');
+    await form.getByLabel('Mô tả').fill('Mô tả đã sửa');
+    await form.getByRole('button', { name: 'Lưu thay đổi' }).click();
+    await expect(shop.locator('#detail')).toContainText('Mô tả đã sửa');
+    await expect(shop.getByTestId('cart-total')).toContainText('15.000');
+    await badge(shop, 1);
+
+    await shop.reload();
+    await expect(shop.getByRole('button', { name: 'Thêm Bút chì mới' })).toBeVisible();
+    await expect(shop.getByTestId('cart-total')).toContainText('15.000');
+    await shop.getByRole('button', { name: 'Bút chì mới', exact: true }).click();
+    dashboard.once('dialog', dialog => dialog.accept());
+    await dashboard.getByRole('button', { name: 'Xóa Bút chì mới' }).click();
+    await expect(feedback).toHaveText('Đã xóa sản phẩm.');
+    await expect(shop.getByRole('button', { name: 'Thêm Bút chì mới' })).toHaveCount(0);
+    await expect(shop.locator('#detail')).toContainText('Đèn bàn Orbit');
+    await badge(shop, 0);
+  }));
+
 async function checkScenario({ context, page, baseURL }, id, verify) {
   const shop = page;
   const network = [];
@@ -25,7 +92,7 @@ async function checkScenario({ context, page, baseURL }, id, verify) {
   await dashboard.goto(url);
   await expect(dashboard.locator('#connection')).toHaveText('Đã kết nối');
   for (const name of names) await health(dashboard, name);
-  const directory = join('evidence', id);
+  const directory = join(process.env.SHOPLITE_EVIDENCE_DIR || 'evidence', id);
   await mkdir(directory, { recursive: true });
   const capture = async label => {
     await shop.screenshot({ path: join(directory, label + '-shop.png') });

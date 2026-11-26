@@ -17,6 +17,25 @@
       <section class="panel"><h2>Ca kiểm thử</h2><div class="actions" id="scenarios"></div><button id="rollback" type="button">Rollback Cart</button></section>
       <section class="panel"><h2>Expand–Migrate–Contract</h2><div class="actions" id="migration"></div><label><input type="checkbox" id="confirm-contract"> Cửa sổ rollback mô phỏng đã kết thúc</label><div class="actions" id="probes"></div></section>
     </div>
+    <section class="panel summary">
+      <h2>Quản lý sản phẩm</h2>
+      <p>Dữ liệu được lưu trong trình duyệt cho phiên demo này.</p>
+      <form id="product-form">
+        <fieldset>
+          <legend id="product-form-title">Thêm sản phẩm</legend>
+          <div class="product-fields">
+            <label>Tên sản phẩm <input name="name" required maxlength="100"></label>
+            <label>SKU <input name="sku" required maxlength="32"></label>
+            <label>Giá (₫) <input name="price" type="number" required min="0" max="1000000000" step="1"></label>
+            <label>Biểu tượng <input name="image" maxlength="16" placeholder="📦"></label>
+            <label class="wide">Mô tả <textarea name="description" maxlength="500" rows="2"></textarea></label>
+          </div>
+          <div class="actions"><button type="submit">Thêm sản phẩm</button><button type="button" id="cancel-product-edit" hidden>Hủy sửa</button></div>
+        </fieldset>
+      </form>
+      <p id="product-feedback" role="status"></p>
+      <div class="table-wrap"><table><thead><tr><th>Tên</th><th>SKU</th><th>Giá</th><th>Thao tác</th></tr></thead><tbody id="product-rows"></tbody></table></div>
+    </section>
     <section class="panel summary"><h2>Nhật ký Shell</h2><ol id="activity"></ol></section>
   </main>
   <script type="module" src="./dashboard.js"></script>

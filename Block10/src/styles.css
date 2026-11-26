@@ -51,6 +51,14 @@ table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: .55rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
 [data-status="fallback"] { color: var(--danger); }
 [data-status="healthy"] { color: var(--accent); }
+[data-status="disabled"] { color: var(--muted); }
+.row-actions { display: flex; gap: .4rem; }
+#product-form fieldset { border: 1px solid var(--line); border-radius: .55rem; padding: .8rem; }
+#product-form legend { font-weight: 600; }
+.product-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .7rem; }
+.product-fields .wide { grid-column: 1 / -1; }
+.product-fields label { display: grid; gap: .3rem; }
+.product-fields input, .product-fields textarea { width: 100%; padding: .5rem; font: inherit; color: var(--ink); border: 1px solid var(--line); border-radius: .35rem; }
 #activity { font: .85rem/1.7 ui-monospace, monospace; max-height: 19rem; overflow: auto; overflow-wrap: anywhere; padding-left: 1.6rem; }
 @media (max-width: 780px) {
   .shop-grid, .control-grid { grid-template-columns: 1fr; }

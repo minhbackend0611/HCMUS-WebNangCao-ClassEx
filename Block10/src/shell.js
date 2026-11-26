@@ -1,5 +1,6 @@
 import clsx from 'clsx';
-import { contractVersion, designVersion, entryFor, gateFixture, gateIssues, products, scenarios, shared, slots, validEvent } from './contract.js';
+import { contractVersion, designVersion, entryFor, gateFixture, gateIssues, scenarios, shared, slots, validEvent } from './contract.js';
+import { openProductDatabase } from './product-db.js';
 import { openSession } from './session.js';
 
 const { id, channel, link } = openSession();
@@ -10,8 +11,11 @@ const attempts = new Map();
 const historyLog = [];
 const listeners = new Map();
 const selectionListeners = new Set();
+const productListeners = new Set();
+const disabled = new Set();
+const database = openProductDatabase(id);
 const sessionKey = 'shoplite:shell:' + id;
-let selection = { productId: products[0].id };
+let selection = { productId: database.list()[0]?.id ?? null };
 let signedIn = sessionStorage.getItem(sessionKey + ':auth') === 'true';
 let cart = { count: 0, total: 0 };
 let stage = 'healthy';
@@ -27,7 +31,7 @@ function route() { return location.hash === '#account' ? 'account' : 'shop'; }
 function snapshot() {
   return {
     type: 'snapshot', states, stage, scenario, cart, signedIn, route: route(),
-    manifest: { id: manifest?.id, remotes: manifest?.remotes }, log: historyLog,
+    manifest: { id: manifest?.id, remotes: manifest?.remotes }, log: historyLog, products: database.list(),
   };
 }
 function broadcast() { channel.postMessage(snapshot()); }
@@ -56,7 +60,7 @@ window.addEventListener('hashchange', updateShell);
 
 function emit(type, payload, remote = 'shell', attempt) {
   if (attempt?.controller.signal.aborted) return false;
-  if (!validEvent(type, payload)) {
+  if (!validEvent(type, payload, database.list())) {
     record(remote, attempt, 'event', 'INVALID_PAYLOAD', { type, payload });
     return false;
   }
@@ -108,6 +112,7 @@ function state(slot, attempt, status, errorCode = null) {
 }
 function fail(slot, attempt, phase, code, error) {
   if (attempts.get(slot) !== attempt || attempt.controller.signal.aborted) return;
+  attempt.loadFailed = code === 'LOAD_FAILURE';
   stop(slot, attempt);
   state(slot, attempt, 'fallback', code);
   show(slot, 'Không tải được ' + { catalog: 'sản phẩm', detail: 'chi tiết sản phẩm', cart: 'giỏ hàng' }[slot] + '.', true);
@@ -132,8 +137,9 @@ function context(slot, attempt, fault) {
   return {
     signal, onCleanup,
     api: {
-      products: () => products.map(product => ({ ...product })), snapshot: () => selection,
+      products: () => database.list(), snapshot: () => selection,
       sessionId: id, subscribe: callback => subscribe(selectionListeners, callback),
+      subscribeProducts: callback => subscribe(productListeners, callback),
     },
     events: {
       emit: (type, payload) => emit(type, payload, slot, attempt),
@@ -157,6 +163,7 @@ function context(slot, attempt, fault) {
 
 const sleep = duration => new Promise(resolve => setTimeout(resolve, duration));
 async function load(slot, entry = manifest.remotes[slot], fault = {}) {
+  if (disabled.has(slot)) return;
   const previous = attempts.get(slot);
   stop(slot, previous);
   const host = document.createElement('div');
@@ -178,7 +185,9 @@ async function load(slot, entry = manifest.remotes[slot], fault = {}) {
   attempt.timer = setTimeout(() => fail(slot, attempt, phase, 'TIMEOUT'), 3000);
   try {
     const url = new URL(entry.entry, document.baseURI);
-    if (fault.refreshImport) url.searchParams.set('attempt', String(attempt.id));
+    if (previous?.loadFailed && previous.entry.entry === entry.entry) {
+      url.searchParams.set('attempt', String(attempt.id));
+    }
     const module = await import(url.href);
     if (attempt.controller.signal.aborted) {
       record(slot, attempt, 'load', 'STALE_IMPORT');
@@ -219,6 +228,7 @@ async function activate(next, faults = {}) {
   manifest = makeManifest(next);
   record('shell', null, 'manifest', 'ACTIVATED', manifest);
   await Promise.all(slots.map(slot => {
+    if (disabled.has(slot)) return;
     const entry = faults[slot]?.entry ?? manifest.remotes[slot];
     if (faults[slot] || states[slot]?.entry !== entry.entry || states[slot]?.status !== 'healthy') {
       return load(slot, entry, faults[slot]);
@@ -226,15 +236,45 @@ async function activate(next, faults = {}) {
   }));
 }
 function retry(slot) {
-  if (!manifest || !slots.includes(slot)) return;
+  if (!manifest || !slots.includes(slot) || disabled.has(slot)) return;
   revision++;
-  const entry = manifest.remotes[slot];
-  const failedImport = states[slot]?.errorCode === 'LOAD_FAILURE' && states[slot]?.entry === entry.entry;
-  void load(slot, entry, { refreshImport: failedImport });
+  void load(slot);
 }
+function setRemoteEnabled(slot, enabled) {
+  if (!slots.includes(slot) || typeof enabled !== 'boolean' || enabled === !disabled.has(slot)) return;
+  if (enabled) {
+    disabled.delete(slot);
+    record(slot, attempts.get(slot), 'control', 'REMOTE_ENABLED');
+    retry(slot);
+    return;
+  }
+  disabled.add(slot);
+  const attempt = attempts.get(slot);
+  stop(slot, attempt);
+  states[slot] = { ...states[slot], status: 'disabled', errorCode: null, durationMs: null };
+  show(slot, 'Remote đang tắt từ dashboard.');
+  record(slot, attempt, 'control', 'REMOTE_DISABLED');
+}
+
+function changeProduct({ action, value, requestId }) {
+  try {
+    database.change(action === 'product-delete' ? 'delete' : 'save', value);
+  } catch (error) {
+    channel.postMessage({ type: 'product-result', requestId, error: error.message });
+    return;
+  }
+  const products = database.list();
+  const productId = products.some(product => product.id === selection.productId) ? selection.productId : products[0]?.id ?? null;
+  selection = { productId };
+  for (const notify of selectionListeners) notify();
+  for (const notify of productListeners) notify();
+  record('shell', null, 'database', action === 'product-delete' ? 'PRODUCT_DELETED' : value.id ? 'PRODUCT_UPDATED' : 'PRODUCT_CREATED');
+  channel.postMessage({ type: 'product-result', requestId });
+}
+
 const allHealthy = () => slots.every(slot => states[slot]?.status === 'healthy');
 async function runScenario(next) {
-  if (!Object.hasOwn(scenarios, next)) return;
+  if (!Object.hasOwn(scenarios, next) || (disabled.size && next !== 'H0')) return;
   const current = ++revision;
   scenario = next;
   const healthy = makeManifest('healthy');
@@ -266,7 +306,8 @@ async function runScenario(next) {
       const slow = activate('healthy', { detail: { delay: 850 } });
       await sleep(150);
       if (current !== revision) return;
-      emit('product:selected:v1', { productId: 'p2' });
+      const product = database.list()[1] ?? database.list()[0];
+      if (product) emit('product:selected:v1', { productId: product.id });
       await Promise.all([slow, load('detail')]);
       break;
     }
@@ -282,6 +323,7 @@ async function runScenario(next) {
       await activate('bad-release');
       break;
     default:
+      disabled.clear();
       await activate('healthy');
   }
 }
@@ -292,6 +334,8 @@ channel.addEventListener('message', ({ data }) => {
   if (!baseline || data?.type !== 'command') return;
   if (data.action === 'scenario') void runScenario(data.value);
   if (data.action === 'retry') retry(data.value);
+  if (data.action === 'remote') setRemoteEnabled(data.value?.slot, data.value?.enabled);
+  if (data.action === 'product-save' || data.action === 'product-delete') changeProduct(data);
   if (data.action === 'stage' && allHealthy() && data.value === nextStage[stage] &&
       (data.value !== 'contract' || data.confirmed === true)) {
     revision++;
@@ -299,8 +343,9 @@ channel.addEventListener('message', ({ data }) => {
     void activate(data.value);
   }
   if (data.action === 'probe' && allHealthy() && ['expand', 'migrate', 'contract'].includes(stage)) {
-    if (data.value === 'legacy') emit('cart:add:v1', { productId: 'p1', quantity: 1 });
-    if (data.value === 'sku') emit('cart:add:v1', { sku: 'DESK-01', quantity: 1 });
+    const product = database.list()[0];
+    if (product && data.value === 'legacy') emit('cart:add:v1', { productId: product.id, quantity: 1 });
+    if (product && data.value === 'sku') emit('cart:add:v1', { sku: product.sku, quantity: 1 });
   }
   if (data.action === 'rollback' && stage === 'bad-release') {
     record('shell', null, 'manifest', 'ROLLBACK', { from: manifest.id, to: baseline.id });
