@@ -1,0 +1,149 @@
+{
+  "title": "F2 Catalog entry arrives after navigation",
+  "status": "passed",
+  "console": [],
+  "requests": [
+    {
+      "path": "__faults",
+      "query": "",
+      "method": "POST",
+      "status": 200,
+      "started": 1795700341446,
+      "finished": 1795700341447
+    },
+    {
+      "path": "products",
+      "query": "?category=tea&page=2",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700341456,
+      "finished": 1795700341457
+    },
+    {
+      "path": "styles.css",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700341463,
+      "finished": 1795700341463
+    },
+    {
+      "path": "vendor/ds-3.2.0.css",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700341465,
+      "finished": 1795700341465
+    },
+    {
+      "path": "shell/c35e2869d4e25e12090ddb103be5669615fd0a7200efe012393bcaa955b7e002/shell.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700341465,
+      "finished": 1795700341466
+    },
+    {
+      "path": "vendor/ds-3.2.0.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700341469,
+      "finished": 1795700341470
+    },
+    {
+      "path": "shell/c35e2869d4e25e12090ddb103be5669615fd0a7200efe012393bcaa955b7e002/loader.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700341469,
+      "finished": 1795700341470
+    },
+    {
+      "path": "api/session",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700341490,
+      "finished": 1795700341491
+    },
+    {
+      "path": "api/cart/v1",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700341496,
+      "finished": 1795700341497
+    },
+    {
+      "path": "config/remotes.json",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700341497,
+      "finished": 1795700341498
+    },
+    {
+      "path": "remotes/cart/1.3.0/entry.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700345477,
+      "finished": 1795700345477
+    },
+    {
+      "path": "vendor/ui-angular-21.0.0.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700345489,
+      "finished": 1795700345491
+    },
+    {
+      "path": "api/cart/v1",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700345573,
+      "finished": 1795700345573
+    },
+    {
+      "path": "remotes/catalog/1.4.0/entry.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700341502,
+      "finished": 1795700351516
+    },
+    {
+      "path": "vendor/ui-react-19.2.0.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700351518,
+      "finished": 1795700351519
+    }
+  ],
+  "client": [
+    {
+      "code": "TIMEOUT",
+      "remote": "catalog",
+      "version": "1.4.0",
+      "attemptId": 1,
+      "route": "/Block10/lab/products?category=tea&page=2",
+      "phase": "load",
+      "elapsedMs": 3007,
+      "received": 1795700344503
+    },
+    {
+      "code": "LATE_IGNORED",
+      "remote": "catalog",
+      "version": "1.4.0",
+      "attemptId": 1,
+      "route": "/Block10/lab/products?category=tea&page=2",
+      "phase": "load",
+      "elapsedMs": 10048,
+      "received": 1795700351545
+    }
+  ]
+}

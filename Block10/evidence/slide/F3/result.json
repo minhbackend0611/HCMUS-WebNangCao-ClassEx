@@ -1,0 +1,141 @@
+{
+  "title": "F3 partial Catalog mount leaves only fallback and Retry",
+  "status": "passed",
+  "console": [],
+  "requests": [
+    {
+      "path": "__manifest",
+      "query": "",
+      "method": "POST",
+      "status": 200,
+      "started": 1795700351834,
+      "finished": 1795700351837
+    },
+    {
+      "path": "products",
+      "query": "?category=tea&page=2",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700351849,
+      "finished": 1795700351850
+    },
+    {
+      "path": "styles.css",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700351858,
+      "finished": 1795700351859
+    },
+    {
+      "path": "shell/c35e2869d4e25e12090ddb103be5669615fd0a7200efe012393bcaa955b7e002/shell.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700351861,
+      "finished": 1795700351862
+    },
+    {
+      "path": "vendor/ds-3.2.0.css",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700351861,
+      "finished": 1795700351862
+    },
+    {
+      "path": "vendor/ds-3.2.0.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700351865,
+      "finished": 1795700351866
+    },
+    {
+      "path": "shell/c35e2869d4e25e12090ddb103be5669615fd0a7200efe012393bcaa955b7e002/loader.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700351866,
+      "finished": 1795700351867
+    },
+    {
+      "path": "api/session",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700351870,
+      "finished": 1795700351871
+    },
+    {
+      "path": "api/cart/v1",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700351896,
+      "finished": 1795700351896
+    },
+    {
+      "path": "config/remotes.json",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700351897,
+      "finished": 1795700351898
+    },
+    {
+      "path": "remotes/catalog/1.5.0/entry.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700351902,
+      "finished": 1795700351903
+    },
+    {
+      "path": "vendor/ui-react-19.2.0.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700351906,
+      "finished": 1795700351908
+    },
+    {
+      "path": "remotes/cart/1.3.0/entry.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700352013,
+      "finished": 1795700352013
+    },
+    {
+      "path": "vendor/ui-angular-21.0.0.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700352023,
+      "finished": 1795700352024
+    },
+    {
+      "path": "api/cart/v1",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700352108,
+      "finished": 1795700352109
+    }
+  ],
+  "client": [
+    {
+      "code": "MOUNT_ERROR",
+      "remote": "catalog",
+      "version": "1.5.0",
+      "attemptId": 1,
+      "route": "/Block10/lab/products?category=tea&page=2",
+      "phase": "mount",
+      "elapsedMs": 51,
+      "message": "Catalog 1.5.0 lỗi sau khi tạo một phần DOM",
+      "errorName": "Error",
+      "received": 1795700351947
+    }
+  ]
+}

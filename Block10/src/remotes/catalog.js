@@ -23,12 +23,16 @@ function Catalog({ ctx }) {
   }
   if (!products.length) return h('p', null, 'Danh mục đang trống.');
   return h('div', { className: 'stack' }, products.map(product =>
-    h('article', { key: product.id, className: clsx('item', { selected: productId === product.id }) },
+    h('article', { key: product.id, className: clsx('item', 'catalog-item', { selected: productId === product.id }) },
       h('div', { className: 'row' },
-        h('button', { className: 'quiet', onClick: () => ctx.events.emit('product:selected:v1', { productId: product.id }) },
+        h('button', {
+          type: 'button', className: 'quiet catalog-select', 'aria-pressed': productId === product.id,
+          onClick: () => ctx.events.emit('product:selected:v1', { productId: product.id }),
+        },
           h('span', { 'aria-hidden': true }, product.image + ' '), product.name),
         h('span', null, money(product.price))),
       h('button', {
+        type: 'button', className: 'catalog-add',
         'aria-label': 'Thêm ' + product.name,
         onClick: () => ctx.events.emit('cart:add:v1', version === 'v2'
           ? { sku: product.sku, quantity: 1 }

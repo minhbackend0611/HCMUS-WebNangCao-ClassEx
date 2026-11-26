@@ -1,5 +1,15 @@
 # Kế hoạch triển khai ShopLite Block10
 
+## Phạm vi chấm theo slide
+
+Slide 25–29 dùng Catalog và Cart với route `/products` và `/cart`, cùng 11 artifact phiên bản và một bộ H0–F8 riêng. Triển khai luồng đó tại `/Block10/lab/` trên server loopback. Demo ba remote và dashboard ở phần dưới tiếp tục minh họa đề mở rộng.
+
+1. Build các artifact lỗi, bản sửa và baseline theo bảng version của slide 27. Gắn metadata hash, contract major, dependency, route và CSS rồi kiểm qua G1–G6 trước khi ghi manifest.
+2. Dùng Cart API trong bộ nhớ theo người dùng, cookie phiên, route do Shell quản lý và loader R1–R9. Server cung cấp fault, reset, request log và client log phục vụ từng ca.
+3. Chạy `npm run test:slide`. Lưu kết quả và ảnh ở `evidence/slide`. Kiểm F8 bằng ba tab và CLI deploy/rollback, rồi chạy lại bộ demo mở rộng để kiểm hồi quy.
+
+Lab local và dashboard tĩnh có quy trình release riêng. GitHub Pages phục vụ demo tĩnh. Các hook tạo lỗi của lab chỉ có trên server loopback.
+
 ## Kết quả cần bàn giao
 
 - ShopLite gồm Shell JavaScript, Catalog React, Cart Angular và Product Detail Vue trên cùng màn hình.

@@ -1,0 +1,179 @@
+{
+  "title": "F1 Catalog HTTP 404 and a fresh request on Retry",
+  "status": "passed",
+  "console": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "requests": [
+    {
+      "path": "__faults",
+      "query": "",
+      "method": "POST",
+      "status": 200,
+      "started": 1795700340475,
+      "finished": 1795700340477
+    },
+    {
+      "path": "products",
+      "query": "?category=tea&page=2",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700340489,
+      "finished": 1795700340490
+    },
+    {
+      "path": "styles.css",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700340496,
+      "finished": 1795700340498
+    },
+    {
+      "path": "vendor/ds-3.2.0.css",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700340499,
+      "finished": 1795700340500
+    },
+    {
+      "path": "shell/c35e2869d4e25e12090ddb103be5669615fd0a7200efe012393bcaa955b7e002/shell.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700340499,
+      "finished": 1795700340500
+    },
+    {
+      "path": "vendor/ds-3.2.0.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700340504,
+      "finished": 1795700340505
+    },
+    {
+      "path": "shell/c35e2869d4e25e12090ddb103be5669615fd0a7200efe012393bcaa955b7e002/loader.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700340504,
+      "finished": 1795700340505
+    },
+    {
+      "path": "api/session",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700340532,
+      "finished": 1795700340533
+    },
+    {
+      "path": "api/cart/v1",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700340537,
+      "finished": 1795700340537
+    },
+    {
+      "path": "config/remotes.json",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700340537,
+      "finished": 1795700340538
+    },
+    {
+      "path": "remotes/catalog/1.4.0/entry.js",
+      "query": "",
+      "method": "GET",
+      "status": 404,
+      "started": 1795700340544,
+      "finished": 1795700340544
+    },
+    {
+      "path": "remotes/cart/1.3.0/entry.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700340711,
+      "finished": 1795700340712
+    },
+    {
+      "path": "vendor/ui-angular-21.0.0.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700340723,
+      "finished": 1795700340724
+    },
+    {
+      "path": "api/cart/v1",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700340813,
+      "finished": 1795700340813
+    },
+    {
+      "path": "__faults",
+      "query": "",
+      "method": "POST",
+      "status": 200,
+      "started": 1795700341124,
+      "finished": 1795700341125
+    },
+    {
+      "path": "config/remotes.json",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700341161,
+      "finished": 1795700341162
+    },
+    {
+      "path": "remotes/catalog/1.4.0/entry.js",
+      "query": "?attempt=4",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700341172,
+      "finished": 1795700341173
+    },
+    {
+      "path": "vendor/ui-react-19.2.0.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700341177,
+      "finished": 1795700341179
+    }
+  ],
+  "client": [
+    {
+      "code": "LOAD_FAILED",
+      "remote": "catalog",
+      "version": "1.4.0",
+      "attemptId": 1,
+      "route": "/Block10/lab/products?category=tea&page=2",
+      "phase": "load",
+      "elapsedMs": 11,
+      "message": "Failed to fetch dynamically imported module: http://127.0.0.1:4173/Block10/lab/remotes/catalog/1.4.0/entry.js",
+      "errorName": "TypeError",
+      "received": 1795700340548
+    },
+    {
+      "code": "LOAD_FAILED",
+      "remote": "catalog",
+      "version": "1.4.0",
+      "attemptId": 3,
+      "route": "/Block10/lab/products?category=tea&page=2",
+      "phase": "load",
+      "elapsedMs": 2,
+      "message": "Failed to fetch dynamically imported module: http://127.0.0.1:4173/Block10/lab/remotes/catalog/1.4.0/entry.js",
+      "errorName": "TypeError",
+      "received": 1795700341113
+    }
+  ]
+}

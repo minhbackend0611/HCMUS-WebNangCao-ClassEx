@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>ShopLite · Báo cáo Block 10</title>
+  <style>
+    :root {
+      --outside: #dfe5dd;
+      --paper: #f8f7f0;
+      --white: #fffefa;
+      --ink: #132c23;
+      --sub: #3d584e;
+      --line: #c6d3c8;
+      --green: #11634a;
+      --mint: #e3f2e7;
+      --amber: #843b1d;
+      --warm: #f7e8d9;
+      --night: #11281f;
+      --night-muted: #bad3c3;
+      --night-line: #49695b;
+      --lime: #caf383;
+      --mono: "Cascadia Code", Consolas, monospace;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--outside);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+    a { color: var(--green); text-underline-offset: .2em; }
+    button, select { font: inherit; }
+    h1, h2, h3, p, figure, pre { margin: 0; }
+    code, pre { font-family: var(--mono); }
+    code { font-size: .86em; overflow-wrap: anywhere; }
+    button:focus-visible, select:focus-visible, a:focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: 3px;
+    }
+    [hidden] { display: none !important; }
+
+    .presentation {
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 16px;
+    }
+
+    .deck { width: min(100% - 32px, 1440px); margin-inline: auto; container-type: inline-size; }
+    .presentation .deck { width: min(100%, calc((100svh - 104px) * 16 / 9), 1440px); }
+    .slide {
+      min-width: 0;
+      aspect-ratio: 16 / 9;
+      display: flex;
+      flex-direction: column;
+      gap: 1.65cqw;
+      padding: 3.4cqw 4.1cqw 2.8cqw;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      font-size: clamp(12px, 1.48cqw, 23px);
+      line-height: 1.42;
+    }
+    body:not(.presentation) .slide { margin-block: 16px; }
+
+    .night {
+      color: var(--white);
+      background: var(--night);
+      border-color: var(--night);
+      --line: var(--night-line);
+      --sub: var(--night-muted);
+      --green: var(--lime);
+      --mint: #244337;
+    }
+    .night :focus-visible { outline-color: var(--lime); }
+    .slide-head { display: grid; gap: .45cqw; }
+    .label {
+      color: var(--green);
+      font-size: .7em;
+      font-weight: 720;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    h1, h2, h3 { line-height: 1.1; text-wrap: balance; }
+    h1 { font-size: clamp(36px, 8.7cqw, 128px); letter-spacing: -.065em; }
+    h2 { font-size: clamp(25px, 3.7cqw, 58px); letter-spacing: -.04em; }
+    h3 { font-size: 1.25em; letter-spacing: -.015em; }
+    .lead { color: var(--sub); font-size: 1.12em; max-width: 62ch; }
+    .muted, .panel p, .note { color: var(--sub); }
+    .note { font-size: .85em; }
+    .title-area { display: grid; grid-template-columns: 1.18fr .82fr; gap: 4cqw; align-items: center; flex: 1; }
+    .title-copy { display: grid; gap: 1.1cqw; }
+    .title-copy .lead { font-size: 1.34em; }
+    .title-copy .label { margin-bottom: .6cqw; }
+
+    .pipeline, .tab-line, .step-group, .two, .three, .decision-grid, .gate-grid {
+      display: grid;
+      gap: 1.15cqw;
+      align-items: stretch;
+    }
+    .two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .three, .tab-line, .gate-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .decision-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .pipeline { grid-template-columns: repeat(4, minmax(0, 1fr)); position: relative; }
+    .stack { display: grid; gap: 1cqw; align-content: start; }
+    .panel {
+      display: grid;
+      align-content: start;
+      min-width: 0;
+      gap: .65cqw;
+      padding: 1.28cqw;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--white);
+    }
+    .night .panel { background: #193529; }
+    .panel.highlight { background: var(--mint); }
+    .panel.warm { background: var(--warm); border-color: #e3c5ae; }
+    .tag {
+      justify-self: start;
+      display: inline-block;
+      padding: .16em .62em;
+      border-radius: .3em;
+      background: var(--mint);
+      color: var(--green);
+      font-size: .75em;
+      font-weight: 700;
+    }
+    .warm .tag { color: var(--amber); background: #fcefe3; }
+    .metric { font-weight: 760; font-size: 2.2em; letter-spacing: -.045em; line-height: 1; color: var(--green); }
+    .metric + p { margin-top: .18em; }
+
+    .cover-flow {
+      margin: 0;
+      padding: 1.35cqw 1.65cqw;
+      list-style: none;
+      border-inline-start: 2px solid var(--lime);
+      background: #193529;
+      border-radius: 0 9px 9px 0;
+    }
+    .cover-flow li { display: grid; gap: .2cqw; padding-block: .9cqw; }
+    .cover-flow li + li { border-top: 1px solid var(--line); }
+    .cover-flow strong { font-size: 1.23em; }
+    .cover-flow span { color: var(--sub); }
+    .cover-meta { display: flex; flex-wrap: wrap; gap: 1cqw 2.2cqw; padding-top: 1.4cqw; border-top: 1px solid var(--line); color: var(--sub); }
+    .cover-meta a { font-weight: 630; }
+
+    .architecture { grid-template-columns: 1fr 1fr; }
+    .chain { display: grid; gap: .5cqw; }
+    .chain > div { padding: .6cqw .85cqw; border-radius: 6px; background: var(--mint); }
+    .chain > div + div::before { content: "↓"; display: inline-block; margin-inline-end: .5em; color: var(--green); }
+    .architecture .panel { gap: .9cqw; }
+    .arch-caption { font-size: .83em; color: var(--sub); }
+
+    .table-wrap { min-width: 0; }
+    table { width: 100%; border-collapse: collapse; text-align: start; font-size: .91em; }
+    th, td { text-align: start; padding: .57cqw .68cqw; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--green); font-size: .86em; }
+    td:first-child { white-space: nowrap; font-weight: 700; }
+    tr.selected td { background: var(--mint); }
+    .checks { display: grid; grid-template-columns: auto 1fr; column-gap: .75em; row-gap: .52em; margin: 0; font-size: .94em; }
+    .checks dt { color: var(--green); font-weight: 700; white-space: nowrap; }
+    .checks dd { margin: 0; color: var(--sub); }
+    .case-list { display: grid; gap: .58cqw; }
+    .case-row { display: grid; grid-template-columns: 2.3em minmax(0, 1fr) auto; align-items: start; gap: .65em; padding-bottom: .5cqw; border-bottom: 1px solid var(--line); }
+    .case-row > strong { color: var(--green); font-size: .91em; }
+    .case-row p { font-size: .86em; color: var(--sub); }
+    .case-row b { font-size: .98em; }
+    .case-row a { font-size: .77em; white-space: nowrap; }
+
+    .lab-evidence { grid-template-columns: 1.32fr 1fr; align-items: start; }
+    .scope-grid { grid-template-columns: .96fr 1.04fr; align-items: start; }
+    .visual-split { grid-template-columns: 1fr 1fr; align-items: start; }
+    .media { display: grid; gap: .55cqw; min-width: 0; }
+    .shot {
+      display: block;
+      min-width: 0;
+      aspect-ratio: 2 / 1;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--white);
+    }
+    .shot.tall { aspect-ratio: 1.7; }
+    .shot.wide { aspect-ratio: 2.5; }
+    .shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+    figcaption { color: var(--sub); font-size: .77em; }
+
+    .callout {
+      padding: .78cqw 1cqw;
+      border-inline-start: 3px solid var(--green);
+      background: var(--mint);
+      border-radius: 0 5px 5px 0;
+      font-size: .9em;
+    }
+    .sources {
+      margin-top: auto;
+      padding-top: .7cqw;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      gap: .45em 1.2em;
+      color: var(--sub);
+      font-size: .73em;
+    }
+    .flow-strip {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: .25em .75em;
+      padding: .9cqw 1.05cqw;
+      border-block: 1px solid var(--line);
+      color: var(--sub);
+      font-size: .96em;
+    }
+    .flow-strip b { color: var(--green); }
+    .compact-grid { font-size: .85em; }
+    .codeblock {
+      padding: .9cqw 1.05cqw;
+      background: var(--night);
+      color: #e4f5e9;
+      border: 1px solid #375847;
+      border-radius: 8px;
+      font-size: .79em;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.6;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      width: min(100%, 1000px);
+      font-size: .92rem;
+    }
+    .controls button, .controls select {
+      min-height: 40px;
+      padding: .42em .72em;
+      background: var(--white);
+      border: 1px solid #aabcae;
+      color: var(--ink);
+      border-radius: 6px;
+    }
+    .controls button { cursor: pointer; }
+    .controls button:disabled { opacity: .47; cursor: default; }
+    .controls button:not(:disabled):hover { background: var(--mint); }
+    .controls select { width: min(44vw, 21em); }
+    .counter { min-width: 4.5em; text-align: center; font-variant-numeric: tabular-nums; }
+    .progress { width: 6em; height: .4em; accent-color: var(--green); }
+    .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    @media screen and (max-width: 760px), screen and (max-aspect-ratio: 4/5) {
+      .presentation { justify-content: flex-start; gap: 10px; padding: 8px; }
+      .presentation .deck { width: 100%; }
+      .slide { aspect-ratio: auto; min-height: min(680px, calc(100svh - 115px)); gap: 15px; padding: 20px 16px; font-size: 16px; }
+      .slide-head, .title-copy, .stack, .panel, .chain, .media { gap: 8px; }
+      h1 { font-size: clamp(44px, 13vw, 75px); }
+      h2 { font-size: clamp(26px, 7vw, 44px); }
+      .title-area, .two, .three, .four, .scope-grid, .architecture, .lab-evidence, .visual-split, .gate-grid { grid-template-columns: 1fr; gap: 10px; }
+      .decision-grid, .pipeline, .tab-line { grid-template-columns: 1fr 1fr; gap: 9px; }
+      .panel, .cover-flow, .flow-strip, .callout, .codeblock { padding: 10px; }
+      .cover-flow li { padding-block: 8px; }
+      .cover-meta { padding-top: 10px; }
+      .sources { padding-top: 6px; }
+      .table-wrap { overflow-x: auto; }
+      th, td { padding: .48em .43em; }
+      td:first-child { white-space: normal; }
+      .case-list { gap: 8px; }
+      .case-row { padding-bottom: .45em; }
+      .chain > div { padding: 6px 8px; }
+      .checks { row-gap: .5em; }
+      .controls { position: sticky; bottom: 0; background: var(--outside); padding-block: 6px; gap: 6px; }
+      .controls button, .controls select { min-height: 38px; }
+      .controls select { width: min(42vw, 18em); }
+      .progress { width: 5em; }
+    }
+
+    @page { size: A4 landscape; margin: 7mm; }
+    @media print {
+      :root { background: white; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .presentation { display: block; min-height: 0; padding: 0; }
+      .deck, .presentation .deck { width: 100%; max-width: none; margin: 0; }
+      .slide, .slide[hidden] { display: flex !important; margin: 0 !important; break-after: page; break-inside: avoid; border-radius: 0; }
+      .slide:last-child { break-after: auto; }
+      .controls { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck" id="deck" aria-label="Bộ slide báo cáo ShopLite">
+    <section class="slide night" id="tong-quan" aria-labelledby="title">
+      <div class="title-area">
+        <header class="title-copy">
+          <p class="label">Web Nâng Cao · Block 10</p>
+          <h1 id="title">ShopLite</h1>
+          <p class="lead">Micro frontend và phát hành độc lập</p>
+          <p class="muted">Báo cáo kiến trúc, kiểm chứng lỗi và rollback từng remote.</p>
+        </header>
+        <ol class="cover-flow" aria-label="Cách ShopLite ghép một remote">
+          <li><strong>Manifest</strong><span>Chọn URL và phiên bản đang phục vụ</span></li>
+          <li><strong>Shell</strong><span>Kiểm contract, tải module và mount</span></li>
+          <li><strong>Remote</strong><span>Catalog, Cart hoặc Product Detail</span></li>
+        </ol>
+      </div>
+      <footer class="cover-meta">
+        <a href="REPORT.md">Báo cáo nguồn</a>
+        <a href="evidence/slide/README.md">Evidence theo slide</a>
+        <a href="evidence/README.md">Evidence dashboard</a>
+      </footer>
+    </section>
+
+    <section class="slide" id="pham-vi" aria-labelledby="scope-title">
+      <header class="slide-head">
+        <p class="label">Tổng quan</p>
+        <h2 id="scope-title">Hai luồng kiểm chứng của ShopLite</h2>
+      </header>
+      <div class="two scope-grid">
+        <div class="stack">
+          <article class="panel highlight">
+            <span class="tag">Bài chấm · Slide 25–29</span>
+            <h3>Lab theo route</h3>
+            <p>Catalog React và Cart Angular gắn theo URL. Cart API quản lý giỏ riêng cho <code>u1</code> và <code>u2</code>.</p>
+            <code>/Block10/lab/products ↔ /Block10/lab/cart</code>
+          </article>
+          <article class="panel">
+            <span class="tag">Demo mở rộng</span>
+            <h3>Cửa hàng và Dashboard</h3>
+            <p>Ba remote chạy cùng lúc. Dashboard điều khiển ca lỗi và migration của phiên đang mở.</p>
+            <code>/Block10/ · /Block10/dashboard.html</code>
+          </article>
+        </div>
+        <figure class="media">
+          <a class="shot" href="evidence/H0/final-shop.png"><img src="evidence/H0/final-shop.png" alt="Snapshot cửa hàng có ba vùng Sản phẩm, Chi tiết và Giỏ hàng"></a>
+          <figcaption>Snapshot Playwright của Cửa hàng ba remote trong ca H0 demo.</figcaption>
+          <p class="callout">Hai bộ ca cùng mang mã <strong>H0–F8</strong>. Ví dụ F1 theo slide gây 404 ở Catalog, còn F1 trên Dashboard gây 404 ở Cart.</p>
+        </figure>
+      </div>
+      <footer class="sources"><a href="REPORT.md">Phạm vi trong báo cáo</a><a href="evidence/slide/README.md">Bộ ca theo slide</a><a href="evidence/README.md">Bộ ca demo</a></footer>
+    </section>
+
+    <section class="slide" id="kien-truc" aria-labelledby="architecture-title">
+      <header class="slide-head">
+        <p class="label">Kiến trúc</p>
+        <h2 id="architecture-title">Shell ghép remote, mỗi bên giữ dữ liệu của mình</h2>
+      </header>
+      <div class="two architecture">
+        <article class="panel">
+          <span class="tag">Lab theo slide</span>
+          <div class="chain" role="group" aria-label="Luồng lab">
+            <div><strong>Artifact theo version</strong> → gate → manifest</div>
+            <div><strong>Shell</strong> · route, phiên, loader</div>
+            <div><strong>Catalog</strong> hoặc <strong>Cart</strong> · mount theo route</div>
+            <div><strong>Cart API</strong> · dữ liệu giỏ theo người dùng</div>
+          </div>
+          <p class="arch-caption"><code>cart:changed</code> báo để các bên đọc lại giỏ. Client log và request log cùng phục vụ việc kiểm ca.</p>
+        </article>
+        <article class="panel">
+          <span class="tag">Demo mở rộng</span>
+          <div class="chain" role="group" aria-label="Luồng demo">
+            <div><strong>Manifest demo</strong> · URL và phiên bản từng entry</div>
+            <div><strong>Shell</strong> · loader và event bus</div>
+            <div><strong>Catalog</strong> · <strong>Cart</strong> · <strong>Detail</strong> trong ba slot</div>
+          </div>
+          <p class="arch-caption"><strong>Dashboard ↔ Shell</strong> qua <code>BroadcastChannel</code> cùng phiên. Cart lưu số lượng theo ID sản phẩm trong trình duyệt.</p>
+        </article>
+      </div>
+      <footer class="sources"><a href="src/lab/shell.js">Shell của lab</a><a href="src/shell.js">Shell của demo</a><a href="scripts/lab-server.mjs">Cart API</a></footer>
+    </section>
+
+    <section class="slide" id="cach-ghep" aria-labelledby="composition-title">
+      <header class="slide-head">
+        <p class="label">Thiết kế</p>
+        <h2 id="composition-title">Vì sao ghép bằng runtime JavaScript?</h2>
+      </header>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Cách ghép</th><th scope="col">Điểm mạnh</th><th scope="col">Chi phí trong ShopLite</th></tr></thead>
+          <tbody>
+            <tr><td>Route-based</td><td>Phát hành và cô lập theo document.</td><td>Chuyển app thường tải trang mới, khó giữ trạng thái liền mạch.</td></tr>
+            <tr><td>Build-time package</td><td>Giải dependency, bắt nhiều lỗi khi build.</td><td>Đổi remote cần phát hành lại Shell.</td></tr>
+            <tr class="selected"><td>Runtime JavaScript</td><td>Đổi entry qua manifest trong cùng document.</td><td>Shell xử lý hợp đồng, fallback, cleanup và CSS.</td></tr>
+            <tr><td>Web Components</td><td>Interface custom element và Shadow DOM.</td><td>Thống nhất vòng đời, dữ liệu và tên custom element.</td></tr>
+            <tr><td>iframe</td><td>Document riêng, dễ cô lập CSS và nhúng app.</td><td>Phối hợp chiều cao, focus, route và message.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="callout">ShopLite cần đổi từng remote khi trang đang chạy và giữ chung header, route, giỏ. Manifest cung cấp URL còn Shell dùng <code>import()</code> để tải entry tương ứng.</p>
+      <footer class="sources"><span>Đề mở rộng cũng xét server-side composition, tức ghép HTML phía server.</span><a href="REPORT.md#3-các-quyết-định-thiết-kế">So sánh trong báo cáo</a></footer>
+    </section>
+
+    <section class="slide" id="quyet-dinh" aria-labelledby="decision-title">
+      <header class="slide-head">
+        <p class="label">Thiết kế</p>
+        <h2 id="decision-title">Tám quyết định thiết kế</h2>
+      </header>
+      <div class="decision-grid compact-grid">
+        <article class="panel"><span class="tag">1</span><h3>Khi nào tách</h3><p>Ranh giới ổn định và cần lịch release riêng. Một nhóm nhỏ có thể dùng modular monolith.</p></article>
+        <article class="panel"><span class="tag">2</span><h3>Sở hữu</h3><p>Catalog, Cart và Detail chia theo nghiệp vụ. Shell điều phối route, phiên và loader.</p></article>
+        <article class="panel"><span class="tag">3</span><h3>Phương pháp ghép</h3><p>Runtime JS đọc manifest. Mỗi entry có phiên bản riêng.</p></article>
+        <article class="panel"><span class="tag">4</span><h3>Contract</h3><p>Kiểm major hoặc version, shape của module và payload.</p></article>
+        <article class="panel"><span class="tag">5</span><h3>Dependency</h3><p>Lab pin DS và runtime. Demo pin <code>clsx</code> và bundle riêng framework.</p></article>
+        <article class="panel"><span class="tag">6</span><h3>CSS và gate</h3><p>Lab dùng vùng <code>[data-remote]</code>. Demo dùng Shadow DOM và token chung.</p></article>
+        <article class="panel"><span class="tag">7</span><h3>Cô lập lỗi</h3><p>Deadline 3 giây, mã lượt, cleanup và fallback tại slot.</p></article>
+        <article class="panel"><span class="tag">8</span><h3>Release</h3><p>Giữ artifact cũ, đổi manifest và migrate dữ liệu theo từng bước.</p></article>
+      </div>
+      <footer class="sources"><a href="REPORT.md">Các quyết định và đánh đổi đầy đủ</a></footer>
+    </section>
+
+    <section class="slide" id="contract" aria-labelledby="contract-title">
+      <header class="slide-head">
+        <p class="label">Hợp đồng tích hợp</p>
+        <h2 id="contract-title">Một interface cho nhiều framework</h2>
+      </header>
+      <div class="flow-strip"><b><code>version</code></b><span>Phiên bản artifact</span><b><code>contractMajor / contractVersion</code></b><span>Tương thích với Shell</span></div>
+      <div class="two">
+        <article class="panel highlight">
+          <h3><code>mount(el, ctx) → { unmount() }</code></h3>
+          <p>Shell cấp vùng DOM, API hoặc event, tín hiệu hủy, cleanup và báo lỗi. Remote tự khởi tạo framework bên trong.</p>
+        </article>
+        <article class="panel">
+          <h3>Khi gỡ remote</h3>
+          <p>Hủy lượt và dọn listener, timer cùng app framework. UI của lượt cũ được giữ ngoài slot nếu đã quá hạn.</p>
+        </article>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Event demo</th><th scope="col">Luồng</th><th scope="col">Payload</th></tr></thead>
+          <tbody>
+            <tr><td><code>product:selected:v1</code></td><td>Catalog → Shell / Detail</td><td><code>{ productId }</code></td></tr>
+            <tr><td><code>cart:add:v1</code></td><td>Catalog → Shell → Cart</td><td><code>{ productId, quantity }</code> hoặc <code>{ sku, quantity }</code></td></tr>
+            <tr><td><code>cart:updated:v1</code></td><td>Cart → Shell</td><td><code>{ count, total }</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <footer class="sources"><a href="src/contract.js">Validator event</a><a href="src/lab/shell.js">Context và API của lab</a></footer>
+    </section>
+
+    <section class="slide" id="loader" aria-labelledby="loader-title">
+      <header class="slide-head">
+        <p class="label">Loader · R1–R9</p>
+        <h2 id="loader-title">Lỗi dừng ở slot đang xử lý</h2>
+      </header>
+      <div class="pipeline" aria-label="Trình tự xử lý của loader">
+        <article class="panel"><span class="tag">R1 · R2</span><h3>Chọn entry</h3><p>Đọc manifest <code>no-store</code> và kiểm major trước import.</p></article>
+        <article class="panel"><span class="tag">R3 · R5</span><h3>Tải module</h3><p>Deadline 3 giây. Phân biệt lỗi tải với export thiếu interface.</p></article>
+        <article class="panel"><span class="tag">R4 · R6 · R7</span><h3>Gắn UI</h3><p>Đợi unmount cũ, mount DOM tạm và chỉ nhận kết quả từ lượt hiện hành.</p></article>
+        <article class="panel warm"><span class="tag">R8 · R9</span><h3>Fallback</h3><p>Hiện mã lỗi, nút Retry và ghi log về server.</p></article>
+      </div>
+      <div class="two">
+        <div class="callout"><strong>Lỗi trước mount</strong><br>F4 lab chặn Cart major 2 ở manifest. Có <code>INCOMPATIBLE</code> và 0 request entry.</div>
+        <div class="callout"><strong>Kết quả về sau điều hướng</strong><br>F2 lab ghi <code>LATE_IGNORED</code>. Vùng Cart đang hiển thị được giữ nguyên.</div>
+      </div>
+      <footer class="sources"><a href="src/lab/loader.js">Loader</a><a href="evidence/slide/Loader/order.json">Thứ tự unmount → mount</a></footer>
+    </section>
+
+    <section class="slide" id="quality-gate" aria-labelledby="gate-title">
+      <header class="slide-head">
+        <p class="label">Quality gate · G1–G6</p>
+        <h2 id="gate-title">Kiểm artifact trước khi đổi manifest</h2>
+      </header>
+      <div class="gate-grid compact-grid">
+        <article class="panel"><span class="tag">G1</span><h3>Toàn vẹn</h3><p>Artifact và metadata hiện hữu, SHA-256 khớp.</p></article>
+        <article class="panel"><span class="tag">G2</span><h3>Major</h3><p>Contract major nằm trong danh sách Shell hỗ trợ.</p></article>
+        <article class="panel"><span class="tag">G3</span><h3>Dải dependency</h3><p>Phiên bản Shell cung cấp thỏa dải remote yêu cầu.</p></article>
+        <article class="panel"><span class="tag">G4</span><h3>Bundle</h3><p>Remote dùng bản external của thư viện chia sẻ.</p></article>
+        <article class="panel"><span class="tag">G5</span><h3>Route</h3><p>Metadata route khớp quyền sở hữu trong Shell.</p></article>
+        <article class="panel"><span class="tag">G6</span><h3>CSS scope</h3><p>CSS của remote nằm trong vùng đã khai báo.</p></article>
+      </div>
+      <p class="callout">Gate chạy cho cả deploy lẫn rollback. Khi bị từ chối, manifest giữ nguyên và deploy log ghi lý do.</p>
+      <footer class="sources"><a href="scripts/lab-artifacts.mjs">Mã gate</a><a href="evidence/slide/Gate/checks.json">G1, G3 và G5</a><a href="evidence/slide/F5/gate.json">Metadata Design System</a></footer>
+    </section>
+
+    <section class="slide" id="lab-phan-1" aria-labelledby="lab-one-title">
+      <header class="slide-head">
+        <p class="label">Nghiệm thu theo slide · Playwright Chromium local</p>
+        <h2 id="lab-one-title">Luồng bình thường và lỗi tải</h2>
+      </header>
+      <div class="two lab-evidence">
+        <div class="case-list">
+          <div class="case-row"><strong>H0</strong><div><b>Giỏ và điều hướng</b><p>Thêm T-01, Back giữ bộ lọc và trang. Mỗi entry tải một lần, console sạch.</p></div><a href="evidence/slide/H0/result.json">PASS</a></div>
+          <div class="case-row"><strong>F1</strong><div><b>Catalog trả 404</b><p><code>LOAD_FAILED</code> tại slot. Retry đọc lại manifest, entry mới trả 200.</p></div><a href="evidence/slide/F1/result.json">PASS</a></div>
+          <div class="case-row"><strong>F2</strong><div><b>Entry về muộn</b><p>Timeout quanh 3 giây. Sau khi chuyển Cart, entry về trễ bị bỏ.</p></div><a href="evidence/slide/F2/result.json">PASS</a></div>
+          <div class="case-row"><strong>F3</strong><div><b>Mount vẽ dở rồi lỗi</b><p>Slot chỉ còn <code>MOUNT_ERROR</code> và Retry, Cart vẫn gắn được.</p></div><a href="evidence/slide/F3/fallback-dom.json">PASS</a></div>
+        </div>
+        <div class="stack">
+          <figure class="media">
+            <a class="shot wide" href="evidence/slide/F1/load-failed.png"><img src="evidence/slide/F1/load-failed.png" alt="Lab F1 hiển thị LOAD_FAILED trong vùng Catalog với nút Thử lại"></a>
+            <figcaption>F1 lab · Fallback tại Catalog, header và điều hướng vẫn hiển thị.</figcaption>
+          </figure>
+          <article class="panel highlight">
+            <strong class="metric">3007 ms</strong>
+            <p>Client ghi timeout ở F2. Server trả entry Catalog vào khoảng giây thứ 10.</p>
+          </article>
+        </div>
+      </div>
+      <footer class="sources"><a href="evidence/slide/F2/timeline.json">Timeline F2</a><a href="evidence/slide/README.md">Mục lục evidence lab</a></footer>
+    </section>
+
+    <section class="slide" id="lab-phan-2" aria-labelledby="lab-two-title">
+      <header class="slide-head">
+        <p class="label">Nghiệm thu theo slide · Playwright Chromium local</p>
+        <h2 id="lab-two-title">Tương thích, CSS và vòng đời listener</h2>
+      </header>
+      <div class="case-list">
+        <div class="case-row"><strong>F4</strong><div><b>Contract major không tương thích</b><p>G2 giữ nguyên manifest. Khi ép cấu hình sai, Shell hiện <code>INCOMPATIBLE</code> và ghi nhận 0 request tới Cart 2.0.0.</p></div><a href="evidence/slide/F4/gate.json">PASS</a></div>
+        <div class="case-row"><strong>F5</strong><div><b>Hai bản Design System</b><p>Cart 1.4.0 bị G4 chặn và gây <code>NotSupportedError</code> nếu ép chạy. Bản 1.4.1 dùng DS của Shell với một request.</p></div><a href="evidence/slide/F5/gate.json">PASS</a></div>
+        <div class="case-row"><strong>F6</strong><div><b>CSS toàn cục sang CSS scoped</b><p>Bản lỗi đổi nút Shell từ 16 px sang 32 px. Bản sửa giữ computed style và dọn hết thẻ style khi unmount.</p></div><a href="evidence/slide/F6/computed-style.json">PASS</a></div>
+        <div class="case-row"><strong>F7</strong><div><b>Listener và giỏ theo người dùng</b><p>Sau năm vòng đổi route, bản lỗi gọi handler 6 lần, bản sửa gọi 1 lần. Back/Forward đúng route và <code>u2</code> thấy giỏ riêng.</p></div><a href="evidence/slide/F7/lifecycle.json">PASS</a></div>
+      </div>
+      <footer class="sources"><a href="evidence/slide/F4/result.json">Network F4</a><a href="evidence/slide/F5/result.json">Console F5</a><a href="evidence/slide/README.md">Bằng chứng đầy đủ</a></footer>
+    </section>
+
+    <section class="slide night" id="deploy-lab" aria-labelledby="release-lab-title">
+      <header class="slide-head">
+        <p class="label">Nghiệm thu theo slide · F8</p>
+        <h2 id="release-lab-title">Đổi riêng Catalog qua manifest</h2>
+        <p class="lead">Cùng một Shell, ba tab mở ở ba thời điểm.</p>
+      </header>
+      <div class="tab-line">
+        <article class="panel"><span class="tag">Tab A · trước deploy</span><strong class="metric">1.4.0</strong><p>Catalog bản đầu</p></article>
+        <article class="panel"><span class="tag">Tab B · sau deploy</span><strong class="metric">1.7.0</strong><p>Catalog bản mới</p></article>
+        <article class="panel"><span class="tag">Tab C · sau rollback</span><strong class="metric">1.4.0</strong><p>Catalog trở về bản cũ</p></article>
+      </div>
+      <div class="flow-strip"><b>1 hash Shell</b><span><code>c35e2869d4e2…</code></span><b>Cart 1.3.0</b><span>ở cả ba tab</span><b>2 dòng deploy log</b><span>đều thành công</span></div>
+      <p class="muted">Tab đã mở giữ bản đang chạy. Reload lấy lại manifest và phiên bản hiện hành.</p>
+      <footer class="sources"><a href="evidence/slide/F8/release.json">Manifest, SHA-256, lệnh và deploy log</a><a href="evidence/slide/F8/result.json">Request log</a></footer>
+    </section>
+
+    <section class="slide" id="dashboard" aria-labelledby="dashboard-title">
+      <header class="slide-head">
+        <p class="label">Demo mở rộng</p>
+        <h2 id="dashboard-title">Dashboard điều khiển ca lỗi theo phiên</h2>
+      </header>
+      <div class="two visual-split">
+        <dl class="checks">
+          <dt>H0</dt><dd>Ba remote hoạt động bình thường.</dd>
+          <dt>F1–F2</dt><dd>Cart 404 và Detail quá hạn, mỗi lỗi có fallback riêng.</dd>
+          <dt>F3–F4</dt><dd>Cart lỗi khi mount và Catalog lỗi khi render.</dd>
+          <dt>F5–F6</dt><dd>Chặn contract/payload sai, bỏ lượt Detail cũ về muộn.</dd>
+          <dt>F7</dt><dd>Gate từ chối rồi chấp nhận metadata demo.</dd>
+          <dt>F8</dt><dd>Cart <code>v2-bad</code> mount rồi lỗi runtime. Rollback đưa Cart về <code>v1</code>.</dd>
+        </dl>
+        <figure class="media">
+          <a class="shot tall" href="evidence/migration/final-dashboard.png"><img src="evidence/migration/final-dashboard.png" alt="Dashboard có bảng version ba remote, nút ca lỗi và nhóm nút migration"></a>
+          <figcaption>Snapshot Dashboard ở giai đoạn Contract.</figcaption>
+        </figure>
+      </div>
+      <p class="callout">Đọc <strong>remote, version, mã lượt, phase, mã lỗi</strong> cùng nhau. Thời gian ở mỗi dòng log tính từ lúc lượt đó bắt đầu.</p>
+      <footer class="sources"><a href="evidence/README.md">Kết quả riêng của demo</a><a href="src/shell.js#L283">Kịch bản trong Shell</a></footer>
+    </section>
+
+    <section class="slide" id="migration" aria-labelledby="migration-title">
+      <header class="slide-head">
+        <p class="label">Migration contract dữ liệu</p>
+        <h2 id="migration-title">Expand → Migrate → Contract</h2>
+        <p class="lead">Đổi payload <code>cart:add:v1</code> từ <code>productId</code> sang <code>sku</code> mà vẫn giữ dữ liệu giỏ.</p>
+      </header>
+      <div class="three">
+        <article class="panel"><span class="tag">Expand</span><h3>Đổi bên nhận</h3><p>Catalog <code>v1</code> giữ cách gửi cũ. Cart <code>v2</code> chấp nhận cả <code>productId</code> và <code>sku</code>.</p></article>
+        <article class="panel"><span class="tag">Migrate</span><h3>Chuyển bên gửi</h3><p>Catalog <code>v2</code> gửi SKU. Cart vẫn <code>v2</code> để còn hỗ trợ bản Catalog cũ nếu rollback.</p></article>
+        <article class="panel highlight"><span class="tag">Contract</span><h3>Bỏ dạng cũ</h3><p>Sau cửa sổ rollback, Cart <code>v3</code> chỉ nhận SKU. Probe <code>productId</code> bị từ chối.</p></article>
+      </div>
+      <pre class="codeblock">catalog · v2 · cart:add:v1      { "sku": "DESK-01", "quantity": 1 }
+cart    · v3 · cart:updated:v1  { "count": 6, "total": 2700000 }</pre>
+      <p class="note">Log kiểm tay được trích gọn. Dòng có nguồn Catalog xác nhận luồng bấm Thêm vào giỏ trên Cửa hàng. Product Detail giữ <code>v1</code> xuyên suốt.</p>
+      <footer class="sources"><a href="evidence/migration/result.json">Bài kiểm tự động</a><a href="REPORT.md#52-expandmigratecontract">Kết quả kiểm tay</a></footer>
+    </section>
+
+    <section class="slide" id="phat-hanh" aria-labelledby="deployment-title">
+      <header class="slide-head">
+        <p class="label">Phát hành độc lập</p>
+        <h2 id="deployment-title">Đổi phiên bản trong phạm vi tương thích</h2>
+      </header>
+      <div class="two">
+        <article class="panel highlight">
+          <h3>Có thể đổi riêng remote</h3>
+          <p>Sửa UI, thêm trang con trong route sở hữu, hoặc dùng thêm field tùy chọn với xử lý mặc định.</p>
+          <h3>Cần phối hợp với Shell</h3>
+          <p>Đổi major, thêm route cấp cao nhất hoặc yêu cầu Design System ngoài dải hiện có.</p>
+        </article>
+        <article class="panel">
+          <h3>Đổi major theo thứ tự</h3>
+          <p>Shell hỗ trợ cả hai major → chuyển remote → đóng cửa sổ rollback → bỏ major cũ.</p>
+          <h3>Kiểm release Cart bằng script</h3>
+          <p><code>v1 → v2 → v2-bad → v1</code> trong workspace local. Hash của những file Shell, Dashboard, Catalog và Detail được theo dõi giữ nguyên.</p>
+        </article>
+      </div>
+      <p class="callout">Rollback cần giữ cả artifact cũ lẫn khả năng tương thích với Shell đang phục vụ. Gate kiểm lại trước khi chuyển manifest.</p>
+      <footer class="sources"><a href="evidence/release/release.json">Kiểm release Cart</a><a href="REPORT.md#62-khi-nào-một-remote-có-thể-phát-hành-riêng">Bảng quyết định phát hành</a></footer>
+    </section>
+
+    <section class="slide night" id="ket-qua" aria-labelledby="result-title">
+      <header class="slide-head">
+        <p class="label">Tổng kết</p>
+        <h2 id="result-title">23 test Playwright đạt trên local</h2>
+      </header>
+      <div class="three">
+        <article class="panel"><strong class="metric">9</strong><p>Ca H0–F8 theo slide của thầy</p></article>
+        <article class="panel"><strong class="metric">2</strong><p>Kiểm bổ sung cho loader và gate</p></article>
+        <article class="panel"><strong class="metric">12</strong><p>Ca của Cửa hàng và Dashboard mở rộng</p></article>
+      </div>
+      <div class="two">
+        <div class="stack">
+          <h3>Tái lập</h3>
+          <pre class="codeblock">npm run build
+npm run gate
+npm run test:slide
+npm test -- shoplite.spec.js</pre>
+        </div>
+        <div class="stack">
+          <h3>Kết quả chính</h3>
+          <p class="muted">Xác nhận lỗi được giữ ở slot, kết quả muộn bị bỏ và phiên bản được đổi qua manifest. Kết quả kiểm thử dùng server loopback.</p>
+          <p class="muted">Cài dependencies và Chromium theo README. Dùng <code>npm run serve</code> để trình diễn thủ công.</p>
+        </div>
+      </div>
+      <footer class="sources"><a href="REPORT.md">Báo cáo đầy đủ</a><a href="README.md">Hướng dẫn chạy</a><a href="evidence/slide/README.md">Evidence theo slide</a><a href="evidence/README.md">Evidence demo</a></footer>
+    </section>
+  </main>
+
+  <nav class="controls" id="controls" aria-label="Điều khiển trình chiếu" hidden>
+    <button type="button" id="previous" aria-keyshortcuts="ArrowLeft">← Trước</button>
+    <label class="sr-only" for="jump">Chọn slide</label>
+    <select id="jump"></select>
+    <button type="button" id="next" aria-keyshortcuts="ArrowRight">Tiếp →</button>
+    <span id="counter" class="counter" aria-live="polite"></span>
+    <progress id="progress" class="progress" aria-label="Tiến độ trình chiếu"></progress>
+    <button type="button" id="fullscreen">Toàn màn hình</button>
+  </nav>
+  <script>
+    (() => {
+      const slides = [...document.querySelectorAll('.slide')];
+      const select = document.getElementById('jump');
+      const previous = document.getElementById('previous');
+      const next = document.getElementById('next');
+      const counter = document.getElementById('counter');
+      const progress = document.getElementById('progress');
+      const fullscreen = document.getElementById('fullscreen');
+      let current = 0;
+
+      for (const [index, slide] of slides.entries()) {
+        const label = slide.querySelector('h1, h2').textContent;
+        select.add(new Option((index + 1) + '. ' + label, String(index)));
+      }
+
+      function show(index, updateHash = true) {
+        current = Math.max(0, Math.min(slides.length - 1, index));
+        for (const [i, slide] of slides.entries()) slide.hidden = i !== current;
+        select.value = String(current);
+        previous.disabled = current === 0;
+        next.disabled = current === slides.length - 1;
+        counter.textContent = (current + 1) + ' / ' + slides.length;
+        progress.value = current + 1;
+
+        const hash = '#' + slides[current].id;
+        if (updateHash && location.hash !== hash) history.replaceState(null, '', hash);
+        window.scrollTo(0, 0);
+      }
+
+      function showFromHash() {
+        const match = slides.findIndex(slide => '#' + slide.id === location.hash);
+        show(match < 0 ? 0 : match, false);
+      }
+
+      previous.addEventListener('click', () => show(current - 1));
+      next.addEventListener('click', () => show(current + 1));
+      select.addEventListener('change', () => show(Number(select.value)));
+      window.addEventListener('hashchange', showFromHash);
+      document.addEventListener('keydown', event => {
+        if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
+            event.target.closest('input, textarea, select, a, [contenteditable]')) return;
+        if ((event.key === ' ' || event.key === 'Enter') && event.target.closest('button')) return;
+        const destination = {
+          ArrowLeft: current - 1, PageUp: current - 1,
+          ArrowRight: current + 1, PageDown: current + 1, ' ': current + 1,
+          Home: 0, End: slides.length - 1,
+        }[event.key];
+        if (typeof destination !== 'number') return;
+        event.preventDefault();
+        show(destination);
+      });
+
+      fullscreen.hidden = !document.fullscreenEnabled;
+      fullscreen.addEventListener('click', async () => {
+        try {
+          if (document.fullscreenElement) await document.exitFullscreen();
+          else await document.documentElement.requestFullscreen();
+        } catch { fullscreen.textContent = 'Thử toàn màn hình'; }
+      });
+      document.addEventListener('fullscreenchange', () => {
+        fullscreen.textContent = document.fullscreenElement ? 'Thoát toàn màn hình' : 'Toàn màn hình';
+      });
+
+      progress.max = slides.length;
+      document.body.classList.add('presentation');
+      document.getElementById('controls').hidden = false;
+      showFromHash();
+    })();
+  </script>
+</body>
+</html>

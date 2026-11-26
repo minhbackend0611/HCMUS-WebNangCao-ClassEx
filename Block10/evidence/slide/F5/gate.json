@@ -1,0 +1,52 @@
+{
+  "deployLog": [
+    {
+      "at": "2026-11-26T13:39:13.003Z",
+      "action": "deploy",
+      "remote": "cart",
+      "from": "1.3.0",
+      "to": "1.4.0",
+      "ok": false,
+      "failures": [
+        "G4"
+      ]
+    },
+    {
+      "at": "2026-11-26T13:39:13.438Z",
+      "action": "deploy",
+      "remote": "cart",
+      "from": "1.4.0",
+      "to": "1.4.1",
+      "ok": true,
+      "failures": []
+    }
+  ],
+  "badMeta": {
+    "remote": "cart",
+    "version": "1.4.0",
+    "contractMajor": 1,
+    "route": "/cart",
+    "sha256": "311e8c7327361fabdfd68ef216e83af8d83b223fd6a0163c2cdfc63cdac2a205",
+    "css": null,
+    "shared": {
+      "@shop/ds": "^3.2.0",
+      "@shop/ui-angular": "^21.0.0"
+    },
+    "externalImports": [
+      "@shop/ui-angular"
+    ],
+    "bundledPackages": [
+      "@shop/ds"
+    ]
+  },
+  "dsRequests": [
+    {
+      "path": "vendor/ds-3.2.0.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353457,
+      "finished": 1795700353458
+    }
+  ]
+}

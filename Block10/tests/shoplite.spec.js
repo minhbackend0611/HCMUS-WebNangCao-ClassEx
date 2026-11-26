@@ -113,9 +113,20 @@ async function checkScenario({ context, page, baseURL }, id, verify) {
 
 test('H0 healthy', ({ context, page, baseURL }) => checkScenario({ context, page, baseURL }, 'H0', async ({ shop, dashboard }) => {
   await trigger(dashboard, 'H0');
-  await shop.getByRole('button', { name: 'Sổ tay Grid', exact: false }).first().click();
-  await expect(shop.locator('#detail').getByRole('heading', { name: 'Sổ tay Grid' })).toBeVisible();
+  const detail = shop.locator('#detail');
+  const notebook = shop.getByRole('button', { name: 'Sổ tay Grid', exact: true });
+  const notebookCard = shop.locator('#catalog article').filter({ has: notebook });
+  const demoLogin = shop.getByRole('button', { name: 'Đăng nhập demo' });
+  await expect(demoLogin).toBeHidden();
+  await notebookCard.click({ position: { x: 5, y: 5 } });
+  await expect(notebook).toHaveAttribute('aria-pressed', 'true');
+  await expect(detail.getByRole('heading', { name: 'Sổ tay Grid' })).toBeVisible();
+  await shop.getByRole('button', { name: 'Đèn bàn Orbit', exact: true }).press('Enter');
+  await expect(detail.getByRole('heading', { name: 'Đèn bàn Orbit' })).toBeVisible();
+  await notebook.press('Space');
+  await expect(detail.getByRole('heading', { name: 'Sổ tay Grid' })).toBeVisible();
   await add(shop);
+  await expect(detail.getByRole('heading', { name: 'Sổ tay Grid' })).toBeVisible();
   await shop.getByRole('button', { name: 'Tăng Đèn bàn Orbit' }).click();
   await badge(shop, 2);
   await expect(shop.getByTestId('cart-total')).toContainText('900.000');
@@ -123,7 +134,8 @@ test('H0 healthy', ({ context, page, baseURL }) => checkScenario({ context, page
   await badge(shop, 1);
   await expect(shop.getByTestId('cart-total')).toContainText('450.000');
   await shop.getByRole('link', { name: 'Tài khoản' }).click();
-  await shop.getByRole('button', { name: 'Đăng nhập demo' }).click();
+  await expect(demoLogin).toBeVisible();
+  await demoLogin.click();
   await expect(dashboard.locator('#shell-state')).toContainText('account');
   await expect(dashboard.locator('#shell-state')).toContainText('Đã đăng nhập');
   await expect(log(dashboard, 'cart:add:v1').first()).toContainText('productId');

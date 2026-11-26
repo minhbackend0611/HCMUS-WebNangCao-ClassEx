@@ -1,0 +1,272 @@
+{
+  "title": "F6 compare global CSS and scoped CSS across unmount",
+  "status": "passed",
+  "console": [],
+  "requests": [
+    {
+      "path": "__deploy",
+      "query": "",
+      "method": "POST",
+      "status": 409,
+      "started": 1795700353881,
+      "finished": 1795700353885
+    },
+    {
+      "path": "__manifest",
+      "query": "",
+      "method": "POST",
+      "status": 200,
+      "started": 1795700353890,
+      "finished": 1795700353892
+    },
+    {
+      "path": "cart",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353902,
+      "finished": 1795700353903
+    },
+    {
+      "path": "styles.css",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353908,
+      "finished": 1795700353909
+    },
+    {
+      "path": "vendor/ds-3.2.0.css",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353909,
+      "finished": 1795700353910
+    },
+    {
+      "path": "shell/c35e2869d4e25e12090ddb103be5669615fd0a7200efe012393bcaa955b7e002/shell.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353910,
+      "finished": 1795700353911
+    },
+    {
+      "path": "vendor/ds-3.2.0.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353914,
+      "finished": 1795700353914
+    },
+    {
+      "path": "shell/c35e2869d4e25e12090ddb103be5669615fd0a7200efe012393bcaa955b7e002/loader.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353914,
+      "finished": 1795700353915
+    },
+    {
+      "path": "api/session",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353918,
+      "finished": 1795700353919
+    },
+    {
+      "path": "api/cart/v1",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353943,
+      "finished": 1795700353944
+    },
+    {
+      "path": "config/remotes.json",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353944,
+      "finished": 1795700353945
+    },
+    {
+      "path": "remotes/cart/1.3.0/entry.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353947,
+      "finished": 1795700353948
+    },
+    {
+      "path": "vendor/ui-angular-21.0.0.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700353950,
+      "finished": 1795700353951
+    },
+    {
+      "path": "api/cart/v1",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700354053,
+      "finished": 1795700354053
+    },
+    {
+      "path": "remotes/catalog/1.6.0/entry.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700354197,
+      "finished": 1795700354198
+    },
+    {
+      "path": "vendor/ui-react-19.2.0.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700354209,
+      "finished": 1795700354210
+    },
+    {
+      "path": "api/cart/v1",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700354373,
+      "finished": 1795700354373
+    },
+    {
+      "path": "__deploy",
+      "query": "",
+      "method": "POST",
+      "status": 200,
+      "started": 1795700354492,
+      "finished": 1795700354495
+    },
+    {
+      "path": "cart",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700354502,
+      "finished": 1795700354503
+    },
+    {
+      "path": "styles.css",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700354508,
+      "finished": 1795700354508
+    },
+    {
+      "path": "vendor/ds-3.2.0.css",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700354508,
+      "finished": 1795700354509
+    },
+    {
+      "path": "shell/c35e2869d4e25e12090ddb103be5669615fd0a7200efe012393bcaa955b7e002/shell.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700354508,
+      "finished": 1795700354509
+    },
+    {
+      "path": "shell/c35e2869d4e25e12090ddb103be5669615fd0a7200efe012393bcaa955b7e002/loader.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700354513,
+      "finished": 1795700354514
+    },
+    {
+      "path": "vendor/ds-3.2.0.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700354513,
+      "finished": 1795700354514
+    },
+    {
+      "path": "api/session",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700354518,
+      "finished": 1795700354519
+    },
+    {
+      "path": "api/cart/v1",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700354523,
+      "finished": 1795700354523
+    },
+    {
+      "path": "config/remotes.json",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700354523,
+      "finished": 1795700354525
+    },
+    {
+      "path": "remotes/cart/1.3.0/entry.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700354527,
+      "finished": 1795700354528
+    },
+    {
+      "path": "vendor/ui-angular-21.0.0.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700354530,
+      "finished": 1795700354532
+    },
+    {
+      "path": "api/cart/v1",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700354602,
+      "finished": 1795700354602
+    },
+    {
+      "path": "remotes/catalog/1.6.1/entry.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700354711,
+      "finished": 1795700354711
+    },
+    {
+      "path": "vendor/ui-react-19.2.0.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700354721,
+      "finished": 1795700354722
+    },
+    {
+      "path": "api/cart/v1",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700354871,
+      "finished": 1795700354872
+    }
+  ],
+  "client": []
+}

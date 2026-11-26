@@ -1,0 +1,152 @@
+{
+  "title": "H0 session, query, cart and browser back",
+  "status": "passed",
+  "console": [],
+  "requests": [
+    {
+      "path": "products",
+      "query": "?category=tea&page=2",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700339323,
+      "finished": 1795700339325
+    },
+    {
+      "path": "styles.css",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700339333,
+      "finished": 1795700339335
+    },
+    {
+      "path": "vendor/ds-3.2.0.css",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700339335,
+      "finished": 1795700339338
+    },
+    {
+      "path": "shell/c35e2869d4e25e12090ddb103be5669615fd0a7200efe012393bcaa955b7e002/shell.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700339336,
+      "finished": 1795700339338
+    },
+    {
+      "path": "shell/c35e2869d4e25e12090ddb103be5669615fd0a7200efe012393bcaa955b7e002/loader.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700339388,
+      "finished": 1795700339389
+    },
+    {
+      "path": "vendor/ds-3.2.0.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700339387,
+      "finished": 1795700339389
+    },
+    {
+      "path": "api/session",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700339395,
+      "finished": 1795700339396
+    },
+    {
+      "path": "api/cart/v1",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700339402,
+      "finished": 1795700339403
+    },
+    {
+      "path": "config/remotes.json",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700339403,
+      "finished": 1795700339405
+    },
+    {
+      "path": "remotes/catalog/1.4.0/entry.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700339411,
+      "finished": 1795700339412
+    },
+    {
+      "path": "vendor/ui-react-19.2.0.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700339415,
+      "finished": 1795700339416
+    },
+    {
+      "path": "api/session",
+      "query": "",
+      "method": "POST",
+      "status": 200,
+      "started": 1795700339557,
+      "finished": 1795700339562
+    },
+    {
+      "path": "api/cart/v1",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700339568,
+      "finished": 1795700339570
+    },
+    {
+      "path": "api/cart/v1",
+      "query": "",
+      "method": "POST",
+      "status": 200,
+      "started": 1795700339692,
+      "finished": 1795700339693
+    },
+    {
+      "path": "api/cart/v1",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700339696,
+      "finished": 1795700339697
+    },
+    {
+      "path": "remotes/cart/1.3.0/entry.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700339763,
+      "finished": 1795700339765
+    },
+    {
+      "path": "vendor/ui-angular-21.0.0.js",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700339774,
+      "finished": 1795700339777
+    },
+    {
+      "path": "api/cart/v1",
+      "query": "",
+      "method": "GET",
+      "status": 200,
+      "started": 1795700339893,
+      "finished": 1795700339893
+    }
+  ],
+  "client": []
+}

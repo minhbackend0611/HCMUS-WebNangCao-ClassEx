@@ -1,5 +1,7 @@
 # Kết quả kiểm chứng ShopLite
 
+Trang này ghi kết quả của demo ba remote và dashboard. Xem [bộ H0–F8 theo slide của thầy](slide/README.md) để đối chiếu các ca chấm bài.
+
 Playwright chạy cửa hàng và dashboard trong hai tab cùng phiên. Mỗi ca có ảnh, log và các response Network trong result.json. Kết quả dưới đây ghi nhận từ local.
 
 | Ca | Thao tác và mong đợi | Kết quả quan sát | Kết luận |
