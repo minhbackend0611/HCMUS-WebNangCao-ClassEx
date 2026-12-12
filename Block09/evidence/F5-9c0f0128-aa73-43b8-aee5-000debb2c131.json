@@ -1,0 +1,142 @@
+{
+  "id": "F5",
+  "run_id": "9c0f0128-aa73-43b8-aee5-000debb2c131",
+  "status": "PASSED",
+  "snapshots": [
+    {
+      "label": "Final",
+      "at": "2026-11-19T03:26:44.606Z",
+      "sender": {
+        "jobs": [
+          {
+            "job_id": "J42",
+            "video_id": "V7",
+            "version": 1,
+            "summary": "Ban tom tat video V7, phien ban 1.",
+            "status": "READY"
+          },
+          {
+            "job_id": "J43",
+            "video_id": "V7",
+            "version": 2,
+            "summary": "Ban tom tat video V7, phien ban 2.",
+            "status": "READY"
+          }
+        ],
+        "outbox": [],
+        "delivery_attempts": [],
+        "replays": []
+      },
+      "receiver": {
+        "inbox": [],
+        "video_summaries": []
+      }
+    }
+  ],
+  "started_at": "2026-11-19T03:26:40.757Z",
+  "responses": [
+    {
+      "status": 401,
+      "body": "Unauthorized"
+    },
+    {
+      "status": 401,
+      "body": "Unauthorized"
+    },
+    {
+      "status": 401,
+      "body": "Unauthorized"
+    },
+    {
+      "status": 401,
+      "body": "Unauthorized"
+    }
+  ],
+  "finished_at": "2026-11-19T03:26:44.616Z",
+  "process_log": [
+    {
+      "at": "2026-11-19T03:26:40.757Z",
+      "role": "sender",
+      "pid": 26268,
+      "type": "stop",
+      "command": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:26:40.767Z",
+      "role": "sender",
+      "pid": 26268,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:26:40.872Z",
+      "role": "relay",
+      "pid": 20932,
+      "type": "stop",
+      "command": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:26:40.885Z",
+      "role": "relay",
+      "pid": 20932,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:26:40.975Z",
+      "role": "receiver",
+      "pid": 27024,
+      "type": "stop",
+      "command": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:26:40.994Z",
+      "role": "receiver",
+      "pid": 27024,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:26:41.087Z",
+      "role": "worker",
+      "pid": 19440,
+      "type": "stop",
+      "command": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:26:41.110Z",
+      "role": "worker",
+      "pid": 19440,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:26:41.751Z",
+      "role": "sender",
+      "pid": 5196,
+      "type": "ready"
+    },
+    {
+      "at": "2026-11-19T03:26:42.769Z",
+      "role": "relay",
+      "pid": 10528,
+      "type": "ready"
+    },
+    {
+      "at": "2026-11-19T03:26:43.519Z",
+      "role": "receiver",
+      "pid": 2652,
+      "type": "ready"
+    },
+    {
+      "at": "2026-11-19T03:26:44.533Z",
+      "role": "worker",
+      "pid": 6728,
+      "type": "ready"
+    }
+  ]
+}

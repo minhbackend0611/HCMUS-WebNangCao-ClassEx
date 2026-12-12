@@ -1,0 +1,297 @@
+{
+  "session_id": "b9865e9f-8a92-4316-907f-439093795aab",
+  "started_at": "2026-11-19T09:02:19.622Z",
+  "history": [
+    {
+      "id": "3d746566-7761-4021-a146-32eea7d7f87e",
+      "label": "receiver · kill",
+      "started_at": "2026-11-19T09:02:30.124Z",
+      "status": "DONE",
+      "role": "receiver",
+      "action": "kill",
+      "pid": 21512,
+      "marker": "",
+      "signal": "SIGKILL",
+      "exit": {
+        "at": "2026-11-19T09:02:30.142Z",
+        "role": "receiver",
+        "pid": 21512,
+        "type": "exit",
+        "code": null,
+        "signal": "SIGKILL"
+      },
+      "pidAfter": 21512,
+      "ended_at": "2026-11-19T09:02:30.244Z"
+    },
+    {
+      "id": "72b4c271-3c57-4014-92ba-04dd9ce720b9",
+      "label": "receiver · start",
+      "started_at": "2026-11-19T09:02:57.790Z",
+      "status": "DONE",
+      "role": "receiver",
+      "action": "start",
+      "pid": 21512,
+      "marker": "",
+      "pidAfter": 25020,
+      "ended_at": "2026-11-19T09:02:58.217Z"
+    },
+    {
+      "id": "65b54281-a67a-4b2c-a229-485d1286a569",
+      "label": "Replay E42",
+      "started_at": "2026-11-19T09:04:01.751Z",
+      "status": "DONE",
+      "kind": "http",
+      "results": [
+        {
+          "status": 200,
+          "event_id": "E42"
+        }
+      ],
+      "ended_at": "2026-11-19T09:04:01.781Z"
+    }
+  ],
+  "snapshots": [
+    {
+      "id": "25a3cc57-e86c-4a53-b2a2-f0eebf78a66d",
+      "label": "Trước kill receiver · PID 21512",
+      "at": "2026-11-19T09:02:30.124Z",
+      "sender": {
+        "jobs": [
+          {
+            "job_id": "J42",
+            "video_id": "V7",
+            "version": 1,
+            "summary": "Bản tóm tắt video V7, phiên bản 1.",
+            "status": "READY"
+          },
+          {
+            "job_id": "J43",
+            "video_id": "V7",
+            "version": 2,
+            "summary": "Bản tóm tắt video V7, phiên bản 2.",
+            "status": "READY"
+          }
+        ],
+        "outbox": [],
+        "delivery_attempts": [],
+        "replays": []
+      },
+      "receiver": {
+        "inbox": [],
+        "video_summaries": []
+      },
+      "processes": {
+        "sender": {
+          "status": "RUNNING",
+          "pid": 9492,
+          "marker": null,
+          "armedMarker": "",
+          "fault": "",
+          "context": null
+        },
+        "relay": {
+          "status": "RUNNING",
+          "pid": 17248,
+          "marker": null,
+          "armedMarker": "",
+          "fault": "",
+          "context": null
+        },
+        "receiver": {
+          "status": "RUNNING",
+          "pid": 21512,
+          "marker": null,
+          "armedMarker": "",
+          "fault": "",
+          "context": null
+        },
+        "worker": {
+          "status": "RUNNING",
+          "pid": 7940,
+          "marker": null,
+          "armedMarker": "",
+          "fault": "",
+          "context": null
+        }
+      }
+    },
+    {
+      "id": "4ee5bdaa-ab22-4454-86e4-faf32729737f",
+      "label": "Sau kill receiver · PID 21512",
+      "at": "2026-11-19T09:02:30.244Z",
+      "sender": {
+        "jobs": [
+          {
+            "job_id": "J42",
+            "video_id": "V7",
+            "version": 1,
+            "summary": "Bản tóm tắt video V7, phiên bản 1.",
+            "status": "READY"
+          },
+          {
+            "job_id": "J43",
+            "video_id": "V7",
+            "version": 2,
+            "summary": "Bản tóm tắt video V7, phiên bản 2.",
+            "status": "READY"
+          }
+        ],
+        "outbox": [],
+        "delivery_attempts": [],
+        "replays": []
+      },
+      "receiver": {
+        "inbox": [],
+        "video_summaries": []
+      },
+      "processes": {
+        "sender": {
+          "status": "RUNNING",
+          "pid": 9492,
+          "marker": null,
+          "armedMarker": "",
+          "fault": "",
+          "context": null
+        },
+        "relay": {
+          "status": "RUNNING",
+          "pid": 17248,
+          "marker": null,
+          "armedMarker": "",
+          "fault": "",
+          "context": null
+        },
+        "receiver": {
+          "status": "STOPPED",
+          "pid": 21512,
+          "marker": null,
+          "armedMarker": "",
+          "fault": "",
+          "context": null
+        },
+        "worker": {
+          "status": "RUNNING",
+          "pid": 7940,
+          "marker": null,
+          "armedMarker": "",
+          "fault": "",
+          "context": null
+        }
+      }
+    },
+    {
+      "id": "53f78e1e-9dc3-491f-907e-1529d47575e0",
+      "label": "Sau start receiver · PID 25020",
+      "at": "2026-11-19T09:02:58.217Z",
+      "sender": {
+        "jobs": [
+          {
+            "job_id": "J42",
+            "video_id": "V7",
+            "version": 1,
+            "summary": "Bản tóm tắt video V7, phiên bản 1.",
+            "status": "DONE"
+          },
+          {
+            "job_id": "J43",
+            "video_id": "V7",
+            "version": 2,
+            "summary": "Bản tóm tắt video V7, phiên bản 2.",
+            "status": "READY"
+          }
+        ],
+        "outbox": [
+          {
+            "event_id": "E42",
+            "job_id": "J42",
+            "raw_body": "{\"event_id\":\"E42\",\"type\":\"summary.completed\",\"schema_version\":1,\"occurred_at\":\"2026-11-19T09:02:33.249Z\",\"data\":{\"job_id\":\"J42\",\"video_id\":\"V7\",\"version\":1,\"summary\":\"Bản tóm tắt video V7, phiên bản 1.\"}}",
+            "status": "DEAD",
+            "next_attempt_at": "2026-11-19T09:02:46.451Z",
+            "round": 1
+          }
+        ],
+        "delivery_attempts": [
+          {
+            "attempt_id": "3ee957bf-880e-4fa8-bff9-a90d159dfd34",
+            "event_id": "E42",
+            "round": 1,
+            "ordinal": 1,
+            "started_at": "2026-11-19T09:02:33.259Z",
+            "ended_at": "2026-11-19T09:02:33.329Z",
+            "http_status": null,
+            "outcome": "RETRYABLE"
+          },
+          {
+            "attempt_id": "a8d08e10-84f4-4c53-9623-37e40d7bcf49",
+            "event_id": "E42",
+            "round": 1,
+            "ordinal": 2,
+            "started_at": "2026-11-19T09:02:34.378Z",
+            "ended_at": "2026-11-19T09:02:34.404Z",
+            "http_status": null,
+            "outcome": "RETRYABLE"
+          },
+          {
+            "attempt_id": "e421ac81-07f5-4761-a29d-502d7552f8a5",
+            "event_id": "E42",
+            "round": 1,
+            "ordinal": 3,
+            "started_at": "2026-11-19T09:02:37.407Z",
+            "ended_at": "2026-11-19T09:02:37.416Z",
+            "http_status": null,
+            "outcome": "RETRYABLE"
+          },
+          {
+            "attempt_id": "e5a5bf21-433f-4e44-966a-b121cf25dfac",
+            "event_id": "E42",
+            "round": 1,
+            "ordinal": 4,
+            "started_at": "2026-11-19T09:02:46.439Z",
+            "ended_at": "2026-11-19T09:02:46.451Z",
+            "http_status": null,
+            "outcome": "RETRYABLE"
+          }
+        ],
+        "replays": []
+      },
+      "receiver": {
+        "inbox": [],
+        "video_summaries": []
+      },
+      "processes": {
+        "sender": {
+          "status": "RUNNING",
+          "pid": 9492,
+          "marker": null,
+          "armedMarker": "",
+          "fault": "",
+          "context": null
+        },
+        "relay": {
+          "status": "RUNNING",
+          "pid": 17248,
+          "marker": null,
+          "armedMarker": "",
+          "fault": "",
+          "context": null
+        },
+        "receiver": {
+          "status": "RUNNING",
+          "pid": 25020,
+          "marker": null,
+          "armedMarker": "",
+          "fault": "",
+          "context": null
+        },
+        "worker": {
+          "status": "RUNNING",
+          "pid": 7940,
+          "marker": null,
+          "armedMarker": "",
+          "fault": "",
+          "context": null
+        }
+      }
+    }
+  ]
+}

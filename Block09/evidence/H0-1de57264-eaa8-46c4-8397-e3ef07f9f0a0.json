@@ -1,0 +1,116 @@
+{
+  "id": "H0",
+  "run_id": "1de57264-eaa8-46c4-8397-e3ef07f9f0a0",
+  "status": "PASSED",
+  "snapshots": [
+    {
+      "label": "Final",
+      "at": "2026-11-19T03:30:29.888Z",
+      "sender": {
+        "jobs": [
+          {
+            "job_id": "J42",
+            "video_id": "V7",
+            "version": 1,
+            "summary": "Ban tom tat video V7, phien ban 1.",
+            "status": "DONE"
+          },
+          {
+            "job_id": "J43",
+            "video_id": "V7",
+            "version": 2,
+            "summary": "Ban tom tat video V7, phien ban 2.",
+            "status": "READY"
+          }
+        ],
+        "outbox": [
+          {
+            "event_id": "E42",
+            "job_id": "J42",
+            "raw_body": "{\"event_id\":\"E42\",\"type\":\"summary.completed\",\"schema_version\":1,\"occurred_at\":\"2026-11-19T03:30:29.631Z\",\"data\":{\"job_id\":\"J42\",\"video_id\":\"V7\",\"version\":1,\"summary\":\"Ban tom tat video V7, phien ban 1.\"}}",
+            "status": "DELIVERED",
+            "next_attempt_at": "2026-11-19T03:30:30.781Z",
+            "round": 1
+          }
+        ],
+        "delivery_attempts": [
+          {
+            "attempt_id": "c9e55a6e-8ce3-477a-a7ea-fe30c5b4d875",
+            "event_id": "E42",
+            "round": 1,
+            "ordinal": 1,
+            "started_at": "2026-11-19T03:30:29.666Z",
+            "ended_at": "2026-11-19T03:30:29.781Z",
+            "http_status": 202,
+            "outcome": "ACKNOWLEDGED"
+          }
+        ],
+        "replays": []
+      },
+      "receiver": {
+        "inbox": [
+          {
+            "source": "sender",
+            "event_id": "E42",
+            "raw_body": "{\"event_id\":\"E42\",\"type\":\"summary.completed\",\"schema_version\":1,\"occurred_at\":\"2026-11-19T03:30:29.631Z\",\"data\":{\"job_id\":\"J42\",\"video_id\":\"V7\",\"version\":1,\"summary\":\"Ban tom tat video V7, phien ban 1.\"}}",
+            "payload": {
+              "data": {
+                "job_id": "J42",
+                "summary": "Ban tom tat video V7, phien ban 1.",
+                "version": 1,
+                "video_id": "V7"
+              },
+              "type": "summary.completed",
+              "event_id": "E42",
+              "occurred_at": "2026-11-19T03:30:29.631Z",
+              "schema_version": 1
+            },
+            "status": "PROCESSED",
+            "received_at": "2026-11-19T03:30:29.755Z",
+            "processed_at": "2026-11-19T03:30:29.860Z"
+          }
+        ],
+        "video_summaries": [
+          {
+            "video_id": "V7",
+            "version": 1,
+            "summary": "Ban tom tat video V7, phien ban 1.",
+            "applied_count": 1
+          }
+        ]
+      }
+    }
+  ],
+  "started_at": "2026-11-19T03:30:26.192Z",
+  "client": {
+    "status": 200,
+    "body": "{\"job_id\":\"J42\",\"event_id\":\"E42\"}"
+  },
+  "finished_at": "2026-11-19T03:30:29.907Z",
+  "process_log": [
+    {
+      "at": "2026-11-19T03:30:27.076Z",
+      "role": "sender",
+      "pid": 21316,
+      "type": "ready"
+    },
+    {
+      "at": "2026-11-19T03:30:27.946Z",
+      "role": "relay",
+      "pid": 17876,
+      "type": "ready"
+    },
+    {
+      "at": "2026-11-19T03:30:28.751Z",
+      "role": "receiver",
+      "pid": 11684,
+      "type": "ready"
+    },
+    {
+      "at": "2026-11-19T03:30:29.480Z",
+      "role": "worker",
+      "pid": 14060,
+      "type": "ready"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "session_id": "e5bf8ed1-d7a0-46ce-88ea-f194d58d7b2e",
+  "started_at": "2026-11-19T08:47:18.551Z",
+  "history": [
+    {
+      "id": "8c558515-9ecc-4b96-8f40-268f1a478c76",
+      "label": "Chuẩn bị F4: giữ relay sau khi ghi attempt lỗi để quan sát trước retry",
+      "started_at": "2026-11-19T08:47:40.935Z",
+      "status": "DONE",
+      "role": "relay",
+      "action": "config",
+      "pid": 18912,
+      "marker": "after_retryable_attempt_commit",
+      "pidAfter": 18912,
+      "ended_at": "2026-11-19T08:47:41.043Z"
+    },
+    {
+      "id": "17a61fd2-755d-4fae-a869-3109bcedbf4a",
+      "label": "receiver · config",
+      "started_at": "2026-11-19T08:47:41.044Z",
+      "status": "DONE",
+      "role": "receiver",
+      "action": "config",
+      "pid": 3400,
+      "marker": "after_inbox_commit_before_response",
+      "pidAfter": 3400,
+      "ended_at": "2026-11-19T08:47:41.145Z"
+    }
+  ],
+  "snapshots": []
+}

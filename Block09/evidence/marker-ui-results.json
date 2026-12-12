@@ -1,0 +1,9 @@
+{
+  "status": "PASSED",
+  "checks": [
+    "selection is not mistaken for armed marker",
+    "refresh actual service state after prepare",
+    "persistent stale-fixture warning"
+  ],
+  "browser_layout_verified": false
+}

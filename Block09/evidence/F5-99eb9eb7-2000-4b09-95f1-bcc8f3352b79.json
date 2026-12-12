@@ -1,0 +1,174 @@
+{
+  "id": "F5",
+  "expected": "Tamper, bad signature, old/future timestamps: 401, no inbox",
+  "run_id": "99eb9eb7-2000-4b09-95f1-bcc8f3352b79",
+  "status": "PASSED",
+  "snapshots": [
+    {
+      "label": "Final",
+      "at": "2026-11-19T03:34:37.603Z",
+      "sender": {
+        "jobs": [
+          {
+            "job_id": "J42",
+            "video_id": "V7",
+            "version": 1,
+            "summary": "Ban tom tat video V7, phien ban 1.",
+            "status": "READY"
+          },
+          {
+            "job_id": "J43",
+            "video_id": "V7",
+            "version": 2,
+            "summary": "Ban tom tat video V7, phien ban 2.",
+            "status": "READY"
+          }
+        ],
+        "outbox": [],
+        "delivery_attempts": [],
+        "replays": []
+      },
+      "receiver": {
+        "inbox": [],
+        "video_summaries": []
+      }
+    }
+  ],
+  "started_at": "2026-11-19T03:34:34.248Z",
+  "responses": [
+    {
+      "status": 401,
+      "body": "Unauthorized"
+    },
+    {
+      "status": 401,
+      "body": "Unauthorized"
+    },
+    {
+      "status": 401,
+      "body": "Unauthorized"
+    },
+    {
+      "status": 401,
+      "body": "Unauthorized"
+    }
+  ],
+  "observed": {
+    "assertions": "passed",
+    "final": {
+      "at": "2026-11-19T03:34:37.603Z",
+      "sender": {
+        "jobs": [
+          {
+            "job_id": "J42",
+            "video_id": "V7",
+            "version": 1,
+            "summary": "Ban tom tat video V7, phien ban 1.",
+            "status": "READY"
+          },
+          {
+            "job_id": "J43",
+            "video_id": "V7",
+            "version": 2,
+            "summary": "Ban tom tat video V7, phien ban 2.",
+            "status": "READY"
+          }
+        ],
+        "outbox": [],
+        "delivery_attempts": [],
+        "replays": []
+      },
+      "receiver": {
+        "inbox": [],
+        "video_summaries": []
+      }
+    }
+  },
+  "finished_at": "2026-11-19T03:34:37.610Z",
+  "process_log": [
+    {
+      "at": "2026-11-19T03:34:34.248Z",
+      "role": "sender",
+      "pid": 25308,
+      "type": "stop",
+      "command": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:34:34.263Z",
+      "role": "sender",
+      "pid": 25308,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:34:34.353Z",
+      "role": "relay",
+      "pid": 27624,
+      "type": "stop",
+      "command": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:34:34.369Z",
+      "role": "relay",
+      "pid": 27624,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:34:34.469Z",
+      "role": "receiver",
+      "pid": 26944,
+      "type": "stop",
+      "command": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:34:34.482Z",
+      "role": "receiver",
+      "pid": 26944,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:34:34.572Z",
+      "role": "worker",
+      "pid": 27564,
+      "type": "stop",
+      "command": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:34:34.584Z",
+      "role": "worker",
+      "pid": 27564,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:34:35.318Z",
+      "role": "sender",
+      "pid": 12020,
+      "type": "ready"
+    },
+    {
+      "at": "2026-11-19T03:34:36.037Z",
+      "role": "relay",
+      "pid": 17088,
+      "type": "ready"
+    },
+    {
+      "at": "2026-11-19T03:34:36.840Z",
+      "role": "receiver",
+      "pid": 5892,
+      "type": "ready"
+    },
+    {
+      "at": "2026-11-19T03:34:37.471Z",
+      "role": "worker",
+      "pid": 12044,
+      "type": "ready"
+    }
+  ]
+}

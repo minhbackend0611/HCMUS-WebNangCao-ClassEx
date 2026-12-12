@@ -1,0 +1,766 @@
+{
+  "id": "F8",
+  "expected": "4 lần gửi lỗi: DEAD, chưa có inbox; replay giữ ID và nội dung, vòng mới thành công.",
+  "run_id": "0d86f5bd-8dfd-4c29-89f7-6c596b065c20",
+  "status": "PASSED",
+  "snapshots": [
+    {
+      "label": "DEAD sau 4 lần gửi; chờ replay",
+      "at": "2026-11-19T07:51:04.180Z",
+      "sender": {
+        "jobs": [
+          {
+            "job_id": "J42",
+            "video_id": "V7",
+            "version": 1,
+            "summary": "Bản tóm tắt video V7, phiên bản 1.",
+            "status": "DONE"
+          },
+          {
+            "job_id": "J43",
+            "video_id": "V7",
+            "version": 2,
+            "summary": "Bản tóm tắt video V7, phiên bản 2.",
+            "status": "READY"
+          }
+        ],
+        "outbox": [
+          {
+            "event_id": "E42",
+            "job_id": "J42",
+            "raw_body": "{\"event_id\":\"E42\",\"type\":\"summary.completed\",\"schema_version\":1,\"occurred_at\":\"2026-11-19T07:50:50.790Z\",\"data\":{\"job_id\":\"J42\",\"video_id\":\"V7\",\"version\":1,\"summary\":\"Bản tóm tắt video V7, phiên bản 1.\"}}",
+            "status": "DEAD",
+            "next_attempt_at": "2026-11-19T07:51:04.072Z",
+            "round": 1
+          }
+        ],
+        "delivery_attempts": [
+          {
+            "attempt_id": "b8b7f05c-62df-4890-aabb-1d74bac86151",
+            "event_id": "E42",
+            "round": 1,
+            "ordinal": 4,
+            "started_at": "2026-11-19T07:51:04.057Z",
+            "ended_at": "2026-11-19T07:51:04.072Z",
+            "http_status": 503,
+            "outcome": "RETRYABLE"
+          },
+          {
+            "attempt_id": "f20f5d5c-5b8d-4852-96a7-bda47d3e8f57",
+            "event_id": "E42",
+            "round": 1,
+            "ordinal": 2,
+            "started_at": "2026-11-19T07:50:51.916Z",
+            "ended_at": "2026-11-19T07:50:51.929Z",
+            "http_status": 503,
+            "outcome": "RETRYABLE"
+          },
+          {
+            "attempt_id": "f57d1fbe-3ae5-4fc1-9530-15973027c4fb",
+            "event_id": "E42",
+            "round": 1,
+            "ordinal": 1,
+            "started_at": "2026-11-19T07:50:50.798Z",
+            "ended_at": "2026-11-19T07:50:50.873Z",
+            "http_status": 503,
+            "outcome": "RETRYABLE"
+          },
+          {
+            "attempt_id": "f64742f3-671b-438a-ac85-1add90f71f88",
+            "event_id": "E42",
+            "round": 1,
+            "ordinal": 3,
+            "started_at": "2026-11-19T07:50:54.965Z",
+            "ended_at": "2026-11-19T07:50:54.982Z",
+            "http_status": 503,
+            "outcome": "RETRYABLE"
+          }
+        ],
+        "replays": []
+      },
+      "receiver": {
+        "inbox": [],
+        "video_summaries": []
+      },
+      "requests": [
+        {
+          "label": "POST /jobs/J42/complete",
+          "side": "sender",
+          "path": "/jobs/J42/complete",
+          "method": "POST",
+          "started_at": "2026-11-19T07:50:50.745Z",
+          "ended_at": "2026-11-19T07:50:50.803Z",
+          "status": 200,
+          "event_id": "E42",
+          "job_id": "J42"
+        }
+      ],
+      "evidence": {
+        "phase": "checkpoint",
+        "checks": [
+          {
+            "title": "Hết đúng bốn lần gửi",
+            "expected": "4 lần, event DEAD",
+            "observed": "4 lần · DEAD",
+            "pass": true
+          },
+          {
+            "title": "Receiver chưa nhận sự kiện",
+            "expected": "Inbox rỗng",
+            "observed": "0 inbox",
+            "pass": true
+          },
+          {
+            "title": "Backoff trước lần 2",
+            "expected": "Ít nhất 1 giây (dung sai 50 ms)",
+            "observed": "1.000 giây",
+            "pass": true
+          },
+          {
+            "title": "Backoff trước lần 3",
+            "expected": "Ít nhất 3 giây (dung sai 50 ms)",
+            "observed": "3.000 giây",
+            "pass": true
+          },
+          {
+            "title": "Backoff trước lần 4",
+            "expected": "Ít nhất 9 giây (dung sai 50 ms)",
+            "observed": "10.000 giây",
+            "pass": true
+          }
+        ],
+        "attempts": [
+          {
+            "attempt_id": "f57d1fbe-3ae5-4fc1-9530-15973027c4fb",
+            "event_id": "E42",
+            "round": 1,
+            "ordinal": 1,
+            "started_at": "2026-11-19T07:50:50.798Z",
+            "ended_at": "2026-11-19T07:50:50.873Z",
+            "http_status": 503,
+            "outcome": "RETRYABLE",
+            "wait_ms": null,
+            "minimum_ms": null,
+            "backoff_ok": null
+          },
+          {
+            "attempt_id": "f20f5d5c-5b8d-4852-96a7-bda47d3e8f57",
+            "event_id": "E42",
+            "round": 1,
+            "ordinal": 2,
+            "started_at": "2026-11-19T07:50:51.916Z",
+            "ended_at": "2026-11-19T07:50:51.929Z",
+            "http_status": 503,
+            "outcome": "RETRYABLE",
+            "wait_ms": 1000,
+            "minimum_ms": 1000,
+            "backoff_ok": true
+          },
+          {
+            "attempt_id": "f64742f3-671b-438a-ac85-1add90f71f88",
+            "event_id": "E42",
+            "round": 1,
+            "ordinal": 3,
+            "started_at": "2026-11-19T07:50:54.965Z",
+            "ended_at": "2026-11-19T07:50:54.982Z",
+            "http_status": 503,
+            "outcome": "RETRYABLE",
+            "wait_ms": 3000,
+            "minimum_ms": 3000,
+            "backoff_ok": true
+          },
+          {
+            "attempt_id": "b8b7f05c-62df-4890-aabb-1d74bac86151",
+            "event_id": "E42",
+            "round": 1,
+            "ordinal": 4,
+            "started_at": "2026-11-19T07:51:04.057Z",
+            "ended_at": "2026-11-19T07:51:04.072Z",
+            "http_status": 503,
+            "outcome": "RETRYABLE",
+            "wait_ms": 10000,
+            "minimum_ms": 9000,
+            "backoff_ok": true
+          }
+        ],
+        "integrity": [
+          {
+            "event_id": "E42",
+            "sender_hash": "4e17c22c5dbdb4c467d092879d3510ccd1247b3515870dab88006e65a83f50ec",
+            "receiver_hash": null,
+            "match": null
+          }
+        ]
+      }
+    },
+    {
+      "label": "Kết quả cuối cùng",
+      "at": "2026-11-19T07:51:04.546Z",
+      "sender": {
+        "jobs": [
+          {
+            "job_id": "J42",
+            "video_id": "V7",
+            "version": 1,
+            "summary": "Bản tóm tắt video V7, phiên bản 1.",
+            "status": "DONE"
+          },
+          {
+            "job_id": "J43",
+            "video_id": "V7",
+            "version": 2,
+            "summary": "Bản tóm tắt video V7, phiên bản 2.",
+            "status": "READY"
+          }
+        ],
+        "outbox": [
+          {
+            "event_id": "E42",
+            "job_id": "J42",
+            "raw_body": "{\"event_id\":\"E42\",\"type\":\"summary.completed\",\"schema_version\":1,\"occurred_at\":\"2026-11-19T07:50:50.790Z\",\"data\":{\"job_id\":\"J42\",\"video_id\":\"V7\",\"version\":1,\"summary\":\"Bản tóm tắt video V7, phiên bản 1.\"}}",
+            "status": "DELIVERED",
+            "next_attempt_at": "2026-11-19T07:51:05.458Z",
+            "round": 2
+          }
+        ],
+        "delivery_attempts": [
+          {
+            "attempt_id": "32cb7ae3-ae56-4585-8cc3-af2e5a34c914",
+            "event_id": "E42",
+            "round": 2,
+            "ordinal": 1,
+            "started_at": "2026-11-19T07:51:04.411Z",
+            "ended_at": "2026-11-19T07:51:04.458Z",
+            "http_status": 202,
+            "outcome": "ACKNOWLEDGED"
+          },
+          {
+            "attempt_id": "b8b7f05c-62df-4890-aabb-1d74bac86151",
+            "event_id": "E42",
+            "round": 1,
+            "ordinal": 4,
+            "started_at": "2026-11-19T07:51:04.057Z",
+            "ended_at": "2026-11-19T07:51:04.072Z",
+            "http_status": 503,
+            "outcome": "RETRYABLE"
+          },
+          {
+            "attempt_id": "f20f5d5c-5b8d-4852-96a7-bda47d3e8f57",
+            "event_id": "E42",
+            "round": 1,
+            "ordinal": 2,
+            "started_at": "2026-11-19T07:50:51.916Z",
+            "ended_at": "2026-11-19T07:50:51.929Z",
+            "http_status": 503,
+            "outcome": "RETRYABLE"
+          },
+          {
+            "attempt_id": "f57d1fbe-3ae5-4fc1-9530-15973027c4fb",
+            "event_id": "E42",
+            "round": 1,
+            "ordinal": 1,
+            "started_at": "2026-11-19T07:50:50.798Z",
+            "ended_at": "2026-11-19T07:50:50.873Z",
+            "http_status": 503,
+            "outcome": "RETRYABLE"
+          },
+          {
+            "attempt_id": "f64742f3-671b-438a-ac85-1add90f71f88",
+            "event_id": "E42",
+            "round": 1,
+            "ordinal": 3,
+            "started_at": "2026-11-19T07:50:54.965Z",
+            "ended_at": "2026-11-19T07:50:54.982Z",
+            "http_status": 503,
+            "outcome": "RETRYABLE"
+          }
+        ],
+        "replays": [
+          {
+            "id": 1,
+            "event_id": "E42",
+            "round": 2,
+            "created_at": "2026-11-19T07:51:04.304Z"
+          }
+        ]
+      },
+      "receiver": {
+        "inbox": [
+          {
+            "source": "sender",
+            "event_id": "E42",
+            "raw_body": "{\"event_id\":\"E42\",\"type\":\"summary.completed\",\"schema_version\":1,\"occurred_at\":\"2026-11-19T07:50:50.790Z\",\"data\":{\"job_id\":\"J42\",\"video_id\":\"V7\",\"version\":1,\"summary\":\"Bản tóm tắt video V7, phiên bản 1.\"}}",
+            "payload": {
+              "data": {
+                "job_id": "J42",
+                "summary": "Bản tóm tắt video V7, phiên bản 1.",
+                "version": 1,
+                "video_id": "V7"
+              },
+              "type": "summary.completed",
+              "event_id": "E42",
+              "occurred_at": "2026-11-19T07:50:50.790Z",
+              "schema_version": 1
+            },
+            "status": "PROCESSED",
+            "received_at": "2026-11-19T07:51:04.450Z",
+            "processed_at": "2026-11-19T07:51:04.509Z"
+          }
+        ],
+        "video_summaries": [
+          {
+            "video_id": "V7",
+            "version": 1,
+            "summary": "Bản tóm tắt video V7, phiên bản 1.",
+            "applied_count": 1
+          }
+        ]
+      },
+      "requests": [
+        {
+          "label": "POST /jobs/J42/complete",
+          "side": "sender",
+          "path": "/jobs/J42/complete",
+          "method": "POST",
+          "started_at": "2026-11-19T07:50:50.745Z",
+          "ended_at": "2026-11-19T07:50:50.803Z",
+          "status": 200,
+          "event_id": "E42",
+          "job_id": "J42"
+        },
+        {
+          "label": "POST /events/E42/replay",
+          "side": "sender",
+          "path": "/events/E42/replay",
+          "method": "POST",
+          "started_at": "2026-11-19T07:51:04.291Z",
+          "ended_at": "2026-11-19T07:51:04.319Z",
+          "status": 200,
+          "event_id": "E42"
+        }
+      ],
+      "evidence": {
+        "phase": "final",
+        "checks": [
+          {
+            "title": "Mỗi sự kiện chỉ áp dụng một lần",
+            "expected": "applied_count = 1",
+            "observed": "applied_count = 1",
+            "pass": true
+          },
+          {
+            "title": "Giữ phiên bản mới nhất",
+            "expected": "Phiên bản 1",
+            "observed": "Phiên bản 1",
+            "pass": true
+          },
+          {
+            "title": "Nhận bền vững, không thêm bản sao",
+            "expected": "1 inbox, tất cả PROCESSED",
+            "observed": "1 inbox; 1 đã xử lý",
+            "pass": true
+          },
+          {
+            "title": "Hoàn tất job cùng ý định gửi",
+            "expected": "Mỗi job DONE có đúng một outbox",
+            "observed": "1 job DONE / 1 sự kiện",
+            "pass": true
+          },
+          {
+            "title": "Sender đã nhận xác nhận giao",
+            "expected": "Tất cả outbox DELIVERED",
+            "observed": "E42: DELIVERED",
+            "pass": true
+          },
+          {
+            "title": "Replay tạo vòng mới, giữ sự kiện",
+            "expected": "E42 vòng 2, có lịch sử replay",
+            "observed": "E42 · vòng 2 · 1 thao tác",
+            "pass": true
+          },
+          {
+            "title": "Backoff trước lần 2",
+            "expected": "Ít nhất 1 giây (dung sai 50 ms)",
+            "observed": "1.000 giây",
+            "pass": true
+          },
+          {
+            "title": "Backoff trước lần 3",
+            "expected": "Ít nhất 3 giây (dung sai 50 ms)",
+            "observed": "3.000 giây",
+            "pass": true
+          },
+          {
+            "title": "Backoff trước lần 4",
+            "expected": "Ít nhất 9 giây (dung sai 50 ms)",
+            "observed": "10.000 giây",
+            "pass": true
+          },
+          {
+            "title": "Giữ nguyên nội dung khi giao lại",
+            "expected": "Hash sender và receiver trùng nhau",
+            "observed": "Tất cả sự kiện trùng khớp",
+            "pass": true
+          }
+        ],
+        "attempts": [
+          {
+            "attempt_id": "f57d1fbe-3ae5-4fc1-9530-15973027c4fb",
+            "event_id": "E42",
+            "round": 1,
+            "ordinal": 1,
+            "started_at": "2026-11-19T07:50:50.798Z",
+            "ended_at": "2026-11-19T07:50:50.873Z",
+            "http_status": 503,
+            "outcome": "RETRYABLE",
+            "wait_ms": null,
+            "minimum_ms": null,
+            "backoff_ok": null
+          },
+          {
+            "attempt_id": "f20f5d5c-5b8d-4852-96a7-bda47d3e8f57",
+            "event_id": "E42",
+            "round": 1,
+            "ordinal": 2,
+            "started_at": "2026-11-19T07:50:51.916Z",
+            "ended_at": "2026-11-19T07:50:51.929Z",
+            "http_status": 503,
+            "outcome": "RETRYABLE",
+            "wait_ms": 1000,
+            "minimum_ms": 1000,
+            "backoff_ok": true
+          },
+          {
+            "attempt_id": "f64742f3-671b-438a-ac85-1add90f71f88",
+            "event_id": "E42",
+            "round": 1,
+            "ordinal": 3,
+            "started_at": "2026-11-19T07:50:54.965Z",
+            "ended_at": "2026-11-19T07:50:54.982Z",
+            "http_status": 503,
+            "outcome": "RETRYABLE",
+            "wait_ms": 3000,
+            "minimum_ms": 3000,
+            "backoff_ok": true
+          },
+          {
+            "attempt_id": "32cb7ae3-ae56-4585-8cc3-af2e5a34c914",
+            "event_id": "E42",
+            "round": 2,
+            "ordinal": 1,
+            "started_at": "2026-11-19T07:51:04.411Z",
+            "ended_at": "2026-11-19T07:51:04.458Z",
+            "http_status": 202,
+            "outcome": "ACKNOWLEDGED",
+            "wait_ms": null,
+            "minimum_ms": null,
+            "backoff_ok": null
+          },
+          {
+            "attempt_id": "b8b7f05c-62df-4890-aabb-1d74bac86151",
+            "event_id": "E42",
+            "round": 1,
+            "ordinal": 4,
+            "started_at": "2026-11-19T07:51:04.057Z",
+            "ended_at": "2026-11-19T07:51:04.072Z",
+            "http_status": 503,
+            "outcome": "RETRYABLE",
+            "wait_ms": 10000,
+            "minimum_ms": 9000,
+            "backoff_ok": true
+          }
+        ],
+        "integrity": [
+          {
+            "event_id": "E42",
+            "sender_hash": "4e17c22c5dbdb4c467d092879d3510ccd1247b3515870dab88006e65a83f50ec",
+            "receiver_hash": "4e17c22c5dbdb4c467d092879d3510ccd1247b3515870dab88006e65a83f50ec",
+            "match": true
+          }
+        ]
+      }
+    }
+  ],
+  "requests": [
+    {
+      "label": "POST /jobs/J42/complete",
+      "side": "sender",
+      "path": "/jobs/J42/complete",
+      "method": "POST",
+      "started_at": "2026-11-19T07:50:50.745Z",
+      "ended_at": "2026-11-19T07:50:50.803Z",
+      "status": 200,
+      "event_id": "E42",
+      "job_id": "J42"
+    },
+    {
+      "label": "POST /events/E42/replay",
+      "side": "sender",
+      "path": "/events/E42/replay",
+      "method": "POST",
+      "started_at": "2026-11-19T07:51:04.291Z",
+      "ended_at": "2026-11-19T07:51:04.319Z",
+      "status": 200,
+      "event_id": "E42"
+    }
+  ],
+  "process_log": [
+    {
+      "at": "2026-11-19T07:50:47.361Z",
+      "role": "sender",
+      "pid": 4604,
+      "type": "stop",
+      "command": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T07:50:47.374Z",
+      "role": "sender",
+      "pid": 4604,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T07:50:47.465Z",
+      "role": "relay",
+      "pid": 25620,
+      "type": "stop",
+      "command": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T07:50:47.478Z",
+      "role": "relay",
+      "pid": 25620,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T07:50:47.580Z",
+      "role": "receiver",
+      "pid": 3196,
+      "type": "stop",
+      "command": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T07:50:47.593Z",
+      "role": "receiver",
+      "pid": 3196,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T07:50:47.682Z",
+      "role": "worker",
+      "pid": 21860,
+      "type": "stop",
+      "command": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T07:50:47.693Z",
+      "role": "worker",
+      "pid": 21860,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T07:50:47.830Z",
+      "role": "sender",
+      "pid": 1708,
+      "type": "start",
+      "command": "node service.ts sender"
+    },
+    {
+      "at": "2026-11-19T07:50:48.309Z",
+      "role": "sender",
+      "pid": 1708,
+      "type": "ready"
+    },
+    {
+      "at": "2026-11-19T07:50:48.337Z",
+      "role": "relay",
+      "pid": 23248,
+      "type": "start",
+      "command": "node service.ts relay"
+    },
+    {
+      "at": "2026-11-19T07:50:49.043Z",
+      "role": "relay",
+      "pid": 23248,
+      "type": "ready"
+    },
+    {
+      "at": "2026-11-19T07:50:49.089Z",
+      "role": "receiver",
+      "pid": 8648,
+      "type": "start",
+      "command": "node service.ts receiver"
+    },
+    {
+      "at": "2026-11-19T07:50:49.843Z",
+      "role": "receiver",
+      "pid": 8648,
+      "type": "ready"
+    },
+    {
+      "at": "2026-11-19T07:50:49.871Z",
+      "role": "worker",
+      "pid": 20024,
+      "type": "start",
+      "command": "node service.ts worker"
+    },
+    {
+      "at": "2026-11-19T07:50:50.575Z",
+      "role": "worker",
+      "pid": 20024,
+      "type": "ready"
+    },
+    {
+      "at": "2026-11-19T07:50:50.632Z",
+      "role": "receiver",
+      "pid": 8648,
+      "type": "configured",
+      "armedMarker": "",
+      "fault": "503"
+    },
+    {
+      "at": "2026-11-19T07:51:04.186Z",
+      "role": "receiver",
+      "pid": 8648,
+      "type": "configured",
+      "armedMarker": "",
+      "fault": ""
+    }
+  ],
+  "started_at": "2026-11-19T07:50:47.361Z",
+  "checkpoint": "DEAD sau 4 lần gửi; chờ replay",
+  "observed": {
+    "assertions": "passed",
+    "final": {
+      "at": "2026-11-19T07:51:04.546Z",
+      "sender": {
+        "jobs": [
+          {
+            "job_id": "J42",
+            "video_id": "V7",
+            "version": 1,
+            "summary": "Bản tóm tắt video V7, phiên bản 1.",
+            "status": "DONE"
+          },
+          {
+            "job_id": "J43",
+            "video_id": "V7",
+            "version": 2,
+            "summary": "Bản tóm tắt video V7, phiên bản 2.",
+            "status": "READY"
+          }
+        ],
+        "outbox": [
+          {
+            "event_id": "E42",
+            "job_id": "J42",
+            "raw_body": "{\"event_id\":\"E42\",\"type\":\"summary.completed\",\"schema_version\":1,\"occurred_at\":\"2026-11-19T07:50:50.790Z\",\"data\":{\"job_id\":\"J42\",\"video_id\":\"V7\",\"version\":1,\"summary\":\"Bản tóm tắt video V7, phiên bản 1.\"}}",
+            "status": "DELIVERED",
+            "next_attempt_at": "2026-11-19T07:51:05.458Z",
+            "round": 2
+          }
+        ],
+        "delivery_attempts": [
+          {
+            "attempt_id": "32cb7ae3-ae56-4585-8cc3-af2e5a34c914",
+            "event_id": "E42",
+            "round": 2,
+            "ordinal": 1,
+            "started_at": "2026-11-19T07:51:04.411Z",
+            "ended_at": "2026-11-19T07:51:04.458Z",
+            "http_status": 202,
+            "outcome": "ACKNOWLEDGED"
+          },
+          {
+            "attempt_id": "b8b7f05c-62df-4890-aabb-1d74bac86151",
+            "event_id": "E42",
+            "round": 1,
+            "ordinal": 4,
+            "started_at": "2026-11-19T07:51:04.057Z",
+            "ended_at": "2026-11-19T07:51:04.072Z",
+            "http_status": 503,
+            "outcome": "RETRYABLE"
+          },
+          {
+            "attempt_id": "f20f5d5c-5b8d-4852-96a7-bda47d3e8f57",
+            "event_id": "E42",
+            "round": 1,
+            "ordinal": 2,
+            "started_at": "2026-11-19T07:50:51.916Z",
+            "ended_at": "2026-11-19T07:50:51.929Z",
+            "http_status": 503,
+            "outcome": "RETRYABLE"
+          },
+          {
+            "attempt_id": "f57d1fbe-3ae5-4fc1-9530-15973027c4fb",
+            "event_id": "E42",
+            "round": 1,
+            "ordinal": 1,
+            "started_at": "2026-11-19T07:50:50.798Z",
+            "ended_at": "2026-11-19T07:50:50.873Z",
+            "http_status": 503,
+            "outcome": "RETRYABLE"
+          },
+          {
+            "attempt_id": "f64742f3-671b-438a-ac85-1add90f71f88",
+            "event_id": "E42",
+            "round": 1,
+            "ordinal": 3,
+            "started_at": "2026-11-19T07:50:54.965Z",
+            "ended_at": "2026-11-19T07:50:54.982Z",
+            "http_status": 503,
+            "outcome": "RETRYABLE"
+          }
+        ],
+        "replays": [
+          {
+            "id": 1,
+            "event_id": "E42",
+            "round": 2,
+            "created_at": "2026-11-19T07:51:04.304Z"
+          }
+        ]
+      },
+      "receiver": {
+        "inbox": [
+          {
+            "source": "sender",
+            "event_id": "E42",
+            "raw_body": "{\"event_id\":\"E42\",\"type\":\"summary.completed\",\"schema_version\":1,\"occurred_at\":\"2026-11-19T07:50:50.790Z\",\"data\":{\"job_id\":\"J42\",\"video_id\":\"V7\",\"version\":1,\"summary\":\"Bản tóm tắt video V7, phiên bản 1.\"}}",
+            "payload": {
+              "data": {
+                "job_id": "J42",
+                "summary": "Bản tóm tắt video V7, phiên bản 1.",
+                "version": 1,
+                "video_id": "V7"
+              },
+              "type": "summary.completed",
+              "event_id": "E42",
+              "occurred_at": "2026-11-19T07:50:50.790Z",
+              "schema_version": 1
+            },
+            "status": "PROCESSED",
+            "received_at": "2026-11-19T07:51:04.450Z",
+            "processed_at": "2026-11-19T07:51:04.509Z"
+          }
+        ],
+        "video_summaries": [
+          {
+            "video_id": "V7",
+            "version": 1,
+            "summary": "Bản tóm tắt video V7, phiên bản 1.",
+            "applied_count": 1
+          }
+        ]
+      }
+    }
+  },
+  "finished_at": "2026-11-19T07:51:04.553Z"
+}

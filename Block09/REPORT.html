@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Block09 · Giao sự kiện tin cậy</title>
+<style>
+:root{color-scheme:light;--bg:#e5eeea;--paper:#f9fcfa;--ink:#18352d;--soft:#47675b;--accent:#096952;--line:#d1e2da;--mint:#e9f5ef;--amber:#fff2d9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,sans-serif}a{color:var(--accent)}button{font:inherit;cursor:pointer;color:var(--ink)}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #008666;outline-offset:3px}button:disabled{opacity:.4;cursor:default}
+.deck{min-height:calc(100dvh - 64px);display:grid;place-items:center;padding:18px 18px 22px}.slide{background:var(--paper);border:1px solid var(--line);box-shadow:0 12px 36px #12362a12;border-radius:18px;width:min(1400px,100%);min-height:min(740px,calc(100dvh - 104px));padding:clamp(20px,3vw,48px);display:flex;flex-direction:column;gap:22px}.slide[hidden]{display:none}h1,h2,h3,p{margin:0}h1{font-size:clamp(35px,5.7vw,79px);line-height:1.06;letter-spacing:-.045em;max-width:1000px}h2{font-size:clamp(27px,3.2vw,45px);line-height:1.14;letter-spacing:-.025em}h3{font-size:clamp(17px,1.6vw,24px);line-height:1.24}.lead{font-size:clamp(18px,2vw,29px);max-width:850px;color:var(--soft)}.sub{color:var(--soft);font-size:15px}.cover{justify-content:center;background:linear-gradient(140deg,#eff8f2,var(--paper) 64%)}.cover-rule{height:5px;width:100px;background:var(--accent);border-radius:3px}.eyebrow{font-size:14px;color:var(--accent);font-weight:750;letter-spacing:.08em}.cover-meta{display:flex;gap:22px;flex-wrap:wrap;font-size:16px;color:var(--soft)}
+.columns,.flow,.three{display:grid;gap:16px}.columns{grid-template-columns:1fr 1fr}.three{grid-template-columns:repeat(3,1fr)}.flow{grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:stretch}.flow .arrow{align-self:center;color:var(--accent);font-size:24px}.box{border:1px solid var(--line);border-radius:10px;padding:16px;background:white}.box p{margin-top:7px;color:var(--soft)}.callout{background:var(--mint);border-left:5px solid var(--accent);padding:14px 18px;border-radius:5px}.warn{background:var(--amber);border-left-color:#be822f}.rows{display:grid;gap:0}.row{display:grid;grid-template-columns:minmax(135px,1fr) minmax(0,2.5fr);gap:16px;border-top:1px solid var(--line);padding:11px 0}.row span,.row p{color:var(--soft)}code{font:0.93em Consolas,monospace;color:#075947;overflow-wrap:anywhere}.step{padding:14px 16px;border-top:4px solid var(--accent);background:var(--mint);border-radius:5px}.step p{margin-top:7px;color:var(--soft)}ul{margin:5px 0;padding-left:22px}li+li{margin-top:6px}
+.gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}.gallery-slide{gap:12px}.thumb{text-align:left;border:1px solid var(--line);background:white;border-radius:9px;padding:0;overflow:hidden;min-width:0}.thumb:hover{border-color:var(--accent);background:var(--mint)}.thumb img{width:100%;height:clamp(66px,12.5dvh,120px);object-fit:cover;object-position:top;display:block;background:var(--mint)}.thumb span{display:block;padding:7px 9px;font-size:clamp(10px,1.12vw,15px);line-height:1.2}.thumb strong{color:var(--accent);margin-right:3px}
+.nav{position:sticky;bottom:0;z-index:2;background:#edf5ef;border-top:1px solid var(--line);min-height:64px;display:flex;gap:12px;align-items:center;justify-content:center;padding:8px;font-size:14px}.nav button,.nav select,.zoom-bar button{background:white;border:1px solid var(--line);border-radius:6px;padding:6px 11px}.nav select{max-width:42vw;color:var(--ink);font:inherit}.counter{min-width:43px;text-align:center;font-variant-numeric:tabular-nums}
+dialog{border:1px solid var(--line);width:96vw;max-width:none;height:94dvh;max-height:none;border-radius:12px;padding:0;background:var(--paper);color:var(--ink)}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0a241dd9}.zoom-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line)}.zoom-controls{display:flex;gap:6px;flex-wrap:wrap}.image-region{flex:1;min-height:0;overflow:auto;background:#e3eeea;padding:12px}.image-region img{display:block;max-width:none;max-height:none;height:auto;margin:0 auto}.wide{font-size:clamp(18px,2.1vw,27px)}
+@media(max-width:740px){.deck{padding:8px}.slide{min-height:calc(100dvh - 86px);padding:20px;gap:16px;border-radius:10px}.columns,.three{grid-template-columns:1fr}.flow{grid-template-columns:1fr 1fr}.flow .arrow{display:none}.row{grid-template-columns:1fr;gap:4px}.gallery{grid-template-columns:repeat(3,minmax(0,1fr))}.thumb img{height:clamp(55px,9dvh,90px)}.nav{gap:6px}.nav button{padding:5px 8px}}
+.members{width:100%;max-width:860px;table-layout:fixed;border-collapse:collapse}.members th,.members td{padding:13px 10px;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere}.members thead{background:var(--mint)}.members th:first-child{width:48px;text-align:center}.members th:nth-child(2){width:30%}
+@media print{body,.deck{background:white;display:block;padding:0}.slide,.slide[hidden]{display:flex;break-after:page;box-shadow:none;min-height:0;width:100%}.nav,dialog{display:none!important}}
+</style>
+</head>
+<body>
+<main class="deck" aria-label="Slide báo cáo Block09">
+  <section class="slide cover" data-title="Giao sự kiện tin cậy">
+    <div class="cover-rule"></div>
+    <p class="eyebrow">BLOCK09 · BÁO CÁO THỰC HÀNH</p>
+    <h1>Giao sự kiện tin cậy qua webhook</h1>
+    <p class="lead">Từ job hoàn tất ở sender đến bản tóm tắt được cập nhật ở receiver, kể cả khi mất phản hồi hoặc process bị dừng.</p>
+    <div class="cover-meta"><span>Transactional outbox</span><span>Inbox chống trùng</span><span>Kiểm chứng H0–F10</span></div>
+  </section>
+  <section class="slide" data-title="Thành viên nhóm" hidden>
+    <h2>Thành viên nhóm</h2>
+    <table class="members">
+      <thead><tr><th scope="col">STT</th><th scope="col">MSSV</th><th scope="col">Họ và tên</th></tr></thead>
+      <tbody>
+        <!-- Điền MSSV và họ tên trực tiếp vào 5 dòng bên dưới. -->
+        <tr><th scope="row">1</th><td>23127422</td><td>Nguyễn Văn Minh</td></tr>
+        <tr><th scope="row">2</th><td>23127372</td><td>Mai Xuân Hưng</td></tr>
+        <tr><th scope="row">3</th><td>23127032</td><td>Trần Khôn Chí</td></tr>
+        <tr><th scope="row">4</th><td>23127526</td><td>Giao Thái Bảo</td></tr>
+        <tr><th scope="row">5</th><td>23127035</td><td>Lee Kun Da</td></tr>
+      </tbody>
+    </table>
+  </section>
+  <section class="slide" data-title="Kiến trúc" hidden>
+    <h2>Hai database, bốn process nghiệp vụ</h2>
+    <p class="lead">Fixture J42/E42 là version 1, J43/E43 là version 2. Cả hai cùng cập nhật video V7.</p>
+    <div class="flow">
+      <div class="box"><h3>Sender API</h3><p>Hoàn tất job, ghi outbox</p></div><span class="arrow" aria-hidden="true">→</span>
+      <div class="box"><h3>Relay</h3><p>Ghi attempt, ký và gửi HTTP</p></div><span class="arrow" aria-hidden="true">→</span>
+      <div class="box"><h3>Receiver API</h3><p>Xác thực, lưu inbox, trả 202</p></div><span class="arrow" aria-hidden="true">→</span>
+      <div class="box"><h3>Worker</h3><p>Đọc inbox, cập nhật projection</p></div>
+    </div>
+    <div class="columns"><div class="box"><h3>PostgreSQL sender</h3><p><code>jobs</code>, <code>outbox</code>, <code>delivery_attempts</code>, <code>replays</code></p></div><div class="box"><h3>PostgreSQL receiver</h3><p><code>inbox</code>, <code>video_summaries</code></p></div></div>
+    <p class="callout">Manager điều khiển process qua IPC và đưa snapshot DB lên dashboard qua SSE. Vì chạy riêng, manager vẫn quan sát được dữ liệu khi service bị kill.</p>
+  </section>
+  <section class="slide" data-title="Ranh giới commit" hidden>
+    <h2>Mỗi commit xác nhận một việc cụ thể</h2>
+    <div class="three">
+      <div class="step"><h3>Sender · DONE</h3><p>Job và ý định gửi commit cùng nhau. Complete lại giữ cùng event ID.</p></div>
+      <div class="step"><h3>Receiver API · RECEIVED</h3><p>Inbox đã được lưu trước HTTP 202. Relay nhận 2xx rồi ghi DELIVERED.</p></div>
+      <div class="step"><h3>Worker · PROCESSED</h3><p>Worker commit projection và dấu xử lý cùng nhau. Version cũ được bỏ qua khi ghi projection.</p></div>
+    </div>
+    <p class="callout"><strong>F10</strong> giữ worker dừng để thấy outbox DELIVERED, inbox RECEIVED và API tóm tắt trả 404. Sau khi bật worker, bản tóm tắt mới xuất hiện.</p>
+  </section>
+  <section class="slide" data-title="Chiến lược gửi lại" hidden>
+    <h2>Relay có thể phục hồi qua PostgreSQL</h2>
+    <div class="rows">
+      <div class="row"><strong>Attempt STARTED</strong><p>Commit trước HTTP để biết đã bắt đầu gửi. Sau restart, lượt còn STARTED chuyển UNKNOWN.</p></div>
+      <div class="row"><strong>2 giây · 1–3–9 giây</strong><p>Timeout cho từng lượt. Backoff bền vững giảm gửi dồn. Lỗi mạng, timeout, 429 và 5xx có thể retry.</p></div>
+      <div class="row"><strong>Tối đa 4 lượt</strong><p>Hết lượt đưa event về DEAD. Redirect và các 4xx ngoài 429 kết thúc vòng gửi.</p></div>
+      <div class="row"><strong>Replay giữ event ID</strong><p>Tạo vòng mới để giữ lịch sử attempt. Raw body giữ nguyên giúp receiver nhận ra bản sao.</p></div>
+    </div>
+    <p class="callout"><strong>F8</strong> đo được khoảng chờ 1.006 / 3.048 / 9.067 giây. Bốn phản hồi 503 đưa E42 về DEAD. Replay vòng 2 nhận 202.</p>
+  </section>
+  <section class="slide" data-title="Chiến lược receiver" hidden>
+    <h2>Receiver kiểm tra tính hợp lệ và chỉ cập nhật version mới</h2>
+    <div class="rows">
+      <div class="row"><strong>Xác thực trước khi lưu</strong><p>HMAC-SHA256 trên timestamp và raw body. Cửa sổ ±300 giây. F5 trả 401 cho cả bốn request lỗi.</p></div>
+      <div class="row"><strong>Khóa inbox</strong><p><code>(source, event_id)</code> giúp năm bản sao F6 cùng nhận 202 nhưng chỉ lưu một dòng. Cùng ID khác body nhận 409.</p></div>
+      <div class="row"><strong>Transaction worker</strong><p>Khóa inbox, cập nhật projection và ghi PROCESSED. F7 kill trước commit làm rollback cả thay đổi nghiệp vụ và dấu xử lý.</p></div>
+      <div class="row"><strong>Version tăng dần</strong><p>F9 xử lý E43 trước E42. Hai inbox đều PROCESSED, V7 giữ version 2 và count 1.</p></div>
+    </div>
+  </section>
+  <section class="slide" data-title="Web app · Hoàn tất job và xem kết quả" hidden>
+    <h2>Web app cho người xem theo dõi một job từ đầu đến cuối</h2>
+    <p class="lead">Giữ Web app và Dashboard mở cạnh nhau. Cùng một event ID nối thao tác của người dùng với các bản ghi kỹ thuật.</p>
+    <div class="three">
+      <div class="step"><h3>Hoàn tất job</h3><p>Bấm hoàn tất J42 (version 1) hoặc J43 (version 2) để gọi Sender API và kích hoạt luồng giao sự kiện.</p></div>
+      <div class="step"><h3>Theo dõi giao nhận</h3><p>Đọc trạng thái theo E42 hoặc E43, từ outbox đến khi receiver nhận và worker xử lý.</p></div>
+      <div class="step"><h3>Xem kết quả tại receiver</h3><p>Bản tóm tắt V7 hiển thị phiên bản hiện tại, nội dung và số lần cập nhật <code>applied_count</code>.</p></div>
+    </div>
+    <p class="callout"><strong>Demo F10.</strong> Dừng worker ở Dashboard rồi hoàn tất J42 trên Web app. Dashboard cho thấy <code>DELIVERED</code> và <code>RECEIVED</code>. Khởi động worker để bản tóm tắt xuất hiện trên Web app.</p>
+    <p class="sub"><a href="http://localhost:4900/" target="_blank" rel="noopener">Mở Web app khi Block09 đang chạy</a></p>
+  </section>
+  <section class="slide" data-title="Dashboard · Demo lỗi trực tiếp" hidden>
+    <h2>Dashboard cho phép gây lỗi, quan sát và phục hồi ngay trên UI</h2>
+    <div class="rows">
+      <div class="row"><strong>Gắn marker hoặc fault</strong><p>Chọn điểm dừng của sender, relay, receiver hoặc worker. Với receiver, có thể bật 503, timeout hoặc ngắt response sau commit.</p></div>
+      <div class="row"><strong>Điều khiển process</strong><p>Đợi <code>AT_MARKER</code> và kiểm tra PID. Chọn <b>Kill thật</b>, <b>Chạy tiếp</b>, <b>Dừng</b> hoặc <b>Khởi động</b> theo từng ca.</p></div>
+      <div class="row"><strong>Đối chiếu hai database</strong><p>Dùng <b>Chụp mốc DB hiện tại</b> và bộ chọn <b>Mốc đang xem</b> để so sánh dữ liệu live với snapshot. Các bảng hiển thị job, outbox, attempts, inbox và bản tóm tắt.</p></div>
+      <div class="row"><strong>Thao tác ngay trên UI</strong><p>Hoàn tất J42/J43, replay E42/E43 hoặc đặt lại dữ liệu. Bộ H0–F10 cũng có chế độ chạy tự động để kiểm thử hồi quy.</p></div>
+    </div>
+    <p class="callout"><strong>Demo F3.</strong> Gắn marker relay sau HTTP 2xx, hoàn tất J42 và đợi <code>AT_MARKER</code>. Kill relay, kiểm tra <code>PENDING / STARTED</code>, rồi khởi động lại để thấy attempt cũ <code>UNKNOWN</code> và attempt mới <code>ACKNOWLEDGED</code>.</p>
+    <p class="sub"><a href="http://localhost:4900/dashboard" target="_blank" rel="noopener">Mở Dashboard khi Block09 đang chạy</a></p>
+  </section>
+  <section class="slide" data-title="Kết quả và mốc lỗi" hidden>
+    <h2>H0–F10 đạt trên PostgreSQL</h2>
+    <p class="lead">30 mốc đối chiếu, gồm lượt đối chứng F2 khi relay còn chạy.</p>
+    <div class="rows">
+      <div class="row"><strong>F1 · Trước commit</strong><p>J42 READY, outbox rỗng. Complete lại sau restart tạo E42.</p></div>
+      <div class="row"><strong>F2 · Sau commit</strong><p>Dừng relay trước khi complete. Sau kill sender, J42 DONE và E42 PENDING. Complete lại vẫn trả E42.</p></div>
+      <div class="row"><strong>F3 · Sau 2xx</strong><p>Relay chết khi attempt còn STARTED. Khởi động lại ghi UNKNOWN, retry nhận 202 và chỉ một inbox tồn tại.</p></div>
+      <div class="row"><strong>F4 · Mất response</strong><p>Lượt đầu RETRYABLE và inbox RECEIVED. Sau retry, outbox DELIVERED. Bật worker để chuyển PROCESSED và count 1.</p></div>
+    </div>
+    <p class="sub">Các marker dùng một lần. Harness ghi PID, signal và sự kiện thoát process. <a href="evidence/slide26-summary.md">Bảng đối chiếu từng mốc</a></p>
+  </section>
+  <section class="slide gallery-slide" data-title="Ảnh kiểm chứng H0–F10" hidden>
+    <h2>Ảnh kiểm chứng H0–F10</h2>
+    <p class="sub">Bấm một ảnh để mở bản lớn. Ảnh chụp bản hiển thị của snapshot PostgreSQL đã lưu từ các lần kiểm thử.</p>
+    <div class="gallery">
+<button class="thumb" type="button" data-case="H0" data-caption="Luồng chuẩn"><img src="report-assets/H0-thumb.png" alt="Ảnh snapshot H0"><span><strong>H0</strong> Luồng chuẩn</span></button>
+<button class="thumb" type="button" data-case="F1" data-caption="Rollback sender"><img src="report-assets/F1-thumb.png" alt="Ảnh snapshot F1"><span><strong>F1</strong> Rollback sender</span></button>
+<button class="thumb" type="button" data-case="F2" data-caption="Commit, mất response"><img src="report-assets/F2-thumb.png" alt="Ảnh snapshot F2"><span><strong>F2</strong> Commit, mất response</span></button>
+<button class="thumb" type="button" data-case="F3" data-caption="Relay chết sau 2xx"><img src="report-assets/F3-thumb.png" alt="Ảnh snapshot F3"><span><strong>F3</strong> Relay chết sau 2xx</span></button>
+<button class="thumb" type="button" data-case="F4" data-caption="Inbox đã lưu"><img src="report-assets/F4-thumb.png" alt="Ảnh snapshot F4"><span><strong>F4</strong> Inbox đã lưu</span></button>
+<button class="thumb" type="button" data-case="F5" data-caption="Bốn HTTP 401"><img src="report-assets/F5-thumb.png" alt="Ảnh snapshot F5"><span><strong>F5</strong> Bốn HTTP 401</span></button>
+<button class="thumb" type="button" data-case="F6" data-caption="Trùng và xung đột"><img src="report-assets/F6-thumb.png" alt="Ảnh snapshot F6"><span><strong>F6</strong> Trùng và xung đột</span></button>
+<button class="thumb" type="button" data-case="F7" data-caption="Rollback worker"><img src="report-assets/F7-thumb.png" alt="Ảnh snapshot F7"><span><strong>F7</strong> Rollback worker</span></button>
+<button class="thumb" type="button" data-case="F8" data-caption="DEAD và replay"><img src="report-assets/F8-thumb.png" alt="Ảnh snapshot F8"><span><strong>F8</strong> DEAD và replay</span></button>
+<button class="thumb" type="button" data-case="F9" data-caption="Phiên bản đến muộn"><img src="report-assets/F9-thumb.png" alt="Ảnh snapshot F9"><span><strong>F9</strong> Phiên bản đến muộn</span></button>
+<button class="thumb" type="button" data-case="F10" data-caption="Đã giao, chờ worker"><img src="report-assets/F10-thumb.png" alt="Ảnh snapshot F10"><span><strong>F10</strong> Đã giao, chờ worker</span></button>
+    </div>
+    <p class="sub"><a href="REPORT.md">Báo cáo đầy đủ</a> · <a href="README.md">Hướng dẫn chạy</a> · <a href="report-assets/manifest.json">Nguồn của từng ảnh</a></p>
+  </section>
+</main>
+<nav class="nav" aria-label="Điều hướng slide">
+  <button id="prev" type="button" aria-label="Slide trước">‹ Trước</button>
+  <select id="jump" aria-label="Chọn slide"></select>
+  <span id="counter" class="counter" aria-live="polite"></span>
+  <button id="next" type="button" aria-label="Slide sau">Sau ›</button>
+</nav>
+<dialog id="zoom" aria-labelledby="zoom-title">
+  <div class="zoom-bar"><strong id="zoom-title"></strong><div class="zoom-controls">
+    <button id="minus" type="button" aria-label="Thu nhỏ">−</button><button id="fit" type="button">Vừa khung</button><button id="plus" type="button" aria-label="Phóng to">+</button>
+    <a id="full" target="_blank" rel="noopener">Mở ảnh gốc</a><button id="close" type="button">Đóng</button>
+  </div></div>
+  <div class="image-region" id="region"><img id="big" alt=""></div>
+</dialog>
+<script>
+const slides = [...document.querySelectorAll(".slide")];
+const jump = document.getElementById("jump");
+const prev = document.getElementById("prev");
+const next = document.getElementById("next");
+const counter = document.getElementById("counter");
+const dialog = document.getElementById("zoom");
+const region = document.getElementById("region");
+const big = document.getElementById("big");
+let index = 0;
+let trigger;
+let fitted = true;
+slides.forEach((slide, i) => jump.add(new Option(slide.dataset.title, i)));
+function show(i) {
+  index = Math.max(0, Math.min(slides.length - 1, i || 0));
+  slides.forEach((slide, n) => slide.hidden = n !== index);
+  jump.value = String(index);
+  prev.disabled = index === 0;
+  next.disabled = index === slides.length - 1;
+  counter.textContent = (index + 1) + " / " + slides.length;
+  if (location.hash !== "#" + (index + 1)) {
+    const url = new URL(location.href);
+    url.hash = String(index + 1);
+    history.replaceState(null, "", url.href);
+  }
+  window.scrollTo(0, 0);
+}
+function fitWidth() {
+  if (!big.naturalWidth) return;
+  fitted = true;
+  const ratio = Math.min(1, (region.clientWidth - 25) / big.naturalWidth, (region.clientHeight - 25) / big.naturalHeight);
+  big.style.width = Math.floor(big.naturalWidth * ratio) + "px";
+  region.scrollTo(0, 0);
+}
+function zoomBy(factor) {
+  if (!big.naturalWidth) return;
+  fitted = false;
+  const w = Math.max(180, Math.min(big.naturalWidth * 4, big.offsetWidth * factor));
+  big.style.width = Math.round(w) + "px";
+}
+document.querySelectorAll(".thumb").forEach(button => button.addEventListener("click", () => {
+  trigger = button;
+  const { case: id, caption } = button.dataset;
+  const file = "report-assets/" + id + ".png";
+  document.getElementById("zoom-title").textContent = id + " · " + caption;
+  document.getElementById("full").href = file;
+  big.alt = "Ảnh kiểm chứng " + id + " · " + caption;
+  dialog.showModal();
+  big.src = file;
+  if (big.complete) fitWidth();
+}));
+big.addEventListener("load", fitWidth);
+dialog.addEventListener("close", () => trigger?.focus());
+document.getElementById("close").onclick = () => dialog.close();
+document.getElementById("fit").onclick = fitWidth;
+document.getElementById("plus").onclick = () => zoomBy(1.4);
+document.getElementById("minus").onclick = () => zoomBy(1 / 1.4);
+window.addEventListener("resize", () => { if (dialog.open && fitted) fitWidth(); });
+prev.onclick = () => show(index - 1);
+next.onclick = () => show(index + 1);
+jump.onchange = () => show(Number(jump.value));
+window.addEventListener("hashchange", () => show(Number(location.hash.slice(1)) - 1));
+document.addEventListener("keydown", e => {
+  if (dialog.open) {
+    if (e.key === "+" || e.key === "=") zoomBy(1.4);
+    if (e.key === "-") zoomBy(1 / 1.4);
+    return;
+  }
+  if (e.target.matches("select, input, textarea")) return;
+  if (["ArrowRight", "PageDown"].includes(e.key)) { e.preventDefault(); show(index + 1); }
+  if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); show(index - 1); }
+  if (e.key === "Home") { e.preventDefault(); show(0); }
+  if (e.key === "End") { e.preventDefault(); show(slides.length - 1); }
+});
+show(Number(location.hash.slice(1)) - 1);
+</script>
+</body>
+</html>

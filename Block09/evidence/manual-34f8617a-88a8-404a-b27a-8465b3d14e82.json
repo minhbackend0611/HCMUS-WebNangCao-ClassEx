@@ -1,0 +1,19 @@
+{
+  "session_id": "34f8617a-88a8-404a-b27a-8465b3d14e82",
+  "started_at": "2026-11-19T08:10:50.405Z",
+  "history": [
+    {
+      "id": "88cdedce-8ba3-4e4a-8fc4-095fe7b7bd7e",
+      "label": "sender · config",
+      "started_at": "2026-11-19T08:11:10.150Z",
+      "status": "DONE",
+      "role": "sender",
+      "action": "config",
+      "pid": 27528,
+      "marker": "after_job_update_before_outbox",
+      "pidAfter": 27528,
+      "ended_at": "2026-11-19T08:11:10.264Z"
+    }
+  ],
+  "snapshots": []
+}

@@ -1,0 +1,492 @@
+{
+  "id": "F1",
+  "expected": "Dừng đột ngột sender trước khi ghi outbox: job vẫn READY, chưa có sự kiện; phục hồi đạt H0.",
+  "run_id": "d7792725-65b2-4937-b38d-fd835cd510e3",
+  "status": "PASSED",
+  "snapshots": [
+    {
+      "label": "Đã rollback sau khi dừng đột ngột sender",
+      "at": "2026-11-19T03:55:24.725Z",
+      "sender": {
+        "jobs": [
+          {
+            "job_id": "J42",
+            "video_id": "V7",
+            "version": 1,
+            "summary": "Bản tóm tắt video V7, phiên bản 1.",
+            "status": "READY"
+          },
+          {
+            "job_id": "J43",
+            "video_id": "V7",
+            "version": 2,
+            "summary": "Bản tóm tắt video V7, phiên bản 2.",
+            "status": "READY"
+          }
+        ],
+        "outbox": [],
+        "delivery_attempts": [],
+        "replays": []
+      },
+      "receiver": {
+        "inbox": [],
+        "video_summaries": []
+      },
+      "evidence": {
+        "phase": "checkpoint",
+        "checks": [
+          {
+            "title": "Rollback job chưa commit",
+            "expected": "J42 READY",
+            "observed": "READY",
+            "pass": true
+          },
+          {
+            "title": "Không có outbox nửa vời",
+            "expected": "0 sự kiện",
+            "observed": "0 sự kiện",
+            "pass": true
+          },
+          {
+            "title": "Kill process thật tại marker",
+            "expected": "Marker → SIGKILL → process thoát",
+            "observed": "after_job_update_before_outbox · PID 20308 · đã thoát",
+            "pass": true
+          }
+        ],
+        "attempts": [],
+        "integrity": []
+      }
+    },
+    {
+      "label": "Kết quả cuối cùng",
+      "at": "2026-11-19T03:55:26.417Z",
+      "sender": {
+        "jobs": [
+          {
+            "job_id": "J42",
+            "video_id": "V7",
+            "version": 1,
+            "summary": "Bản tóm tắt video V7, phiên bản 1.",
+            "status": "DONE"
+          },
+          {
+            "job_id": "J43",
+            "video_id": "V7",
+            "version": 2,
+            "summary": "Bản tóm tắt video V7, phiên bản 2.",
+            "status": "READY"
+          }
+        ],
+        "outbox": [
+          {
+            "event_id": "E42",
+            "job_id": "J42",
+            "raw_body": "{\"event_id\":\"E42\",\"type\":\"summary.completed\",\"schema_version\":1,\"occurred_at\":\"2026-11-19T03:55:25.639Z\",\"data\":{\"job_id\":\"J42\",\"video_id\":\"V7\",\"version\":1,\"summary\":\"Bản tóm tắt video V7, phiên bản 1.\"}}",
+            "status": "DELIVERED",
+            "next_attempt_at": "2026-11-19T03:55:27.310Z",
+            "round": 1
+          }
+        ],
+        "delivery_attempts": [
+          {
+            "attempt_id": "038d6505-7bf5-48d8-b718-4f54d8e56987",
+            "event_id": "E42",
+            "round": 1,
+            "ordinal": 1,
+            "started_at": "2026-11-19T03:55:26.219Z",
+            "ended_at": "2026-11-19T03:55:26.310Z",
+            "http_status": 202,
+            "outcome": "ACKNOWLEDGED"
+          }
+        ],
+        "replays": []
+      },
+      "receiver": {
+        "inbox": [
+          {
+            "source": "sender",
+            "event_id": "E42",
+            "raw_body": "{\"event_id\":\"E42\",\"type\":\"summary.completed\",\"schema_version\":1,\"occurred_at\":\"2026-11-19T03:55:25.639Z\",\"data\":{\"job_id\":\"J42\",\"video_id\":\"V7\",\"version\":1,\"summary\":\"Bản tóm tắt video V7, phiên bản 1.\"}}",
+            "payload": {
+              "data": {
+                "job_id": "J42",
+                "summary": "Bản tóm tắt video V7, phiên bản 1.",
+                "version": 1,
+                "video_id": "V7"
+              },
+              "type": "summary.completed",
+              "event_id": "E42",
+              "occurred_at": "2026-11-19T03:55:25.639Z",
+              "schema_version": 1
+            },
+            "status": "PROCESSED",
+            "received_at": "2026-11-19T03:55:26.293Z",
+            "processed_at": "2026-11-19T03:55:26.379Z"
+          }
+        ],
+        "video_summaries": [
+          {
+            "video_id": "V7",
+            "version": 1,
+            "summary": "Bản tóm tắt video V7, phiên bản 1.",
+            "applied_count": 1
+          }
+        ]
+      },
+      "evidence": {
+        "phase": "final",
+        "checks": [
+          {
+            "title": "Mỗi sự kiện chỉ áp dụng một lần",
+            "expected": "applied_count = 1",
+            "observed": "applied_count = 1",
+            "pass": true
+          },
+          {
+            "title": "Giữ phiên bản mới nhất",
+            "expected": "Phiên bản 1",
+            "observed": "Phiên bản 1",
+            "pass": true
+          },
+          {
+            "title": "Nhận bền vững, không thêm bản sao",
+            "expected": "1 inbox, tất cả PROCESSED",
+            "observed": "1 inbox; 1 đã xử lý",
+            "pass": true
+          },
+          {
+            "title": "Hoàn tất job cùng ý định gửi",
+            "expected": "Mỗi job DONE có đúng một outbox",
+            "observed": "1 job DONE / 1 sự kiện",
+            "pass": true
+          },
+          {
+            "title": "Sender đã nhận xác nhận giao",
+            "expected": "Tất cả outbox DELIVERED",
+            "observed": "E42: DELIVERED",
+            "pass": true
+          },
+          {
+            "title": "Kill process thật tại marker",
+            "expected": "Marker → SIGKILL → process thoát",
+            "observed": "after_job_update_before_outbox · PID 20308 · đã thoát",
+            "pass": true
+          }
+        ],
+        "attempts": [
+          {
+            "attempt_id": "038d6505-7bf5-48d8-b718-4f54d8e56987",
+            "event_id": "E42",
+            "round": 1,
+            "ordinal": 1,
+            "started_at": "2026-11-19T03:55:26.219Z",
+            "ended_at": "2026-11-19T03:55:26.310Z",
+            "http_status": 202,
+            "outcome": "ACKNOWLEDGED",
+            "wait_ms": null,
+            "minimum_ms": null,
+            "backoff_ok": null
+          }
+        ],
+        "integrity": [
+          {
+            "event_id": "E42",
+            "sender_hash": "198a5a0c996fafea453f56850a3a5bb21a08d08e33fcec66ccb52249a616d339",
+            "receiver_hash": "198a5a0c996fafea453f56850a3a5bb21a08d08e33fcec66ccb52249a616d339",
+            "match": true
+          }
+        ]
+      }
+    }
+  ],
+  "requests": [
+    {
+      "label": "POST /jobs/J42/complete",
+      "side": "sender",
+      "path": "/jobs/J42/complete",
+      "method": "POST",
+      "started_at": "2026-11-19T03:55:24.498Z",
+      "ended_at": "2026-11-19T03:55:24.612Z",
+      "status": null,
+      "error": "fetch failed"
+    },
+    {
+      "label": "POST /jobs/J42/complete",
+      "side": "sender",
+      "path": "/jobs/J42/complete",
+      "method": "POST",
+      "started_at": "2026-11-19T03:55:25.614Z",
+      "ended_at": "2026-11-19T03:55:25.649Z",
+      "status": 200
+    }
+  ],
+  "started_at": "2026-11-19T03:55:21.178Z",
+  "client": {
+    "error": "fetch failed"
+  },
+  "checkpoint": "Đã rollback sau khi dừng đột ngột sender",
+  "observed": {
+    "assertions": "passed",
+    "final": {
+      "at": "2026-11-19T03:55:26.417Z",
+      "sender": {
+        "jobs": [
+          {
+            "job_id": "J42",
+            "video_id": "V7",
+            "version": 1,
+            "summary": "Bản tóm tắt video V7, phiên bản 1.",
+            "status": "DONE"
+          },
+          {
+            "job_id": "J43",
+            "video_id": "V7",
+            "version": 2,
+            "summary": "Bản tóm tắt video V7, phiên bản 2.",
+            "status": "READY"
+          }
+        ],
+        "outbox": [
+          {
+            "event_id": "E42",
+            "job_id": "J42",
+            "raw_body": "{\"event_id\":\"E42\",\"type\":\"summary.completed\",\"schema_version\":1,\"occurred_at\":\"2026-11-19T03:55:25.639Z\",\"data\":{\"job_id\":\"J42\",\"video_id\":\"V7\",\"version\":1,\"summary\":\"Bản tóm tắt video V7, phiên bản 1.\"}}",
+            "status": "DELIVERED",
+            "next_attempt_at": "2026-11-19T03:55:27.310Z",
+            "round": 1
+          }
+        ],
+        "delivery_attempts": [
+          {
+            "attempt_id": "038d6505-7bf5-48d8-b718-4f54d8e56987",
+            "event_id": "E42",
+            "round": 1,
+            "ordinal": 1,
+            "started_at": "2026-11-19T03:55:26.219Z",
+            "ended_at": "2026-11-19T03:55:26.310Z",
+            "http_status": 202,
+            "outcome": "ACKNOWLEDGED"
+          }
+        ],
+        "replays": []
+      },
+      "receiver": {
+        "inbox": [
+          {
+            "source": "sender",
+            "event_id": "E42",
+            "raw_body": "{\"event_id\":\"E42\",\"type\":\"summary.completed\",\"schema_version\":1,\"occurred_at\":\"2026-11-19T03:55:25.639Z\",\"data\":{\"job_id\":\"J42\",\"video_id\":\"V7\",\"version\":1,\"summary\":\"Bản tóm tắt video V7, phiên bản 1.\"}}",
+            "payload": {
+              "data": {
+                "job_id": "J42",
+                "summary": "Bản tóm tắt video V7, phiên bản 1.",
+                "version": 1,
+                "video_id": "V7"
+              },
+              "type": "summary.completed",
+              "event_id": "E42",
+              "occurred_at": "2026-11-19T03:55:25.639Z",
+              "schema_version": 1
+            },
+            "status": "PROCESSED",
+            "received_at": "2026-11-19T03:55:26.293Z",
+            "processed_at": "2026-11-19T03:55:26.379Z"
+          }
+        ],
+        "video_summaries": [
+          {
+            "video_id": "V7",
+            "version": 1,
+            "summary": "Bản tóm tắt video V7, phiên bản 1.",
+            "applied_count": 1
+          }
+        ]
+      }
+    }
+  },
+  "finished_at": "2026-11-19T03:55:26.426Z",
+  "process_log": [
+    {
+      "at": "2026-11-19T03:55:21.178Z",
+      "role": "sender",
+      "pid": 17436,
+      "type": "stop",
+      "command": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:55:21.189Z",
+      "role": "sender",
+      "pid": 17436,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:55:21.283Z",
+      "role": "relay",
+      "pid": 10064,
+      "type": "stop",
+      "command": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:55:21.294Z",
+      "role": "relay",
+      "pid": 10064,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:55:21.395Z",
+      "role": "receiver",
+      "pid": 23244,
+      "type": "stop",
+      "command": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:55:21.436Z",
+      "role": "receiver",
+      "pid": 23244,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:55:21.502Z",
+      "role": "worker",
+      "pid": 18196,
+      "type": "stop",
+      "command": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:55:21.520Z",
+      "role": "worker",
+      "pid": 18196,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:55:21.660Z",
+      "role": "sender",
+      "pid": 20308,
+      "type": "start",
+      "command": "node service.ts sender"
+    },
+    {
+      "at": "2026-11-19T03:55:22.257Z",
+      "role": "sender",
+      "pid": 20308,
+      "type": "ready"
+    },
+    {
+      "at": "2026-11-19T03:55:22.306Z",
+      "role": "relay",
+      "pid": 9440,
+      "type": "start",
+      "command": "node service.ts relay"
+    },
+    {
+      "at": "2026-11-19T03:55:22.990Z",
+      "role": "relay",
+      "pid": 9440,
+      "type": "ready"
+    },
+    {
+      "at": "2026-11-19T03:55:23.069Z",
+      "role": "receiver",
+      "pid": 7532,
+      "type": "start",
+      "command": "node service.ts receiver"
+    },
+    {
+      "at": "2026-11-19T03:55:23.625Z",
+      "role": "receiver",
+      "pid": 7532,
+      "type": "ready"
+    },
+    {
+      "at": "2026-11-19T03:55:23.719Z",
+      "role": "worker",
+      "pid": 22696,
+      "type": "start",
+      "command": "node service.ts worker"
+    },
+    {
+      "at": "2026-11-19T03:55:24.222Z",
+      "role": "worker",
+      "pid": 22696,
+      "type": "ready"
+    },
+    {
+      "at": "2026-11-19T03:55:24.280Z",
+      "role": "relay",
+      "pid": 9440,
+      "type": "stop",
+      "command": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:55:24.294Z",
+      "role": "relay",
+      "pid": 9440,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:55:24.396Z",
+      "role": "sender",
+      "pid": 20308,
+      "type": "configured"
+    },
+    {
+      "at": "2026-11-19T03:55:24.540Z",
+      "role": "sender",
+      "pid": 20308,
+      "type": "marker",
+      "name": "after_job_update_before_outbox"
+    },
+    {
+      "at": "2026-11-19T03:55:24.606Z",
+      "role": "sender",
+      "pid": 20308,
+      "type": "kill",
+      "command": "SIGKILL"
+    },
+    {
+      "at": "2026-11-19T03:55:24.620Z",
+      "role": "sender",
+      "pid": 20308,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGKILL"
+    },
+    {
+      "at": "2026-11-19T03:55:24.741Z",
+      "role": "sender",
+      "pid": 18848,
+      "type": "start",
+      "command": "node service.ts sender"
+    },
+    {
+      "at": "2026-11-19T03:55:25.541Z",
+      "role": "sender",
+      "pid": 18848,
+      "type": "ready"
+    },
+    {
+      "at": "2026-11-19T03:55:25.654Z",
+      "role": "relay",
+      "pid": 10708,
+      "type": "start",
+      "command": "node service.ts relay"
+    },
+    {
+      "at": "2026-11-19T03:55:26.219Z",
+      "role": "relay",
+      "pid": 10708,
+      "type": "ready"
+    }
+  ]
+}

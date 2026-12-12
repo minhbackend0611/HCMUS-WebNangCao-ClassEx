@@ -1,0 +1,793 @@
+﻿{
+    "at":  "2026-11-19T08:22:26.559Z",
+    "sender":  {
+                   "jobs":  [
+                                {
+                                    "job_id":  "J42",
+                                    "video_id":  "V7",
+                                    "version":  1,
+                                    "summary":  "Bản tóm tắt video V7, phiên bản 1.",
+                                    "status":  "DONE"
+                                },
+                                {
+                                    "job_id":  "J43",
+                                    "video_id":  "V7",
+                                    "version":  2,
+                                    "summary":  "Bản tóm tắt video V7, phiên bản 2.",
+                                    "status":  "READY"
+                                }
+                            ],
+                   "outbox":  [
+                                  {
+                                      "event_id":  "E42",
+                                      "job_id":  "J42",
+                                      "raw_body":  "{\"event_id\":\"E42\",\"type\":\"summary.completed\",\"schema_version\":1,\"occurred_at\":\"2026-11-19T08:17:03.858Z\",\"data\":{\"job_id\":\"J42\",\"video_id\":\"V7\",\"version\":1,\"summary\":\"Bản tóm tắt video V7, phiên bản 1.\"}}",
+                                      "status":  "DELIVERED",
+                                      "next_attempt_at":  "2026-11-19T08:17:05.013Z",
+                                      "round":  1
+                                  }
+                              ],
+                   "delivery_attempts":  [
+                                             {
+                                                 "attempt_id":  "a1a2f6ff-7fdb-4b40-a2f2-3315304393fc",
+                                                 "event_id":  "E42",
+                                                 "round":  1,
+                                                 "ordinal":  1,
+                                                 "started_at":  "2026-11-19T08:17:03.948Z",
+                                                 "ended_at":  "2026-11-19T08:17:04.013Z",
+                                                 "http_status":  202,
+                                                 "outcome":  "ACKNOWLEDGED"
+                                             }
+                                         ],
+                   "replays":  [
+
+                               ]
+               },
+    "receiver":  {
+                     "inbox":  [
+                                   {
+                                       "source":  "sender",
+                                       "event_id":  "E42",
+                                       "raw_body":  "{\"event_id\":\"E42\",\"type\":\"summary.completed\",\"schema_version\":1,\"occurred_at\":\"2026-11-19T08:17:03.858Z\",\"data\":{\"job_id\":\"J42\",\"video_id\":\"V7\",\"version\":1,\"summary\":\"Bản tóm tắt video V7, phiên bản 1.\"}}",
+                                       "payload":  {
+                                                       "data":  {
+                                                                    "job_id":  "J42",
+                                                                    "summary":  "Bản tóm tắt video V7, phiên bản 1.",
+                                                                    "version":  1,
+                                                                    "video_id":  "V7"
+                                                                },
+                                                       "type":  "summary.completed",
+                                                       "event_id":  "E42",
+                                                       "occurred_at":  "2026-11-19T08:17:03.858Z",
+                                                       "schema_version":  1
+                                                   },
+                                       "status":  "PROCESSED",
+                                       "received_at":  "2026-11-19T08:17:03.995Z",
+                                       "processed_at":  "2026-11-19T08:17:04.064Z"
+                                   }
+                               ],
+                     "video_summaries":  [
+                                             {
+                                                 "video_id":  "V7",
+                                                 "version":  1,
+                                                 "summary":  "Bản tóm tắt video V7, phiên bản 1.",
+                                                 "applied_count":  1
+                                             }
+                                         ]
+                 },
+    "evidence":  {
+                     "phase":  "live",
+                     "checks":  [
+
+                                ],
+                     "attempts":  [
+                                      {
+                                          "attempt_id":  "a1a2f6ff-7fdb-4b40-a2f2-3315304393fc",
+                                          "event_id":  "E42",
+                                          "round":  1,
+                                          "ordinal":  1,
+                                          "started_at":  "2026-11-19T08:17:03.948Z",
+                                          "ended_at":  "2026-11-19T08:17:04.013Z",
+                                          "http_status":  202,
+                                          "outcome":  "ACKNOWLEDGED",
+                                          "wait_ms":  null,
+                                          "minimum_ms":  null,
+                                          "backoff_ok":  null
+                                      }
+                                  ],
+                     "integrity":  [
+                                       {
+                                           "event_id":  "E42",
+                                           "sender_hash":  "13ebb93644173f3c6bdd0c45e609d14da763539fd5d786895d463b74107b4b0e",
+                                           "receiver_hash":  "13ebb93644173f3c6bdd0c45e609d14da763539fd5d786895d463b74107b4b0e",
+                                           "match":  true
+                                       }
+                                   ]
+                 },
+    "processes":  {
+                      "sender":  {
+                                     "status":  "AT_MARKER",
+                                     "pid":  19584,
+                                     "marker":  "after_sender_commit_before_response",
+                                     "armedMarker":  "",
+                                     "fault":  "",
+                                     "context":  {
+                                                     "job_id":  "J42",
+                                                     "event_id":  "E42",
+                                                     "transaction":  "COMMITTED"
+                                                 },
+                                     "hitAt":  "2026-11-19T08:17:03.873Z"
+                                 },
+                      "relay":  {
+                                    "status":  "RUNNING",
+                                    "pid":  26380,
+                                    "marker":  null,
+                                    "armedMarker":  "",
+                                    "fault":  "",
+                                    "context":  null
+                                },
+                      "receiver":  {
+                                       "status":  "RUNNING",
+                                       "pid":  28500,
+                                       "marker":  null,
+                                       "armedMarker":  "",
+                                       "fault":  "",
+                                       "context":  null
+                                   },
+                      "worker":  {
+                                     "status":  "RUNNING",
+                                     "pid":  15784,
+                                     "marker":  null,
+                                     "armedMarker":  "",
+                                     "fault":  "",
+                                     "context":  null
+                                 }
+                  },
+    "active":  null,
+    "logs":  [
+                 {
+                     "at":  "2026-11-19T08:10:52.347Z",
+                     "role":  "receiver",
+                     "pid":  28380,
+                     "type":  "start",
+                     "command":  "node service.ts receiver"
+                 },
+                 {
+                     "at":  "2026-11-19T08:10:52.834Z",
+                     "role":  "receiver",
+                     "pid":  28380,
+                     "type":  "ready"
+                 },
+                 {
+                     "at":  "2026-11-19T08:10:52.897Z",
+                     "role":  "worker",
+                     "pid":  17356,
+                     "type":  "start",
+                     "command":  "node service.ts worker"
+                 },
+                 {
+                     "at":  "2026-11-19T08:10:53.384Z",
+                     "role":  "worker",
+                     "pid":  17356,
+                     "type":  "ready"
+                 },
+                 {
+                     "at":  "2026-11-19T08:11:10.152Z",
+                     "role":  "sender",
+                     "pid":  27528,
+                     "type":  "configured",
+                     "armedMarker":  "after_job_update_before_outbox",
+                     "fault":  ""
+                 },
+                 {
+                     "at":  "2026-11-19T08:11:17.442Z",
+                     "role":  "sender",
+                     "pid":  27528,
+                     "type":  "marker",
+                     "name":  "after_job_update_before_outbox",
+                     "context":  {
+                                     "job_id":  "J42",
+                                     "transaction":  "OPEN"
+                                 },
+                     "armedMarker":  ""
+                 },
+                 {
+                     "at":  "2026-11-19T08:11:26.136Z",
+                     "role":  "sender",
+                     "pid":  27528,
+                     "type":  "stop",
+                     "command":  "SIGTERM"
+                 },
+                 {
+                     "at":  "2026-11-19T08:11:26.151Z",
+                     "role":  "sender",
+                     "pid":  27528,
+                     "type":  "exit",
+                     "code":  null,
+                     "signal":  "SIGTERM"
+                 },
+                 {
+                     "at":  "2026-11-19T08:11:26.246Z",
+                     "role":  "relay",
+                     "pid":  13732,
+                     "type":  "stop",
+                     "command":  "SIGTERM"
+                 },
+                 {
+                     "at":  "2026-11-19T08:11:26.255Z",
+                     "role":  "relay",
+                     "pid":  13732,
+                     "type":  "exit",
+                     "code":  null,
+                     "signal":  "SIGTERM"
+                 },
+                 {
+                     "at":  "2026-11-19T08:11:26.352Z",
+                     "role":  "receiver",
+                     "pid":  28380,
+                     "type":  "stop",
+                     "command":  "SIGTERM"
+                 },
+                 {
+                     "at":  "2026-11-19T08:11:26.366Z",
+                     "role":  "receiver",
+                     "pid":  28380,
+                     "type":  "exit",
+                     "code":  null,
+                     "signal":  "SIGTERM"
+                 },
+                 {
+                     "at":  "2026-11-19T08:11:26.457Z",
+                     "role":  "worker",
+                     "pid":  17356,
+                     "type":  "stop",
+                     "command":  "SIGTERM"
+                 },
+                 {
+                     "at":  "2026-11-19T08:11:26.467Z",
+                     "role":  "worker",
+                     "pid":  17356,
+                     "type":  "exit",
+                     "code":  null,
+                     "signal":  "SIGTERM"
+                 },
+                 {
+                     "at":  "2026-11-19T08:11:26.607Z",
+                     "role":  "sender",
+                     "pid":  27320,
+                     "type":  "start",
+                     "command":  "node service.ts sender"
+                 },
+                 {
+                     "at":  "2026-11-19T08:11:27.105Z",
+                     "role":  "sender",
+                     "pid":  27320,
+                     "type":  "ready"
+                 },
+                 {
+                     "at":  "2026-11-19T08:11:27.150Z",
+                     "role":  "relay",
+                     "pid":  21080,
+                     "type":  "start",
+                     "command":  "node service.ts relay"
+                 },
+                 {
+                     "at":  "2026-11-19T08:11:27.884Z",
+                     "role":  "relay",
+                     "pid":  21080,
+                     "type":  "ready"
+                 },
+                 {
+                     "at":  "2026-11-19T08:11:27.898Z",
+                     "role":  "receiver",
+                     "pid":  2068,
+                     "type":  "start",
+                     "command":  "node service.ts receiver"
+                 },
+                 {
+                     "at":  "2026-11-19T08:11:28.507Z",
+                     "role":  "receiver",
+                     "pid":  2068,
+                     "type":  "ready"
+                 },
+                 {
+                     "at":  "2026-11-19T08:11:28.546Z",
+                     "role":  "worker",
+                     "pid":  12512,
+                     "type":  "start",
+                     "command":  "node service.ts worker"
+                 },
+                 {
+                     "at":  "2026-11-19T08:11:29.048Z",
+                     "role":  "worker",
+                     "pid":  12512,
+                     "type":  "ready"
+                 },
+                 {
+                     "at":  "2026-11-19T08:11:40.501Z",
+                     "role":  "sender",
+                     "pid":  27320,
+                     "type":  "configured",
+                     "armedMarker":  "after_job_update_before_outbox",
+                     "fault":  ""
+                 },
+                 {
+                     "at":  "2026-11-19T08:11:43.747Z",
+                     "role":  "sender",
+                     "pid":  27320,
+                     "type":  "marker",
+                     "name":  "after_job_update_before_outbox",
+                     "context":  {
+                                     "job_id":  "J42",
+                                     "transaction":  "OPEN"
+                                 },
+                     "armedMarker":  ""
+                 },
+                 {
+                     "at":  "2026-11-19T08:12:46.423Z",
+                     "role":  "sender",
+                     "pid":  27320,
+                     "type":  "marker-resumed",
+                     "name":  "after_job_update_before_outbox",
+                     "disconnect":  false
+                 },
+                 {
+                     "at":  "2026-11-19T08:14:15.546Z",
+                     "role":  "sender",
+                     "pid":  27320,
+                     "type":  "stop",
+                     "command":  "SIGTERM"
+                 },
+                 {
+                     "at":  "2026-11-19T08:14:15.556Z",
+                     "role":  "sender",
+                     "pid":  27320,
+                     "type":  "exit",
+                     "code":  null,
+                     "signal":  "SIGTERM"
+                 },
+                 {
+                     "at":  "2026-11-19T08:14:15.649Z",
+                     "role":  "relay",
+                     "pid":  21080,
+                     "type":  "stop",
+                     "command":  "SIGTERM"
+                 },
+                 {
+                     "at":  "2026-11-19T08:14:15.657Z",
+                     "role":  "relay",
+                     "pid":  21080,
+                     "type":  "exit",
+                     "code":  null,
+                     "signal":  "SIGTERM"
+                 },
+                 {
+                     "at":  "2026-11-19T08:14:15.753Z",
+                     "role":  "receiver",
+                     "pid":  2068,
+                     "type":  "stop",
+                     "command":  "SIGTERM"
+                 },
+                 {
+                     "at":  "2026-11-19T08:14:15.761Z",
+                     "role":  "receiver",
+                     "pid":  2068,
+                     "type":  "exit",
+                     "code":  null,
+                     "signal":  "SIGTERM"
+                 },
+                 {
+                     "at":  "2026-11-19T08:14:15.857Z",
+                     "role":  "worker",
+                     "pid":  12512,
+                     "type":  "stop",
+                     "command":  "SIGTERM"
+                 },
+                 {
+                     "at":  "2026-11-19T08:14:15.866Z",
+                     "role":  "worker",
+                     "pid":  12512,
+                     "type":  "exit",
+                     "code":  null,
+                     "signal":  "SIGTERM"
+                 },
+                 {
+                     "at":  "2026-11-19T08:14:16.014Z",
+                     "role":  "sender",
+                     "pid":  13836,
+                     "type":  "start",
+                     "command":  "node service.ts sender"
+                 },
+                 {
+                     "at":  "2026-11-19T08:14:16.421Z",
+                     "role":  "sender",
+                     "pid":  13836,
+                     "type":  "ready"
+                 },
+                 {
+                     "at":  "2026-11-19T08:14:16.441Z",
+                     "role":  "relay",
+                     "pid":  27780,
+                     "type":  "start",
+                     "command":  "node service.ts relay"
+                 },
+                 {
+                     "at":  "2026-11-19T08:14:16.986Z",
+                     "role":  "relay",
+                     "pid":  27780,
+                     "type":  "ready"
+                 },
+                 {
+                     "at":  "2026-11-19T08:14:17.091Z",
+                     "role":  "receiver",
+                     "pid":  16896,
+                     "type":  "start",
+                     "command":  "node service.ts receiver"
+                 },
+                 {
+                     "at":  "2026-11-19T08:14:17.633Z",
+                     "role":  "receiver",
+                     "pid":  16896,
+                     "type":  "ready"
+                 },
+                 {
+                     "at":  "2026-11-19T08:14:17.637Z",
+                     "role":  "worker",
+                     "pid":  22368,
+                     "type":  "start",
+                     "command":  "node service.ts worker"
+                 },
+                 {
+                     "at":  "2026-11-19T08:14:18.124Z",
+                     "role":  "worker",
+                     "pid":  22368,
+                     "type":  "ready"
+                 },
+                 {
+                     "at":  "2026-11-19T08:14:23.423Z",
+                     "role":  "sender",
+                     "pid":  13836,
+                     "type":  "configured",
+                     "armedMarker":  "after_sender_commit_before_response",
+                     "fault":  ""
+                 },
+                 {
+                     "at":  "2026-11-19T08:14:36.288Z",
+                     "role":  "sender",
+                     "pid":  13836,
+                     "type":  "marker",
+                     "name":  "after_sender_commit_before_response",
+                     "context":  {
+                                     "job_id":  "J42",
+                                     "event_id":  "E42",
+                                     "transaction":  "COMMITTED"
+                                 },
+                     "armedMarker":  ""
+                 },
+                 {
+                     "at":  "2026-11-19T08:15:48.671Z",
+                     "role":  "sender",
+                     "pid":  13836,
+                     "type":  "stop",
+                     "command":  "SIGTERM"
+                 },
+                 {
+                     "at":  "2026-11-19T08:15:48.679Z",
+                     "role":  "sender",
+                     "pid":  13836,
+                     "type":  "exit",
+                     "code":  null,
+                     "signal":  "SIGTERM"
+                 },
+                 {
+                     "at":  "2026-11-19T08:15:48.773Z",
+                     "role":  "relay",
+                     "pid":  27780,
+                     "type":  "stop",
+                     "command":  "SIGTERM"
+                 },
+                 {
+                     "at":  "2026-11-19T08:15:48.787Z",
+                     "role":  "relay",
+                     "pid":  27780,
+                     "type":  "exit",
+                     "code":  null,
+                     "signal":  "SIGTERM"
+                 },
+                 {
+                     "at":  "2026-11-19T08:15:48.875Z",
+                     "role":  "receiver",
+                     "pid":  16896,
+                     "type":  "stop",
+                     "command":  "SIGTERM"
+                 },
+                 {
+                     "at":  "2026-11-19T08:15:48.885Z",
+                     "role":  "receiver",
+                     "pid":  16896,
+                     "type":  "exit",
+                     "code":  null,
+                     "signal":  "SIGTERM"
+                 },
+                 {
+                     "at":  "2026-11-19T08:15:48.983Z",
+                     "role":  "worker",
+                     "pid":  22368,
+                     "type":  "stop",
+                     "command":  "SIGTERM"
+                 },
+                 {
+                     "at":  "2026-11-19T08:15:48.993Z",
+                     "role":  "worker",
+                     "pid":  22368,
+                     "type":  "exit",
+                     "code":  null,
+                     "signal":  "SIGTERM"
+                 },
+                 {
+                     "at":  "2026-11-19T08:15:49.132Z",
+                     "role":  "sender",
+                     "pid":  21464,
+                     "type":  "start",
+                     "command":  "node service.ts sender"
+                 },
+                 {
+                     "at":  "2026-11-19T08:15:49.599Z",
+                     "role":  "sender",
+                     "pid":  21464,
+                     "type":  "ready"
+                 },
+                 {
+                     "at":  "2026-11-19T08:15:49.678Z",
+                     "role":  "relay",
+                     "pid":  1444,
+                     "type":  "start",
+                     "command":  "node service.ts relay"
+                 },
+                 {
+                     "at":  "2026-11-19T08:15:50.398Z",
+                     "role":  "relay",
+                     "pid":  1444,
+                     "type":  "ready"
+                 },
+                 {
+                     "at":  "2026-11-19T08:15:50.440Z",
+                     "role":  "receiver",
+                     "pid":  12608,
+                     "type":  "start",
+                     "command":  "node service.ts receiver"
+                 },
+                 {
+                     "at":  "2026-11-19T08:15:51.131Z",
+                     "role":  "receiver",
+                     "pid":  12608,
+                     "type":  "ready"
+                 },
+                 {
+                     "at":  "2026-11-19T08:15:51.211Z",
+                     "role":  "worker",
+                     "pid":  23284,
+                     "type":  "start",
+                     "command":  "node service.ts worker"
+                 },
+                 {
+                     "at":  "2026-11-19T08:15:51.602Z",
+                     "role":  "worker",
+                     "pid":  23284,
+                     "type":  "ready"
+                 },
+                 {
+                     "at":  "2026-11-19T08:15:56.046Z",
+                     "role":  "sender",
+                     "pid":  21464,
+                     "type":  "configured",
+                     "armedMarker":  "after_sender_commit_before_response",
+                     "fault":  ""
+                 },
+                 {
+                     "at":  "2026-11-19T08:16:00.956Z",
+                     "role":  "sender",
+                     "pid":  21464,
+                     "type":  "configured",
+                     "armedMarker":  "after_sender_commit_before_response",
+                     "fault":  ""
+                 },
+                 {
+                     "at":  "2026-11-19T08:16:05.419Z",
+                     "role":  "sender",
+                     "pid":  21464,
+                     "type":  "marker",
+                     "name":  "after_sender_commit_before_response",
+                     "context":  {
+                                     "job_id":  "J42",
+                                     "event_id":  "E42",
+                                     "transaction":  "COMMITTED"
+                                 },
+                     "armedMarker":  ""
+                 },
+                 {
+                     "at":  "2026-11-19T08:16:40.128Z",
+                     "role":  "sender",
+                     "pid":  21464,
+                     "type":  "stop",
+                     "command":  "SIGTERM"
+                 },
+                 {
+                     "at":  "2026-11-19T08:16:40.137Z",
+                     "role":  "sender",
+                     "pid":  21464,
+                     "type":  "exit",
+                     "code":  null,
+                     "signal":  "SIGTERM"
+                 },
+                 {
+                     "at":  "2026-11-19T08:16:40.240Z",
+                     "role":  "relay",
+                     "pid":  1444,
+                     "type":  "stop",
+                     "command":  "SIGTERM"
+                 },
+                 {
+                     "at":  "2026-11-19T08:16:40.250Z",
+                     "role":  "relay",
+                     "pid":  1444,
+                     "type":  "exit",
+                     "code":  null,
+                     "signal":  "SIGTERM"
+                 },
+                 {
+                     "at":  "2026-11-19T08:16:40.341Z",
+                     "role":  "receiver",
+                     "pid":  12608,
+                     "type":  "stop",
+                     "command":  "SIGTERM"
+                 },
+                 {
+                     "at":  "2026-11-19T08:16:40.349Z",
+                     "role":  "receiver",
+                     "pid":  12608,
+                     "type":  "exit",
+                     "code":  null,
+                     "signal":  "SIGTERM"
+                 },
+                 {
+                     "at":  "2026-11-19T08:16:40.441Z",
+                     "role":  "worker",
+                     "pid":  23284,
+                     "type":  "stop",
+                     "command":  "SIGTERM"
+                 },
+                 {
+                     "at":  "2026-11-19T08:16:40.449Z",
+                     "role":  "worker",
+                     "pid":  23284,
+                     "type":  "exit",
+                     "code":  null,
+                     "signal":  "SIGTERM"
+                 },
+                 {
+                     "at":  "2026-11-19T08:16:40.579Z",
+                     "role":  "sender",
+                     "pid":  19584,
+                     "type":  "start",
+                     "command":  "node service.ts sender"
+                 },
+                 {
+                     "at":  "2026-11-19T08:16:40.941Z",
+                     "role":  "sender",
+                     "pid":  19584,
+                     "type":  "ready"
+                 },
+                 {
+                     "at":  "2026-11-19T08:16:41.014Z",
+                     "role":  "relay",
+                     "pid":  26380,
+                     "type":  "start",
+                     "command":  "node service.ts relay"
+                 },
+                 {
+                     "at":  "2026-11-19T08:16:41.577Z",
+                     "role":  "relay",
+                     "pid":  26380,
+                     "type":  "ready"
+                 },
+                 {
+                     "at":  "2026-11-19T08:16:41.676Z",
+                     "role":  "receiver",
+                     "pid":  28500,
+                     "type":  "start",
+                     "command":  "node service.ts receiver"
+                 },
+                 {
+                     "at":  "2026-11-19T08:16:42.361Z",
+                     "role":  "receiver",
+                     "pid":  28500,
+                     "type":  "ready"
+                 },
+                 {
+                     "at":  "2026-11-19T08:16:42.444Z",
+                     "role":  "worker",
+                     "pid":  15784,
+                     "type":  "start",
+                     "command":  "node service.ts worker"
+                 },
+                 {
+                     "at":  "2026-11-19T08:16:42.895Z",
+                     "role":  "worker",
+                     "pid":  15784,
+                     "type":  "ready"
+                 },
+                 {
+                     "at":  "2026-11-19T08:16:47.237Z",
+                     "role":  "sender",
+                     "pid":  19584,
+                     "type":  "configured",
+                     "armedMarker":  "after_sender_commit_before_response",
+                     "fault":  ""
+                 },
+                 {
+                     "at":  "2026-11-19T08:17:03.873Z",
+                     "role":  "sender",
+                     "pid":  19584,
+                     "type":  "marker",
+                     "name":  "after_sender_commit_before_response",
+                     "context":  {
+                                     "job_id":  "J42",
+                                     "event_id":  "E42",
+                                     "transaction":  "COMMITTED"
+                                 },
+                     "armedMarker":  ""
+                 }
+             ],
+    "markerOptions":  {
+                          "sender":  [
+                                         {
+                                             "value":  "after_job_update_before_outbox",
+                                             "label":  "F1 · Sau UPDATE job, trước INSERT outbox / commit"
+                                         },
+                                         {
+                                             "value":  "after_sender_commit_before_response",
+                                             "label":  "F2 · Sau commit, trước response"
+                                         }
+                                     ],
+                          "relay":  [
+                                        {
+                                            "value":  "after_http_2xx_before_delivery_commit",
+                                            "label":  "F3 · Sau HTTP 2xx, trước ghi DELIVERED"
+                                        }
+                                    ],
+                          "receiver":  [
+                                           {
+                                               "value":  "after_inbox_commit_before_response",
+                                               "label":  "F4 · Sau commit inbox, trước response"
+                                           }
+                                       ],
+                          "worker":  [
+                                         {
+                                             "value":  "after_projection_write_before_commit",
+                                             "label":  "F7 · Sau ghi projection, trước commit"
+                                         }
+                                     ]
+                      },
+    "manual":  {
+                   "session_id":  "4386ae3c-40ff-4906-a46a-943505d82b38",
+                   "started_at":  "2026-11-19T08:16:40.128Z",
+                   "history":  [
+                                   {
+                                       "id":  "91b0af96-19d8-4d2b-add4-f27cfabf209b",
+                                       "label":  "sender · config",
+                                       "started_at":  "2026-11-19T08:16:47.236Z",
+                                       "status":  "DONE",
+                                       "role":  "sender",
+                                       "action":  "config",
+                                       "pid":  19584,
+                                       "marker":  "after_sender_commit_before_response",
+                                       "pidAfter":  19584,
+                                       "ended_at":  "2026-11-19T08:16:47.338Z"
+                                   }
+                               ],
+                   "snapshots":  [
+
+                                 ]
+               }
+}

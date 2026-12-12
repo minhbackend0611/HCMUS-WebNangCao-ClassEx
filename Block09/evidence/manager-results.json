@@ -1,0 +1,9 @@
+{
+  "status": "PASSED",
+  "checks": [
+    "guided F7 checkpoint and continue",
+    "reset cancels paused F10",
+    "fixture clean and four processes running"
+  ],
+  "at": "2026-11-19T03:36:42.592Z"
+}

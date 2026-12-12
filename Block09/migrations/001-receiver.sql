@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS inbox(source text NOT NULL,event_id text NOT NULL,raw_body text NOT NULL,payload jsonb NOT NULL,status text NOT NULL CHECK(status IN ('RECEIVED','PROCESSED')),received_at timestamptz NOT NULL DEFAULT now(),processed_at timestamptz,PRIMARY KEY(source,event_id));
+CREATE TABLE IF NOT EXISTS video_summaries(video_id text PRIMARY KEY,version integer NOT NULL,summary text NOT NULL,applied_count integer NOT NULL);

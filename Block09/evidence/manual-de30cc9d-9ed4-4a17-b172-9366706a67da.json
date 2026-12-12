@@ -1,0 +1,39 @@
+{
+  "session_id": "de30cc9d-9ed4-4a17-b172-9366706a67da",
+  "started_at": "2026-11-19T09:04:36.686Z",
+  "history": [
+    {
+      "id": "4e774ff6-af1d-48e2-9277-027d706a5945",
+      "label": "Hoàn tất J43",
+      "started_at": "2026-11-19T09:04:41.942Z",
+      "status": "DONE",
+      "kind": "http",
+      "job_id": "J43",
+      "results": [
+        {
+          "status": 200,
+          "event_id": "E43",
+          "job_id": "J43"
+        }
+      ],
+      "ended_at": "2026-11-19T09:04:41.999Z"
+    },
+    {
+      "id": "5bd39845-c860-46ee-9c5e-4ce660bd199b",
+      "label": "Hoàn tất J42",
+      "started_at": "2026-11-19T09:04:49.359Z",
+      "status": "DONE",
+      "kind": "http",
+      "job_id": "J42",
+      "results": [
+        {
+          "status": 200,
+          "event_id": "E42",
+          "job_id": "J42"
+        }
+      ],
+      "ended_at": "2026-11-19T09:04:49.380Z"
+    }
+  ],
+  "snapshots": []
+}
