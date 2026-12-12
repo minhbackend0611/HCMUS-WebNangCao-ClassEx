@@ -1,0 +1,278 @@
+{
+  "session_id": "2f071428-b032-4c14-9219-afff7ad44898",
+  "started_at": "2026-11-19T08:27:15.153Z",
+  "history": [
+    {
+      "id": "a501bbcd-35fe-4d55-a278-014febb4b7ae",
+      "label": "sender · config",
+      "started_at": "2026-11-19T08:27:17.860Z",
+      "status": "DONE",
+      "role": "sender",
+      "action": "config",
+      "pid": 18560,
+      "marker": "after_sender_commit_before_response",
+      "pidAfter": 18560,
+      "ended_at": "2026-11-19T08:27:17.970Z"
+    },
+    {
+      "id": "eceab9ad-3528-4792-9c1a-1051dfeb7326",
+      "label": "Hoàn tất J42",
+      "started_at": "2026-11-19T08:27:17.979Z",
+      "status": "DONE",
+      "kind": "http",
+      "job_id": "J42",
+      "results": [
+        {
+          "status": 200,
+          "event_id": "E42",
+          "job_id": "J42"
+        }
+      ],
+      "ended_at": "2026-11-19T08:27:18.295Z"
+    },
+    {
+      "id": "aafd469c-d083-4207-9cce-090d24f8e027",
+      "label": "sender · resume",
+      "started_at": "2026-11-19T08:27:18.280Z",
+      "status": "DONE",
+      "role": "sender",
+      "action": "resume",
+      "pid": 18560,
+      "marker": "after_sender_commit_before_response",
+      "pidAfter": 18560,
+      "ended_at": "2026-11-19T08:27:18.388Z"
+    }
+  ],
+  "snapshots": [
+    {
+      "id": "71188802-64d1-4dd7-98d5-e1872c596360",
+      "label": "Trước resume sender · PID 18560",
+      "at": "2026-11-19T08:27:18.280Z",
+      "sender": {
+        "jobs": [
+          {
+            "job_id": "J42",
+            "video_id": "V7",
+            "version": 1,
+            "summary": "Bản tóm tắt video V7, phiên bản 1.",
+            "status": "DONE"
+          },
+          {
+            "job_id": "J43",
+            "video_id": "V7",
+            "version": 2,
+            "summary": "Bản tóm tắt video V7, phiên bản 2.",
+            "status": "READY"
+          }
+        ],
+        "outbox": [
+          {
+            "event_id": "E42",
+            "job_id": "J42",
+            "raw_body": "{\"event_id\":\"E42\",\"type\":\"summary.completed\",\"schema_version\":1,\"occurred_at\":\"2026-11-19T08:27:18.048Z\",\"data\":{\"job_id\":\"J42\",\"video_id\":\"V7\",\"version\":1,\"summary\":\"Bản tóm tắt video V7, phiên bản 1.\"}}",
+            "status": "DELIVERED",
+            "next_attempt_at": "2026-11-19T08:27:19.195Z",
+            "round": 1
+          }
+        ],
+        "delivery_attempts": [
+          {
+            "attempt_id": "9cb37405-e841-41e1-8397-de944f161db1",
+            "event_id": "E42",
+            "round": 1,
+            "ordinal": 1,
+            "started_at": "2026-11-19T08:27:18.093Z",
+            "ended_at": "2026-11-19T08:27:18.195Z",
+            "http_status": 202,
+            "outcome": "ACKNOWLEDGED"
+          }
+        ],
+        "replays": []
+      },
+      "receiver": {
+        "inbox": [
+          {
+            "source": "sender",
+            "event_id": "E42",
+            "raw_body": "{\"event_id\":\"E42\",\"type\":\"summary.completed\",\"schema_version\":1,\"occurred_at\":\"2026-11-19T08:27:18.048Z\",\"data\":{\"job_id\":\"J42\",\"video_id\":\"V7\",\"version\":1,\"summary\":\"Bản tóm tắt video V7, phiên bản 1.\"}}",
+            "payload": {
+              "data": {
+                "job_id": "J42",
+                "summary": "Bản tóm tắt video V7, phiên bản 1.",
+                "version": 1,
+                "video_id": "V7"
+              },
+              "type": "summary.completed",
+              "event_id": "E42",
+              "occurred_at": "2026-11-19T08:27:18.048Z",
+              "schema_version": 1
+            },
+            "status": "PROCESSED",
+            "received_at": "2026-11-19T08:27:18.174Z",
+            "processed_at": "2026-11-19T08:27:18.190Z"
+          }
+        ],
+        "video_summaries": [
+          {
+            "video_id": "V7",
+            "version": 1,
+            "summary": "Bản tóm tắt video V7, phiên bản 1.",
+            "applied_count": 1
+          }
+        ]
+      },
+      "processes": {
+        "sender": {
+          "status": "AT_MARKER",
+          "pid": 18560,
+          "marker": "after_sender_commit_before_response",
+          "armedMarker": "",
+          "fault": "",
+          "context": {
+            "job_id": "J42",
+            "event_id": "E42",
+            "transaction": "COMMITTED"
+          },
+          "hitAt": "2026-11-19T08:27:18.052Z"
+        },
+        "relay": {
+          "status": "RUNNING",
+          "pid": 2676,
+          "marker": null,
+          "armedMarker": "",
+          "fault": "",
+          "context": null
+        },
+        "receiver": {
+          "status": "RUNNING",
+          "pid": 25192,
+          "marker": null,
+          "armedMarker": "",
+          "fault": "",
+          "context": null
+        },
+        "worker": {
+          "status": "RUNNING",
+          "pid": 1560,
+          "marker": null,
+          "armedMarker": "",
+          "fault": "",
+          "context": null
+        }
+      }
+    },
+    {
+      "id": "52f4c0bc-7dff-4093-86e2-73289ab0e43b",
+      "label": "Sau resume sender · PID 18560",
+      "at": "2026-11-19T08:27:18.388Z",
+      "sender": {
+        "jobs": [
+          {
+            "job_id": "J42",
+            "video_id": "V7",
+            "version": 1,
+            "summary": "Bản tóm tắt video V7, phiên bản 1.",
+            "status": "DONE"
+          },
+          {
+            "job_id": "J43",
+            "video_id": "V7",
+            "version": 2,
+            "summary": "Bản tóm tắt video V7, phiên bản 2.",
+            "status": "READY"
+          }
+        ],
+        "outbox": [
+          {
+            "event_id": "E42",
+            "job_id": "J42",
+            "raw_body": "{\"event_id\":\"E42\",\"type\":\"summary.completed\",\"schema_version\":1,\"occurred_at\":\"2026-11-19T08:27:18.048Z\",\"data\":{\"job_id\":\"J42\",\"video_id\":\"V7\",\"version\":1,\"summary\":\"Bản tóm tắt video V7, phiên bản 1.\"}}",
+            "status": "DELIVERED",
+            "next_attempt_at": "2026-11-19T08:27:19.195Z",
+            "round": 1
+          }
+        ],
+        "delivery_attempts": [
+          {
+            "attempt_id": "9cb37405-e841-41e1-8397-de944f161db1",
+            "event_id": "E42",
+            "round": 1,
+            "ordinal": 1,
+            "started_at": "2026-11-19T08:27:18.093Z",
+            "ended_at": "2026-11-19T08:27:18.195Z",
+            "http_status": 202,
+            "outcome": "ACKNOWLEDGED"
+          }
+        ],
+        "replays": []
+      },
+      "receiver": {
+        "inbox": [
+          {
+            "source": "sender",
+            "event_id": "E42",
+            "raw_body": "{\"event_id\":\"E42\",\"type\":\"summary.completed\",\"schema_version\":1,\"occurred_at\":\"2026-11-19T08:27:18.048Z\",\"data\":{\"job_id\":\"J42\",\"video_id\":\"V7\",\"version\":1,\"summary\":\"Bản tóm tắt video V7, phiên bản 1.\"}}",
+            "payload": {
+              "data": {
+                "job_id": "J42",
+                "summary": "Bản tóm tắt video V7, phiên bản 1.",
+                "version": 1,
+                "video_id": "V7"
+              },
+              "type": "summary.completed",
+              "event_id": "E42",
+              "occurred_at": "2026-11-19T08:27:18.048Z",
+              "schema_version": 1
+            },
+            "status": "PROCESSED",
+            "received_at": "2026-11-19T08:27:18.174Z",
+            "processed_at": "2026-11-19T08:27:18.190Z"
+          }
+        ],
+        "video_summaries": [
+          {
+            "video_id": "V7",
+            "version": 1,
+            "summary": "Bản tóm tắt video V7, phiên bản 1.",
+            "applied_count": 1
+          }
+        ]
+      },
+      "processes": {
+        "sender": {
+          "status": "RUNNING",
+          "pid": 18560,
+          "marker": null,
+          "armedMarker": "",
+          "fault": "",
+          "context": null,
+          "hitAt": "2026-11-19T08:27:18.052Z"
+        },
+        "relay": {
+          "status": "RUNNING",
+          "pid": 2676,
+          "marker": null,
+          "armedMarker": "",
+          "fault": "",
+          "context": null
+        },
+        "receiver": {
+          "status": "RUNNING",
+          "pid": 25192,
+          "marker": null,
+          "armedMarker": "",
+          "fault": "",
+          "context": null
+        },
+        "worker": {
+          "status": "RUNNING",
+          "pid": 1560,
+          "marker": null,
+          "armedMarker": "",
+          "fault": "",
+          "context": null
+        }
+      }
+    }
+  ]
+}

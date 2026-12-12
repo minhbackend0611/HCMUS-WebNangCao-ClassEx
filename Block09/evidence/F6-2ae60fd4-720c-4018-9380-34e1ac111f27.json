@@ -1,0 +1,174 @@
+{
+  "id": "F6",
+  "run_id": "2ae60fd4-720c-4018-9380-34e1ac111f27",
+  "status": "PASSED",
+  "snapshots": [
+    {
+      "label": "Final",
+      "at": "2026-11-19T03:32:09.785Z",
+      "sender": {
+        "jobs": [
+          {
+            "job_id": "J42",
+            "video_id": "V7",
+            "version": 1,
+            "summary": "Ban tom tat video V7, phien ban 1.",
+            "status": "READY"
+          },
+          {
+            "job_id": "J43",
+            "video_id": "V7",
+            "version": 2,
+            "summary": "Ban tom tat video V7, phien ban 2.",
+            "status": "READY"
+          }
+        ],
+        "outbox": [],
+        "delivery_attempts": [],
+        "replays": []
+      },
+      "receiver": {
+        "inbox": [
+          {
+            "source": "sender",
+            "event_id": "E42",
+            "raw_body": "{\"event_id\":\"E42\",\"type\":\"summary.completed\",\"schema_version\":1,\"occurred_at\":\"2026-11-19T03:32:09.471Z\",\"data\":{\"job_id\":\"J42\",\"video_id\":\"V7\",\"version\":1,\"summary\":\"Fixture\"}}",
+            "payload": {
+              "data": {
+                "job_id": "J42",
+                "summary": "Fixture",
+                "version": 1,
+                "video_id": "V7"
+              },
+              "type": "summary.completed",
+              "event_id": "E42",
+              "occurred_at": "2026-11-19T03:32:09.471Z",
+              "schema_version": 1
+            },
+            "status": "PROCESSED",
+            "received_at": "2026-11-19T03:32:09.537Z",
+            "processed_at": "2026-11-19T03:32:09.662Z"
+          }
+        ],
+        "video_summaries": [
+          {
+            "video_id": "V7",
+            "version": 1,
+            "summary": "Fixture",
+            "applied_count": 1
+          }
+        ]
+      }
+    }
+  ],
+  "started_at": "2026-11-19T03:32:01.502Z",
+  "responses": [
+    {
+      "status": 202,
+      "body": "Accepted"
+    },
+    {
+      "status": 202,
+      "body": "Accepted"
+    },
+    {
+      "status": 202,
+      "body": "Accepted"
+    },
+    {
+      "status": 202,
+      "body": "Accepted"
+    },
+    {
+      "status": 202,
+      "body": "Accepted"
+    }
+  ],
+  "finished_at": "2026-11-19T03:32:09.800Z",
+  "process_log": [
+    {
+      "at": "2026-11-19T03:32:01.502Z",
+      "role": "sender",
+      "pid": 25468,
+      "type": "stop",
+      "command": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:32:01.526Z",
+      "role": "sender",
+      "pid": 25468,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:32:01.606Z",
+      "role": "relay",
+      "pid": 8204,
+      "type": "stop",
+      "command": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:32:01.632Z",
+      "role": "relay",
+      "pid": 8204,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:32:01.709Z",
+      "role": "receiver",
+      "pid": 10268,
+      "type": "stop",
+      "command": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:32:01.731Z",
+      "role": "receiver",
+      "pid": 10268,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:32:01.818Z",
+      "role": "worker",
+      "pid": 4624,
+      "type": "stop",
+      "command": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:32:01.838Z",
+      "role": "worker",
+      "pid": 4624,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:32:05.447Z",
+      "role": "sender",
+      "pid": 24352,
+      "type": "ready"
+    },
+    {
+      "at": "2026-11-19T03:32:07.327Z",
+      "role": "relay",
+      "pid": 25468,
+      "type": "ready"
+    },
+    {
+      "at": "2026-11-19T03:32:08.492Z",
+      "role": "receiver",
+      "pid": 23180,
+      "type": "ready"
+    },
+    {
+      "at": "2026-11-19T03:32:09.381Z",
+      "role": "worker",
+      "pid": 4900,
+      "type": "ready"
+    }
+  ]
+}

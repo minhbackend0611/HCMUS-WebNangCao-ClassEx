@@ -1,0 +1,12 @@
+{
+  "status": "PASSED",
+  "checks": [
+    "Schema and malformed JSON 400; malformed signature 401",
+    "Concurrent complete creates one event; replay non-DEAD 409",
+    "301 rejected without redirect/retry",
+    "400 rejected without redirect/retry",
+    "429 retry schedule survives relay restart",
+    "timeout retry schedule survives relay restart"
+  ],
+  "at": "2026-11-19T03:35:13.842Z"
+}

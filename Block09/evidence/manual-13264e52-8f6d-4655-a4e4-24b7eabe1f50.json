@@ -1,0 +1,59 @@
+{
+  "session_id": "13264e52-8f6d-4655-a4e4-24b7eabe1f50",
+  "started_at": "2026-11-19T08:27:52.099Z",
+  "history": [
+    {
+      "id": "cf83aa46-11cd-4de6-8a8d-73064908c848",
+      "label": "Webhook tampered · J42",
+      "started_at": "2026-11-19T08:27:54.612Z",
+      "status": "DONE",
+      "kind": "http",
+      "results": [
+        {
+          "status": 401
+        }
+      ],
+      "ended_at": "2026-11-19T08:27:54.630Z"
+    },
+    {
+      "id": "2e984a2d-00c6-4712-9cf6-d953634c8193",
+      "label": "Webhook bad-signature · J42",
+      "started_at": "2026-11-19T08:27:54.639Z",
+      "status": "DONE",
+      "kind": "http",
+      "results": [
+        {
+          "status": 401
+        }
+      ],
+      "ended_at": "2026-11-19T08:27:54.645Z"
+    },
+    {
+      "id": "3f2f4e35-88b0-42b8-b28c-9db1b707ae4a",
+      "label": "Webhook old · J42",
+      "started_at": "2026-11-19T08:27:54.649Z",
+      "status": "DONE",
+      "kind": "http",
+      "results": [
+        {
+          "status": 401
+        }
+      ],
+      "ended_at": "2026-11-19T08:27:54.655Z"
+    },
+    {
+      "id": "c877b215-0b09-48a4-b2d0-29d5109acf0d",
+      "label": "Webhook future · J42",
+      "started_at": "2026-11-19T08:27:54.659Z",
+      "status": "DONE",
+      "kind": "http",
+      "results": [
+        {
+          "status": 401
+        }
+      ],
+      "ended_at": "2026-11-19T08:27:54.665Z"
+    }
+  ],
+  "snapshots": []
+}

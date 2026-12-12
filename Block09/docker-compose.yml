@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: block09
+      POSTGRES_PASSWORD: block09_local
+    ports:
+      - "127.0.0.1:5499:5432"
+    volumes:
+      - block09_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U block09"]
+      interval: 2s
+      retries: 30
+volumes:
+  block09_pg:

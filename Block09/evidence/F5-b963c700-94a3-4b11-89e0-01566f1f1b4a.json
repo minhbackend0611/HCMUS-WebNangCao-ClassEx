@@ -1,0 +1,303 @@
+{
+  "id": "F5",
+  "expected": "Payload bị sửa, chữ ký sai hoặc timestamp lệch quá giới hạn: trả 401, không ghi inbox.",
+  "run_id": "b963c700-94a3-4b11-89e0-01566f1f1b4a",
+  "status": "PASSED",
+  "snapshots": [
+    {
+      "label": "Kết quả cuối cùng",
+      "at": "2026-11-19T07:50:36.871Z",
+      "sender": {
+        "jobs": [
+          {
+            "job_id": "J42",
+            "video_id": "V7",
+            "version": 1,
+            "summary": "Bản tóm tắt video V7, phiên bản 1.",
+            "status": "READY"
+          },
+          {
+            "job_id": "J43",
+            "video_id": "V7",
+            "version": 2,
+            "summary": "Bản tóm tắt video V7, phiên bản 2.",
+            "status": "READY"
+          }
+        ],
+        "outbox": [],
+        "delivery_attempts": [],
+        "replays": []
+      },
+      "receiver": {
+        "inbox": [],
+        "video_summaries": []
+      },
+      "requests": [
+        {
+          "label": "Nội dung bị sửa sau khi ký",
+          "side": "receiver",
+          "path": "/webhooks/summaries",
+          "method": "POST",
+          "started_at": "2026-11-19T07:50:36.819Z",
+          "ended_at": "2026-11-19T07:50:36.841Z",
+          "status": 401
+        },
+        {
+          "label": "Chữ ký không hợp lệ",
+          "side": "receiver",
+          "path": "/webhooks/summaries",
+          "method": "POST",
+          "started_at": "2026-11-19T07:50:36.841Z",
+          "ended_at": "2026-11-19T07:50:36.850Z",
+          "status": 401
+        },
+        {
+          "label": "Timestamp quá cũ (−301 giây)",
+          "side": "receiver",
+          "path": "/webhooks/summaries",
+          "method": "POST",
+          "started_at": "2026-11-19T07:50:36.850Z",
+          "ended_at": "2026-11-19T07:50:36.854Z",
+          "status": 401
+        },
+        {
+          "label": "Timestamp tương lai (+301 giây)",
+          "side": "receiver",
+          "path": "/webhooks/summaries",
+          "method": "POST",
+          "started_at": "2026-11-19T07:50:36.855Z",
+          "ended_at": "2026-11-19T07:50:36.858Z",
+          "status": 401
+        }
+      ],
+      "evidence": {
+        "phase": "final",
+        "checks": [
+          {
+            "title": "Từ chối request không hợp lệ",
+            "expected": "4 phản hồi HTTP 401",
+            "observed": "4 phản hồi 401",
+            "pass": true
+          },
+          {
+            "title": "Không lưu dữ liệu bị từ chối",
+            "expected": "Inbox rỗng",
+            "observed": "0 bản ghi",
+            "pass": true
+          },
+          {
+            "title": "Không cập nhật nghiệp vụ",
+            "expected": "Chưa có bản tóm tắt",
+            "observed": "0 bản tóm tắt",
+            "pass": true
+          }
+        ],
+        "attempts": [],
+        "integrity": []
+      }
+    }
+  ],
+  "requests": [
+    {
+      "label": "Nội dung bị sửa sau khi ký",
+      "side": "receiver",
+      "path": "/webhooks/summaries",
+      "method": "POST",
+      "started_at": "2026-11-19T07:50:36.819Z",
+      "ended_at": "2026-11-19T07:50:36.841Z",
+      "status": 401
+    },
+    {
+      "label": "Chữ ký không hợp lệ",
+      "side": "receiver",
+      "path": "/webhooks/summaries",
+      "method": "POST",
+      "started_at": "2026-11-19T07:50:36.841Z",
+      "ended_at": "2026-11-19T07:50:36.850Z",
+      "status": 401
+    },
+    {
+      "label": "Timestamp quá cũ (−301 giây)",
+      "side": "receiver",
+      "path": "/webhooks/summaries",
+      "method": "POST",
+      "started_at": "2026-11-19T07:50:36.850Z",
+      "ended_at": "2026-11-19T07:50:36.854Z",
+      "status": 401
+    },
+    {
+      "label": "Timestamp tương lai (+301 giây)",
+      "side": "receiver",
+      "path": "/webhooks/summaries",
+      "method": "POST",
+      "started_at": "2026-11-19T07:50:36.855Z",
+      "ended_at": "2026-11-19T07:50:36.858Z",
+      "status": 401
+    }
+  ],
+  "process_log": [
+    {
+      "at": "2026-11-19T07:50:32.866Z",
+      "role": "sender",
+      "pid": 14232,
+      "type": "stop",
+      "command": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T07:50:32.881Z",
+      "role": "sender",
+      "pid": 14232,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T07:50:32.971Z",
+      "role": "relay",
+      "pid": 26168,
+      "type": "stop",
+      "command": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T07:50:32.990Z",
+      "role": "relay",
+      "pid": 26168,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T07:50:33.088Z",
+      "role": "receiver",
+      "pid": 23340,
+      "type": "stop",
+      "command": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T07:50:33.101Z",
+      "role": "receiver",
+      "pid": 23340,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T07:50:33.203Z",
+      "role": "worker",
+      "pid": 24448,
+      "type": "stop",
+      "command": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T07:50:33.217Z",
+      "role": "worker",
+      "pid": 24448,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T07:50:33.368Z",
+      "role": "sender",
+      "pid": 24720,
+      "type": "start",
+      "command": "node service.ts sender"
+    },
+    {
+      "at": "2026-11-19T07:50:34.166Z",
+      "role": "sender",
+      "pid": 24720,
+      "type": "ready"
+    },
+    {
+      "at": "2026-11-19T07:50:34.213Z",
+      "role": "relay",
+      "pid": 9296,
+      "type": "start",
+      "command": "node service.ts relay"
+    },
+    {
+      "at": "2026-11-19T07:50:35.296Z",
+      "role": "relay",
+      "pid": 9296,
+      "type": "ready"
+    },
+    {
+      "at": "2026-11-19T07:50:35.342Z",
+      "role": "receiver",
+      "pid": 11836,
+      "type": "start",
+      "command": "node service.ts receiver"
+    },
+    {
+      "at": "2026-11-19T07:50:36.022Z",
+      "role": "receiver",
+      "pid": 11836,
+      "type": "ready"
+    },
+    {
+      "at": "2026-11-19T07:50:36.076Z",
+      "role": "worker",
+      "pid": 3580,
+      "type": "start",
+      "command": "node service.ts worker"
+    },
+    {
+      "at": "2026-11-19T07:50:36.767Z",
+      "role": "worker",
+      "pid": 3580,
+      "type": "ready"
+    }
+  ],
+  "started_at": "2026-11-19T07:50:32.866Z",
+  "responses": [
+    {
+      "status": 401,
+      "body": "Unauthorized"
+    },
+    {
+      "status": 401,
+      "body": "Unauthorized"
+    },
+    {
+      "status": 401,
+      "body": "Unauthorized"
+    },
+    {
+      "status": 401,
+      "body": "Unauthorized"
+    }
+  ],
+  "observed": {
+    "assertions": "passed",
+    "final": {
+      "at": "2026-11-19T07:50:36.871Z",
+      "sender": {
+        "jobs": [
+          {
+            "job_id": "J42",
+            "video_id": "V7",
+            "version": 1,
+            "summary": "Bản tóm tắt video V7, phiên bản 1.",
+            "status": "READY"
+          },
+          {
+            "job_id": "J43",
+            "video_id": "V7",
+            "version": 2,
+            "summary": "Bản tóm tắt video V7, phiên bản 2.",
+            "status": "READY"
+          }
+        ],
+        "outbox": [],
+        "delivery_attempts": [],
+        "replays": []
+      },
+      "receiver": {
+        "inbox": [],
+        "video_summaries": []
+      }
+    }
+  },
+  "finished_at": "2026-11-19T07:50:36.879Z"
+}

@@ -1,0 +1,112 @@
+{
+  "id": "F5",
+  "run_id": "a4a2951d-f77c-4de3-8951-30410ceb3c4e",
+  "status": "PASSED",
+  "snapshots": [
+    {
+      "label": "Final",
+      "at": "2026-11-19T03:32:01.452Z",
+      "sender": {
+        "jobs": [
+          {
+            "job_id": "J42",
+            "video_id": "V7",
+            "version": 1,
+            "summary": "Ban tom tat video V7, phien ban 1.",
+            "status": "READY"
+          },
+          {
+            "job_id": "J43",
+            "video_id": "V7",
+            "version": 2,
+            "summary": "Ban tom tat video V7, phien ban 2.",
+            "status": "READY"
+          }
+        ],
+        "outbox": [],
+        "delivery_attempts": [],
+        "replays": []
+      },
+      "receiver": {
+        "inbox": [],
+        "video_summaries": []
+      }
+    }
+  ],
+  "started_at": "2026-11-19T03:31:51.300Z",
+  "responses": [
+    {
+      "status": 401,
+      "body": "Unauthorized"
+    },
+    {
+      "status": 401,
+      "body": "Unauthorized"
+    },
+    {
+      "status": 401,
+      "body": "Unauthorized"
+    },
+    {
+      "status": 401,
+      "body": "Unauthorized"
+    }
+  ],
+  "finished_at": "2026-11-19T03:32:01.501Z",
+  "process_log": [
+    {
+      "at": "2026-11-19T03:31:51.300Z",
+      "role": "sender",
+      "pid": 4624,
+      "type": "stop",
+      "command": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:31:51.359Z",
+      "role": "sender",
+      "pid": 4624,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:31:51.429Z",
+      "role": "relay",
+      "pid": 8752,
+      "type": "stop",
+      "command": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:31:51.497Z",
+      "role": "relay",
+      "pid": 8752,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:31:55.506Z",
+      "role": "sender",
+      "pid": 25468,
+      "type": "ready"
+    },
+    {
+      "at": "2026-11-19T03:31:57.556Z",
+      "role": "relay",
+      "pid": 8204,
+      "type": "ready"
+    },
+    {
+      "at": "2026-11-19T03:31:59.619Z",
+      "role": "receiver",
+      "pid": 10268,
+      "type": "ready"
+    },
+    {
+      "at": "2026-11-19T03:32:01.166Z",
+      "role": "worker",
+      "pid": 4624,
+      "type": "ready"
+    }
+  ]
+}

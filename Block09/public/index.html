@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Block09 · Giao kết quả tóm tắt video</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body data-page="app">
+    <header>
+      <a class="brand" href="/"
+        ><b class="brand-icon">r</b>Relay <span class="tag">BLOCK 09</span></a
+      >
+      <nav>
+        <a href="/" data-nav="app">Web app</a
+        ><a href="/dashboard" data-nav="dashboard">Dashboard</a>
+      </nav>
+      <span id="connection" class="connection" role="status"
+        >Đang kết nối…</span
+      >
+    </header>
+    <main>
+      <div class="page-heading">
+        <div>
+          <h1>Giao kết quả tóm tắt video</h1>
+          <p class="subheading">
+            Hoàn tất job và xem bản tóm tắt được cập nhật tại receiver.
+          </p>
+        </div>
+        <a class="button" href="/dashboard">Mở dashboard</a>
+      </div>
+      <section class="panel">
+        <div class="step-title">
+          <span class="step-number">1</span>
+          <div>
+            <h2>Hoàn tất một job</h2>
+            <p class="hint">
+              J42 là phiên bản 1, J43 là phiên bản 2 của cùng video V7.
+            </p>
+          </div>
+        </div>
+        <div id="jobs" class="job-grid"></div>
+      </section>
+      <section class="panel">
+        <div class="step-title">
+          <span class="step-number">2</span>
+          <div>
+            <h2>Theo dõi giao nhận</h2>
+            <p class="hint">Cùng một event ID xuyên suốt hai hệ thống.</p>
+          </div>
+        </div>
+        <div id="journey"></div>
+      </section>
+      <section class="panel">
+        <div class="step-title">
+          <span class="step-number">3</span>
+          <div>
+            <h2>Kết quả tại receiver</h2>
+            <p class="hint">
+              Chỉ xuất hiện sau khi worker cập nhật nghiệp vụ thành công.
+            </p>
+          </div>
+        </div>
+        <div id="summary"></div>
+      </section>
+      <div id="last-action" aria-live="polite"></div>
+      <footer>
+        Block09 · Outbox, inbox & webhook · Dữ liệu mẫu, không gọi LLM
+      </footer>
+    </main>
+    <div id="toast" role="status"></div>
+    <script src="/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,31 @@
+{
+  "session_id": "a7a88040-9208-4534-84a8-12bb7566e004",
+  "started_at": "2026-11-19T08:15:48.671Z",
+  "history": [
+    {
+      "id": "c2bb665a-a0b4-40c3-8e6a-dd058caf39e4",
+      "label": "sender · config",
+      "started_at": "2026-11-19T08:15:56.045Z",
+      "status": "DONE",
+      "role": "sender",
+      "action": "config",
+      "pid": 21464,
+      "marker": "after_sender_commit_before_response",
+      "pidAfter": 21464,
+      "ended_at": "2026-11-19T08:15:56.157Z"
+    },
+    {
+      "id": "f5c5e293-c830-4409-a02d-f7b51c5b051b",
+      "label": "sender · config",
+      "started_at": "2026-11-19T08:16:00.955Z",
+      "status": "DONE",
+      "role": "sender",
+      "action": "config",
+      "pid": 21464,
+      "marker": "after_sender_commit_before_response",
+      "pidAfter": 21464,
+      "ended_at": "2026-11-19T08:16:01.068Z"
+    }
+  ],
+  "snapshots": []
+}

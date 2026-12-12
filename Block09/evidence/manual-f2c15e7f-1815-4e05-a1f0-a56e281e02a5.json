@@ -1,0 +1,61 @@
+{
+  "session_id": "f2c15e7f-1815-4e05-a1f0-a56e281e02a5",
+  "started_at": "2026-11-19T08:34:17.769Z",
+  "history": [
+    {
+      "id": "955fa792-7b56-4f85-805b-8e6bd3c16d7e",
+      "label": "receiver · config",
+      "started_at": "2026-11-19T08:34:21.296Z",
+      "status": "DONE",
+      "role": "receiver",
+      "action": "config",
+      "pid": 2668,
+      "marker": "",
+      "pidAfter": 2668,
+      "ended_at": "2026-11-19T08:34:21.412Z"
+    },
+    {
+      "id": "aae513a9-4d38-4191-b630-5f24711120c5",
+      "label": "Hoàn tất J42",
+      "started_at": "2026-11-19T08:34:21.417Z",
+      "status": "DONE",
+      "kind": "http",
+      "job_id": "J42",
+      "results": [
+        {
+          "status": 200,
+          "event_id": "E42",
+          "job_id": "J42"
+        }
+      ],
+      "ended_at": "2026-11-19T08:34:21.458Z"
+    },
+    {
+      "id": "bc8297d9-d309-47e9-8d8d-e4fc20c3a441",
+      "label": "receiver · config",
+      "started_at": "2026-11-19T08:34:34.944Z",
+      "status": "DONE",
+      "role": "receiver",
+      "action": "config",
+      "pid": 2668,
+      "marker": "",
+      "pidAfter": 2668,
+      "ended_at": "2026-11-19T08:34:35.050Z"
+    },
+    {
+      "id": "3b86d0fc-8b98-4430-8a69-e1852bda68e4",
+      "label": "Replay E42",
+      "started_at": "2026-11-19T08:34:35.086Z",
+      "status": "DONE",
+      "kind": "http",
+      "results": [
+        {
+          "status": 200,
+          "event_id": "E42"
+        }
+      ],
+      "ended_at": "2026-11-19T08:34:35.322Z"
+    }
+  ],
+  "snapshots": []
+}

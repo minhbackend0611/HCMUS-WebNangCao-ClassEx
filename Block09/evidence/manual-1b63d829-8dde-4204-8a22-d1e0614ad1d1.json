@@ -1,0 +1,34 @@
+{
+  "session_id": "1b63d829-8dde-4204-8a22-d1e0614ad1d1",
+  "started_at": "2026-11-19T07:56:36.776Z",
+  "history": [
+    {
+      "id": "08a41209-177d-4e9e-b5e1-c768233d9eb1",
+      "label": "sender · config",
+      "started_at": "2026-11-19T08:03:21.686Z",
+      "status": "DONE",
+      "role": "sender",
+      "action": "config",
+      "pid": 18396,
+      "marker": "",
+      "pidAfter": 18396,
+      "ended_at": "2026-11-19T08:03:21.792Z"
+    },
+    {
+      "id": "633937e0-6414-473b-bd2e-4a97fb945b3a",
+      "label": "Hoàn tất J42",
+      "started_at": "2026-11-19T08:04:09.366Z",
+      "status": "DONE",
+      "kind": "http",
+      "results": [
+        {
+          "status": 200,
+          "event_id": "E42",
+          "job_id": "J42"
+        }
+      ],
+      "ended_at": "2026-11-19T08:04:09.441Z"
+    }
+  ],
+  "snapshots": []
+}

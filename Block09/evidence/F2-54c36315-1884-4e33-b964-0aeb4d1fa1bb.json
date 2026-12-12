@@ -1,0 +1,269 @@
+{
+  "id": "F2",
+  "run_id": "54c36315-1884-4e33-b964-0aeb4d1fa1bb",
+  "status": "PASSED",
+  "snapshots": [
+    {
+      "label": "Commit thanh cong, client mat response",
+      "at": "2026-11-19T03:30:41.269Z",
+      "sender": {
+        "jobs": [
+          {
+            "job_id": "J42",
+            "video_id": "V7",
+            "version": 1,
+            "summary": "Ban tom tat video V7, phien ban 1.",
+            "status": "DONE"
+          },
+          {
+            "job_id": "J43",
+            "video_id": "V7",
+            "version": 2,
+            "summary": "Ban tom tat video V7, phien ban 2.",
+            "status": "READY"
+          }
+        ],
+        "outbox": [
+          {
+            "event_id": "E42",
+            "job_id": "J42",
+            "raw_body": "{\"event_id\":\"E42\",\"type\":\"summary.completed\",\"schema_version\":1,\"occurred_at\":\"2026-11-19T03:30:41.129Z\",\"data\":{\"job_id\":\"J42\",\"video_id\":\"V7\",\"version\":1,\"summary\":\"Ban tom tat video V7, phien ban 1.\"}}",
+            "status": "PENDING",
+            "next_attempt_at": "2026-11-19T03:30:41.118Z",
+            "round": 1
+          }
+        ],
+        "delivery_attempts": [],
+        "replays": []
+      },
+      "receiver": {
+        "inbox": [],
+        "video_summaries": []
+      }
+    },
+    {
+      "label": "Final",
+      "at": "2026-11-19T03:30:43.018Z",
+      "sender": {
+        "jobs": [
+          {
+            "job_id": "J42",
+            "video_id": "V7",
+            "version": 1,
+            "summary": "Ban tom tat video V7, phien ban 1.",
+            "status": "DONE"
+          },
+          {
+            "job_id": "J43",
+            "video_id": "V7",
+            "version": 2,
+            "summary": "Ban tom tat video V7, phien ban 2.",
+            "status": "READY"
+          }
+        ],
+        "outbox": [
+          {
+            "event_id": "E42",
+            "job_id": "J42",
+            "raw_body": "{\"event_id\":\"E42\",\"type\":\"summary.completed\",\"schema_version\":1,\"occurred_at\":\"2026-11-19T03:30:41.129Z\",\"data\":{\"job_id\":\"J42\",\"video_id\":\"V7\",\"version\":1,\"summary\":\"Ban tom tat video V7, phien ban 1.\"}}",
+            "status": "DELIVERED",
+            "next_attempt_at": "2026-11-19T03:30:43.936Z",
+            "round": 1
+          }
+        ],
+        "delivery_attempts": [
+          {
+            "attempt_id": "1b5614d8-418f-4b70-b814-d85a2f022b1c",
+            "event_id": "E42",
+            "round": 1,
+            "ordinal": 1,
+            "started_at": "2026-11-19T03:30:42.805Z",
+            "ended_at": "2026-11-19T03:30:42.936Z",
+            "http_status": 202,
+            "outcome": "ACKNOWLEDGED"
+          }
+        ],
+        "replays": []
+      },
+      "receiver": {
+        "inbox": [
+          {
+            "source": "sender",
+            "event_id": "E42",
+            "raw_body": "{\"event_id\":\"E42\",\"type\":\"summary.completed\",\"schema_version\":1,\"occurred_at\":\"2026-11-19T03:30:41.129Z\",\"data\":{\"job_id\":\"J42\",\"video_id\":\"V7\",\"version\":1,\"summary\":\"Ban tom tat video V7, phien ban 1.\"}}",
+            "payload": {
+              "data": {
+                "job_id": "J42",
+                "summary": "Ban tom tat video V7, phien ban 1.",
+                "version": 1,
+                "video_id": "V7"
+              },
+              "type": "summary.completed",
+              "event_id": "E42",
+              "occurred_at": "2026-11-19T03:30:41.129Z",
+              "schema_version": 1
+            },
+            "status": "PROCESSED",
+            "received_at": "2026-11-19T03:30:42.910Z",
+            "processed_at": "2026-11-19T03:30:42.987Z"
+          }
+        ],
+        "video_summaries": [
+          {
+            "video_id": "V7",
+            "version": 1,
+            "summary": "Ban tom tat video V7, phien ban 1.",
+            "applied_count": 1
+          }
+        ]
+      }
+    }
+  ],
+  "started_at": "2026-11-19T03:30:36.425Z",
+  "client": {
+    "error": "fetch failed"
+  },
+  "checkpoint": "Commit thanh cong, client mat response",
+  "finished_at": "2026-11-19T03:30:43.034Z",
+  "process_log": [
+    {
+      "at": "2026-11-19T03:30:36.425Z",
+      "role": "sender",
+      "pid": 8144,
+      "type": "stop",
+      "command": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:30:36.442Z",
+      "role": "sender",
+      "pid": 8144,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:30:36.537Z",
+      "role": "relay",
+      "pid": 24284,
+      "type": "stop",
+      "command": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:30:36.552Z",
+      "role": "relay",
+      "pid": 24284,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:30:36.639Z",
+      "role": "receiver",
+      "pid": 23220,
+      "type": "stop",
+      "command": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:30:36.655Z",
+      "role": "receiver",
+      "pid": 23220,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:30:36.743Z",
+      "role": "worker",
+      "pid": 24836,
+      "type": "stop",
+      "command": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:30:36.759Z",
+      "role": "worker",
+      "pid": 24836,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:30:38.119Z",
+      "role": "sender",
+      "pid": 14320,
+      "type": "ready"
+    },
+    {
+      "at": "2026-11-19T03:30:39.186Z",
+      "role": "relay",
+      "pid": 7024,
+      "type": "ready"
+    },
+    {
+      "at": "2026-11-19T03:30:39.991Z",
+      "role": "receiver",
+      "pid": 16960,
+      "type": "ready"
+    },
+    {
+      "at": "2026-11-19T03:30:40.811Z",
+      "role": "worker",
+      "pid": 21920,
+      "type": "ready"
+    },
+    {
+      "at": "2026-11-19T03:30:40.842Z",
+      "role": "relay",
+      "pid": 7024,
+      "type": "stop",
+      "command": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:30:40.857Z",
+      "role": "relay",
+      "pid": 7024,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGTERM"
+    },
+    {
+      "at": "2026-11-19T03:30:40.948Z",
+      "role": "sender",
+      "pid": 14320,
+      "type": "configured"
+    },
+    {
+      "at": "2026-11-19T03:30:41.138Z",
+      "role": "sender",
+      "pid": 14320,
+      "type": "marker",
+      "name": "after_sender_commit_before_response"
+    },
+    {
+      "at": "2026-11-19T03:30:41.154Z",
+      "role": "sender",
+      "pid": 14320,
+      "type": "kill",
+      "command": "SIGKILL"
+    },
+    {
+      "at": "2026-11-19T03:30:41.169Z",
+      "role": "sender",
+      "pid": 14320,
+      "type": "exit",
+      "code": null,
+      "signal": "SIGKILL"
+    },
+    {
+      "at": "2026-11-19T03:30:41.987Z",
+      "role": "sender",
+      "pid": 25924,
+      "type": "ready"
+    },
+    {
+      "at": "2026-11-19T03:30:42.799Z",
+      "role": "relay",
+      "pid": 5724,
+      "type": "ready"
+    }
+  ]
+}

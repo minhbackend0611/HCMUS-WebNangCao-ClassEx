@@ -1,0 +1,95 @@
+{
+  "source": "../evidence/slide26-audit.json",
+  "auditAt": "2026-11-19T08:56:58.344Z",
+  "cases": [
+    {
+      "id": "H0",
+      "title": "Giao và xử lý bình thường",
+      "snapshots": [
+        "H0 initial",
+        "H0 final"
+      ]
+    },
+    {
+      "id": "F1",
+      "title": "Sender chết trước khi ghi outbox",
+      "snapshots": [
+        "after_job_update_before_outbox after kill",
+        "after_job_update_before_outbox after recovery"
+      ]
+    },
+    {
+      "id": "F2",
+      "title": "Sender chết sau commit",
+      "snapshots": [
+        "after_sender_commit_before_response after kill",
+        "after_sender_commit_before_response after recovery"
+      ]
+    },
+    {
+      "id": "F3",
+      "title": "Relay chết sau HTTP 2xx",
+      "snapshots": [
+        "F3 after kill",
+        "F3 after restart"
+      ]
+    },
+    {
+      "id": "F4",
+      "title": "Mất phản hồi sau khi lưu inbox",
+      "snapshots": [
+        "F4 after first lost response",
+        "F4 retry accepted before worker starts",
+        "F4 after retry"
+      ]
+    },
+    {
+      "id": "F5",
+      "title": "Webhook không vượt qua xác thực",
+      "snapshots": [
+        "F5 all rejected requests"
+      ],
+      "httpSource": "manual-a3d5e0ec-82af-4e4d-a0f9-628565e21c09.json"
+    },
+    {
+      "id": "F6",
+      "title": "Bản sao và xung đột nội dung",
+      "snapshots": [
+        "F6 duplicates and conflicting payload"
+      ],
+      "httpSource": "manual-ea1b0685-b46f-41f2-872b-61063f927a68.json"
+    },
+    {
+      "id": "F7",
+      "title": "Worker chết trước khi commit",
+      "snapshots": [
+        "F7 after kill rollback",
+        "F7 after worker restart"
+      ]
+    },
+    {
+      "id": "F8",
+      "title": "Hết lượt retry và replay",
+      "snapshots": [
+        "F8 four failures before replay",
+        "F8 replay round 2"
+      ]
+    },
+    {
+      "id": "F9",
+      "title": "Version cũ đến sau version mới",
+      "snapshots": [
+        "F9 version 2 applied first",
+        "F9 old version processed but skipped"
+      ]
+    },
+    {
+      "id": "F10",
+      "title": "Đã giao trong lúc worker tắt",
+      "snapshots": [
+        "F10 worker stopped",
+        "F10 worker resumed"
+      ]
+    }
+  ]
+}

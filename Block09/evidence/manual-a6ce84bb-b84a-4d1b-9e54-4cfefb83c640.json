@@ -1,0 +1,45 @@
+{
+  "session_id": "a6ce84bb-b84a-4d1b-9e54-4cfefb83c640",
+  "started_at": "2026-11-19T08:34:14.343Z",
+  "history": [
+    {
+      "id": "75568e48-5ddd-4a98-b5d3-36770c40b228",
+      "label": "Webhook duplicates · J42",
+      "started_at": "2026-11-19T08:34:17.598Z",
+      "status": "DONE",
+      "kind": "http",
+      "results": [
+        {
+          "status": 202
+        },
+        {
+          "status": 202
+        },
+        {
+          "status": 202
+        },
+        {
+          "status": 202
+        },
+        {
+          "status": 202
+        }
+      ],
+      "ended_at": "2026-11-19T08:34:17.658Z"
+    },
+    {
+      "id": "3afb4ffc-68f4-47ab-bf02-f9ed9784cd39",
+      "label": "Webhook conflict · J42",
+      "started_at": "2026-11-19T08:34:17.746Z",
+      "status": "DONE",
+      "kind": "http",
+      "results": [
+        {
+          "status": 409
+        }
+      ],
+      "ended_at": "2026-11-19T08:34:17.756Z"
+    }
+  ],
+  "snapshots": []
+}

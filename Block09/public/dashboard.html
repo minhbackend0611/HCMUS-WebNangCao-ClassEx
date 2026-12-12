@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Block09 · Kiểm chứng luồng giao sự kiện</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body data-page="dashboard">
+    <header>
+      <a class="brand" href="/"
+        ><b class="brand-icon">r</b>Relay <span class="tag">BLOCK 09</span></a
+      >
+      <nav>
+        <a href="/" data-nav="app">Web app</a
+        ><a href="/dashboard" data-nav="dashboard">Dashboard</a>
+      </nav>
+      <span id="connection" class="connection" role="status"
+        >Đang kết nối…</span
+      >
+    </header>
+    <main>
+      <div class="page-heading">
+        <div>
+          <h1>Kiểm chứng luồng giao sự kiện</h1>
+          <p class="subheading">
+            Tự bật marker/fault, kill và khởi động lại service; đối chiếu status
+            từ PostgreSQL.
+          </p>
+        </div>
+        <button id="reset" class="danger">Đặt lại dữ liệu</button>
+      </div>
+      <section class="panel" id="manual-demo">
+        <h2>Tự thao tác demo</h2>
+        <p class="hint">
+          Đặt lại dữ liệu trước ca mới, rồi gắn marker trước khi kích hoạt job.
+          Khi tác vụ dừng tại marker, tự chọn Kill hoặc Chạy tiếp; sau đó xem
+          status DB thay đổi.
+        </p>
+        <p class="hint">
+          Service và PID bên dưới luôn là trực tiếp. Bộ chọn mốc chỉ thay đổi
+          các bảng DB ở phần sau.
+        </p>
+        <p class="hint">
+          F2: gắn marker sẽ tự dừng relay đúng yêu cầu trang 26. F4: relay được
+          giữ sau attempt lỗi và worker tạm dừng để giữ inbox RECEIVED. Sau khi
+          ngắt response, bấm Chạy tiếp ở relay. Khi outbox DELIVERED, khởi động worker.
+        </p>
+        <div id="manual-processes"></div>
+        <div id="manual-warning" role="alert"></div>
+        <div class="manual-actions">
+          <b>Gọi API nghiệp vụ</b>
+          <div class="actions">
+            <button data-manual-job="J42" class="primary">
+              Hoàn tất J42 · v1</button
+            ><button data-manual-job="J43">Hoàn tất J43 · v2</button
+            ><button data-manual-replay="E42">Replay E42</button
+            ><button data-manual-replay="E43">Replay E43</button
+            ><button id="capture-db">Chụp mốc DB hiện tại</button>
+          </div>
+        </div>
+        <div class="manual-actions">
+          <label for="manual-fault"><b>Fault tại receiver</b></label>
+          <div class="actions">
+            <select id="manual-fault">
+              <option value="">Bình thường</option>
+              <option value="503">503 trước khi lưu inbox · F8</option>
+              <option value="disconnect">
+                Ngắt kết nối sau commit một lần · F4
+              </option>
+              <option value="429">429 · Retry-After 2 giây</option>
+              <option value="timeout">Không phản hồi · Timeout</option>
+              <option value="400">HTTP 400</option>
+              <option value="301">
+                HTTP 301 · Không theo redirect
+              </option></select
+            ><button id="set-manual-fault">Áp dụng fault</button>
+          </div>
+          <p id="manual-fault-status" class="hint"></p>
+        </div>
+        <details class="disclosure">
+          <summary>Gửi webhook để thử chữ ký & bản sao · F5/F6</summary>
+          <div class="actions">
+            <select id="probe-job" aria-label="Job dùng cho webhook">
+              <option value="J42">J42 / E42 · v1</option>
+              <option value="J43">J43 / E43 · v2</option></select
+            ><select id="probe-type" aria-label="Loại request">
+              <option value="valid">Request hợp lệ</option>
+              <option value="tampered">Sửa body sau khi ký</option>
+              <option value="bad-signature">Chữ ký sai</option>
+              <option value="old">Timestamp cũ hơn 301 giây</option>
+              <option value="future">Timestamp tương lai 301 giây</option>
+              <option value="duplicates">5 bản sao đồng thời</option>
+              <option value="conflict">
+                Cùng ID, body khác, chữ ký hợp lệ
+              </option></select
+            ><button id="send-probe">Gửi request thật</button>
+          </div>
+          <p class="hint">
+            Gửi trực tiếp tới receiver, không tự tạo job DONE hay outbox. Reset
+            trước F6 rồi gửi 5 bản sao, sau đó thử cùng ID khác nội dung.
+          </p>
+        </details>
+        <div id="manual-history"></div>
+        <p class="hint">
+          Marker là điểm dừng thật trong process; không gán status trong DB.
+          Marker dùng một lần. Kill không chạy finally; nút Chạy tiếp cho phép
+          so sánh kết quả khi không kill.
+        </p>
+      </section>
+      <details class="panel disclosure" id="demo">
+        <summary>Chạy bộ ca tự động H0–F10</summary>
+        <p class="hint">
+          Chỉ dùng khi muốn chạy trọn một ca; mỗi ca tự reset fixture. Demo thủ
+          công phía trên không reset ngầm.
+        </p>
+        <div id="scenarios"></div>
+        <label class="switch"
+          ><input id="guided" type="checkbox" checked /> Dừng ở mốc lỗi</label
+        >
+      </details>
+      <section class="panel" id="flow">
+        <div class="section-heading">
+          <div>
+            <h2>Trạng thái các bảng</h2>
+            <p class="hint">
+              Theo dõi dữ liệu đã commit tại sender và receiver.
+            </p>
+          </div>
+        </div>
+        <div id="run" aria-live="polite"></div>
+        <div class="snapshot-picker">
+          <label for="snapshot">Mốc đang xem</label
+          ><select id="snapshot">
+            <option value="live">Trực tiếp</option>
+          </select>
+        </div>
+        <div id="view-caption"></div>
+        <div id="db-progress" class="db-progress"></div>
+        <div id="db-stages"></div>
+        <p class="hint">
+          Các bảng được đọc lần lượt từ hai DB. video_summaries không có cột
+          status; phiên bản và applied_count thể hiện kết quả đã lưu.
+        </p>
+      </section>
+      <div id="last-action" aria-live="polite"></div>
+      <footer>
+        Block09 · Outbox, inbox & webhook · Dữ liệu mẫu, không gọi LLM
+      </footer>
+    </main>
+    <div id="toast" role="status"></div>
+    <script src="/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,35 @@
+{
+  "name": "block09-reliable-events",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/manager.ts",
+    "migrate": "tsx src/db.ts migrate",
+    "seed": "tsx src/db.ts seed",
+    "test": "tsx src/test.ts",
+    "sender": "tsx src/service.ts sender",
+    "relay": "tsx src/service.ts relay",
+    "receiver": "tsx src/service.ts receiver",
+    "worker": "tsx src/service.ts worker",
+    "control": "tsx src/control.ts",
+    "check": "tsc --noEmit",
+    "test:contract": "tsx src/contract-test.ts",
+    "test:render": "node src/render-smoke.mjs",
+    "test:ui-api": "node src/ui-api-test.mjs",
+    "test:manual": "tsx src/manual-test.ts",
+    "test:manual-render": "node --import tsx src/manual-render-test.mjs",
+    "test:slide26": "tsx src/manual-test.ts",
+    "test:marker-ui": "node --import tsx src/marker-ui-test.mjs"
+  },
+  "dependencies": {
+    "express": "^4.22.3",
+    "pg": "8.13.1",
+    "tsx": "^4.23.15"
+  },
+  "devDependencies": {
+    "@types/express": "4.17.21",
+    "@types/node": "22.13.1",
+    "@types/pg": "8.11.10",
+    "typescript": "5.7.3"
+  }
+}

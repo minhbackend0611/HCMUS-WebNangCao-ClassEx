@@ -1,0 +1,19 @@
+{
+  "session_id": "f63c9360-9bc7-4fff-a777-2e8468e721b9",
+  "started_at": "2026-11-19T08:46:38.990Z",
+  "history": [
+    {
+      "id": "08e804fb-1db4-4e65-8e62-ed2931a3d966",
+      "label": "relay · config",
+      "started_at": "2026-11-19T08:46:53.519Z",
+      "status": "DONE",
+      "role": "relay",
+      "action": "config",
+      "pid": 4212,
+      "marker": "after_retryable_attempt_commit",
+      "pidAfter": 4212,
+      "ended_at": "2026-11-19T08:46:53.626Z"
+    }
+  ],
+  "snapshots": []
+}

@@ -1,0 +1,23 @@
+{
+  "session_id": "84e92f2b-2fb3-497f-8ccb-f9f908852532",
+  "started_at": "2026-11-19T08:55:45.197Z",
+  "history": [
+    {
+      "id": "1521f730-7bbf-4d8c-9836-cfccba7c73ea",
+      "label": "Hoàn tất J42",
+      "started_at": "2026-11-19T08:55:48.433Z",
+      "status": "DONE",
+      "kind": "http",
+      "job_id": "J42",
+      "results": [
+        {
+          "status": 200,
+          "event_id": "E42",
+          "job_id": "J42"
+        }
+      ],
+      "ended_at": "2026-11-19T08:55:48.497Z"
+    }
+  ],
+  "snapshots": []
+}

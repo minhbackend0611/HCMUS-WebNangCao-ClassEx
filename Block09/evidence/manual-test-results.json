@@ -1,0 +1,63 @@
+{
+  "status": "PASSED",
+  "results": [
+    {
+      "name": "Reproduced reported F2 symptom with relay running",
+      "status": "PASSED"
+    },
+    {
+      "name": "H0 full table comparison",
+      "status": "PASSED"
+    },
+    {
+      "name": "Stale fixture rejected without editing committed data",
+      "status": "PASSED"
+    },
+    {
+      "name": "after_job_update_before_outbox",
+      "status": "PASSED"
+    },
+    {
+      "name": "after_sender_commit_before_response",
+      "status": "PASSED"
+    },
+    {
+      "name": "Resume marker without kill / one-shot",
+      "status": "PASSED"
+    },
+    {
+      "name": "F3 relay marker / kill / restart",
+      "status": "PASSED"
+    },
+    {
+      "name": "F4 receiver commit / disconnect response",
+      "status": "PASSED"
+    },
+    {
+      "name": "F7 startup marker / real rollback",
+      "status": "PASSED"
+    },
+    {
+      "name": "F5 signed probes / 401 / no inbox",
+      "status": "PASSED"
+    },
+    {
+      "name": "F6 concurrent real HTTP / conflict",
+      "status": "PASSED"
+    },
+    {
+      "name": "F8 manual fault / real retries / replay",
+      "status": "PASSED"
+    },
+    {
+      "name": "F9 manual version ordering",
+      "status": "PASSED"
+    },
+    {
+      "name": "F10 manual service stop / restart",
+      "status": "PASSED"
+    }
+  ],
+  "at": "2026-11-19T08:56:58.343Z",
+  "database_prefix": "block09_manualtest"
+}
