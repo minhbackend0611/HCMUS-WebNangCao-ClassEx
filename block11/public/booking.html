@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lịch đặt sân · Sân Nhà</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <script type="module" src="/assets/booking.js"></script>
+</head>
+<body>
+  <header class="top"><div class="wrap nav">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Sân Nhà</a>
+    <nav aria-label="Điều hướng chính"><a aria-current="page" href="/">Đặt sân</a><a href="/dashboard">Dashboard</a></nav>
+  </div></header>
+  <main class="wrap">
+    <section class="intro">
+      <div><h1>Lịch đặt sân</h1><p>Xem giờ trống và đổi lịch cho đơn đã đặt.</p></div>
+      <div class="accounts">
+        <form id="customer-login" class="customer-login">
+          <label>Tài khoản<input name="account" autocomplete="username" required></label>
+          <label>Mật khẩu<input name="password" type="password" autocomplete="current-password" required></label>
+          <button type="submit" class="primary">Đăng nhập</button>
+        </form>
+        <div id="customer-actions" class="actions" hidden>
+          <label class="mcp-permission"><input type="checkbox" id="mcp-allow-write"> Cho phép token đổi lịch</label>
+          <button type="button" id="issue-token">Tạo token MCP</button>
+          <button type="button" id="logout">Đăng xuất</button>
+        </div>
+      </div>
+    </section>
+    <p id="notice" class="notice" role="status"></p>
+    <div id="token-panel" class="panel token-panel" hidden>
+      <label for="mcp-token">Bearer token cho MCP</label>
+      <input id="mcp-token" readonly autocomplete="off">
+      <p id="token-expiry" class="muted"></p>
+      <button type="button" id="hide-token">Ẩn token</button>
+    </div>
+    <div class="booking-layout">
+      <section class="panel schedule">
+        <div class="section-head"><div><h2>Khung giờ</h2><p id="period">Giờ Việt Nam</p></div><button type="button" id="refresh">Làm mới</button></div>
+        <div class="week-nav"><button type="button" id="prev">Tuần trước</button><div id="week-label"></div><button type="button" id="next">Tuần sau</button></div>
+        <div class="days" id="days" aria-label="Chọn ngày"></div>
+        <div class="legend"><span><i class="free"></i>Còn trống</span><span><i class="occupied"></i>Đã đặt</span><span><i class="past"></i>Đã qua</span></div>
+        <div id="grid" class="scroll" aria-label="Lịch sân trong ngày"></div>
+      </section>
+      <aside>
+        <section class="panel">
+          <div class="section-head"><div><h2>Đơn của tôi</h2><p id="signed"></p></div></div>
+          <label for="orders">Chọn đơn</label><select id="orders" disabled></select>
+          <div id="saved" class="saved"></div>
+          <div id="draft" class="draft" hidden></div>
+          <button type="button" class="primary full" id="confirm" disabled>Xác nhận đổi lịch</button>
+          <p id="tool-status" class="muted tool-status"></p>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
