@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sân Nhà · Báo cáo lab MCP và WebMCP</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #e5ebe4;
+      --paper: #fcfaf3;
+      --panel: #fffdf7;
+      --ink: #182d28;
+      --muted: #466057;
+      --rule: #cbd9cd;
+      --green: #185943;
+      --green-soft: #e4efe4;
+      --amber: #874019;
+      --amber-soft: #f7e9d8;
+      --dark: #12332c;
+      --white: #f7f8ef;
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--background); color: var(--ink); }
+    .presenting {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 12px 0;
+    }
+    .deck { width: min(calc(100% - 32px), 1350px); margin-inline: auto; container-type: inline-size; }
+    .presenting .deck { width: min(calc(100% - 32px), calc((100dvh - 84px) * 16 / 9), 1350px); }
+    .slide {
+      display: flex;
+      flex-direction: column;
+      gap: 1.65cqw;
+      aspect-ratio: 16 / 9;
+      padding: 3.55cqw 4.2cqw 2.75cqw;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 14px;
+      font-size: clamp(14px, 1.62cqw, 23px);
+      line-height: 1.4;
+      box-shadow: 0 14px 46px #173c2c12;
+    }
+    body:not(.presenting) .slide { margin-block: 16px; }
+    .dark {
+      --panel: #1c4037;
+      --ink: var(--white);
+      --muted: #c9ddd0;
+      --rule: #3d6155;
+      --green: #d1f1b8;
+      --green-soft: #214a3e;
+      --amber: #ffd1a1;
+      --amber-soft: #513e2c;
+      color: var(--ink);
+      background: var(--dark);
+    }
+    h1, h2, h3, p, ul, ol { margin: 0; }
+    h1, h2, h3 { line-height: 1.12; text-wrap: balance; }
+    h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(48px, 8.6cqw, 118px); letter-spacing: -.044em; }
+    h2 { font-size: clamp(28px, 3.95cqw, 56px); letter-spacing: -.038em; }
+    h3 { font-size: 1.16em; letter-spacing: -.02em; }
+    a { color: inherit; text-underline-offset: .19em; }
+    :focus-visible { outline: 2px solid #397a60; outline-offset: 3px; }
+    .dark :focus-visible { outline-color: var(--green); }
+    code, pre { font-family: Consolas, "Courier New", monospace; }
+    code { font-size: .87em; overflow-wrap: anywhere; }
+    pre {
+      margin: 0;
+      padding: .8em 1em;
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      background: var(--green-soft);
+      font-size: .76em;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    pre code { font-size: 1em; }
+    .muted { color: var(--muted); }
+    .eyebrow { color: var(--green); font-size: .69em; font-weight: 720; letter-spacing: .105em; text-transform: uppercase; }
+    .slide-head, .stack { display: grid; gap: .57em; }
+    .slide-head { padding-bottom: 1.15cqw; border-bottom: 1px solid var(--rule); }
+    .stack { align-content: start; }
+    .split, .hero, .steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4cqw; }
+    .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .hero { grid-template-columns: 1.12fr .88fr; gap: 4cqw; align-items: center; flex: 1; }
+    .hero-title { display: grid; gap: .85em; }
+    .hero .lead { color: var(--muted); max-width: 28em; font-size: 1.18em; }
+    .hero-paths { display: grid; gap: 1.15cqw; }
+    .hero-paths .panel { padding: 1.45cqw; border-inline-start: .36cqw solid var(--green); }
+    .hero-paths .panel + .panel { border-inline-start-color: var(--amber); }
+    .panel {
+      min-width: 0;
+      display: grid;
+      align-content: start;
+      gap: .48em;
+      padding: 1.22cqw;
+      background: var(--panel);
+      border: 1px solid var(--rule);
+      border-radius: 9px;
+    }
+    .note {
+      background: var(--green-soft);
+      padding: .64em .85em;
+      border-inline-start: 3px solid var(--green);
+      border-radius: 0 7px 7px 0;
+      font-size: .9em;
+    }
+    .attention { background: var(--amber-soft); border-inline-start-color: var(--amber); }
+    .sources {
+      margin-top: auto;
+      padding-top: .65em;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .3em 1.15em;
+      color: var(--muted);
+      font-size: .71em;
+    }
+    .architecture {
+      display: grid;
+      grid-template-columns: 1fr auto 1.1fr auto 1.15fr;
+      grid-template-areas:
+        "client arrow1 mcp arrow3 data"
+        "web    arrow2 api arrow4 data";
+      gap: .72em;
+      align-items: stretch;
+    }
+    .architecture .arrow { display: grid; place-items: center; color: var(--green); font-size: 1.4em; }
+    .architecture .data { align-content: center; background: var(--green-soft); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: .91em; }
+    th, td { padding: .61em .68em; border-bottom: 1px solid var(--rule); vertical-align: top; }
+    th { background: var(--green-soft); color: var(--green); font-weight: 720; }
+    tbody th { background: transparent; color: var(--ink); }
+    .matrix th:first-child { width: 24%; }
+    .matrix td:last-child { width: 34%; }
+    .tool-table th:first-child { width: 27%; }
+    .tool-table td:last-child { width: 31%; }
+    .compact { font-size: .85em; }
+    .compact th, .compact td { padding-block: .5em; }
+    .case { padding: 1.45cqw; }
+    .case ol { display: grid; gap: .56em; padding-inline-start: 1.28em; }
+    .case li::marker { color: var(--green); font-weight: 700; }
+    .case .result { padding-top: .65em; margin-top: .35em; border-top: 1px solid var(--rule); font-weight: 680; }
+
+    .controls {
+      width: min(calc(100% - 32px), 1350px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      color: #17342c;
+      font-size: 14px;
+    }
+    .controls button, .controls select {
+      font: inherit;
+      font-weight: 650;
+      color: inherit;
+      background: #fbfcf8;
+      border: 1px solid #bccbc0;
+      border-radius: 7px;
+      min-height: 40px;
+      padding: 6px 11px;
+    }
+    .controls select { width: min(40vw, 330px); }
+    .controls button:not(:disabled) { cursor: pointer; }
+    .controls button:hover:not(:disabled) { background: #d5e7d8; }
+    .controls button:disabled { opacity: .48; }
+    .counter { min-width: 4em; text-align: center; font-variant-numeric: tabular-nums; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    @media screen and (min-width: 721px) and (max-height: 620px) {
+      .slide { gap: 1.2cqw; padding-block: 2.7cqw 2.1cqw; }
+    }
+    @media screen and (max-width: 720px), screen and (max-aspect-ratio: 4/5) {
+      .presenting { justify-content: flex-start; }
+      .deck, .presenting .deck, .controls { width: calc(100% - 20px); }
+      .slide { aspect-ratio: auto; min-height: min(680px, calc(100dvh - 125px)); gap: 16px; padding: 22px 17px; font-size: 16px; }
+      .slide-head { padding-bottom: 10px; }
+      .split, .hero, .steps { grid-template-columns: 1fr; gap: 12px; }
+      .hero-paths { gap: 9px; }
+      .panel, .hero-paths .panel, .case { padding: 13px; }
+      .architecture { grid-template-columns: 1fr; grid-template-areas: "client" "mcp" "web" "api" "data"; gap: 8px; }
+      .architecture .arrow { display: none; }
+      table { min-width: 480px; }
+      .controls { flex-wrap: wrap; gap: 5px; font-size: 13px; }
+      .controls select { width: min(50vw, 210px); }
+      .controls button, .controls select { min-height: 37px; padding-inline: 8px; }
+    }
+    @page { size: A4 landscape; margin: 8mm; }
+    @media print {
+      :root { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      body, .presenting { display: block; background: white; padding: 0; }
+      .deck, .presenting .deck { width: 100%; }
+      .slide, body:not(.presenting) .slide, .slide[hidden] {
+        display: flex !important;
+        margin: 0;
+        break-inside: avoid;
+        break-after: page;
+        box-shadow: none;
+      }
+      .slide:last-child { break-after: auto; }
+      .controls { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck" aria-label="Báo cáo lab Sân Nhà">
+    <section class="slide dark" id="san-nha" aria-labelledby="title-cover">
+      <p class="eyebrow">Web Nâng Cao · Block 11</p>
+      <div class="hero">
+        <div class="hero-title">
+          <h1 id="title-cover">Sân Nhà</h1>
+          <p class="lead">Đổi lịch đặt sân qua MCP và WebMCP</p>
+        </div>
+        <div class="hero-paths">
+          <article class="panel">
+            <p class="eyebrow">MCP server</p>
+            <h3>Tra giờ từ Codex</h3>
+            <p class="muted">Tool đọc lịch qua <code>/mcp</code> kể cả khi tab đặt sân đã đóng.</p>
+          </article>
+          <article class="panel">
+            <p class="eyebrow">WebMCP</p>
+            <h3>Điền nháp trong tab</h3>
+            <p class="muted">Tool điền đơn đang mở để người dùng xem lại và xác nhận.</p>
+          </article>
+        </div>
+      </div>
+      <footer class="sources"><a href="REPORT.md">Báo cáo đầy đủ</a><a href="Agent gọi tool_ MCP và WebMCP.html#15">Đề lab</a></footer>
+    </section>
+
+    <section class="slide" id="kien-truc" aria-labelledby="title-architecture">
+      <header class="slide-head"><h2 id="title-architecture">Kiến trúc hệ thống</h2></header>
+      <div class="architecture" aria-label="Hai lối vào dùng chung dịch vụ nghiệp vụ và PostgreSQL">
+        <article class="panel" style="grid-area: client">
+          <h3>Codex · Inspector</h3><p class="muted">Client MCP</p>
+        </article>
+        <span class="arrow" style="grid-area: arrow1" aria-hidden="true">→</span>
+        <article class="panel" style="grid-area: mcp">
+          <h3>Express <code>/mcp</code></h3><p class="muted">Streamable HTTP<br>Bearer token cho đơn riêng</p>
+        </article>
+        <span class="arrow" style="grid-area: arrow3" aria-hidden="true">→</span>
+        <article class="panel" style="grid-area: web">
+          <h3>Tab đặt sân · Dashboard</h3><p class="muted">Trang đặt sân giữ nháp và đăng ký WebMCP.</p>
+        </article>
+        <span class="arrow" style="grid-area: arrow2" aria-hidden="true">→</span>
+        <article class="panel" style="grid-area: api">
+          <h3>Express <code>/api</code></h3><p class="muted">Phiên người đặt và phiên quản trị tách riêng.</p>
+        </article>
+        <span class="arrow" style="grid-area: arrow4" aria-hidden="true">→</span>
+        <article class="panel data" style="grid-area: data">
+          <h3>Dịch vụ đặt sân</h3><p class="muted"><code>src/data.ts</code></p>
+          <h3>PostgreSQL</h3><p class="muted">Lịch 21 ngày, tài khoản, phiên bản đơn và phiên bản dữ liệu.</p>
+        </article>
+      </div>
+      <p class="note">API xác nhận trên web và tool MCP <code>doi_lich</code> dùng chung <code>updateBooking()</code>.</p>
+      <footer class="sources"><a href="src/server.ts#L83">Lối vào MCP</a><a href="src/data.ts#L113">Dịch vụ đổi lịch</a><a href="src/schema.sql">Schema</a></footer>
+    </section>
+
+    <section class="slide" id="mcp" aria-labelledby="title-mcp">
+      <header class="slide-head"><h2 id="title-mcp">Ba tool của MCP server</h2></header>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Ba tool MCP">
+        <table class="tool-table">
+          <thead><tr><th scope="col">Tool</th><th scope="col">Đầu vào</th><th scope="col">Quyền và kết quả</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>tra_gio_trong</code></th><td><code>day</code>, có thể chọn <code>court</code></td><td>Công khai · trả giờ trống</td></tr>
+            <tr><th scope="row"><code>xem_don_cua_toi</code></th><td><code>{}</code>. Danh tính lấy từ token.</td><td>Token xem đơn · trả các đơn của tài khoản</td></tr>
+            <tr><th scope="row"><code>doi_lich</code></th><td>Mã đơn, sân, ngày, giờ, <code>version</code> và <code>generation</code></td><td>Token có quyền đổi lịch · ghi vào DB, trả <code>saved: true</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Tick <strong>Cho phép token đổi lịch</strong> rồi tạo token mới. Quyền của token được xác định tại lúc cấp.</p>
+      <footer class="sources"><a href="src/server.ts#L85">Đăng ký các tool</a><a href="src/server.ts#L182">Cấp token MCP</a></footer>
+    </section>
+
+    <section class="slide" id="webmcp" aria-labelledby="title-webmcp">
+      <header class="slide-head"><h2 id="title-webmcp">Hai tool WebMCP trên trang đặt sân</h2></header>
+      <div class="split">
+        <article class="panel">
+          <h3><code>xem_don_cua_toi</code></h3>
+          <p>Đọc các đơn của tài khoản đang đăng nhập trong tab.</p>
+        </article>
+        <article class="panel">
+          <h3><code>soan_doi_lich</code></h3>
+          <p>Điền sân, ngày và giờ cho đúng mã đơn đang mở. Trả <code>saved: false</code>.</p>
+        </article>
+      </div>
+      <div class="steps" aria-label="Luồng xác nhận từ WebMCP đến PostgreSQL">
+        <article class="panel"><h3>Điền nháp</h3><p class="muted">Tool cập nhật form trong tab.</p></article>
+        <article class="panel"><h3>Xác nhận đổi lịch</h3><p class="muted">Người dùng xem lịch cũ và giờ muốn đổi.</p></article>
+        <article class="panel"><h3>Kiểm tra và lưu</h3><p class="muted">API kiểm lại điều kiện rồi ghi vào PostgreSQL.</p></article>
+      </div>
+      <footer class="sources"><a href="public/booking.ts#L216">Đăng ký WebMCP</a><a href="public/booking.ts#L198">Xử lý khi bấm xác nhận</a></footer>
+    </section>
+
+    <section class="slide" id="thiet-ke" aria-labelledby="title-decisions">
+      <header class="slide-head"><h2 id="title-decisions">Quyết định thiết kế</h2></header>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Các quyết định thiết kế của nhóm">
+        <table class="matrix compact">
+          <thead><tr><th scope="col">Chọn</th><th scope="col">Phương án đã cân nhắc</th><th scope="col">Quan sát trong lab</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Gắn nháp với mã đơn và phiên bản</th><td>Áp nháp vào đơn đang chọn tại lúc lưu.</td><td>Chuyển đơn thì form bỏ nháp cũ. Reset vô hiệu hóa nháp của bộ dữ liệu cũ.</td></tr>
+            <tr><th scope="row">WebMCP điền nháp</th><td>Cho tool WebMCP ghi ngay khi nhận tham số.</td><td>Người đặt xem lại thay đổi trước khi lưu.</td></tr>
+            <tr><th scope="row">Quyền theo từng lối vào</th><td>Truyền ID người dùng trong tham số hoặc dùng chung một quyền cho mọi tool.</td><td>Lịch trống công khai. Đơn riêng dùng phiên web hoặc token được cấp.</td></tr>
+            <tr><th scope="row">Kiểm lại lúc ghi</th><td>Dùng kết quả tra giờ lúc soạn nháp để quyết định khi xác nhận.</td><td>Slot bị chiếm trả <code>409</code> và lịch cũ còn nguyên.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Nhóm chọn quyền, bước xác nhận và kịch bản demo. Coding agent hỗ trợ triển khai schema, API và UI. Khi rà soát, nhóm gắn bản nháp với phiên bản bộ dữ liệu.</p>
+      <footer class="sources"><a href="README.md#quyết-định-thiết-kế">Quyết định trong README</a><a href="Agent gọi tool_ MCP và WebMCP.html#16">Rubric của lab</a></footer>
+    </section>
+
+    <section class="slide dark" id="kiem-tra-khi-ghi" aria-labelledby="title-write">
+      <header class="slide-head"><h2 id="title-write">Giữ đúng đơn và đúng khung giờ</h2></header>
+      <div class="split">
+        <article class="panel">
+          <h3>Thông tin đi cùng yêu cầu ghi</h3>
+          <p><code>bookingId</code> gắn yêu cầu với đúng đơn.</p>
+          <p><code>version</code> phát hiện đơn đã thay đổi.</p>
+          <p><code>generation</code> phát hiện dữ liệu đã reset, kể cả khi mã đơn được tạo lại.</p>
+        </article>
+        <article class="panel">
+          <h3>Điều kiện tại thời điểm ghi</h3>
+          <p>Backend kiểm chủ đơn, trạng thái và thời hạn đổi lịch. Đơn cũ phải còn ít nhất 3 giờ trước lúc chơi.</p>
+          <p>PostgreSQL khóa hàng và dùng unique index để mỗi sân, ngày, giờ chỉ có một đơn xác nhận.</p>
+        </article>
+      </div>
+      <p class="note attention">Khi nhận <code>SLOT_TAKEN</code>, trang tải lại lịch, giữ lựa chọn bị lỗi để người dùng xem và yêu cầu chọn khung giờ khác.</p>
+      <footer class="sources"><a href="src/data.ts#L113">Transaction cập nhật</a><a href="src/schema.sql#L23">Unique index</a><a href="public/booking.ts#L198">Phản hồi trên giao diện</a></footer>
+    </section>
+
+    <section class="slide" id="demo" aria-labelledby="title-demo">
+      <header class="slide-head"><h2 id="title-demo">Hai tình huống phải trình diễn</h2></header>
+      <div class="split">
+        <article class="panel case">
+          <h3>Chuyển sang đơn khác</h3>
+          <ol>
+            <li>Minh mở <code>DS-1042</code>.</li>
+            <li>Gọi <code>soan_doi_lich</code> và xem bản nháp.</li>
+            <li>Chuyển sang <code>DS-1043</code>.</li>
+          </ol>
+          <p class="result">Nháp biến mất, nút xác nhận bị khóa và hai đơn giữ lịch cũ.</p>
+        </article>
+        <article class="panel case">
+          <h3>Người khác chiếm slot</h3>
+          <ol>
+            <li>Minh soạn nháp <code>DS-1042</code> vào một slot trống.</li>
+            <li>Quản trị viên chuyển đơn <code>DS-1044</code> của Lan vào đúng slot đó.</li>
+            <li>Minh bấm xác nhận trong tab đang mở nháp.</li>
+          </ol>
+          <p class="result">API trả <code>409 SLOT_TAKEN</code>. Đơn Minh giữ lịch cũ và có thể chọn giờ khác.</p>
+        </article>
+      </div>
+      <footer class="sources"><a href="README.md#trình-diễn">Các bước demo</a><a href="scripts/smoke.mjs#L120">Assertion xung đột</a></footer>
+    </section>
+
+    <section class="slide" id="nghiem-thu" aria-labelledby="title-evidence">
+      <header class="slide-head"><h2 id="title-evidence">Kết quả kiểm chứng</h2></header>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Kết quả kiểm thử">
+        <table class="matrix compact">
+          <thead><tr><th scope="col">Điều kiện</th><th scope="col">Quan sát</th><th scope="col">Cách kiểm</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">MCP tra giờ công khai</th><td>Danh sách giờ trống cập nhật khi quản trị viên chuyển đơn vào slot.</td><td>MCP SDK · <a href="scripts/smoke.mjs#L114">Assertion slot</a></td></tr>
+            <tr><th scope="row">MCP đọc và ghi theo token</th><td>Token đọc chỉ xem được đơn của mình. Token ghi đổi được lịch của mình. Yêu cầu sửa đơn người khác bị từ chối.</td><td>MCP SDK · <a href="scripts/smoke.mjs#L75">Assertion quyền</a></td></tr>
+            <tr><th scope="row">WebMCP</th><td>Tool xem đơn hiện trong danh sách. Gọi tool điền nháp trả <code>saved: false</code>. Chuyển đơn xóa nháp.</td><td>Edge 158 · <a href="REPORT.md#6-tái-lập-demo">Gọi qua Console</a></td></tr>
+            <tr><th scope="row">Xác nhận sau khi slot bị chiếm</th><td><code>409 SLOT_TAKEN</code>, giữ lịch cũ. Chọn một slot khác rồi lưu được.</td><td>API và Edge · <a href="scripts/smoke.mjs#L120">Assertion cập nhật</a></td></tr>
+            <tr><th scope="row">Nháp cũ sau reset</th><td><code>RESET</code>, bộ dữ liệu tăng phiên bản và phục hồi đơn mẫu.</td><td>API · <a href="scripts/smoke.mjs#L135">Assertion reset</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">Lượt kiểm trực tiếp dùng Node.js, PostgreSQL 18 và Edge trên Windows. Bản build kiểm thử dùng đường dẫn static tương thích Windows.</p>
+      <footer class="sources"><a href="REPORT.md">Báo cáo và phạm vi kiểm thử</a><a href="scripts/smoke.mjs">Smoke test đầy đủ</a></footer>
+    </section>
+
+    <section class="slide dark" id="tai-lap" aria-labelledby="title-reproduce">
+      <header class="slide-head"><h2 id="title-reproduce">Chạy lại lab</h2></header>
+      <div class="split">
+        <div class="stack">
+          <h3>Khởi động và smoke test</h3>
+          <pre><code>$env:LAB_PORT = '3111'
+docker compose up --build -d --wait
+npm.cmd ci
+npm.cmd run build
+$env:LAB_URL = 'http://127.0.0.1:3111'
+$env:LAB_TEST_RESET = '1'
+npm.cmd test</code></pre>
+          <p class="muted">Smoke test reset dữ liệu demo.</p>
+        </div>
+        <div class="stack">
+          <h3>Trình diễn hai lối vào</h3>
+          <ul>
+            <li>Codex hoặc Inspector nối <code>/mcp</code>. Kiểm theo ba mức: công khai, token đọc, token có quyền đổi lịch.</li>
+            <li>Trong trình duyệt có WebMCP, đăng nhập Minh và gọi tool trên tab đặt sân.</li>
+            <li>Dùng dashboard để tạo tình huống slot bị chiếm ngay trước khi xác nhận.</li>
+          </ul>
+        </div>
+      </div>
+      <footer class="sources"><a href="README.md">Lệnh và tham số demo</a><a href="REPORT.md">Báo cáo đầy đủ</a><a href="Agent gọi tool_ MCP và WebMCP.html#15">Yêu cầu của thầy</a></footer>
+    </section>
+  </main>
+  <nav id="controls" class="controls" aria-label="Điều khiển trình chiếu" hidden>
+    <button id="previous" type="button" aria-keyshortcuts="ArrowLeft">← Trước</button>
+    <label class="sr-only" for="jump">Chọn slide</label>
+    <select id="jump"></select>
+    <button id="next" type="button" aria-keyshortcuts="ArrowRight">Tiếp →</button>
+    <span class="counter" id="counter" aria-live="polite"></span>
+    <button id="fullscreen" type="button">Toàn màn hình</button>
+  </nav>
+  <script>
+    const slides = [...document.querySelectorAll('.slide')];
+    const previous = document.getElementById('previous');
+    const next = document.getElementById('next');
+    const jump = document.getElementById('jump');
+    const counter = document.getElementById('counter');
+    const fullscreen = document.getElementById('fullscreen');
+    let current = 0;
+
+    for (const [index, slide] of slides.entries()) {
+      jump.add(new Option(index + 1 + '. ' + slide.querySelector('h1, h2').textContent, index));
+    }
+
+    function show(index, updateHash = true) {
+      current = Math.max(0, Math.min(slides.length - 1, index));
+      slides.forEach((slide, position) => { slide.hidden = position !== current; });
+      jump.value = current;
+      previous.disabled = current === 0;
+      next.disabled = current === slides.length - 1;
+      counter.textContent = (current + 1) + ' / ' + slides.length;
+      const hash = '#' + slides[current].id;
+      if (updateHash && hash !== location.hash) history.replaceState(null, '', hash);
+      window.scrollTo(0, 0);
+    }
+
+    function showFromHash() {
+      const index = slides.findIndex(slide => '#' + slide.id === location.hash);
+      show(index, false);
+    }
+
+    previous.addEventListener('click', () => show(current - 1));
+    next.addEventListener('click', () => show(current + 1));
+    jump.addEventListener('change', () => show(Number(jump.value)));
+    window.addEventListener('hashchange', showFromHash);
+    document.addEventListener('keydown', event => {
+      const target = event.target instanceof Element ? event.target : document.body;
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
+          target.closest('input, textarea, select, a, [contenteditable]') ||
+          (event.key === ' ' && target.closest('button'))) return;
+      const destination = {
+        ArrowLeft: current - 1,
+        PageUp: current - 1,
+        ArrowRight: current + 1,
+        PageDown: current + 1,
+        ' ': current + 1,
+        Home: 0,
+        End: slides.length - 1,
+      }[event.key];
+      if (typeof destination !== 'number') return;
+      event.preventDefault();
+      show(destination);
+    });
+    fullscreen.hidden = !document.fullscreenEnabled;
+    fullscreen.addEventListener('click', async () => {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+      } catch {
+        fullscreen.textContent = 'Thử lại chế độ toàn màn hình';
+      }
+    });
+    document.addEventListener('fullscreenchange', () => {
+      fullscreen.textContent = document.fullscreenElement ? 'Thoát toàn màn hình' : 'Toàn màn hình';
+    });
+
+    document.body.classList.add('presenting');
+    document.getElementById('controls').hidden = false;
+    showFromHash();
+  </script>
+</body>
+</html>
